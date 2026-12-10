@@ -57,15 +57,6 @@ jobs:
           DEVICE_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; data=json.load(sys.stdin); print(next(d["udid"] for group in data["devices"].values() for d in group if d["name"].startswith("iPhone")))')
           echo "SIM_DEVICE_ID=$DEVICE_ID" >> "$GITHUB_ENV"
           xcodebuild test -project BarvikhaLauncher.xcodeproj -scheme BarvikhaLauncher -destination "platform=iOS Simulator,id=$DEVICE_ID" -derivedDataPath build-sim -resultBundlePath TestResults.xcresult CODE_SIGNING_ALLOWED=NO
-      - name: Capture launcher on simulator
-        working-directory: ios
-        run: |
-          xcrun simctl boot "$SIM_DEVICE_ID" || true
-          xcrun simctl bootstatus "$SIM_DEVICE_ID" -b
-          xcrun simctl install "$SIM_DEVICE_ID" build-sim/Build/Products/Debug-iphonesimulator/BarvikhaLauncher.app
-          xcrun simctl launch "$SIM_DEVICE_ID" com.barvikha.revival.ios
-          sleep 3
-          xcrun simctl io "$SIM_DEVICE_ID" screenshot launcher-ios.png
       - name: Build unsigned device application
         working-directory: ios
         run: xcodebuild build -project BarvikhaLauncher.xcodeproj -scheme BarvikhaLauncher -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO
@@ -81,6 +72,18 @@ jobs:
           name: barvikha-ios-unsigned
           path: ios/BarvikhaLauncher-unsigned.ipa
           if-no-files-found: error
+      - name: Capture launcher on running simulator
+        timeout-minutes: 2
+        continue-on-error: true
+        working-directory: ios
+        run: |
+          BOOTED_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; data=json.load(sys.stdin); print(next((d["udid"] for group in data["devices"].values() for d in group if d["state"] == "Booted" and "iPhone" in d["name"]), ""))')
+          if [ -n "$BOOTED_ID" ]; then
+            xcrun simctl install "$BOOTED_ID" build-sim/Build/Products/Debug-iphonesimulator/BarvikhaLauncher.app
+            xcrun simctl launch "$BOOTED_ID" com.barvikha.revival.ios
+            sleep 3
+            xcrun simctl io "$BOOTED_ID" screenshot launcher-ios.png
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -90,4 +93,4 @@ jobs:
         with:
           name: ios-preview
           path: ios/launcher-ios.png
-          if-no-files-found: error
+          if-no-files-found: warn

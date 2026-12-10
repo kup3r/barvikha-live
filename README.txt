@@ -26,7 +26,8 @@ CRMP-сервер пока НЕ реализованы: в исходном APK 
 После push в main откройте Actions → Build Android and iOS launchers.
 Артефакты успешного запуска:
 • barvikha-android-debug — APK с отладочной подписью; устанавливается отдельно
-  от оригинала, applicationId com.barvikha.revival.
+  от оригинала, applicationId com.barvikha.revival. Ключ подписи оригинального
+  лаунчера отсутствует; обновление поверх старого приложения не настроено.
 • barvikha-ios-unsigned — неподписанный IPA только лаунчера.
   Для установки на iPhone его нужно подписать своей учётной записью/сертификатом
   через подходящий инструмент, например Sideloadly. Это не App Store-сборка.
