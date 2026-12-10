@@ -40,6 +40,8 @@ for i in range(8):
     if tap(root,{'got it','don’t allow',"don't allow",'deny','close app'}):pass
     elif any('To use ReSA Multiplayer you must agree'in s for s in visible):
         if not tap(root,{'continue'}):break
+    elif any('account required'in s.casefold()for s in visible):
+        if not tap(root,{'close'}):break
     else:break
     time.sleep(3);root=capture(f'02-first-use-{i}')
 download=False
@@ -47,11 +49,14 @@ for i in range(5):
     if any('account required'in s.casefold()for s in texts(root)):break
     if tap(root,{'download','download game files','get game files','скачать','загрузить'}):
         download=True;time.sleep(5);root=capture(f'03-download-{i}');break
-    if not tap(root,{'game files','files','файлы игры','файлы'}):break
+    if not tap(root,{'updates','game files','обновления','файлы игры'}):break
     time.sleep(3);root=capture(f'03-resource-card-{i}')
 found=[];deadline=time.time()+(900 if download else 1)
 while time.time()<deadline:
-    listing=adb('shell','find','/data/user/0/com.alyn.resamp','-type','f').decode('utf-8',errors='replace').splitlines()
+    listing=[]
+    for location in ['/data/user/0/com.alyn.resamp','/storage/emulated/0']:
+        try:listing+=adb('shell','find',location,'-type','f').decode('utf-8',errors='replace').splitlines()
+        except subprocess.CalledProcessError:pass
     found=[p for p in listing if re.search(r'/textures/(game|interiors|multiplayer|menu|mobile|player|txd)\.bin$',p)]
     if len(found)>=7:break
     time.sleep(10)
