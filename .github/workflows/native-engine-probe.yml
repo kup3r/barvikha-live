@@ -7,11 +7,16 @@ on:
         type: choice
         options: [empty, full]
         default: empty
+      runner:
+        description: ARM64 macOS runner image
+        type: choice
+        options: [macos-26, macos-15]
+        default: macos-26
 permissions:
   contents: read
 jobs:
   engine-probe:
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
