@@ -49,10 +49,10 @@ struct LauncherView: View {
                         .frame(maxWidth: .infinity).padding(16)
                         .background(accent.opacity(model.config.iosCache == nil ? 0.3 : 1), in: RoundedRectangle(cornerRadius: 14))
                         .disabled(model.config.iosCache == nil)
-                    Button("Подключение к серверу") { model.prepareLaunch() }
+                    Button("Открыть сервер в ReSA · тест") { model.prepareLaunch() }
                         .frame(maxWidth: .infinity).padding(16)
                         .background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 14))
-                    Text("Игровой клиент iOS ещё не подключён. Этот лаунчер пока не запускает GTA/CRMP.")
+                    Text("Нужен отдельно установленный ReSA. Совместимость с Барвихой ещё не подтверждена. Ник задаётся в ReSA; Android-кэш из этого лаунчера туда не передаётся.")
                         .font(.footnote).foregroundStyle(.orange.opacity(0.9))
                 }
             }.padding(24).frame(maxWidth: 680)
@@ -61,6 +61,9 @@ struct LauncherView: View {
             .foregroundStyle(.white)
             .onChange(of: model.selectedID) { _ in model.selectionChanged() }
             .alert("Барвиха · Revival", isPresented: Binding(get: { model.alert != nil }, set: { if !$0 { model.alert = nil } })) {
+                if model.needsReSAInstall {
+                    Button("Официальный сайт ReSA") { model.openReSADownload() }
+                }
                 Button("Понятно", role: .cancel) { model.alert = nil }
             } message: { Text(model.alert ?? "") }
     }

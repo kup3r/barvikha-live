@@ -2,6 +2,20 @@ import XCTest
 @testable import BarvikhaLauncher
 
 final class LauncherTests: XCTestCase {
+    func testReSAJoinLinkSelectsExactServerWithoutCredentials() throws {
+        let server = Server(id: 6, name: "Измайловская", host: "80.66.71.42", port: 5125)
+        let url = try XCTUnwrap(ExternalClient.joinLink(for: server))
+        let parts = try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false))
+        XCTAssertEqual(parts.scheme, "resa")
+        XCTAssertEqual(parts.host, "connect")
+        XCTAssertEqual(parts.queryItems, [URLQueryItem(name: "host", value: "80.66.71.42"), URLQueryItem(name: "port", value: "5125")])
+    }
+    func testReSAJoinLinkRejectsInvalidServer() {
+        for host in ["256.1.1.1", "80.66.71.10&port=1", "80.66.71", "80.66.71.10\n"] {
+            XCTAssertNil(ExternalClient.joinLink(for: Server(id: 1, name: "test", host: host, port: 5125)))
+        }
+        XCTAssertNil(ExternalClient.joinLink(for: Server(id: 1, name: "test", host: "80.66.71.10", port: 65536)))
+    }
     func testNicknameRejectsPathsAndInvalidNames() {
         XCTAssertTrue(LauncherValidation.validNickname("Name_Surname"))
         for value in ["", "ab", "../Player", "Имя_Фамилия", "Name\nSurname", "Name\n", "1Player", String(repeating: "a", count: 25)] {

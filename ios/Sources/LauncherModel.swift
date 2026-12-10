@@ -1,6 +1,7 @@
 import Foundation
 import CryptoKit
 import Combine
+import UIKit
 
 struct Server: Codable, Identifiable, Equatable {
     let id: Int
@@ -80,6 +81,7 @@ enum LauncherValidation {
     @Published var refreshing = false
     @Published var downloading = false
     @Published var alert: String?
+    @Published var needsReSAInstall = false
     private var downloadTask: Task<Void, Never>?
 
     init() {
@@ -161,10 +163,24 @@ enum LauncherValidation {
     }
 
     func prepareLaunch() {
-        let name = nickname.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard LauncherValidation.validNickname(name) else { alert = LauncherError.badNickname.localizedDescription; return }
-        nickname = name
-        guard let server = selected else { return }
-        alert = "Выбран \(server.address)\nНик: \(name)\n\nИгровой клиент iOS ещё не добавлен. Для входа нужен нативный CRMP-клиент, совместимый с сервером. GitHub Actions собирает лаунчер, но не преобразует Android-игру в iOS."
+        guard let server = selected, let link = ExternalClient.joinLink(for: server) else { return }
+        needsReSAInstall = false
+        guard UIApplication.shared.canOpenURL(link) else {
+            needsReSAInstall = true
+            alert = "Установи ReSA с официального сайта и вернись в лаунчер. Совместимость с Барвихой пока не проверена. Ник задаётся в самом ReSA."
+            return
+        }
+        UIApplication.shared.open(link, options: [:]) { [weak self] opened in
+            Task { @MainActor in
+                guard let self else { return }
+                if opened { self.online = "Адрес передан в ReSA. Результат соединения смотри в игровом клиенте." }
+                else { self.alert = "Не удалось открыть ReSA. Проверь установку игрового клиента." }
+            }
+        }
+    }
+
+    func openReSADownload() {
+        needsReSAInstall = false
+        UIApplication.shared.open(ExternalClient.downloadURL)
     }
 }

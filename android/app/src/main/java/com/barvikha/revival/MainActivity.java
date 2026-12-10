@@ -114,10 +114,10 @@ public final class MainActivity extends Activity {
             } else startInstall();
         });
         root.addView(install);
-        Button launch = button("Подключение к серверу", false);
+        Button launch = button("Открыть сервер в ReSA · тест", false);
         launch.setOnClickListener(v -> prepareLaunch());
         root.addView(launch);
-        TextView note = label("Игровой клиент ещё не подключён. Этот лаунчер пока не запускает GTA/CRMP.", 13, false);
+        TextView note = label("Нужен отдельно установленный ReSA. Совместимость с Барвихой ещё не подтверждена. Ник задаётся в ReSA; базовый кэш из этого лаунчера туда не передаётся.", 13, false);
         note.setTextColor(Color.rgb(239, 184, 122));
         note.setPadding(0, dp(16), 0, 0);
         root.addView(note);
@@ -236,13 +236,23 @@ public final class MainActivity extends Activity {
     }
     private void prepareLaunch() {
         String name = nickname.getText().toString().trim();
-        if (!name.matches("[A-Za-z][A-Za-z0-9_]{2,23}")) { nickname.setError("Ник: 3–24 латинских символа, цифры и _"); return; }
         preferences.edit().putString("nickname", name).apply();
         JSONObject server = config.optJSONArray("servers").optJSONObject(selected);
-        new AlertDialog.Builder(this).setTitle("Игровой клиент ещё не добавлен")
-            .setMessage("Выбран " + server.optString("host") + ":" + server.optInt("port") + "\nНик: " + name +
-                "\n\nДля входа в игру нужен CRMP-клиент, совместимый с этим сервером и устройством. Загрузка кэша сама по себе не запускает игру.")
-            .setPositiveButton("Понятно", null).show();
+        android.net.Uri uri = android.net.Uri.parse(ExternalClient.joinLink(server.optString("host"), server.optInt("port")).toASCIIString());
+        Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+        intent.setPackage(ExternalClient.PACKAGE);
+        intent.addCategory(Intent.CATEGORY_BROWSABLE);
+        try {
+            startActivity(intent);
+            online.setText("Адрес передан в ReSA. Результат соединения смотри в игровом клиенте.");
+        } catch (ActivityNotFoundException ex) {
+            new AlertDialog.Builder(this).setTitle("Установи клиент ReSA")
+                .setMessage("Лаунчер может открыть выбранный сервер во внешнем ReSA. Его нужно установить отдельно с официального сайта. Совместимость с Барвихой пока не проверена.")
+                .setPositiveButton("Официальный сайт", (dialog, which) -> {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(ExternalClient.DOWNLOAD))); }
+                    catch (ActivityNotFoundException ignored) { Toast.makeText(this, ExternalClient.DOWNLOAD, Toast.LENGTH_LONG).show(); }
+                }).setNegativeButton("Закрыть", null).show();
+        }
     }
     @Override protected void onStop() {
         if (nickname != null) preferences.edit().putString("nickname", nickname.getText().toString().trim()).apply();
