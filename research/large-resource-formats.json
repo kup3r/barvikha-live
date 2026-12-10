@@ -1,0 +1,92 @@
+[
+  {
+    "path": "texdb/gta_int.img",
+    "bytes": 679839744,
+    "first16Hex": "5645523276040000120000003c000000"
+  },
+  {
+    "path": "texdb/txd/txd.etc.dat",
+    "bytes": 470993006,
+    "first16Hex": "4386648d10001080bc00000000000000"
+  },
+  {
+    "path": "texdb/txd/txd.dxt.dat",
+    "bytes": 470406226,
+    "first16Hex": "4386f08310001080bc00000000000000"
+  },
+  {
+    "path": "texdb/txd/txd.pvr.dat",
+    "bytes": 466208332,
+    "first16Hex": "4386018c10001080c400000000000000"
+  },
+  {
+    "path": "texdb/gta3.img",
+    "bytes": 373473280,
+    "first16Hex": "56455232101700005d0000000b000000"
+  },
+  {
+    "path": "texdb/gta_int/gta_int.etc.dat",
+    "bytes": 350280592,
+    "first16Hex": "2977f08300010081bcaa000000000000"
+  },
+  {
+    "path": "texdb/gta_int/gta_int.dxt.dat",
+    "bytes": 347785064,
+    "first16Hex": "2977f08300010081bcaa000000000000"
+  },
+  {
+    "path": "texdb/gta_int/gta_int.pvr.dat",
+    "bytes": 345965136,
+    "first16Hex": "2977f08300010081bcaa000000000000"
+  },
+  {
+    "path": "texdb/gui/gui.etc.dat",
+    "bytes": 261302694,
+    "first16Hex": "6550f38380004080d42a000000000000"
+  },
+  {
+    "path": "texdb/gui/gui.dxt.dat",
+    "bytes": 259419814,
+    "first16Hex": "6550f38380004080d42a000000000000"
+  },
+  {
+    "path": "texdb/gui/gui.pvr.dat",
+    "bytes": 258464542,
+    "first16Hex": "6550f38380004080d42a000000000000"
+  },
+  {
+    "path": "texdb/samp.img",
+    "bytes": 202012672,
+    "first16Hex": "56455232ea1400005400000003000000"
+  },
+  {
+    "path": "texdb/gta3/gta3.dxt.dat",
+    "bytes": 120376584,
+    "first16Hex": "ea77f08340004080bc0a000000000000"
+  },
+  {
+    "path": "texdb/gta3/gta3.etc.dat",
+    "bytes": 120376584,
+    "first16Hex": "ea77648d40004080bc0a000000000000"
+  },
+  {
+    "path": "texdb/gta3/gta3.pvr.dat",
+    "bytes": 120313424,
+    "first16Hex": "ea77018c40004080c405000000000000"
+  },
+  {
+    "path": "texdb/playerhi/playerhi.pvr.dat",
+    "bytes": 49276440,
+    "first16Hex": "281cf08380008080bc2a000000000000"
+  },
+  {
+    "path": "texdb/gta3/gta3.unc.dat",
+    "bytes": 43455256,
+    "first16Hex": "040e338000010081d83f000001000000"
+  },
+  {
+    "path": "texdb/SAMPCOL.img",
+    "bytes": 28428288,
+    "first16Hex": "5645523220000000010000004c060000"
+  }
+]

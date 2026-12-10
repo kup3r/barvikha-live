@@ -1,0 +1,39 @@
+name: Inspect official offline game resource format
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  resource-format:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - name: Download pinned unmodified official client
+        run: |
+          curl --fail --location --retry 2 --max-time 240 'https://resa-mp.com/api/download/android/resa-android-1.2.3-78daf39c7bf0.apk' -o resa.apk
+          echo '78daf39c7bf04cba249d270b5e901c3bc4b587553386fad0ca9ab0097946f83e  resa.apk' | sha256sum --check
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_2
+          disable-animations: true
+          emulator-boot-timeout: 300
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -partition-size 8192
+          script: python3 scripts/probe_resource_format.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: official-resource-format
+          path: resource-probe-output/
+          if-no-files-found: error

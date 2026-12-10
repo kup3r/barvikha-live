@@ -107,6 +107,19 @@ static_assert(offsetof(HostArgs80,port)==56,"Wrong port offset");
     if(_bootstrapReady)self.report[@"bootstrapReady"]=@(_bootstrapReady());
     if(_bootstrapStatus){const char *s=_bootstrapStatus();if(s)self.report[@"bootstrapStatus"]=[NSString stringWithUTF8String:s]?:@"invalid-UTF8";}
     self.report[@"canStart"] = @(_canStart());
+    // Research-only, read-only getter for the last resource preflight error.
+    // Address and instructions were checked in the pinned 1.2.3 image. This is
+    // not an exported SDK function and is never used by the shipping launcher.
+    Dl_info imageInfo={};
+    if(dladdr(reinterpret_cast<const void *>(_getApi),&imageInfo) && imageInfo.dli_fbase){
+        const uint8_t expected[]={0x88,0x91,0x00,0xf0,0x08,0x81,0x36,0x91,0x09,0x5d,0x40,0x39};
+        auto address=reinterpret_cast<const uint8_t *>(imageInfo.dli_fbase)+0x166be0;
+        if(memcmp(address,expected,sizeof(expected))==0){
+            auto lastResourceError=reinterpret_cast<const char *(*)(void)>(const_cast<uint8_t *>(address));
+            const char *message=lastResourceError();
+            if(message)self.report[@"resourcePreflightError"]=[NSString stringWithUTF8String:message]?:@"invalid-UTF8";
+        }
+    }
     [self snapshot];
     if([NSProcessInfo.processInfo.environment[@"BARVIKHA_OFFLINE_START"]isEqualToString:@"1"]){
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW,2*NSEC_PER_SEC),dispatch_get_main_queue(),^{[self startOffline];});

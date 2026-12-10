@@ -1,7 +1,7 @@
 """Install the verified resource set into an isolated simulator app container."""
 from pathlib import Path
 import json,zipfile,hashlib,urllib.request,stat,argparse,shutil
-p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--mode',choices=['empty','full'],default='empty');args=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--mode',choices=['empty','full','full_mapped'],default='empty');args=p.parse_args()
 root=Path(args.root).resolve();root.mkdir(parents=True,exist_ok=True)
 if args.mode=='empty':
     print('Empty root for loader/API probe',flush=True)
@@ -28,3 +28,23 @@ for i,part in enumerate(config['archives']):
 files=[f for f in root.rglob('*')if f.is_file()]
 assert len(files)==config['files']and sum(f.stat().st_size for f in files)==config['unpacked_bytes'],'Final cache does not match the manifest'
 print('Complete cache prepared:',len(files),'files',config['unpacked_bytes'],'bytes')
+if args.mode=='full_mapped':
+    # Streaming.cpp in the pinned engine reads these VER2 archives from renamed
+    # locations. Use the real Barvikha archive contents, never placeholder data.
+    aliases={
+        'textures/game.img':'texdb/gta3.img',
+        'textures/interiors.img':'texdb/gta_int.img',
+        'textures/multiplayer.img':'texdb/samp.img',
+        'textures/mpcoll.img':'texdb/SAMPCOL.img',
+        'textures/player.img':'texdb/player.img',
+    }
+    for destination,source in aliases.items():
+        src=root/source;dst=root/destination
+        with src.open('rb')as stream:assert stream.read(4)==b'VER2','Not a VER2 model archive'
+        dst.parent.mkdir(parents=True,exist_ok=True)
+        if dst.exists():dst.unlink()
+        dst.hardlink_to(src)
+    for destination,source in {'data/script/main.scm':'SAMP/main.scm','data/gta.dat':'SAMP/gta.dat'}.items():
+        dst=root/destination;dst.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copy2(root/source,dst)
+    print('Experimental geometry path projection applied; texture caches are not fabricated',flush=True)
