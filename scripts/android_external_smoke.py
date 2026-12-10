@@ -33,6 +33,19 @@ def capture(name):
         return None
 
 
+def tap_node(root, predicate):
+    if root is None:
+        return False
+    for node in root.iter('node'):
+        if predicate(node):
+            bounds = list(map(int, re.findall(r'\d+', node.get('bounds', ''))))
+            if len(bounds) == 4 and bounds[2] > bounds[0] and bounds[3] > bounds[1]:
+                x1, y1, x2, y2 = bounds
+                adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
+                return True
+    return False
+
+
 try:
     adb('wait-for-device')
     adb('install', '-r', 'android/app/build/outputs/apk/debug/app-debug.apk')
@@ -63,7 +76,25 @@ try:
     x1, y1, x2, y2 = button
     adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
     time.sleep(15)
-    capture('03-resa-after-handoff')
+    root = capture('03-resa-after-handoff')
+    # Android's first-run fullscreen tip and permission prompts can cover ReSA.
+    # Inspect each actual UI dump, dismiss the tip and decline unnecessary access.
+    for attempt in range(5):
+        dismissed = tap_node(root, lambda n: n.get('package') == 'android' and n.get('text') == 'Got it')
+        if not dismissed:
+            dismissed = tap_node(root, lambda n: n.get('package', '').startswith('com.android.permissioncontroller')
+                                  and n.get('text') in ["Don't allow", "Don’t allow"])
+        if not dismissed:
+            break
+        time.sleep(2)
+        root = capture(f'04-dismiss-system-{attempt}')
+    texts = [n.get('text', '') or n.get('content-desc', '') for n in root.iter('node')] if root is not None else []
+    (out / 'resa-visible-text.txt').write_text('\n'.join(texts), encoding='utf-8')
+    selection_seen = any('80.66.71.10:5125' in text for text in texts)
+    if selection_seen and tap_node(root, lambda n: n.get('package') == 'com.alyn.resamp'
+                                   and (n.get('text') == 'Select' or n.get('content-desc') == 'Select')):
+        time.sleep(5)
+        root = capture('05-server-selected')
     activities = adb('shell', 'dumpsys', 'activity', 'activities')
     (out / 'activities.txt').write_text(activities, encoding='utf-8')
     resumed = [line for line in activities.splitlines() if 'ResumedActivity' in line or 'mResumedActivity' in line]
@@ -73,6 +104,7 @@ try:
         'expected_server': '80.66.71.10:5125',
         'resumed_activities': resumed,
         'external_client_foreground': handed_off,
+        'expected_server_shown_in_client': selection_seen,
         'server_login': 'NOT_TESTED',
         'game_world': 'NOT_TESTED',
         'barvikha_compatibility': 'UNCONFIRMED',
