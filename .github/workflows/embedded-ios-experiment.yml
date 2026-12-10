@@ -1,0 +1,37 @@
+name: Build iOS launcher with experimental embedded engine
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  embedded-device:
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_INSTALL_CLEANUP: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare isolated experimental sources and verified device frameworks
+        run: python3 experiments/embedded-launcher/prepare_host.py
+      - name: Install XcodeGen
+        run: brew list xcodegen || brew install xcodegen
+      - name: Build experimental device application
+        working-directory: experiments/embedded-launcher
+        run: |
+          xcodegen generate
+          xcodebuild build -project BarvikhaEmbedded.xcodeproj -scheme BarvikhaEmbedded -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+      - name: Embed the original device frameworks and package unsigned IPA
+        working-directory: experiments/embedded-launcher
+        run: |
+          mkdir -p package/Payload
+          cp -R build/Build/Products/Release-iphoneos/BarvikhaEmbedded.app package/Payload/
+          mkdir -p package/Payload/BarvikhaEmbedded.app/Frameworks
+          cp -R vendor/Frameworks/*.framework package/Payload/BarvikhaEmbedded.app/Frameworks/
+          cd package
+          zip -qry ../Barvikha-embedded-experimental-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: barvikha-ios-embedded-experimental
+          path: experiments/embedded-launcher/Barvikha-embedded-experimental-unsigned.ipa
+          if-no-files-found: error

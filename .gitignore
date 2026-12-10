@@ -16,3 +16,4 @@ ios/launcher-ios.png
 **/vendor/
 **/probe-output/
 **/CacheResults.xcresult/
+**/stage/

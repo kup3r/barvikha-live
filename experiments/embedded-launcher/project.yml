@@ -1,0 +1,53 @@
+name: BarvikhaEmbedded
+options:
+  deploymentTarget:
+    iOS: '16.0'
+settings:
+  base:
+    SWIFT_VERSION: '5.0'
+    CLANG_CXX_LANGUAGE_STANDARD: c++17
+    CLANG_ENABLE_OBJC_ARC: YES
+packages:
+  ZIPFoundation:
+    url: https://github.com/weichsel/ZIPFoundation.git
+    revision: 22787ffb59de99e5dc1fbfe80b19c97a904ad48d
+targets:
+  BarvikhaEmbedded:
+    type: application
+    platform: iOS
+    sources:
+      - path: stage/Sources
+      - path: Sources
+      - path: stage/Resources
+        buildPhase: resources
+        excludes: [Original]
+    dependencies:
+      - package: ZIPFoundation
+      - sdk: UIKit.framework
+      - sdk: Foundation.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.barvikha.revival.ios
+        TARGETED_DEVICE_FAMILY: '1,2'
+        SWIFT_OBJC_BRIDGING_HEADER: Sources/NativeGameBridge.h
+        CODE_SIGNING_ALLOWED: NO
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: 'Барвиха · Engine test'
+        CFBundleShortVersionString: '0.6.0'
+        CFBundleVersion: '6'
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        UIUserInterfaceStyle: Dark
+        UIAppFonts: [ttnorms_bold.ttf, ttnorms_extralight.ttf, ttnorms_bolditalic.ttf, ttnorms_blackitalic.ttf]
+        LSApplicationQueriesSchemes: [resa]
+        NSMicrophoneUsageDescription: 'Экспериментальный игровой движок поддерживает звук и голос. Онлайн-голос в этом тесте не используется.'
+        NSMotionUsageDescription: 'Игровой движок может использовать гироскоп для управления.'
+        NSBluetoothAlwaysUsageDescription: 'Подключение игрового контроллера.'
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+schemes:
+  BarvikhaEmbedded:
+    build:
+      targets:
+        BarvikhaEmbedded: all

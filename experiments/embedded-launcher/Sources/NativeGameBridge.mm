@@ -1,0 +1,69 @@
+#import "NativeGameBridge.h"
+#import <UIKit/UIKit.h>
+#include <dlfcn.h>
+#include <stdint.h>
+#include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
+
+struct NativeHostArguments {
+    uint32_t size,reserved;
+    const char *root,*nickname,*host,*optional32,*optional40,*optional48;
+    uint32_t port;
+    uint8_t offline,padding[3];
+    void *reserved64,*reserved72;
+};
+static_assert(sizeof(NativeHostArguments)==80,"Wrong host ABI");
+static_assert(offsetof(NativeHostArguments,offline)==60,"Wrong offline offset");
+static void *engine=nullptr;
+static int(*stopHost)(void)=nullptr;
+static NSString *retainedRoot,*retainedNickname;
+
+@implementation NativeGameBridge
++ (NSDictionary<NSString *,id> *)startOfflineAtRoot:(NSString *)root nickname:(NSString *)nickname {
+    NSAssert(NSThread.isMainThread,@"Native launch requires the main thread");
+    NSMutableDictionary *result=[@{@"started":@NO,@"gameWorldConfirmed":@NO,@"offlineOnly":@YES} mutableCopy];
+    if(![root.lastPathComponent isEqualToString:@"Documents"]){result[@"error"]=@"Неверное имя корня ресурсов";return result;}
+    NSString *frameworks=[NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"Frameworks"];
+    if(!engine){
+        for(NSString *name in @[@"bass",@"alloader"]){
+            NSString *file=[frameworks stringByAppendingPathComponent:[NSString stringWithFormat:@"%@.framework/%@",name,name]];
+            dlopen(file.UTF8String,RTLD_NOW|RTLD_GLOBAL);
+        }
+        NSString *file=[frameworks stringByAppendingPathComponent:@"alyn_resa.framework/alyn_resa"];
+        engine=dlopen(file.UTF8String,RTLD_NOW|RTLD_GLOBAL);
+        if(!engine){const char *error=dlerror();result[@"error"]=error?[NSString stringWithUTF8String:error]:@"Движок не загрузился";return result;}
+    }
+    auto configure=reinterpret_cast<int(*)(const char *)>(dlsym(engine,"ReSAIOSConfigureDocumentsRoot"));
+    auto api=reinterpret_cast<const void *(*)(uint32_t)>(dlsym(engine,"ReSAIOSEngineGetApi"));
+    auto canStart=reinterpret_cast<int(*)(void)>(dlsym(engine,"ReSAIOSHostCanStart"));
+    auto start=reinterpret_cast<int(*)(const NativeHostArguments *)>(dlsym(engine,"ReSAIOSHostStart"));
+    auto copyStatus=reinterpret_cast<int(*)(void *,size_t)>(dlsym(engine,"ReSAIOSHostCopyStatus"));
+    auto token=reinterpret_cast<const char *(*)(uint32_t)>(dlsym(engine,"ReSAIOSHostStateToken"));
+    stopHost=reinterpret_cast<int(*)(void)>(dlsym(engine,"ReSAIOSHostRequestStop"));
+    if(!configure||!api||!canStart||!start){result[@"error"]=@"Нет ожидаемых функций Host ABI v2";return result;}
+    const void *table=api(2);uint32_t header[2]={};if(table)memcpy(header,table,sizeof(header));
+    if(!table||header[0]<32||header[1]!=2){result[@"error"]=@"Неподдерживаемая версия Engine API";return result;}
+    result[@"engineLoaded"]=@YES;result[@"engineABI"]=@2;
+    result[@"configured"]=@(configure(root.UTF8String));
+    setenv("GAMEFILES",[[root stringByAppendingString:@"/"] UTF8String],1);
+    int ready=canStart();result[@"canStart"]=@(ready);
+    if(copyStatus&&token){uint8_t state[64]={};if(copyStatus(state,sizeof(state))){uint32_t fields[7]={};memcpy(fields,state,sizeof(fields));if(fields[0]==28&&fields[1]==2){const char *s=token(fields[3]);if(s)result[@"state"]=[NSString stringWithUTF8String:s];}}}
+    if(!ready){
+        NSString *log=[root stringByAppendingPathComponent:@"logcat/resa_debug.log"];
+        NSString *text=[NSString stringWithContentsOfFile:log encoding:NSUTF8StringEncoding error:nil];
+        NSString *diagnostic=nil;
+        for(NSString *line in [text componentsSeparatedByString:@"\n"]){if([line containsString:@"preflight"]&&[line containsString:@"error="])diagnostic=line;}
+        result[@"error"]=diagnostic?[diagnostic stringByReplacingOccurrencesOfString:root withString:@"<файлы игры>"]:@"Движок ещё не принимает этот формат кэша.";
+    }else{
+        retainedRoot=[root copy];retainedNickname=[nickname copy];
+        NativeHostArguments arguments={};arguments.size=sizeof(arguments);arguments.root=retainedRoot.UTF8String;arguments.nickname=retainedNickname.UTF8String;arguments.offline=1;
+        int code=start(&arguments);result[@"startResult"]=@(code);result[@"started"]=@(code==0);
+        if(code!=0)result[@"error"]=[NSString stringWithFormat:@"Движок отклонил offline-запуск: %d",code];
+    }
+    NSData *json=[NSJSONSerialization dataWithJSONObject:result options:NSJSONWritingPrettyPrinted error:nil];
+    [json writeToFile:[root stringByAppendingPathComponent:@"barvikha-engine-report.json"] atomically:YES];
+    return result;
+}
++ (void)requestStop {if(stopHost)stopHost();}
+@end

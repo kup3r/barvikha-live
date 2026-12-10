@@ -49,7 +49,8 @@ for i in range(5):
     if any('account required'in s.casefold()for s in texts(root)):break
     if tap(root,{'download','download game files','get game files','скачать','загрузить'}):
         download=True;time.sleep(5);root=capture(f'03-download-{i}');break
-    if not tap(root,{'updates','game files','обновления','файлы игры'}):break
+    itinerary=[{'files','файлы'},{'game files','файлы игры'},{'play','играть'},{'play offline','offline','офлайн'},{'game files','файлы игры'}]
+    if not tap(root,itinerary[i]):break
     time.sleep(3);root=capture(f'03-resource-card-{i}')
 found=[];deadline=time.time()+(900 if download else 1)
 while time.time()<deadline:
