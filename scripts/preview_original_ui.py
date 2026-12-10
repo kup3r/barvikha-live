@@ -15,7 +15,7 @@ def capture(name):
     return ET.parse(out/(name+'.xml')).getroot()
 def tap(root,label):
     for node in root.iter('node'):
-        if node.get('content-desc')==label or node.get('text')==label:
+        if node.get('content-desc','').casefold()==label.casefold() or node.get('text','').casefold()==label.casefold():
             b=list(map(int,re.findall(r'\d+',node.get('bounds',''))))
             if len(b)==4 and b[2]>b[0] and b[3]>b[1]:
                 adb('shell','input','tap',str((b[0]+b[2])//2),str((b[1]+b[3])//2));return True
@@ -60,7 +60,10 @@ def tree():
 
 def click(label):
     current=tree()
-    assert tap(current,label), 'Missing control: '+label
+    if not tap(current,label):
+        ET.ElementTree(current).write(out/'failure.xml',encoding='utf-8')
+        capture('failure')
+        raise AssertionError('Missing control: '+label)
     time.sleep(0.7)
 
 click('ic_settings_enabled');capture('04-settings-client')

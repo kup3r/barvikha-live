@@ -175,7 +175,7 @@ public final class OriginalLauncherLayout extends FrameLayout {
             box.getChildAt(box.getChildCount()-1).setOnClickListener(v->new android.app.AlertDialog.Builder(getContext()).setTitle("Сбросить настройки игры?").setMessage("FPS, строки чата и шрифт вернутся к исходным значениям. Файлы сохранятся.").setPositiveButton("Сбросить",(d,which)->{prefs.edit().putInt("fps",60).putInt("chatLines",8).putBoolean("boldGameFont",false).apply();showSettings(false);}).setNegativeButton("Отмена",null).show());
             caption(box,"Вернуть FPS, чат и шрифт к исходным значениям",330,227,285,48);
             text(box,"УВЕДОМЛЕНИЯ",16,Color.WHITE,30,291,195,36,true,Gravity.CENTER_VERTICAL);
-            Switch notifications=new Switch(getContext());notifications.setEnabled(false);place(box,notifications,238,298,50,27);
+            toggle(box,false,false,238,298,()->{}).setContentDescription("Уведомления недоступны");
             caption(box,"Push-сервис ещё не подключён",330,290,285,44);
         }else{
             text(box,"FPS",17,Color.WHITE,30,84,60,46,true,Gravity.CENTER_VERTICAL);choices(box,new int[]{30,60,90},"fps",60,"FPS",95,89);
@@ -184,7 +184,7 @@ public final class OriginalLauncherLayout extends FrameLayout {
             caption(box,"Количество строк в чате",330,137,285,46);
             image(box,"extra_materials_enabled",30,199,270,48,null).setAlpha(0.5f);caption(box,"Пакет улучшенной графики недоступен",330,199,285,48);
             text(box,"ЖИРНЫЙ ШРИФТ",16,Color.WHITE,30,260,218,46,true,Gravity.CENTER_VERTICAL);
-            Switch font=new Switch(getContext());font.setChecked(prefs.getBoolean("boldGameFont",false));font.setOnCheckedChangeListener((b,v)->prefs.edit().putBoolean("boldGameFont",v).apply());font.setContentDescription("Жирный шрифт");place(box,font,249,268,50,29);
+            toggle(box,prefs.getBoolean("boldGameFont",false),true,249,268,()->{prefs.edit().putBoolean("boldGameFont",!prefs.getBoolean("boldGameFont",false)).apply();showSettings(true);}).setContentDescription("Жирный шрифт");
             caption(box,"Стиль шрифта в игре",330,260,285,46);
         }
         text(box,"Параметры игры сохраняются. Встроенный движок пока не подключён.",12,0xffbbbbbb,30,345,590,27,false,Gravity.CENTER_VERTICAL);
@@ -192,18 +192,24 @@ public final class OriginalLauncherLayout extends FrameLayout {
     private void choices(FrameLayout parent,int[] values,String key,int fallback,String prefix,int x,int y){
         for(int i=0;i<values.length;i++){final int value=values[i];TextView choice=text(parent,String.valueOf(value),18,Color.WHITE,x+i*49,y,47,31,false,Gravity.CENTER);choice.setSelected(prefs.getInt(key,fallback)==value);if(choice.isSelected()){GradientDrawable bg=new GradientDrawable();bg.setColor(0x99ed7a0a);bg.setStroke(1,0xffff901c);choice.setBackground(bg);}choice.setContentDescription(prefix+" "+value);choice.setOnClickListener(v->{prefs.edit().putInt(key,value).apply();showSettings(true);});}
     }
+    private View toggle(FrameLayout parent,boolean checked,boolean enabled,int x,int y,Runnable action){
+        FrameLayout track=new FrameLayout(getContext());GradientDrawable bg=new GradientDrawable();bg.setColor(checked?0xffbf641e:0xff706865);bg.setCornerRadius(14);track.setBackground(bg);place(parent,track,x,y,50,28);
+        View thumb=new View(getContext());GradientDrawable circle=new GradientDrawable();circle.setColor(Color.WHITE);circle.setShape(GradientDrawable.OVAL);thumb.setBackground(circle);place(track,thumb,checked?24:2,2,24,24);
+        track.setEnabled(enabled);track.setAlpha(enabled?1f:0.45f);track.setSelected(checked);track.setOnClickListener(v->action.run());
+        track.setAccessibilityDelegate(new View.AccessibilityDelegate(){@Override public void onInitializeAccessibilityNodeInfo(View host,android.view.accessibility.AccessibilityNodeInfo info){super.onInitializeAccessibilityNodeInfo(host,info);info.setClassName("android.widget.Switch");info.setCheckable(true);info.setChecked(checked);}});return track;
+    }
     public void showStore(){
         FrameLayout box=panel("donate_background",140,70,680,400,this::hideServers);
         image(box,"close_enabled",642,18,20,20,this::hideServers).setContentDescription("Закрыть магазин");
         TextView title=text(box,"ПОПОЛНИТЬ\nСЧЁТ",29,Color.WHITE,35,30,180,95,true,Gravity.CENTER);title.setRotation(-7);
         TextView server=text(box,config.optJSONArray("servers").optJSONObject(selected).optString("name")+"  ▾",17,Color.WHITE,272,24,245,32,false,Gravity.CENTER);server.setOnClickListener(v->showServers());
         edit(box,nickname.getText().toString(),"Введите никнейм",277,65,235,32);
-        TextView amountLabel=text(box,"Сумма:",18,Color.WHITE,302,105,90,32,false,Gravity.CENTER_VERTICAL);
-        EditText amount=edit(box,"","0",397,105,95,32);amount.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
-        image(box,"pay_enabled",323,144,142,47,()->actions.message("Оплата недоступна","Оплата не подключена к возрождённому проекту. Деньги не списываются.")).setContentDescription("К оплате");
-        text(box,"ОПЛАТА ПОКА НЕДОСТУПНА",11,0xffffa329,240,194,310,24,true,Gravity.CENTER);
-        text(box,"ЧТО МОЖНО КУПИТЬ?",18,Color.WHITE,130,220,420,29,true,Gravity.CENTER);
-        image(box,"price",60,244,560,150,null);
+        text(box,"Сумма:",18,Color.WHITE,302,101,90,32,false,Gravity.CENTER_VERTICAL);
+        EditText amount=edit(box,"","0",397,101,95,32);amount.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        image(box,"pay_enabled",323,136,142,42,()->actions.message("Оплата недоступна","Оплата не подключена к возрождённому проекту. Деньги не списываются.")).setContentDescription("К оплате");
+        text(box,"ОПЛАТА ПОКА НЕДОСТУПНА",11,0xffffa329,240,180,310,20,true,Gravity.CENTER);
+        text(box,"ЧТО МОЖНО КУПИТЬ?",18,Color.WHITE,130,207,420,24,true,Gravity.CENTER);
+        image(box,"price",80,232,520,164,null);
     }
     public void showNews(int index){if(index<0){showNewsGrid();return;}showArticle(index,false);}
     private void showNewsGrid(){

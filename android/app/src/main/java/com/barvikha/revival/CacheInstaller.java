@@ -138,6 +138,7 @@ public final class CacheInstaller {
     }
     public static int verify(File directory, Progress progress) throws IOException {
         Path root=directory.toPath().toAbsolutePath().normalize();
+        if(!Files.isRegularFile(root.resolve(".base-receipt"),LinkOption.NOFOLLOW_LINKS))throw new IOException("Нет списка проверки. Переустанови базовые файлы.");
         try(DataInputStream input=new DataInputStream(new BufferedInputStream(Files.newInputStream(root.resolve(".base-receipt"))))) {
             if(!"BARVIKHA-BASE-1".equals(input.readUTF()))throw new IOException("Нет списка проверки. Переустанови базовые файлы.");
             int count=input.readInt();if(count<1||count>100000)throw new IOException("Некорректный список файлов");

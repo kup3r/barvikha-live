@@ -37,7 +37,7 @@ struct LauncherView: View {
     var body: some View {
         GeometryReader { safe in
             GeometryReader { screen in
-                let scale = screen.size.height / 540
+                let scale = max(screen.size.height, 1) / 540
                 let width = screen.size.width / scale
                 let layout = LauncherGeometry(width: width, leading: safe.safeAreaInsets.leading / scale, trailing: safe.safeAreaInsets.trailing / scale)
                 stage(layout).frame(width: width, height: 540).scaleEffect(scale, anchor: .topLeading)
@@ -88,7 +88,7 @@ struct LauncherView: View {
             if model.resourceBusy {
                 Text(model.resourceStatus).font(.custom("TTNorms-ExtraLight", size: 12)).frame(width: g.width-g.leading-g.trailing-20, alignment: .leading).position(x: g.width/2, y: 519)
                 Rectangle().fill(Color.white.opacity(0.12)).frame(width: g.width-g.leading-g.trailing, height: 5).position(x: (g.leading+g.width-g.trailing)/2, y: 537.5)
-                Rectangle().fill(LinearGradient(colors: [.yellow,.orange,.red], startPoint: .leading, endPoint: .trailing)).frame(width: (g.width-g.leading-g.trailing)*min(1,max(0,model.resourceProgress)), height: 5).position(x: g.leading+(g.width-g.leading-g.trailing)*min(1,max(0,model.resourceProgress))/2, y: 537.5).accessibilityIdentifier("gameDownloadProgress")
+                Rectangle().fill(LinearGradient(colors: [.yellow,.orange,.red], startPoint: .leading, endPoint: .trailing)).frame(width: max(1,(g.width-g.leading-g.trailing)*min(1,max(0,model.resourceProgress))), height: 5).position(x: g.leading+(g.width-g.leading-g.trailing)*min(1,max(0,model.resourceProgress))/2, y: 537.5).accessibilityElement().accessibilityLabel("Загрузка файлов игры").accessibilityIdentifier("gameDownloadProgress")
             } else {
                 Text(model.installedResources == nil ? "Базовые файлы ещё не установлены · встроенный клиент не подключён" : model.resourceStatus).font(.custom("TTNorms-ExtraLight", size: 9)).foregroundStyle(.white.opacity(0.6)).position(x: g.width/2, y: 532)
             }
@@ -172,10 +172,10 @@ struct LauncherView: View {
             Button("\(model.selected?.name ?? "Выберите сервер")  ▾") { showServers = true }.buttonStyle(.plain).font(.custom("TTNorms-ExtraLight", size: 17)).frame(width: 245, height: 32).position(x: x+394, y: 110)
             TextField("Введите никнейм", text: $model.nickname).font(.custom("TTNorms-ExtraLight", size: 18)).textInputAutocapitalization(.never).autocorrectionDisabled().frame(width: 235, height: 32).overlay(alignment: .bottom) { Rectangle().fill(.white.opacity(0.5)).frame(height: 1) }.position(x: x+394, y: 151)
             HStack { Text("Сумма:"); TextField("0", text: $amount).keyboardType(.numberPad).frame(width: 95) }.font(.custom("TTNorms-ExtraLight", size: 18)).frame(width: 235).position(x: x+394, y: 191)
-            assetButton("pay_enabled", x: x+323, y: 214, w: 142, h: 47, label: "К оплате") { model.alert = "Оплата не подключена к возрождённому проекту. Деньги не списываются." }
-            Text("ОПЛАТА ПОКА НЕДОСТУПНА").font(.custom("TTNorms-Bold", size: 11)).foregroundStyle(.orange).position(x: x+394, y: 276)
-            Text("ЧТО МОЖНО КУПИТЬ?").font(.custom("TTNorms-Bold", size: 18)).position(x: x+340, y: 305)
-            artwork("price", x: x+60, y: 314, w: 560, h: 150)
+            assetButton("pay_enabled", x: x+323, y: 206, w: 142, h: 42, label: "К оплате") { model.alert = "Оплата не подключена к возрождённому проекту. Деньги не списываются." }
+            Text("ОПЛАТА ПОКА НЕДОСТУПНА").font(.custom("TTNorms-Bold", size: 11)).foregroundStyle(.orange).position(x: x+394, y: 260)
+            Text("ЧТО МОЖНО КУПИТЬ?").font(.custom("TTNorms-Bold", size: 18)).position(x: x+340, y: 289)
+            artwork("price", x: x+80, y: 302, w: 520, h: 164)
         }
     }
 

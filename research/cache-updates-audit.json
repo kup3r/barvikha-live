@@ -1,0 +1,116 @@
+[
+  {
+    "path": "data/vrs2.txt",
+    "md5": "559cb990c9dffd8675f6bc2186971dc2",
+    "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/data/vrs2.txt",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "path": "models/effects.fxp",
+    "md5": "e9f78de409d2d4db2ca88a1930ddc45f",
+    "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/models/effects.fxp",
+    "error": "HTTP Error 404: Not Found",
+    "base_matches": false
+  },
+  {
+    "path": "anim/ped.ifp",
+    "md5": "c109b2fb29496dc8591ebffffdecdfd1",
+    "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/anim/ped.ifp",
+    "bytes": 2267160,
+    "status": 200,
+    "base_matches": false
+  },
+  {
+    "path": "SAMP/vrs.txt",
+    "md5": "c410003ef13d451727aeff9082c29a5c",
+    "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/SAMP/vrs.txt",
+    "bytes": 3,
+    "status": 200
+  },
+  {
+    "path": "texdb/gta3/gta3.txt",
+    "md5": "e5b1c45745ad52bc3ea3101b404e7f09",
+    "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/texdb/gta3/gta3.txt",
+    "bytes": 75980,
+    "status": 200
+  },
+  {
+    "path": "texdb/gta3.img",
+    "md5": "b19721be313ed76caaef59ff2dbe1367",
+    "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/texdb/gta3.img",
+    "bytes": 373473280,
+    "status": 200
+  },
+  {
+    "path": "texdb/gta_int/gta_int.txt",
+    "md5": "fed0c80c1ed8fe7f6bb00bd58420eac7",
+    "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/texdb/gta_int/gta_int.txt",
+    "bytes": 168542,
+    "status": 200
+  },
+  {
+    "path": "texdb/gta_int.img",
+    "md5": "3647107856d84e4e93f9ca7ab50fc4fa",
+    "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/texdb/gta_int.img",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "path": "texdb/gui/gui.txt",
+    "md5": "8e10f3519513c6cb5520633c9586ac54",
+    "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/texdb/gui/gui.txt",
+    "bytes": 89400,
+    "status": 200
+  },
+  {
+    "path": "texdb/hud1_mobile/hud1_mobile.txt",
+    "md5": "72765b50180c2d093dc65e0e7c9ff0cf",
+    "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/texdb/hud1_mobile/hud1_mobile.txt",
+    "bytes": 23494,
+    "status": 200
+  },
+  {
+    "path": "texdb/hud2_mobile/hud2_mobile.txt",
+    "md5": "b2ca0c5c2ab70a45d5261cac1a03823a",
+    "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/texdb/hud2_mobile/hud2_mobile.txt",
+    "bytes": 24608,
+    "status": 200
+  },
+  {
+    "path": "texdb/samp/samp.txt",
+    "md5": "fb2e63d7cf320919dbb79f8dde1eec66",
+    "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/texdb/samp/samp.txt",
+    "bytes": 56259,
+    "status": 200
+  },
+  {
+    "path": "texdb/samp.img",
+    "md5": "ccaa7b1ee202226700e8a44be61c6fb1",
+    "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/texdb/samp.img",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "path": "texdb/SAMPCOL.img",
+    "md5": "7169933f0eaa80e176b5471b0b2d0b93",
+    "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/texdb/SAMPCOL.img",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "path": "texdb/txd/txd.txt",
+    "md5": "565a8b37253a1d142182471135db07c6",
+    "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/texdb/txd/txd.txt",
+    "bytes": 186247,
+    "status": 200
+  },
+  {
+    "path": "texdb/vrs.txt",
+    "md5": "efe937780e95574250dabe07151bdc23",
+    "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/texdb/vrs.txt",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "path": "vrs.txt",
+    "md5": "7f6ffaa6bb0b408017b62254211691b5",
+    "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/vrs.txt",
+    "error": "HTTP Error 404: Not Found"
+  }
+]

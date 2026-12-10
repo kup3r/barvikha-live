@@ -1,6 +1,7 @@
 import XCTest
 
 final class OriginalLauncherUITests: XCTestCase {
+    override func setUpWithError() throws { continueAfterFailure = false }
     private func tap(_ app: XCUIApplication, _ label: String) {
         let button = app.buttons[label]
         XCTAssertTrue(button.waitForExistence(timeout: 10), label)
