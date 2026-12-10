@@ -1,7 +1,28 @@
-Версия 0.3.0 — оригинальный горизонтальный интерфейс.
-Android локально: testDebugUnitTest + lintDebug + assembleDebug — успешно.
-7 unit-тестов, ошибок lint нет.
-Проверки Android UI, iOS unit/UI tests и новая упаковка выполняются.
+Версия 0.3.0 — восстановленный горизонтальный интерфейс.
+Проверенный код: f54784abd9b3c9c31d175d5b1c78c800abdadc3d.
+Успешная сборка APK и IPA:
+https://github.com/kup3r/barvikha-live/actions/runs/48554679885
+
+ANDROID
+testDebugUnitTest + lintDebug + assembleDebug — успешно локально и в CI.
+7 unit-тестов, ошибок lint нет. APK: 0.3.0-original-ui, versionCode 3,
+package com.barvikha.revival, minSdk 26, targetSdk 36. CRC ZIP проверен,
+встроены 9 серверов и 3 новости; старых 32-битных .so внутри нет.
+Реальный UI в Android-эмуляторе API 35, 1920×1080: приложение запускается,
+все 9 карточек внутри экрана, выбор Измайловской обновляет главный экран.
+Успешная проверка интерфейса, код Android совпадает с итоговой версией:
+https://github.com/kup3r/barvikha-live/actions/runs/48551757752
+
+IOS
+7 unit-тестов и 1 UI-тест — успешно на iPhone 16 Pro / iOS 18.5 Simulator.
+Отдельно проверена загрузка исходной графики и шрифтов из собранного приложения.
+UI-тест открывает выбор серверов, проверяет границы 9 карточек, выбирает
+Измайловскую и проверяет обновлённый заголовок. Снимки обоих экранов просмотрены.
+IPA для устройства: 0.3.0 (3), iPhoneOS arm64, minimum iOS 16.0,
+com.barvikha.revival.ios. CRC ZIP, Mach-O, конфигурация, 4 шрифта и Assets.car
+проверены. IPA неподписан; на физическом iPhone не устанавливался.
+Артефакты CI: barvikha-android-debug, barvikha-ios-unsigned,
+android-reports, ios-test-results, original-ios-ui.
 
 Внешний клиент: проверка 0.2.0 в эмуляторе открыла ReSA; дальнейший онлайн
 остановлен его окном Account required. Аккаунт не создавался.

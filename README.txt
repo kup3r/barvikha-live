@@ -41,6 +41,11 @@
   Для установки на iPhone его нужно подписать своей учётной записью/сертификатом
   через подходящий инструмент, например Sideloadly. Это не App Store-сборка.
 • android-reports и ios-test-results — результаты проверок.
+• original-ios-ui — реальные снимки UI-теста iPhone Simulator.
+Проверенный запуск версии 0.3.0:
+https://github.com/kup3r/barvikha-live/actions/runs/48554679885
+Android: 7 unit-тестов и lint; iOS: 7 unit-тестов и 1 UI-тест — успешно.
+Подробные результаты и пределы проверки: VERIFICATION.txt.
 
 ЛОКАЛЬНО
 Android: JDK 17, Android SDK 36, Build Tools 35.0.0; в android выполнить
@@ -102,3 +107,5 @@ https://open.mp/docs/tutorials/QueryMechanism
 Для превью Android: ручной workflow Preview original launcher UI on Android.
 iOS UI-тест сохраняет главный экран и окно выбора девяти серверов.
 Версия интерфейса: горизонтальный холст 960×540 с масштабированием целиком.
+При замене изображений ios/Resources/Original выполнить
+python scripts/build_ios_assets.py и сохранить обновлённый LauncherAssets.xcassets.
