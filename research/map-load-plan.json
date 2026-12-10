@@ -1,0 +1,447 @@
+{
+  "canonicalCacheFiles": 545,
+  "profiles": [
+    {
+      "file": "SAMP/gta.dat",
+      "references": 50,
+      "resolved": 50,
+      "missing": [],
+      "allReferences": [
+        {
+          "kind": "IMG",
+          "path": "DATA/SCRIPT/SCRIPT.IMG",
+          "canonicalPath": "data/script/script.img",
+          "found": true
+        },
+        {
+          "kind": "IMG",
+          "path": "DATA/MAPS/paths.IMG",
+          "canonicalPath": "data/maps/paths.img",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "texdb/SAMP.IDE",
+          "canonicalPath": "texdb/SAMP.ide",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/generic/vegepart.IDE",
+          "canonicalPath": "data/maps/generic/vegepart.ide",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/generic/dynamic.IDE",
+          "canonicalPath": "data/maps/generic/dynamic.ide",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/generic/dynamic2.IDE",
+          "canonicalPath": "data/maps/generic/dynamic2.ide",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/generic/multiobj.IDE",
+          "canonicalPath": "data/maps/generic/multiobj.ide",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/generic/procobj.IDE",
+          "canonicalPath": "data/maps/generic/procobj.ide",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/leveldes/levelxre.IDE",
+          "canonicalPath": "data/maps/leveldes/levelxre.ide",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/drift_isla.IDE",
+          "canonicalPath": "data/maps/drift_isla.IDE",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/empire.IDE",
+          "canonicalPath": "data/maps/empire.ide",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/ints.IDE",
+          "canonicalPath": "data/maps/ints.ide",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/ship_ide.IDE",
+          "canonicalPath": "data/maps/ship_ide.IDE",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/lfMap_land.IDE",
+          "canonicalPath": "data/maps/lfMap_land.ide",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/lfMap_gen.IDE",
+          "canonicalPath": "data/maps/lfMap_gen.ide",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/upd19-06-20.IDE",
+          "canonicalPath": "data/maps/upd19-06-20.ide",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/island_right.IDE",
+          "canonicalPath": "data/maps/island_right.ide",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/vokzal.IDE",
+          "canonicalPath": "data/maps/vokzal.IDE",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/trees.IDE",
+          "canonicalPath": "data/maps/trees.ide",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/halloween.IDE",
+          "canonicalPath": "data/maps/halloween.IDE",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/SNOW.IDE",
+          "canonicalPath": "data/maps/SNOW.IDE",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/EVN3_GOTHAM.IDE",
+          "canonicalPath": "data/maps/EVN3_GOTHAM.IDE",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/msc.IDE",
+          "canonicalPath": "data/maps/msc.IDE",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/msc_ng.IDE",
+          "canonicalPath": "data/maps/msc_ng.IDE",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/un25.IDE",
+          "canonicalPath": "data/maps/un25.IDE",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/veh_mods/veh_mods.IDE",
+          "canonicalPath": "data/maps/veh_mods/veh_mods.ide",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAP.ZON",
+          "canonicalPath": "data/map.zon",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/INFO.ZON",
+          "canonicalPath": "data/info.zon",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAPS/un25.IPL",
+          "canonicalPath": "data/maps/un25.IPL",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAPS/msc_NG.IPL",
+          "canonicalPath": "data/maps/msc_NG.IPL",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAPS/msc.IPL",
+          "canonicalPath": "data/maps/msc.IPL",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAPS/EVN3_GOTHAM.IPL",
+          "canonicalPath": "data/maps/EVN3_GOTHAM.IPL",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAPS/spusk.IPL",
+          "canonicalPath": "data/maps/SPUSK.IPL",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAPS/drift_isla.IPL",
+          "canonicalPath": "data/maps/drift_isla.IPL",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAPS/ints.IPL",
+          "canonicalPath": "data/maps/ints.ipl",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAPS/int_en.IPL",
+          "canonicalPath": "data/maps/int_en.ipl",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAPS/lfMap_land.IPL",
+          "canonicalPath": "data/maps/lfMap_land.ipl",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAPS/lfMap_gen.IPL",
+          "canonicalPath": "data/maps/lfMap_gen.ipl",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAPS/lfMap_gen2.IPL",
+          "canonicalPath": "data/maps/lfMap_gen2.ipl",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAPS/upd19-06-20.IPL",
+          "canonicalPath": "data/maps/upd19-06-20.IPL",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAPS/upd19-06-20_gen.IPL",
+          "canonicalPath": "data/maps/upd19-06-20_gen.IPL",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAPS/island_right.IPL",
+          "canonicalPath": "data/maps/island_right.IPL",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAPS/island_right2.IPL",
+          "canonicalPath": "data/maps/island_right2.ipl",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAPS/island_right4.IPL",
+          "canonicalPath": "data/maps/island_right4.IPL",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAPS/garages.IPL",
+          "canonicalPath": "data/maps/garages.ipl",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAPS/treesCenter.IPL",
+          "canonicalPath": "data/maps/treesCenter.ipl",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAPS/treesMyrino.IPL",
+          "canonicalPath": "data/maps/treesMyrino.IPL",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAPS/treesPicea.IPL",
+          "canonicalPath": "data/maps/treesPicea.ipl",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAPS/treesRightIsland.IPL",
+          "canonicalPath": "data/maps/treesRightIsland.ipl",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAPS/christmas.IPL",
+          "canonicalPath": "data/maps/christmas.IPL",
+          "found": true
+        }
+      ]
+    },
+    {
+      "file": "data/gta.dat",
+      "references": 21,
+      "resolved": 21,
+      "missing": [],
+      "allReferences": [
+        {
+          "kind": "IMG",
+          "path": "DATA/SCRIPT/SCRIPT.IMG",
+          "canonicalPath": "data/script/script.img",
+          "found": true
+        },
+        {
+          "kind": "IMG",
+          "path": "DATA/MAPS/paths.IMG",
+          "canonicalPath": "data/maps/paths.img",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/generic/vegepart.IDE",
+          "canonicalPath": "data/maps/generic/vegepart.ide",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/generic/dynamic.IDE",
+          "canonicalPath": "data/maps/generic/dynamic.ide",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/generic/dynamic2.IDE",
+          "canonicalPath": "data/maps/generic/dynamic2.ide",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/generic/multiobj.IDE",
+          "canonicalPath": "data/maps/generic/multiobj.ide",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/generic/procobj.IDE",
+          "canonicalPath": "data/maps/generic/procobj.ide",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/leveldes/levelxre.IDE",
+          "canonicalPath": "data/maps/leveldes/levelxre.ide",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/testbed.IDE",
+          "canonicalPath": "data/maps/testbed.ide",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/empire.IDE",
+          "canonicalPath": "data/maps/empire.ide",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/ints.IDE",
+          "canonicalPath": "data/maps/ints.ide",
+          "found": true
+        },
+        {
+          "kind": "IDE",
+          "path": "DATA/MAPS/veh_mods/veh_mods.IDE",
+          "canonicalPath": "data/maps/veh_mods/veh_mods.ide",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAP.ZON",
+          "canonicalPath": "data/map.zon",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/INFO.ZON",
+          "canonicalPath": "data/info.zon",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAPS/testbed.IPL",
+          "canonicalPath": "data/maps/testbed.ipl",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAPS/empire.IPL",
+          "canonicalPath": "data/maps/empire.ipl",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAPS/empire2.IPL",
+          "canonicalPath": "data/maps/empire2.ipl",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAPS/empire3.IPL",
+          "canonicalPath": "data/maps/empire3.ipl",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAPS/empire4.IPL",
+          "canonicalPath": "data/maps/empire4.ipl",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAPS/ints.IPL",
+          "canonicalPath": "data/maps/ints.ipl",
+          "found": true
+        },
+        {
+          "kind": "IPL",
+          "path": "DATA/MAPS/int_en.IPL",
+          "canonicalPath": "data/maps/int_en.ipl",
+          "found": true
+        }
+      ]
+    }
+  ]
+}

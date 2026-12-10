@@ -1,0 +1,18 @@
+name: Query original server endpoints
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  query:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send read-only SA-MP information requests
+        run: python3 probe_servers.py --output server-status-github.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: original-server-query
+          path: server-status-github.json
+          if-no-files-found: error
