@@ -46,8 +46,20 @@ targets:
         NSMotionUsageDescription: 'Игровой движок может использовать гироскоп для управления.'
         NSBluetoothAlwaysUsageDescription: 'Подключение игрового контроллера.'
         UISupportedInterfaceOrientations: [UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+  NativeProjectionTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: BarvikhaEmbedded
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
   BarvikhaEmbedded:
     build:
       targets:
         BarvikhaEmbedded: all
+        NativeProjectionTests: [test]
+    test:
+      targets: [NativeProjectionTests]
