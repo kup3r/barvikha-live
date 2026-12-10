@@ -3,7 +3,9 @@ from pathlib import Path
 import json,zipfile,hashlib,urllib.request,stat,argparse,shutil
 p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--mode',choices=['empty','full'],default='empty');args=p.parse_args()
 root=Path(args.root).resolve();root.mkdir(parents=True,exist_ok=True)
-if args.mode=='empty':raise SystemExit('Empty root for loader/API probe')
+if args.mode=='empty':
+    print('Empty root for loader/API probe',flush=True)
+    raise SystemExit(0)
 config=json.loads((Path(__file__).resolve().parents[2]/'config/launcher.json').read_text(encoding='utf-8'))['gameResources']
 assert shutil.disk_usage(root).free>=config['required_free_bytes'],'Not enough storage for the complete cache'
 packed=root.parent/'probe-part.zip'

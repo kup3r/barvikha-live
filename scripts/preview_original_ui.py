@@ -7,12 +7,26 @@ out=Path('preview-output');out.mkdir(exist_ok=True)
 def adb(*args, timeout=90):
     result=subprocess.run(['adb',*args],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=timeout,check=True)
     return result.stdout.decode('utf-8',errors='replace')
-def capture(name):
+def tree():
+    # uiautomator can return exit 0 after an idle timeout, leaving an old XML.
+    # Never consume that stale file. Busy transfers are observed through the
+    # committed receipt, not the continuously changing accessibility hierarchy.
+    for attempt in range(3):
+        adb('shell','rm','-f','/sdcard/window.xml')
+        result=adb('shell','uiautomator','dump','/sdcard/window.xml',timeout=35)
+        if 'ERROR' not in result:
+            try:return ET.fromstring(adb('shell','cat','/sdcard/window.xml'))
+            except (ET.ParseError,subprocess.CalledProcessError):pass
+        time.sleep(1)
+    raise AssertionError('Unable to obtain a fresh accessibility snapshot')
+
+def capture(name, xml=True):
     result=subprocess.run(['adb','exec-out','screencap','-p'],stdout=subprocess.PIPE,check=True,timeout=30)
     (out/(name+'.png')).write_bytes(result.stdout)
-    adb('shell','uiautomator','dump','/sdcard/window.xml',timeout=35)
-    adb('pull','/sdcard/window.xml',str(out/(name+'.xml')))
-    return ET.parse(out/(name+'.xml')).getroot()
+    if not xml:return None
+    current=tree()
+    ET.ElementTree(current).write(out/(name+'.xml'),encoding='utf-8')
+    return current
 def tap(root,label):
     for node in root.iter('node'):
         if node.get('content-desc','').casefold()==label.casefold() or node.get('text','').casefold()==label.casefold():
@@ -54,9 +68,7 @@ assert any('ИЗМАЙЛОВСКАЯ' in n.get('text','') for n in root.iter('no
 (out/'result.json').write_text(json.dumps({'landscape':True,'server_cards':9,'cards_inside_viewport':True,'selection_updated':True,'screenshot_size':[width,height]},indent=2),encoding='utf-8')
 
 
-def tree():
-    adb('shell','uiautomator','dump','/sdcard/window.xml',timeout=35)
-    return ET.fromstring(adb('shell','cat','/sdcard/window.xml'))
+
 
 def click(label):
     current=tree()
@@ -82,15 +94,24 @@ click('Играть');capture('09-game-files')
 result=json.loads((out/'result.json').read_text())
 result.update({'settings_tabs':True,'fps_persisted':True,'store_no_payment':True,'news_archive':True,'native_client_embedded':False})
 if '--install-cache' in __import__('sys').argv:
-    click('Установить полный кэш');capture('10-game-download')
+    (out/'storage-before-install.txt').write_text(adb('shell','df','-k','/data'),encoding='utf-8')
+    def active_cache():
+        prefs=ET.fromstring(adb('shell','run-as','com.barvikha.revival','cat','shared_prefs/launcher.xml'))
+        return next((n.text for n in prefs if n.get('name')=='activeCache'),None)
+    def staging_exists():
+        return 'staging-' in adb('shell','run-as','com.barvikha.revival','ls','files')
+    click('Установить полный кэш');capture('10-game-download',xml=False)
     deadline=time.time()+1500
     while time.time()<deadline:
-        current=tree()
-        if any(n.get('content-desc')=='Играть' and n.get('enabled')=='true' for n in current.iter('node')):break
+        if active_cache():break
+        if not staging_exists():
+            failed=capture('install-failure')
+            (out/'install-logcat.txt').write_text(adb('logcat','-d','-t','2500'),encoding='utf-8')
+            raise AssertionError('Installation failed: '+str([n.get('text')for n in failed.iter('node')if 'Ошибка' in n.get('text','')]))
         time.sleep(3)
-    else:raise AssertionError('Base install timed out')
+    else:raise AssertionError('Complete cache install timed out')
     click('Играть')
-    assert any(n.get('content-desc')=='Проверить файлы' for n in tree().iter('node')), 'Installation failed'
+    assert any(n.get('content-desc')=='Проверить файлы' for n in tree().iter('node')), 'Installation receipt missing from UI'
     click('Проверить файлы')
     def wait_verified():
         deadline=time.time()+300
@@ -100,18 +121,25 @@ if '--install-cache' in __import__('sys').argv:
             time.sleep(2)
         raise AssertionError('File verification did not finish')
     wait_verified();capture('11-game-files-verified')
-    def active_cache():
-        prefs=ET.fromstring(adb('shell','run-as','com.barvikha.revival','cat','shared_prefs/launcher.xml'))
-        return next(n.text for n in prefs if n.get('name')=='activeCache')
     active=active_cache()
     assert re.fullmatch(r'cache-[0-9a-f-]+',active)
     entries=adb('shell','run-as','com.barvikha.revival','find','files/'+active,'-type','f').splitlines()
     assert len(entries)==546, f'Expected 545 game files plus receipt, got {len(entries)}'
-    click('Переустановить полный кэш');click('ic_settings_enabled');click('Переустановить игру');click('Отменить загрузку')
+    click('Переустановить полный кэш')
+    # During progress, tap controls at their previously observed screen bounds;
+    # asking uiautomator to wait for idle here is unreliable by design.
+    assert tap(ET.parse(out/'01-main.xml').getroot(),'ic_settings_enabled')
+    time.sleep(1)
+    assert tap(ET.parse(out/'04-settings-client.xml').getroot(),'Переустановить игру')
+    time.sleep(1)
+    # The cancel command occupies the left part of the same primary-action row.
+    prior=ET.parse(out/'09-game-files.xml').getroot()
+    install=next(n for n in prior.iter('node')if n.get('content-desc')=='Установить полный кэш')
+    bounds=list(map(int,re.findall(r'\d+',install.get('bounds',''))))
+    adb('shell','input','tap',str(bounds[0]+(bounds[2]-bounds[0])//4),str((bounds[1]+bounds[3])//2))
     deadline=time.time()+90
     while time.time()<deadline:
-        current=tree()
-        if not any(n.get('content-desc')=='Отменить загрузку' for n in current.iter('node')):break
+        if not staging_exists():break
         time.sleep(2)
     else:raise AssertionError('Cancellation did not finish')
     assert active_cache()==active, 'Cancellation replaced the active installation'
