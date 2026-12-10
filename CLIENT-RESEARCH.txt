@@ -24,7 +24,8 @@ iOS: bundle ID com.alyn.resamp.launcher, minimum iOS 15.1,
 в CFBundleURLTypes зарегистрирована схема resa.
 Android: com.alyn.resamp, targetSdk 36, minSdk 24,
 exported JoinLinkActivity принимает ACTION_VIEW, scheme resa, host connect.
-ARM64 ELF-библиотеки проверены отдельно на выравнивание LOAD-сегментов.
+Проверены все 28 ARM64 ELF-библиотек: LOAD alignments >=16384 байт.
+Проверка zipalign -c -P 16 -v 4 также прошла успешно.
 Эти проверки не заменяют запуск и проверку игровой совместимости.
 
 Формат передачи адреса взят из реальной страницы:

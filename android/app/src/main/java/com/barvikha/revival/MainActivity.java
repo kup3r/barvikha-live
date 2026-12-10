@@ -31,6 +31,7 @@ public final class MainActivity extends Activity {
     private boolean installing;
     private final int background = Color.rgb(15, 17, 24), white = Color.rgb(242, 244, 249);
 
+    private OriginalLauncherLayout original;
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
         preferences = getSharedPreferences("launcher", MODE_PRIVATE);
@@ -38,90 +39,51 @@ public final class MainActivity extends Activity {
             config = new JSONObject(new String(readLimited(input, 1024 * 1024), java.nio.charset.StandardCharsets.UTF_8));
         } catch (Exception ex) { throw new IllegalStateException("Cannot load launcher.json", ex); }
         selected = Math.min(Math.max(preferences.getInt("server", 0), 0), config.optJSONArray("servers").length() - 1);
-        getWindow().setStatusBarColor(background);
-        getWindow().setNavigationBarColor(background);
-        ScrollView scroll = new ScrollView(this);
-        scroll.setFillViewport(true);
-        scroll.setBackgroundColor(background);
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(24), dp(28), dp(24), dp(28));
-        scroll.addView(root);
-        if (Build.VERSION.SDK_INT >= 30) root.setOnApplyWindowInsetsListener((view, insets) -> {
-            android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars());
-            view.setPadding(dp(24) + bars.left, dp(20) + bars.top, dp(24) + bars.right, dp(24) + bars.bottom);
-            return insets;
+        if (Build.VERSION.SDK_INT >= 30) {
+            android.view.WindowInsetsController controller=getWindow().getInsetsController();
+            if(controller!=null){controller.hide(WindowInsets.Type.systemBars());controller.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);}
+        } else getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+        online = new TextView(this); refresh = new Button(this);
+        original = new OriginalLauncherLayout(this, config, preferences.getString("nickname", ""), selected, new OriginalLauncherLayout.Actions() {
+            public void select(int index) { selected=index; preferences.edit().putInt("server",index).apply(); original.setSelected(index); }
+            public void play() { prepareLaunch(); }
+            public void settings() { showSettings(); }
+            public void news(int index) { showNews(index); }
+            public void shop() { new AlertDialog.Builder(MainActivity.this).setTitle("Магазин").setMessage("Магазин возрождённого проекта ещё не подключён.").setPositiveButton("Закрыть",null).show(); }
+            public void refresh() { refreshServers(); }
         });
-        root.addView(label("БАРВИХА", 38, true));
-        TextView subtitle = label("ROLEPLAY  /  ВОЗРОЖДЕНИЕ", 12, true);
-        subtitle.setTextColor(Color.rgb(147, 166, 246));
-        root.addView(subtitle);
-        ImageView artwork = new ImageView(this);
-        artwork.setImageResource(com.barvikha.revival.R.drawable.launcher_art);
-        artwork.setAdjustViewBounds(true);
-        artwork.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        LinearLayout.LayoutParams artParams = new LinearLayout.LayoutParams(-1, dp(170));
-        artParams.setMargins(0, dp(24), 0, dp(16));
-        root.addView(artwork, artParams);
-        root.addView(label("Твой персонаж", 18, true));
-        nickname = new EditText(this);
-        nickname.setSingleLine(true);
-        nickname.setTextColor(white);
-        nickname.setHintTextColor(Color.GRAY);
-        nickname.setHint("Name_Surname");
-        nickname.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        nickname.setText(preferences.getString("nickname", ""));
-        nickname.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(24)});
-        root.addView(nickname, new LinearLayout.LayoutParams(-1, dp(56)));
-        root.addView(label("Сервер", 18, true));
-        servers = new Spinner(this);
-        ArrayList<String> names = new ArrayList<>();
-        JSONArray list = config.optJSONArray("servers");
-        for (int i = 0; i < list.length(); i++) {
-            JSONObject server = list.optJSONObject(i);
-            names.add(String.format(Locale.ROOT, "%02d  ·  %s", i + 1, server.optString("name")));
-        }
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, names);
-        servers.setAdapter(adapter);
-        servers.setSelection(selected);
-        root.addView(servers, new LinearLayout.LayoutParams(-1, dp(56)));
-        online = label("Данные сервера ещё не запрошены", 14, false);
-        root.addView(online);
-        servers.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            public void onNothingSelected(AdapterView<?> parent) { }
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                selected = position;
-                preferences.edit().putInt("server", selected).apply();
-                JSONObject s = config.optJSONArray("servers").optJSONObject(selected);
-                online.setText(s.optString("host") + ":" + s.optInt("port") + " · статус не проверен");
-            }
-        });
-        refresh = button("Обновить онлайн", false);
-        refresh.setOnClickListener(v -> refreshServers());
-        root.addView(refresh);
-        root.addView(label("Файлы игры", 18, true));
-        message = label(cacheDirectory() != null ? "Базовый Android-кэш установлен. Обновления игры ещё не применены." : "Базовый Android-кэш ещё не установлен", 14, false);
-        root.addView(message);
-        progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        progress.setMax(100);
-        progress.setVisibility(View.GONE);
-        root.addView(progress, new LinearLayout.LayoutParams(-1, dp(24)));
-        install = button("Скачать базовый кэш", true);
-        install.setOnClickListener(v -> {
-            if (installing) {
-                if (installation != null) installation.cancel(true);
-                message.setText("Отмена загрузки…");
-            } else startInstall();
-        });
-        root.addView(install);
-        Button launch = button("Открыть сервер в ReSA · тест", false);
-        launch.setOnClickListener(v -> prepareLaunch());
-        root.addView(launch);
-        TextView note = label("Нужен отдельно установленный ReSA. Совместимость с Барвихой ещё не подтверждена. Ник задаётся в ReSA; базовый кэш из этого лаунчера туда не передаётся.", 13, false);
-        note.setTextColor(Color.rgb(239, 184, 122));
-        note.setPadding(0, dp(16), 0, 0);
-        root.addView(note);
-        setContentView(scroll);
+        nickname = original.nicknameEditor();
+        setContentView(original);
+        getWindow().getDecorView().post(()->{if(Build.VERSION.SDK_INT>=30 && getWindow().getInsetsController()!=null)getWindow().getInsetsController().hide(WindowInsets.Type.systemBars());});
+        refreshServers();
+    }
+    private void showSettings() {
+        new AlertDialog.Builder(this).setTitle("Настройки")
+            .setItems(new String[]{"Обновить онлайн", "Выбрать сервер", "Игровой клиент ReSA", "Архив кэша Барвихи"}, (dialog,which) -> {
+                if(which==0) refreshServers();
+                else if(which==1) original.showServers();
+                else if(which==2) new AlertDialog.Builder(this).setTitle("Тест через ReSA")
+                    .setMessage("Сервер открывается во внешнем ReSA. Для онлайн-игры ReSA требует свою учётную запись. Ник задаётся в ReSA. Совместимость с модом Барвихи ещё не подтверждена.")
+                    .setPositiveButton("Понятно",null).show();
+                else showCache();
+            }).setNegativeButton("Закрыть",null).show();
+    }
+    private void showNews(int index) {
+        JSONArray news=config.optJSONArray("news");
+        if(news==null)return;
+        if(index<0){String[] titles=new String[news.length()];for(int i=0;i<titles.length;i++){String body=news.optJSONObject(i).optString("text").trim();titles[i]=body.split("\\n")[0];}
+            new AlertDialog.Builder(this).setTitle("Последние новости").setItems(titles,(d,i)->showNews(i)).setNegativeButton("Закрыть",null).show();return;}
+        TextView text=label(news.optJSONObject(index).optString("text"),16,false);text.setPadding(dp(20),dp(10),dp(20),dp(10));
+        ScrollView scroll=new ScrollView(this);scroll.addView(text);
+        new AlertDialog.Builder(this).setTitle("Новости проекта").setView(scroll).setPositiveButton("Закрыть",null).show();
+    }
+    private void showCache() {
+        LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(20),dp(8),dp(20),dp(8));
+        message=label("Этот архив нужен для разработки встроенного клиента. ReSA использует свои файлы и не импортирует этот кэш.",14,false);box.addView(message);
+        progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);progress.setMax(100);progress.setVisibility(installing?View.VISIBLE:View.GONE);box.addView(progress);
+        install=button(installing?"Отменить загрузку":"Скачать базовый кэш",true);box.addView(install);
+        install.setOnClickListener(v->{if(installing){if(installation!=null)installation.cancel(true);}else startInstall();});
+        new AlertDialog.Builder(this).setTitle("Архив кэша Барвихи").setView(box).setNegativeButton("Закрыть",null).show();
     }
 
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
@@ -159,11 +121,13 @@ public final class MainActivity extends Activity {
         return directory.isDirectory() ? directory : null;
     }
     private void refreshServers() {
+        if(!refresh.isEnabled()) return;
         refresh.setEnabled(false);
         online.setText("Запрашиваем онлайн…");
         int selection = selected;
         worker.submit(() -> {
             String text;
+            JSONArray[] loaded=new JSONArray[1];
             HttpURLConnection connection = null;
             try {
                 connection = (HttpURLConnection) new URL(config.getString("serversUrl")).openConnection();
@@ -173,6 +137,7 @@ public final class MainActivity extends Activity {
                 try (InputStream input = connection.getInputStream()) { bytes = readLimited(input, 1024 * 1024); }
                 if (bytes.length > 1024 * 1024) throw new IOException("Список серверов слишком большой");
                 JSONArray remote = new JSONArray(new String(bytes, java.nio.charset.StandardCharsets.UTF_8));
+                loaded[0]=remote;
                 JSONObject server = config.getJSONArray("servers").getJSONObject(selection);
                 String address = server.getString("host") + ":" + server.getInt("port");
                 text = address + " · отсутствует в ответе сервиса";
@@ -186,7 +151,7 @@ public final class MainActivity extends Activity {
             } catch (Exception ex) { text = "Не удалось обновить онлайн: " + ex.getMessage(); }
             finally { if (connection != null) connection.disconnect(); }
             String result = text;
-            handler.post(() -> { if (selected == selection) online.setText(result); refresh.setEnabled(true); });
+            handler.post(() -> { if (loaded[0]!=null) original.setServerStats(loaded[0]); if (selected == selection) online.setText(result); refresh.setEnabled(true); });
         });
     }
     private void updateProgress(long bytes, long total, String phase) {
@@ -245,6 +210,7 @@ public final class MainActivity extends Activity {
         try {
             startActivity(intent);
             online.setText("Адрес передан в ReSA. Результат соединения смотри в игровом клиенте.");
+            original.setStatus("Адрес передан в ReSA · результат соединения в игровом клиенте");
         } catch (ActivityNotFoundException ex) {
             new AlertDialog.Builder(this).setTitle("Установи клиент ReSA")
                 .setMessage("Лаунчер может открыть выбранный сервер во внешнем ReSA. Его нужно установить отдельно с официального сайта. Совместимость с Барвихой пока не проверена.")

@@ -72,18 +72,9 @@ jobs:
           name: barvikha-ios-unsigned
           path: ios/BarvikhaLauncher-unsigned.ipa
           if-no-files-found: error
-      - name: Capture launcher on running simulator
-        timeout-minutes: 2
-        continue-on-error: true
+      - name: Export UI test screenshots
         working-directory: ios
-        run: |
-          BOOTED_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; data=json.load(sys.stdin); print(next((d["udid"] for group in data["devices"].values() for d in group if d["state"] == "Booted" and "iPhone" in d["name"]), ""))')
-          if [ -n "$BOOTED_ID" ]; then
-            xcrun simctl install "$BOOTED_ID" build-sim/Build/Products/Debug-iphonesimulator/BarvikhaLauncher.app
-            xcrun simctl launch "$BOOTED_ID" com.barvikha.revival.ios
-            sleep 3
-            xcrun simctl io "$BOOTED_ID" screenshot launcher-ios.png
-          fi
+        run: xcrun xcresulttool export attachments --path TestResults.xcresult --output-path ui-previews
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -91,6 +82,6 @@ jobs:
           path: ios/TestResults.xcresult
       - uses: actions/upload-artifact@v4
         with:
-          name: ios-preview
-          path: ios/launcher-ios.png
+          name: original-ios-ui
+          path: ios/ui-previews/
           if-no-files-found: warn

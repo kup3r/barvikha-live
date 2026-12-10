@@ -6,6 +6,8 @@ root = Path(__file__).resolve().parent
 source = root / 'config/launcher.json'
 config = json.loads(source.read_text(encoding='utf-8'))
 servers = config['servers']
+assert [s['id'] for s in servers] == list(range(1, 10)), 'Original UI requires the nine ordered server slots'
+assert len(config['news']) >= 3, 'Original UI requires three news cards'
 assert len({s['id'] for s in servers}) == len(servers), 'Duplicate server id'
 assert all(1 <= s['port'] <= 65535 for s in servers), 'Invalid server port'
 for key, platform in [('androidCache', 'android-legacy'), ('iosCache', 'ios')]:

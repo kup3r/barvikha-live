@@ -23,6 +23,13 @@ struct LauncherConfig: Codable {
     let serversUrl: URL
     let servers: [Server]
     let iosCache: CachePackage?
+    let news: [ProjectNews]
+}
+
+struct ProjectNews: Codable, Identifiable {
+    let text: String
+    let image: URL
+    var id: String { image.absoluteString }
 }
 
 struct RemoteServer: Codable {
@@ -82,6 +89,7 @@ enum LauncherValidation {
     @Published var downloading = false
     @Published var alert: String?
     @Published var needsReSAInstall = false
+    @Published var serverCounts: [String: RemoteServer] = [:]
     private var downloadTask: Task<Void, Never>?
 
     init() {
@@ -115,6 +123,7 @@ enum LauncherValidation {
                 throw LauncherError.invalidResponse
             }
             let list = try JSONDecoder().decode([RemoteServer].self, from: data)
+            serverCounts = Dictionary(list.map { ($0.address, $0) }, uniquingKeysWith: { first, _ in first })
             guard selectedID == selection.id else { return }
             if let remote = LauncherValidation.serverInfo(selection, in: list) {
                 online = "\(remote.players)/\(remote.maxplayers) игроков · по данным API"

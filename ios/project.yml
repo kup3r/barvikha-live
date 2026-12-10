@@ -6,8 +6,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: '5.0'
-    CURRENT_PROJECT_VERSION: '2'
-    MARKETING_VERSION: '0.2.0'
+    CURRENT_PROJECT_VERSION: '3'
+    MARKETING_VERSION: '0.3.0'
 targets:
   BarvikhaLauncher:
     type: application
@@ -29,14 +29,18 @@ targets:
         CFBundleDisplayName: 'Барвиха · Revival'
         UILaunchScreen: {}
         UIUserInterfaceStyle: Dark
+        UIRequiresFullScreen: true
+        UIAppFonts:
+          - ttnorms_bold.ttf
+          - ttnorms_extralight.ttf
+          - ttnorms_bolditalic.ttf
+          - ttnorms_blackitalic.ttf
         LSApplicationQueriesSchemes:
           - resa
         UISupportedInterfaceOrientations:
-          - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         UISupportedInterfaceOrientations~ipad:
-          - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
   BarvikhaLauncherTests:
@@ -49,12 +53,24 @@ targets:
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
+  OriginalLauncherUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: BarvikhaLauncher
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
   BarvikhaLauncher:
     build:
       targets:
         BarvikhaLauncher: all
         BarvikhaLauncherTests: [test]
+        OriginalLauncherUITests: [test]
     test:
       targets:
         - BarvikhaLauncherTests
+        - OriginalLauncherUITests

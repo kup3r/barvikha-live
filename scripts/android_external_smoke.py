@@ -58,7 +58,7 @@ try:
     for attempt in range(5):
         if root is not None:
             for node in root.iter('node'):
-                if node.get('text', '').startswith('Открыть сервер в ReSA'):
+                if node.get('text', '').startswith('Открыть сервер в ReSA') or node.get('content-desc') == 'Играть через ReSA':
                     values = list(map(int, re.findall(r'\d+', node.get('bounds', ''))))
                     if len(values) == 4 and values[2] > values[0] and values[3] > values[1]:
                         button = values
