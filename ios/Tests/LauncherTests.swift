@@ -1,7 +1,17 @@
 import XCTest
+import UIKit
 @testable import BarvikhaLauncher
 
 final class LauncherTests: XCTestCase {
+    func testOriginalArtworkAndFontsLoadFromApplicationBundle() {
+        let names = ["background_left_part", "background_right_part", "background_donate", "play_button_enabled", "original_news_0", "original_news_1", "original_news_2"]
+        let words = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+        for name in names + words.map({ "server_icon_\($0)" }) {
+            XCTAssertNotNil(UIImage(named: name), "Missing artwork: \(name)")
+        }
+        XCTAssertNotNil(UIFont(name: "TTNorms-Bold", size: 14))
+        XCTAssertNotNil(UIFont(name: "TTNorms-ExtraLight", size: 14))
+    }
     func testReSAJoinLinkSelectsExactServerWithoutCredentials() throws {
         let server = Server(id: 6, name: "Измайловская", host: "80.66.71.42", port: 5125)
         let url = try XCTUnwrap(ExternalClient.joinLink(for: server))

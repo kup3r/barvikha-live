@@ -114,7 +114,7 @@ struct LauncherView: View {
                             Text("\(model.serverCounts[server.address].map { String($0.players) } ?? "—") / \(model.serverCounts[server.address]?.maxplayers ?? 850)").font(.custom("TTNorms-ExtraLight", size: 10))
                         }.foregroundStyle(.white).frame(width: 75).offset(y: 45)
                     }.frame(width: 77, height: 77)
-                }.buttonStyle(.plain).frame(width: 77, height: 77).contentShape(Rectangle()).accessibilityLabel("Сервер \(server.name)").position(x: 298.5 + CGFloat(index % 5) * 91, y: 218.5 + CGFloat(index / 5) * 104)
+                }.buttonStyle(.plain).frame(width: 77, height: 77).contentShape(Rectangle()).accessibilityLabel("Сервер \(server.name)").accessibilityIdentifier("serverCard_\(server.id)").position(x: 298.5 + CGFloat(index % 5) * 91, y: 218.5 + CGFloat(index / 5) * 104)
             }
             assetButton("close_enabled", x: 700, y: 135, w: 16, h: 16, label: "Закрыть выбор сервера") { showServers = false }
         }.frame(width: 960, height: 540)
@@ -128,7 +128,7 @@ struct LauncherView: View {
     }
     private func newsButton(_ index: Int, x: CGFloat, y: CGFloat, w: CGFloat, h: CGFloat) -> some View {
         Button { if model.config.news.indices.contains(index) { activeNews = model.config.news[index] } } label: {
-            Image("original_news_\(index).jpg").resizable().scaledToFill().frame(width: w, height: h).clipped().clipShape(RoundedRectangle(cornerRadius: 5))
+            Image("original_news_\(index)").resizable().scaledToFill().frame(width: w, height: h).clipped().clipShape(RoundedRectangle(cornerRadius: 5))
         }.buttonStyle(.plain).frame(width: w, height: h).contentShape(Rectangle()).accessibilityLabel("Новость \(index+1)").position(x: x + w/2, y: y + h/2)
     }
 }
