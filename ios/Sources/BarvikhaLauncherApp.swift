@@ -157,7 +157,7 @@ struct LauncherView: View {
             ForEach(options, id: \.self) { option in
                 Button { value.wrappedValue = option } label: {
                     Text(String(option)).font(.custom("TTNorms-ExtraLight", size: 18)).frame(width: 47, height: 31).background(value.wrappedValue == option ? Color.orange.opacity(0.5) : .clear).overlay(Rectangle().stroke(Color.orange.opacity(0.65), lineWidth: value.wrappedValue == option ? 1 : 0))
-                }.buttonStyle(.plain).accessibilityLabel("\(prefix) \(option)")
+                }.buttonStyle(.plain).accessibilityLabel("\(prefix) \(option)").accessibilityAddTraits(value.wrappedValue == option ? .isSelected : [])
             }
         }.frame(width: 150, height: 33)
     }

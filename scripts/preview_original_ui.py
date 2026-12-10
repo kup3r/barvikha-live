@@ -36,7 +36,7 @@ for _ in range(3):
     else:
         break
     time.sleep(3);root=capture('01-main')
-assert any(n.get('content-desc')=='Играть через ReSA' for n in root.iter('node')), 'Play button missing'
+assert any(n.get('content-desc')=='Играть' for n in root.iter('node')), 'Play button missing'
 assert tap(root,'Выбор сервера'), 'Server picker trigger missing'
 time.sleep(2)
 root=capture('02-servers')
@@ -52,3 +52,62 @@ time.sleep(2)
 root=capture('03-selected')
 assert any('ИЗМАЙЛОВСКАЯ' in n.get('text','') for n in root.iter('node')), 'Selection did not update the main screen'
 (out/'result.json').write_text(json.dumps({'landscape':True,'server_cards':9,'cards_inside_viewport':True,'selection_updated':True,'screenshot_size':[width,height]},indent=2),encoding='utf-8')
+
+
+def tree():
+    adb('shell','uiautomator','dump','/sdcard/window.xml',timeout=35)
+    return ET.fromstring(adb('shell','cat','/sdcard/window.xml'))
+
+def click(label):
+    current=tree()
+    assert tap(current,label), 'Missing control: '+label
+    time.sleep(0.7)
+
+click('ic_settings_enabled');capture('04-settings-client')
+click('Вкладка Графика');click('FPS 90');current=capture('05-settings-graphics')
+assert any(n.get('content-desc')=='FPS 90' and n.get('selected')=='true' for n in current.iter('node'))
+click('Закрыть настройки');click('ic_settings_enabled');click('Вкладка Графика')
+assert any(n.get('content-desc')=='FPS 90' and n.get('selected')=='true' for n in tree().iter('node'))
+click('FPS 60');click('Закрыть настройки')
+click('donate_enabled');capture('06-store');click('К оплате');click('Понятно');click('Закрыть магазин')
+click('ЕЩЁ НОВОСТИ');capture('07-more-news');click('Архив новостей 4');capture('08-news-detail');click('Закрыть статью');click('Закрыть новости')
+click('Играть');capture('09-game-files')
+result=json.loads((out/'result.json').read_text())
+result.update({'settings_tabs':True,'fps_persisted':True,'store_no_payment':True,'news_archive':True,'native_client_embedded':False})
+if '--install-cache' in __import__('sys').argv:
+    click('Установить базовые файлы');capture('10-game-download')
+    deadline=time.time()+420
+    while time.time()<deadline:
+        current=tree()
+        if any(n.get('content-desc')=='Играть' and n.get('enabled')=='true' for n in current.iter('node')):break
+        time.sleep(3)
+    else:raise AssertionError('Base install timed out')
+    click('Играть')
+    assert any(n.get('content-desc')=='Проверить файлы' for n in tree().iter('node')), 'Installation failed'
+    click('Проверить файлы')
+    def wait_verified():
+        deadline=time.time()+120
+        while time.time()<deadline:
+            current=tree()
+            if any('Проверено: 332' in n.get('text','') for n in current.iter('node')):return
+            time.sleep(2)
+        raise AssertionError('File verification did not finish')
+    wait_verified();capture('11-game-files-verified')
+    def active_cache():
+        prefs=ET.fromstring(adb('shell','run-as','com.barvikha.revival','cat','shared_prefs/launcher.xml'))
+        return next(n.text for n in prefs if n.get('name')=='activeCache')
+    active=active_cache()
+    assert re.fullmatch(r'cache-[0-9a-f-]+',active)
+    entries=adb('shell','run-as','com.barvikha.revival','find','files/'+active,'-type','f').splitlines()
+    assert len(entries)==333, f'Expected 332 game files plus receipt, got {len(entries)}'
+    click('Переустановить базовые файлы');click('ic_settings_enabled');click('Переустановить игру');click('Отменить загрузку')
+    deadline=time.time()+90
+    while time.time()<deadline:
+        current=tree()
+        if not any(n.get('content-desc')=='Отменить загрузку' for n in current.iter('node')):break
+        time.sleep(2)
+    else:raise AssertionError('Cancellation did not finish')
+    assert active_cache()==active, 'Cancellation replaced the active installation'
+    click('Проверить файлы');wait_verified();capture('12-cancel-preserved-files')
+    result.update({'base_files_installed':332,'files_verified':332,'cancel_preserved_active_installation':True})
+(out/'result.json').write_text(json.dumps(result,indent=2),encoding='utf-8')

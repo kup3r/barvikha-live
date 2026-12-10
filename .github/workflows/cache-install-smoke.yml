@@ -1,0 +1,84 @@
+name: Test base game resource installation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Build launcher
+        working-directory: android
+        run: gradle --no-daemon testDebugUnitTest lintDebug assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: barvikha-android-original-ui
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_2
+          disable-animations: true
+          emulator-boot-timeout: 300
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -memory 3072
+          script: python3 scripts/preview_original_ui.py --install-cache
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: original-android-ui
+          path: preview-output/
+          if-no-files-found: error
+
+  ios-cache:
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew list xcodegen || brew install xcodegen
+      - name: Generate project
+        working-directory: ios
+        run: xcodegen generate
+      - name: Install real base archive and verify files on iPhone Simulator
+        working-directory: ios
+        shell: bash
+        run: |
+          DEVICE_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; data=json.load(sys.stdin); print(next(d["udid"] for group in data["devices"].values() for d in group if d["name"].startswith("iPhone")))')
+          xcodebuild test -parallel-testing-enabled NO -project BarvikhaLauncher.xcodeproj -scheme BarvikhaLauncher -only-testing:OriginalLauncherUITests/OriginalLauncherUITests/testInstallBaseFilesAndVerify -destination "platform=iOS Simulator,id=$DEVICE_ID" -derivedDataPath build-sim -resultBundlePath CacheResults.xcresult CODE_SIGNING_ALLOWED=NO
+      - name: Export screenshots
+        if: always()
+        working-directory: ios
+        run: |
+          if [ -d CacheResults.xcresult ]; then
+            xcrun xcresulttool export attachments --path CacheResults.xcresult --output-path cache-previews
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-cache-ui
+          path: ios/cache-previews/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-cache-results
+          path: ios/CacheResults.xcresult

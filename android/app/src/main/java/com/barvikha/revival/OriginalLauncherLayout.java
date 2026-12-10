@@ -17,6 +17,7 @@ import java.util.*;
 public final class OriginalLauncherLayout extends FrameLayout {
     public interface Actions {
         void select(int index); void play(); void settings(); void news(int index); void shop(); void refresh();
+        void install(); void cancel(); void verify(); void external(); void message(String title,String body);
     }
     private final FrameLayout stage;
     private final JSONObject config;
@@ -29,10 +30,17 @@ public final class OriginalLauncherLayout extends FrameLayout {
     private final EditText nickname;
     private final View[] selectedLines = new View[9];
     private FrameLayout overlay;
+    private final android.content.SharedPreferences prefs;
+    private ImageView playImage;
+    private View downloadTrack, downloadFill;
+    private TextView downloadCaption, fileStatus;
+    private boolean cacheInstalled,cacheBusy;
+    private float cacheProgress;
+    private String cacheText="Базовые файлы ещё не установлены";
     private int selected;
 
     public OriginalLauncherLayout(Context context, JSONObject data, String nick, int selectedIndex, Actions callbacks) {
-        super(context); config=data; actions=callbacks; selected=selectedIndex;
+        super(context); prefs=context.getSharedPreferences("launcher",Context.MODE_PRIVATE); config=data; actions=callbacks; selected=selectedIndex;
         bold=Typeface.createFromAsset(context.getAssets(), "fonts/ttnorms_bold.ttf");
         light=Typeface.createFromAsset(context.getAssets(), "fonts/ttnorms_extralight.ttf");
         setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xff191e22,0xff270a04}));
@@ -66,7 +74,7 @@ public final class OriginalLauncherLayout extends FrameLayout {
         image(stage,"online",485,164,79,22,actions::refresh);
         serverOnline=text(stage,"—",20,0xffff4f26,490,184,70,28,false,Gravity.CENTER); serverOnline.setRotation(-8);
         image(stage,"original_news_0",105,218,476,268,()->actions.news(0));
-        image(stage,"play_button_enabled",247,478,175,66,actions::play).setContentDescription("Играть через ReSA");
+        playImage=image(stage,"play_button_enabled",247,478,175,66,actions::play);playImage.setContentDescription("Играть");
         image(stage,"last_news",582,52,257,111,null);
         image(stage,"original_news_1",585,164,250,141,()->actions.news(1));
         image(stage,"original_news_2",585,315,250,141,()->actions.news(2));
@@ -76,6 +84,10 @@ public final class OriginalLauncherLayout extends FrameLayout {
         image(stage,"donate_enabled",924,204,36,130,actions::shop);
         image(stage,"logo",904,475,56,56,null);
         footer=text(stage,"Внешний ReSA · тест совместимости",7,0xffa28d83,75,528,800,10,false,Gravity.CENTER);
+        downloadTrack=new View(context);downloadTrack.setBackgroundColor(0x55555555);place(stage,downloadTrack,60,535,900,5);
+        downloadFill=new View(context);downloadFill.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xffffd600,0xffff8600,0xffed452b}));place(stage,downloadFill,60,535,1,5);
+        downloadCaption=text(stage,"",12,Color.WHITE,80,514,850,20,false,Gravity.CENTER_VERTICAL);
+        setCacheState(false,false,0,"Базовые файлы ещё не установлены · встроенный клиент не подключён");
         setSelected(selected);
     }
 
@@ -110,7 +122,7 @@ public final class OriginalLauncherLayout extends FrameLayout {
     private void updateNumbers(){int[] row=stats.get(address(selected));serverOnline.setText(row==null?"—":String.valueOf(row[0]));int sum=0;for(int[] r:stats.values())sum+=r[0];total.setText(stats.isEmpty()?"—":String.valueOf(sum));}
     public void setServerStats(JSONArray remote){stats.clear();for(int i=0;i<remote.length();i++){JSONObject s=remote.optJSONObject(i);if(s!=null)stats.put(s.optString("address"),new int[]{s.optInt("players"),s.optInt("maxplayers",850)});}updateNumbers();}
     public void showServers(){
-        if(overlay!=null)return;
+        hideServers();
         overlay=new FrameLayout(getContext());overlay.setBackgroundColor(0xb8000000);place(stage,overlay,0,0,960,540);
         overlay.setOnClickListener(v->hideServers());
         image(overlay,"background_donate",230,122,500,296,()->{});
@@ -128,5 +140,106 @@ public final class OriginalLauncherLayout extends FrameLayout {
         }
         image(overlay,"close_enabled",700,135,16,16,this::hideServers).setContentDescription("Закрыть выбор сервера");
     }
-    public void hideServers(){if(overlay!=null){stage.removeView(overlay);overlay=null;}}
+    public void hideServers(){if(overlay!=null){stage.removeView(overlay);overlay=null;}fileStatus=null;}
+
+    private FrameLayout panel(String background,int x,int y,int w,int h,Runnable close){
+        hideServers();overlay=new FrameLayout(getContext());overlay.setBackgroundColor(0xb8000000);place(stage,overlay,0,0,960,540);overlay.setOnClickListener(v->close.run());
+        FrameLayout box=new FrameLayout(getContext());place(overlay,box,x,y,w,h);box.setBackgroundResource(resource(background));box.setOnClickListener(v->{});return box;
+    }
+    private TextView caption(FrameLayout parent,String value,int x,int y,int w,int h){return text(parent,value,16,0xffcccccc,x,y,w,h,false,Gravity.CENTER_VERTICAL);}
+    private TextView command(FrameLayout parent,String label,int x,int y,int w,int h,Runnable action){
+        TextView button=text(parent,label,16,Color.BLACK,x,y,w,h,true,Gravity.CENTER);
+        GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xffffd02e,0xffffa824});bg.setCornerRadius(7);button.setBackground(bg);button.setOnClickListener(v->action.run());button.setContentDescription(label);return button;
+    }
+    private EditText edit(FrameLayout parent,String value,String hint,int x,int y,int w,int h){
+        EditText view=new EditText(getContext());view.setSingleLine();view.setText(value);view.setHint(hint);view.setTextColor(Color.WHITE);view.setHintTextColor(0xff999999);view.setTypeface(bold);view.setTextSize(TypedValue.COMPLEX_UNIT_PX,17);view.setPadding(4,0,4,0);view.setBackgroundColor(Color.TRANSPARENT);view.setImeOptions(EditorInfo.IME_FLAG_NO_EXTRACT_UI|EditorInfo.IME_ACTION_DONE);place(parent,view,x,y,w,h);return view;
+    }
+    public void showSettings(){showSettings(false);}
+    private void showSettings(boolean graphics){
+        FrameLayout box=panel("background_settings",155,78,650,384,this::hideServers);
+        image(box,graphics?"client_disabled":"client_enabled",0,0,325,61,()->showSettings(false)).setContentDescription("Вкладка Клиент");
+        image(box,graphics?"graphics_enabled":"graphics_disabled",325,0,325,61,()->showSettings(true)).setContentDescription("Вкладка Графика");
+        image(box,"close_enabled",626,8,16,16,this::hideServers).setContentDescription("Закрыть настройки");
+        if(!graphics){
+            text(box,"Никнейм",13,0xffaaaaaa,35,70,225,18,false,Gravity.CENTER);
+            EditText name=edit(box,nickname.getText().toString(),"Name_Surname",35,89,220,29);name.setGravity(Gravity.CENTER);name.setContentDescription("Никнейм в настройках");
+            name.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){}public void onTextChanged(CharSequence s,int st,int b,int c){nickname.setText(s);prefs.edit().putString("nickname",s.toString()).apply();}public void afterTextChanged(android.text.Editable e){}});
+            image(box,"edit_enabled",266,81,22,20,()->{name.requestFocus();((android.view.inputmethod.InputMethodManager)getContext().getSystemService(Context.INPUT_METHOD_SERVICE)).showSoftInput(name,android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);});
+            caption(box,"Ваше игровое имя",330,73,285,44);
+            TextView server=text(box,"Барвиха "+config.optJSONArray("servers").optJSONObject(selected).optString("name")+"  ▾",17,Color.WHITE,30,124,270,36,false,Gravity.CENTER);server.setOnClickListener(v->showServers());
+            caption(box,"Выбор сервера",330,124,285,36);
+            image(box,"reinstall_game_enabled",30,172,270,48,()->{hideServers();showFiles();}).setContentDescription("Переустановить игру");
+            caption(box,"Установка базовых файлов игры",330,172,285,48);
+            image(box,"reset_settings_enabled",30,227,270,48,()->actions.message("Сброс настроек","Для сброса нажми кнопку подтверждения в настройках графики.")).setContentDescription("Сбросить настройки");
+            // Reset only launcher game preferences; installed data and nickname are retained.
+            box.getChildAt(box.getChildCount()-1).setOnClickListener(v->new android.app.AlertDialog.Builder(getContext()).setTitle("Сбросить настройки игры?").setMessage("FPS, строки чата и шрифт вернутся к исходным значениям. Файлы сохранятся.").setPositiveButton("Сбросить",(d,which)->{prefs.edit().putInt("fps",60).putInt("chatLines",8).putBoolean("boldGameFont",false).apply();showSettings(false);}).setNegativeButton("Отмена",null).show());
+            caption(box,"Вернуть FPS, чат и шрифт к исходным значениям",330,227,285,48);
+            text(box,"УВЕДОМЛЕНИЯ",16,Color.WHITE,30,291,195,36,true,Gravity.CENTER_VERTICAL);
+            Switch notifications=new Switch(getContext());notifications.setEnabled(false);place(box,notifications,238,298,50,27);
+            caption(box,"Push-сервис ещё не подключён",330,290,285,44);
+        }else{
+            text(box,"FPS",17,Color.WHITE,30,84,60,46,true,Gravity.CENTER_VERTICAL);choices(box,new int[]{30,60,90},"fps",60,"FPS",95,89);
+            caption(box,"Ограничение кадров в игре",330,84,285,46);
+            text(box,"ЧАТ",17,Color.WHITE,30,137,60,46,true,Gravity.CENTER_VERTICAL);choices(box,new int[]{8,12,16},"chatLines",8,"Строк чата",95,142);
+            caption(box,"Количество строк в чате",330,137,285,46);
+            image(box,"extra_materials_enabled",30,199,270,48,null).setAlpha(0.5f);caption(box,"Пакет улучшенной графики недоступен",330,199,285,48);
+            text(box,"ЖИРНЫЙ ШРИФТ",16,Color.WHITE,30,260,218,46,true,Gravity.CENTER_VERTICAL);
+            Switch font=new Switch(getContext());font.setChecked(prefs.getBoolean("boldGameFont",false));font.setOnCheckedChangeListener((b,v)->prefs.edit().putBoolean("boldGameFont",v).apply());font.setContentDescription("Жирный шрифт");place(box,font,249,268,50,29);
+            caption(box,"Стиль шрифта в игре",330,260,285,46);
+        }
+        text(box,"Параметры игры сохраняются. Встроенный движок пока не подключён.",12,0xffbbbbbb,30,345,590,27,false,Gravity.CENTER_VERTICAL);
+    }
+    private void choices(FrameLayout parent,int[] values,String key,int fallback,String prefix,int x,int y){
+        for(int i=0;i<values.length;i++){final int value=values[i];TextView choice=text(parent,String.valueOf(value),18,Color.WHITE,x+i*49,y,47,31,false,Gravity.CENTER);choice.setSelected(prefs.getInt(key,fallback)==value);if(choice.isSelected()){GradientDrawable bg=new GradientDrawable();bg.setColor(0x99ed7a0a);bg.setStroke(1,0xffff901c);choice.setBackground(bg);}choice.setContentDescription(prefix+" "+value);choice.setOnClickListener(v->{prefs.edit().putInt(key,value).apply();showSettings(true);});}
+    }
+    public void showStore(){
+        FrameLayout box=panel("donate_background",140,70,680,400,this::hideServers);
+        image(box,"close_enabled",642,18,20,20,this::hideServers).setContentDescription("Закрыть магазин");
+        TextView title=text(box,"ПОПОЛНИТЬ\nСЧЁТ",29,Color.WHITE,35,30,180,95,true,Gravity.CENTER);title.setRotation(-7);
+        TextView server=text(box,config.optJSONArray("servers").optJSONObject(selected).optString("name")+"  ▾",17,Color.WHITE,272,24,245,32,false,Gravity.CENTER);server.setOnClickListener(v->showServers());
+        edit(box,nickname.getText().toString(),"Введите никнейм",277,65,235,32);
+        TextView amountLabel=text(box,"Сумма:",18,Color.WHITE,302,105,90,32,false,Gravity.CENTER_VERTICAL);
+        EditText amount=edit(box,"","0",397,105,95,32);amount.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        image(box,"pay_enabled",323,144,142,47,()->actions.message("Оплата недоступна","Оплата не подключена к возрождённому проекту. Деньги не списываются.")).setContentDescription("К оплате");
+        text(box,"ОПЛАТА ПОКА НЕДОСТУПНА",11,0xffffa329,240,194,310,24,true,Gravity.CENTER);
+        text(box,"ЧТО МОЖНО КУПИТЬ?",18,Color.WHITE,130,220,420,29,true,Gravity.CENTER);
+        image(box,"price",60,244,560,150,null);
+    }
+    public void showNews(int index){if(index<0){showNewsGrid();return;}showArticle(index,false);}
+    private void showNewsGrid(){
+        FrameLayout box=panel("background_more_news",140,70,680,400,this::hideServers);
+        image(box,"project_news",160,6,360,85,null);
+        image(box,"close_enabled",642,18,20,20,this::hideServers).setContentDescription("Закрыть новости");
+        ScrollView scroll=new ScrollView(getContext());place(box,scroll,60,94,560,285);FrameLayout grid=new FrameLayout(getContext());scroll.addView(grid,new ScrollView.LayoutParams(560,((config.optJSONArray("news").length()+1)/2)*160));
+        for(int i=0;i<config.optJSONArray("news").length();i++){final int index=i;image(grid,"original_news_"+i,(i%2)*285,5+(i/2)*160,245,138,()->showArticle(index,true)).setContentDescription("Архив новостей "+(i+1));}
+    }
+    private void showArticle(int index,boolean returnToGrid){
+        Runnable close=returnToGrid?this::showNewsGrid:this::hideServers;
+        FrameLayout box=panel("background_more_news",120,55,720,430,close);
+        image(box,"close_enabled",682,15,20,20,close).setContentDescription("Закрыть статью");
+        ScrollView scroll=new ScrollView(getContext());place(box,scroll,25,45,670,360);
+        TextView body=new TextView(getContext());body.setText(config.optJSONArray("news").optJSONObject(index).optString("text").trim());body.setTextColor(Color.WHITE);body.setTypeface(bold);body.setTextSize(TypedValue.COMPLEX_UNIT_PX,18);body.setPadding(15,10,15,10);scroll.addView(body);
+    }
+    public void showFiles(){
+        FrameLayout box=panel("background_settings",130,65,700,410,this::hideServers);
+        text(box,"ФАЙЛЫ ИГРЫ",25,Color.WHITE,100,15,500,45,true,Gravity.CENTER);
+        image(box,"close_enabled",663,17,20,20,this::hideServers).setContentDescription("Закрыть файлы игры");
+        text(box,"Базовый кэш Барвихи · 149 МБ",20,Color.WHITE,35,76,630,32,true,Gravity.CENTER_VERTICAL);
+        caption(box,config.optJSONObject("gameResources").optString("notice"),35,116,630,62);
+        fileStatus=text(box,cacheText,17,Color.WHITE,35,182,630,50,true,Gravity.CENTER_VERTICAL);fileStatus.setContentDescription("Состояние файлов игры");
+        if(cacheBusy){command(box,"Отменить загрузку",35,248,240,40,actions::cancel);command(box,"На главный экран",295,248,280,40,this::hideServers);}
+        else{command(box,cacheInstalled?"Переустановить базовые файлы":"Установить базовые файлы",35,248,350,40,()->{hideServers();actions.install();});if(cacheInstalled)command(box,"Проверить файлы",403,248,240,40,actions::verify);}
+        caption(box,"Встроенного игрового клиента пока нет. Установка базы не означает готовность к входу на сервер.",35,307,630,50);
+        TextView external=text(box,"Отдельный тест через ReSA",14,0xffaaaaaa,35,365,500,29,false,Gravity.CENTER_VERTICAL);external.setOnClickListener(v->actions.external());external.setContentDescription("Отдельный тест через ReSA");
+    }
+    public void setCacheState(boolean installed,boolean busy,float fraction,String status){
+        boolean changedBusy=cacheBusy!=busy;
+        cacheInstalled=installed;cacheBusy=busy;cacheProgress=fraction;cacheText=status;
+        if(downloadTrack==null)return;
+        downloadTrack.setVisibility(busy?VISIBLE:GONE);downloadFill.setVisibility(busy?VISIBLE:GONE);downloadCaption.setVisibility(busy?VISIBLE:GONE);
+        FrameLayout.LayoutParams params=(FrameLayout.LayoutParams)downloadFill.getLayoutParams();params.width=Math.max(1,Math.round(900*Math.max(0,Math.min(1,fraction))));downloadFill.setLayoutParams(params);downloadCaption.setText(status);
+        footer.setVisibility(busy?GONE:VISIBLE);if(!busy)footer.setText(status);
+        playImage.setEnabled(!busy);playImage.setImageResource(resource(busy?"play_button_disabled":"play_button_enabled"));
+        if(fileStatus!=null){fileStatus.setText(status);if(changedBusy)showFiles();}
+    }
 }

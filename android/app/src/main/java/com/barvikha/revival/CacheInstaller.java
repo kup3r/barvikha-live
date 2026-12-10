@@ -67,7 +67,7 @@ public final class CacheInstaller {
     }
 
     static Path safePath(Path root, String name) throws IOException {
-        if (name.isEmpty() || name.indexOf('\\') >= 0 || name.indexOf(':') >= 0 || name.startsWith("/"))
+        if (name.isEmpty() || name.indexOf('\\') >= 0 || name.indexOf(':') >= 0 || name.startsWith("/") || name.chars().anyMatch(c -> c < 32))
             throw new IOException("Недопустимый путь в архиве");
         for (String part : name.split("/")) if (part.equals("..") || part.equals(".")) throw new IOException("Выход за папку кэша");
         Path resolved = root.resolve(name).normalize();
@@ -120,5 +120,33 @@ public final class CacheInstaller {
         File[] children = directory.listFiles();
         if (children != null) for (File child : children) removeTree(child);
         Files.deleteIfExists(directory.toPath());
+    }
+
+    public static void writeReceipt(File directory, long expectedBytes, int expectedFiles) throws IOException {
+        Path root=directory.toPath().toAbsolutePath().normalize();
+        List<Path> files=new ArrayList<>();
+        try(java.util.stream.Stream<Path> stream=Files.walk(root)) {
+            stream.filter(p->Files.isRegularFile(p,LinkOption.NOFOLLOW_LINKS)).forEach(files::add);
+        }
+        long total=0;
+        for(Path file:files)total+=Files.size(file);
+        if(total!=expectedBytes || files.size()!=expectedFiles)throw new IOException("Состав базового архива изменился");
+        try(DataOutputStream output=new DataOutputStream(new BufferedOutputStream(Files.newOutputStream(root.resolve(".base-receipt"),StandardOpenOption.CREATE_NEW)))) {
+            output.writeUTF("BARVIKHA-BASE-1");output.writeInt(files.size());
+            for(Path file:files){checkInterrupted();output.writeUTF(root.relativize(file).toString().replace(File.separatorChar,'/'));output.writeLong(Files.size(file));output.writeUTF(sha256(file.toFile()));}
+        }
+    }
+    public static int verify(File directory, Progress progress) throws IOException {
+        Path root=directory.toPath().toAbsolutePath().normalize();
+        try(DataInputStream input=new DataInputStream(new BufferedInputStream(Files.newInputStream(root.resolve(".base-receipt"))))) {
+            if(!"BARVIKHA-BASE-1".equals(input.readUTF()))throw new IOException("Нет списка проверки. Переустанови базовые файлы.");
+            int count=input.readInt();if(count<1||count>100000)throw new IOException("Некорректный список файлов");
+            for(int i=0;i<count;i++){
+                checkInterrupted();Path path=safePath(root,input.readUTF());long bytes=input.readLong();String hash=input.readUTF();
+                if(!Files.isRegularFile(path,LinkOption.NOFOLLOW_LINKS)||Files.size(path)!=bytes||!sha256(path.toFile()).equals(hash))throw new IOException("Файл повреждён: "+root.relativize(path));
+                progress.update(i+1,count,"Проверка файлов");
+            }
+            return count;
+        }
     }
 }

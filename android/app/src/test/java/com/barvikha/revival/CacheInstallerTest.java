@@ -46,4 +46,12 @@ public class CacheInstallerTest {
         File file = temp.newFile(); Files.write(file.toPath(), "abc".getBytes(java.nio.charset.StandardCharsets.UTF_8));
         assertEquals("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", CacheInstaller.sha256(file));
     }
+    @Test public void detectsChangedInstalledFiles() throws Exception {
+        File staging=new File(temp.getRoot(),"installed");
+        CacheInstaller.extract(zip("models/data.bin",new byte[]{1,2,3}),staging,3,(a,b,c)->{});
+        CacheInstaller.writeReceipt(staging,3,1);
+        assertEquals(1,CacheInstaller.verify(staging,(a,b,c)->{}));
+        Files.write(new File(staging,"models/data.bin").toPath(),new byte[]{3,2,1});
+        try{CacheInstaller.verify(staging,(a,b,c)->{});fail("Modified data accepted");}catch(IOException expected){}
+    }
 }

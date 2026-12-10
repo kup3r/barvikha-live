@@ -28,6 +28,7 @@ final class OriginalLauncherUITests: XCTestCase {
         tap(app, "Вкладка Графика"); tap(app, "FPS 90"); capture("settings-graphics")
         tap(app, "Закрыть настройки")
         tap(app, "Настройки"); tap(app, "Вкладка Графика")
+        XCTAssertTrue(app.buttons["FPS 90"].isSelected)
         tap(app, "FPS 60"); tap(app, "Закрыть настройки")
         tap(app, "Магазин"); capture("store"); tap(app, "К оплате")
         XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 5))
@@ -54,6 +55,14 @@ final class OriginalLauncherUITests: XCTestCase {
         let verified = NSPredicate { _,_ in app.staticTexts["resourceStatus"].label.contains("Проверено: 332") }
         expectation(for: verified, evaluatedWith: app); waitForExpectations(timeout: 120)
         capture("game-files-verified")
+        tap(app, "Переустановить базовые файлы")
+        tap(app, "Настройки"); tap(app, "Переустановить игру"); tap(app, "Отменить загрузку")
+        let cancelled = NSPredicate { _,_ in !app.buttons["Отменить загрузку"].exists }
+        expectation(for: cancelled, evaluatedWith: app); waitForExpectations(timeout: 60)
+        XCTAssertTrue(app.buttons["Проверить файлы"].exists)
+        tap(app, "Проверить файлы")
+        expectation(for: verified, evaluatedWith: app); waitForExpectations(timeout: 120)
+        capture("game-cancel-preserved-files")
         app.terminate(); app.launch(); tap(app, "Играть")
         XCTAssertTrue(app.buttons["Проверить файлы"].exists)
     }
