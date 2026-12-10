@@ -39,10 +39,6 @@ public final class MainActivity extends Activity {
             config = new JSONObject(new String(readLimited(input, 1024 * 1024), java.nio.charset.StandardCharsets.UTF_8));
         } catch (Exception ex) { throw new IllegalStateException("Cannot load launcher.json", ex); }
         selected = Math.min(Math.max(preferences.getInt("server", 0), 0), config.optJSONArray("servers").length() - 1);
-        if (Build.VERSION.SDK_INT >= 30) {
-            android.view.WindowInsetsController controller=getWindow().getInsetsController();
-            if(controller!=null){controller.hide(WindowInsets.Type.systemBars());controller.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);}
-        } else getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         online = new TextView(this); refresh = new Button(this);
         original = new OriginalLauncherLayout(this, config, preferences.getString("nickname", ""), selected, new OriginalLauncherLayout.Actions() {
             public void select(int index) { selected=index; preferences.edit().putInt("server",index).apply(); original.setSelected(index); }
@@ -54,6 +50,10 @@ public final class MainActivity extends Activity {
         });
         nickname = original.nicknameEditor();
         setContentView(original);
+        if (Build.VERSION.SDK_INT >= 30) {
+            android.view.WindowInsetsController controller=getWindow().getInsetsController();
+            if(controller!=null){controller.hide(WindowInsets.Type.systemBars());controller.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);}
+        } else getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         getWindow().getDecorView().post(()->{if(Build.VERSION.SDK_INT>=30 && getWindow().getInsetsController()!=null)getWindow().getInsetsController().hide(WindowInsets.Type.systemBars());});
         refreshServers();
     }

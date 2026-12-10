@@ -22,8 +22,10 @@ def tap(root,label):
     return False
 adb('wait-for-device')
 adb('install','-r','android/app/build/outputs/apk/debug/app-debug.apk')
+adb('logcat','-c')
 adb('shell','am','start','-W','-n','com.barvikha.revival/.MainActivity')
 time.sleep(5)
+(out/'startup-logcat.txt').write_text(adb('logcat','-d','-t','1500'),encoding='utf-8')
 root=capture('01-main')
 for _ in range(3):
     if any("Pixel Launcher isn't responding" in n.get('text','') for n in root.iter('node')):
