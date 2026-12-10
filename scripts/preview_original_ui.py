@@ -25,9 +25,15 @@ adb('install','-r','android/app/build/outputs/apk/debug/app-debug.apk')
 adb('shell','am','start','-W','-n','com.barvikha.revival/.MainActivity')
 time.sleep(5)
 root=capture('01-main')
-if any("Pixel Launcher isn't responding" in n.get('text','') for n in root.iter('node')):
-    assert tap(root,'Close app')
-    adb('shell','am','start','-W','-n','com.barvikha.revival/.MainActivity');time.sleep(3);root=capture('01-main')
+for _ in range(3):
+    if any("Pixel Launcher isn't responding" in n.get('text','') for n in root.iter('node')):
+        assert tap(root,'Close app')
+        adb('shell','am','start','-W','-n','com.barvikha.revival/.MainActivity')
+    elif any(n.get('text')=='Viewing full screen' for n in root.iter('node')):
+        assert tap(root,'Got it')
+    else:
+        break
+    time.sleep(3);root=capture('01-main')
 assert any(n.get('content-desc')=='Играть через ReSA' for n in root.iter('node')), 'Play button missing'
 assert tap(root,'Выбор сервера'), 'Server picker trigger missing'
 time.sleep(2)
