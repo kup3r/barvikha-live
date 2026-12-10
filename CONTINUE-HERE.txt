@@ -1,0 +1,124 @@
+СОСТОЯНИЕ ДЛЯ ПРОДОЛЖЕНИЯ — 11 декабря 2026
+
+Пользователь отменил перенос в облачный чат и хочет продолжить в этом же чате
+завтра. Облачный чат НЕ создан. Пользователь: iPhone 13, iOS 26.3.
+GitHub: https://github.com/kup3r/barvikha-live, работа велась в main.
+
+Проверенная обычная версия 0.5.0, приложение 0ec05ba:
+Build Android+iOS run 48614153671 успешно: Android 9 unit + lint;
+iOS 12 unit + UI 1. Интерфейс оригинала, fullscreen iPhone, 9 серверов,
+настройки с сохранением FPS, магазин без оплаты, 10 новостей, загрузчик.
+Android full-cache run 48614154093 успешно; iOS full-cache 48614759278
+успешно. Обе платформы установили 18 архивов, проверили 545 файлов,
+отмена переустановки сохранила активные файлы, iOS restart сохранил receipt.
+Все 545 SHA-256 из iOS receipt совпали с независимой локальной распаковкой.
+Загрузка 2403629372 байта, итог 5553412498, свободно нужно 6130837201.
+Все части описаны и закреплены в config/launcher.json. База +17 обновлений;
+оригинальный DownloadManager ДОБАВЛЯЕТ .zip к путям из b49_hashes.json.
+Карта: 176 IPL/IDE, все 21+50 ссылок из data/gta.dat и SAMP/gta.dat найдены.
+
+Локально: outputs/barvikha-launcher — авторский исходник;
+work/barvikha-live — git checkout; python work/sync_repo.py копирует код.
+outputs/barvikha-recovery/distribution содержит все18 архивов + индекс,
+complete-cache/ содержит распакованные 545 файлов. Исходный APK на Desktop
+не изменялся. ZIP исходников в outputs пока старый 0.3 — НЕ выдавать его
+как новую версию, надо пересобрать work/package_outputs.py после правок.
+Корневые обычные APK и IPA уже обновлены и проверены до 0.5.0, checksums есть.
+Снимки UI и полной загрузки/проверки обеих платформ обновлены в outputs.
+
+ВСТРОЕННЫЙ ДВИЖОК
+Нет исходников рабочего GTA/CRMP iOS клиента. Исследуется официальный ReSA.
+Официальный iOS IPA 1.2.3 pinned SHA:
+e71c4a4a807805d3f9d34906cc8106c7dc6ee0076a6779cfa0fcfd857d7ba741
+https://resa-mp.com/api/download/ios/resa-ios-1.2.3-e71c4a4a8078.ipa
+work/client-research/resa-ios-1.2.3.ipa, Android APK тоже лежит рядом.
+Есть native framework alyn_resa (18,558,192-byte MachO arm64), bass, alloader.
+Публичных заголовков SDK нет. Восстановлен Host ABI v2: struct80, root@8,
+nickname@16, host@24, optional strings32/40/48, portU32@56, offlineU8@60,
+reserved pointers64/72. Offline: host=null port=0 offline=1. API table32
+version2; status struct28 v2. Core exports уже используются в экспериментах.
+ConfigureDocumentsRoot принимает только последний компонент Documents.
+Он переписывает getenv GAMEFILES; embedded bridge после него ставит root+"/".
+Legacy bootstrapStatus engine-not-linked НЕ означает отсутствие APIv2:
+engineABI=2 подтверждён загрузкой. Нет подтверждённого игрового мира/логина.
+Авторизация/платные функции/онлайн-защита не обходились. Только offline.
+
+experiments/ios-engine-probe: отдельный ObjC++ host и manual workflow
+native-engine-probe.yml. ARM64 runner обязателен, macos-15 M1 часто queued
+и отменяется инфраструктурой через15мин; macos-26 успешно работает.
+Для Simulator меняются только metadata device-framework, это не device proof.
+Полный mapped run 48657458211 успешен как диагностика: geometry видна,
+canStart=0 с точным error missing or invalid standalone texture cache
+textures/game.bin. JSON/логи work/engine-probe-mapped-3.
+Критично: исходный кэш содержит пустой Textures (большая T), а engine требует
+textures. При map projection нормализовать регистр и использовать реальные
+копии или APFS clones, не сырые hardlinks. Native CGRect/FileVisibility
+подтверждает lowercase textures/game.img373473280 bytes readable true.
+Alias VER2: textures/game.img <- texdb/gta3.img; interiors<-gta_int.img;
+multiplayer<-samp.img; mpcoll<-SAMPCOL.img; player<-player.img.
+Для карты data/gta.dat <- SAMP/gta.dat, data/script/main.scm <- SAMP/main.scm.
+
+EXPERIMENTAL IPA
+experiments/embedded-launcher + embedded-ios-experiment.yml создаёт отдельную
+копию исходников0.5, добавляет NativeGameBridge и кнопку настоящего native
+OFFLINE-запуска. В пакет встроены оригинальные три device-framework без
+изменения метаданных, без Flutter и без отдельно установленного ReSA.
+Первый device-build run48657093696 успешен, IPA23,173,431 байт, CRC/MachO/
+версия/все три SDK binaries byte-identical официальному IPA проверены.
+outputs/Barvikha-embedded-experimental-unsigned.ipa — ЭТО СТАРАЯ0.6.0(6)
+С ИЗВЕСТНОЙ ОШИБКОЙ, ЕЁ НЕ ВЫДАВАТЬ КАК ИСПРАВЛЕННУЮ.
+Пользователю уже дали ссылку, но затем предупредили пока не использовать.
+NativeProjection использует clonefile/APFS CoW или independent copy:
+исходный канонический кэш не меняется. Unit-тесты новой проекции
+run48659532899 обнаружили, что cleanup после построения удалял САМ staging:
+URL directory из enumeration != URL без directory slash. Все данные проекции
+исчезали до native start. Исправление уже внесено: лишний ПОСЛЕДНИЙ cleanup
+удалён, старые jobs очищаются ДО создания нового. Версия повышена0.6.1(7).
+Нужно повторить embedded workflow, дождаться 2 NativeProjectionTests, затем
+скачать НОВУЮ IPA, проверить и заменить старую с корректным описанием.
+Основные файлы 545 и обычная0.5 от ошибки не пострадали.
+Физический тест пользователь ещё не прислал. Он сообщил только модель/ОС.
+
+ТЕКСТУРНЫЕ КОНТЕЙНЕРЫ — СЛЕДУЮЩИЙ ШАГ
+scripts/probe_resource_format.py и resource-format-probe.yml запускают
+неизменённый официальный Android ReSA в disposable API35 эмуляторе.
+Первый terms Continue, необязательный Account required закрыть Close,
+Files -> Download позволяет скачать gamefiles без аккаунта/онлайн-игры.
+Run48657101321 дал заголовки семи настоящих textures/*.bin в RSC1 формате:
+research/stock-texture-container-headers.json и work/resource-format-3.
+RSC1 предположительно16 little-endian U32 words:
+magic,version1,header64,totalBytes,textureCount,formatId,
+textOffset,textBytes,textCRC?,tocOffset,tocBytes,tocCRC?,datOffset,datBytes,
+tmbOffset,tmbBytes. Текст секции — обычный исходный MobileTexDB .txt!
+TOC size=4*(textureCount+1), first word DAT size, затем offsets/-1.
+В stock game/interiors/multiplayer/mobile/txd formatId2; menu/player formatId5.
+Очень полезный следующий шаг: сравнить stock menu header со ВСЕМИ исходными
+texdb/menu/menu.pvr.* и menu.txt — вероятно совпадают размеры, позволит
+подтвердить CRC32 и формат5=PVR без догадок. Затем построить RSC1 из настоящих
+TEXDB streams исходного кэша. Никаких фиктивных пустых bins и отключения
+preflight. Требуемые source DB folders: gta3, gta_int, samp, menu, mobile,
+player (только PVR), txd. ВСЕ эти папки реально есть. Не путать с Barvikha
+GUI/hud1_mobile/hud2_mobile, которые тоже есть. ETC/DXT/PVR variants доступны
+для большинства. DAT GL formats у части .pvr/.etc фактически DXT, runtime
+поддержку/декодирование ещё надо проверить.
+
+Последний форматный run48661292477 был ещё running при сохранении.
+Он собирает ВСЕ game-root .bin (не только textures), заголовки RSC1/RSGD,
+CRC текстовой/TOC секции и первые64байта DAT/TMB, а также RSGD JSON index.
+Artifact official-resource-format. Получить его прежде чем повторять работу.
+RSGD — ДРУГОЙ generic packed-data формат (данные/карты/аудио и т.д.).
+По native disassembly header: magic RSGD, versionU16@4,flagsU16@6,
+countU32@8,indexBytesU32@12,payloadOffsetU64@16,totalBytesU64@24;
+header64, затем index JSON, затем32байта hash. Это ещё требует подтверждения
+реальными stock данными. Не путать RSGD с RSC1 texture caches.
+work/client-research/ содержит анализ MachO/Capstone; work/inspect_*.py,
+resolve_host_symbols.py и другие вспомогательные скрипты — локальные.
+Они не нужны для начала: SDK и кэш целиком воспроизводимы из публичных
+пинованных URL. Исследование C++ на iOS Simulator не заменяет device test.
+
+GitHub CLI локально авторизован. Push:
+git -C work/barvikha-live -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin main
+commit user.name kup3r, user.email291916524+kup3r@users.noreply.github.com.
+Не передавать токены или локальные credentials в облако/репозиторий.
+GitHub connector ранее был unauthenticated, использовали gh.
+Новых агентов/нового облачного чата пользователь теперь НЕ просит.

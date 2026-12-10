@@ -1,0 +1,72 @@
+{
+  "checked_at_utc": "2026-12-10T18:11:24.822158+00:00",
+  "note": "UDP query result only; this does not test game login or client compatibility.",
+  "servers": [
+    {
+      "id": 1,
+      "name": "Северная",
+      "host": "80.66.71.10",
+      "port": 5125,
+      "status": "unconfirmed",
+      "errors": [
+        "TimeoutError: timed out",
+        "TimeoutError: timed out"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Центральная",
+      "host": "80.66.71.13",
+      "port": 5125,
+      "status": "unconfirmed",
+      "errors": [
+        "TimeoutError: timed out",
+        "TimeoutError: timed out"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Южная",
+      "host": "80.66.71.14",
+      "port": 5125,
+      "status": "unconfirmed",
+      "errors": [
+        "TimeoutError: timed out",
+        "TimeoutError: timed out"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Восточная",
+      "host": "80.66.71.40",
+      "port": 5125,
+      "status": "unconfirmed",
+      "errors": [
+        "TimeoutError: timed out",
+        "TimeoutError: timed out"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Западная",
+      "host": "80.66.71.41",
+      "port": 5125,
+      "status": "unconfirmed",
+      "errors": [
+        "TimeoutError: timed out",
+        "TimeoutError: timed out"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Измайловская",
+      "host": "80.66.71.42",
+      "port": 5125,
+      "status": "unconfirmed",
+      "errors": [
+        "TimeoutError: timed out",
+        "TimeoutError: timed out"
+      ]
+    }
+  ]
+}

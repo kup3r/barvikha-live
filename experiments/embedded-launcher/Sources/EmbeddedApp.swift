@@ -76,12 +76,9 @@ enum NativeProjection {
                 if fm.fileExists(atPath: output.path) { try fm.removeItem(at: output) }
                 try independentCopy(input, to: output)
             }
-            // Keep only the current experimental projection; the canonical cache
-            // and its receipt are never edited or removed here.
-            for old in try fm.contentsOfDirectory(at: work, includingPropertiesForKeys: nil) where old != staging && old.lastPathComponent.hasPrefix("job-") {
-                guard old.deletingLastPathComponent().standardizedFileURL == work.standardizedFileURL else { throw ResourceError.unsafePath }
-                try? fm.removeItem(at: old)
-            }
+            // Old jobs were removed before staging was created. Comparing a
+            // directory URL from enumeration with a non-directory URL can mark
+            // this very job as different because of a trailing slash.
             return root
         } catch {
             guard staging.deletingLastPathComponent().standardizedFileURL == work.standardizedFileURL else { throw ResourceError.unsafePath }

@@ -1,0 +1,18 @@
+{
+  "landscape": true,
+  "server_cards": 9,
+  "cards_inside_viewport": true,
+  "selection_updated": true,
+  "screenshot_size": [
+    1920,
+    1080
+  ],
+  "settings_tabs": true,
+  "fps_persisted": true,
+  "store_no_payment": true,
+  "news_archive": true,
+  "native_client_embedded": false,
+  "full_cache_files_installed": 545,
+  "files_verified": 545,
+  "cancel_preserved_active_installation": true
+}

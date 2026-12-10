@@ -129,3 +129,22 @@ Workflow использует ARM64 macOS и отдельный симулято
 Сохраняются JSON, системные логи и реальные кадры. Код возврата start=0
 или состояние running сами по себе не считаются показом игрового мира.
 Результаты конкретного запуска будут указаны в VERIFICATION.txt.
+
+ПОЛНЫЙ КЭШ И НАТИВНЫЙ HOST — результаты 0.5
+Установка полного кэша проверена на Android и iOS: 18 частей, 545 файлов,
+5,55 ГБ. iOS receipt независимо сверён по SHA-256 с локальной распаковкой.
+В ARM64 iOS host реально загружены alyn_resa, bass и alloader. API v2
+доступен. ConfigureDocumentsRoot принимает путь с последним именем Documents;
+передача Library/Application Support/EngineGameFiles отвергалась.
+С корректным Documents получены bootstrapReady=1, engineABI=2, но canStart=0.
+Нативный preflight сообщает missing textures/game.img. Streaming.cpp ожидает
+VER2 по этим новым именам. Исходный контейнер Барвихи лежит в texdb/gta3.img.
+Эксперимент full_mapped проверяет реальные IMG по новым путям; он не создаёт
+подставных текстурных .bin и не отключает preflight. Исходный локальный
+complete-cache остаётся неизменным.
+
+Источники сведений об упаковке: официальная публикация
+https://resa-mp.com/news/resa-multiplayer-1-1-8-is-out
+сообщает о переходе на упакованные файлы данных/карт/моделей. Наличие .pvr
+в исходном кэше само по себе не делает его новым texture cache ReSA.
+Текущие результаты и пределы доказательств — VERIFICATION.txt.
