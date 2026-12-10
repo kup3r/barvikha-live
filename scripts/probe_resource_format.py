@@ -4,7 +4,7 @@ Disposable emulator only. No account, online login, app modification, attestatio
 patch or access-control bypass. Only small game-file format headers are exported.
 """
 from pathlib import Path
-import json, re, subprocess, time
+import json, re, subprocess, time, struct, hashlib, zlib
 import xml.etree.ElementTree as ET
 
 out=Path('resource-probe-output');out.mkdir(exist_ok=True)
@@ -63,10 +63,41 @@ while time.time()<deadline:
     time.sleep(10)
 root=capture('04-final-state')
 report={'download_control_used':download,'account_created':False,'online_game_requested':False,'resources':[],'visible_text':texts(root)}
-for path in found:
+game_roots={p.rsplit('/textures/',1)[0]for p in found}
+resource_paths=set(found)
+game_listing=[]
+for game_root in game_roots:
+    paths=adb('shell','find',game_root,'-type','f').decode('utf-8',errors='replace').splitlines()
+    game_listing += [p.removeprefix(game_root+'/')for p in paths]
+    resource_paths.update(p for p in paths if p.endswith('.bin'))
+report['game_files']=sorted(set(game_listing))
+def read_range(path,offset,count):
+    return adb('exec-out','dd','if='+path,'bs=1','skip='+str(offset),'count='+str(count))
+for path in sorted(resource_paths):
     size=int(adb('shell','stat','-c','%s',path).strip())
     if size<32:continue
     header=adb('exec-out','head','-c','256',path)
-    report['resources'].append({'file':path.split('/textures/',1)[1],'bytes':size,'first256Hex':header.hex()})
+    if header[:4]not in [b'RSC1',b'RSGD']:continue
+    relative=next((path.removeprefix(r+'/')for r in game_roots if path.startswith(r+'/')),path)
+    record={'file':relative,'bytes':size,'first256Hex':header.hex()}
+    if header[:4]==b'RSC1':
+        fields=struct.unpack('<16I',header[:64])
+        assert fields[2]==64 and fields[3]==size
+        text=read_range(path,fields[6],fields[7]);toc=read_range(path,fields[9],fields[10])
+        record.update({'headerWords':list(fields),'textCRC32':zlib.crc32(text)&0xffffffff,'tocCRC32':zlib.crc32(toc)&0xffffffff,
+                       'dataFirst64Hex':read_range(path,fields[12],64).hex(),'thumbnailFirst64Hex':read_range(path,fields[14],64).hex()})
+    else:
+        magic,version,flags,count,index_bytes,payload_offset,total=struct.unpack('<4sHHIIQQ',header[:32])
+        record.update({'version':version,'flags':flags,'entries':count,'indexBytes':index_bytes,'payloadOffset':payload_offset,'declaredBytes':total})
+        if index_bytes<=2*1024*1024:
+            index=read_range(path,64,index_bytes)
+            record['indexSHA256']=hashlib.sha256(index).hexdigest()
+            record['afterIndex32Hex']=read_range(path,64+index_bytes,32).hex()
+            try:
+                value=json.loads(index)
+                record['indexType']=type(value).__name__
+                record['indexSample']=value[:3]if isinstance(value,list)else {k:(v[:3]if isinstance(v,list)else v)for k,v in value.items()}
+            except (ValueError,UnicodeDecodeError):record['indexFirst256Hex']=index[:256].hex()
+    report['resources'].append(record)
 (out/'resource-format.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
 print('Official resource headers observed:',len(report['resources']),flush=True)
