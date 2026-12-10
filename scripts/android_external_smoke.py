@@ -87,6 +87,13 @@ try:
             break
         time.sleep(2)
         root = capture(f'04-dismiss-system-{attempt}')
+    # Publisher terms/privacy were reviewed at resa-mp.com/terms and /privacy.
+    # Continue only on the observed first-use dialog, in this disposable emulator.
+    if root is not None and any('To use ReSA Multiplayer you must agree' in n.get('text', '') for n in root.iter('node')):
+        if tap_node(root, lambda n: n.get('package') == 'com.alyn.resamp' and n.get('resource-id') == 'android:id/button1'
+                    and n.get('text') == 'CONTINUE'):
+            time.sleep(5)
+            root = capture('04-publisher-first-use-complete')
     texts = [n.get('text', '') or n.get('content-desc', '') for n in root.iter('node')] if root is not None else []
     (out / 'resa-visible-text.txt').write_text('\n'.join(texts), encoding='utf-8')
     selection_seen = any('80.66.71.10:5125' in text for text in texts)
@@ -96,12 +103,24 @@ try:
         time.sleep(5)
         root = capture('05-server-selected')
     play_actions = 0
-    for attempt in range(2):
+    probe_nickname_set = False
+    for attempt in range(3):
         if not selected:
             break
+        if root is not None and any('nickname' in (n.get('text', '') + n.get('content-desc', '')).lower() for n in root.iter('node')):
+            edited = tap_node(root, lambda n: n.get('package') == 'com.alyn.resamp' and n.get('class') == 'android.widget.EditText')
+            if edited:
+                adb('shell', 'input', 'keyevent', '123', *(['67'] * 24))
+                adb('shell', 'input', 'text', 'BH_Probe')
+                time.sleep(1)
+                root = capture(f'06-probe-nickname-{attempt}')
+                probe_nickname_set = tap_node(root, lambda n: n.get('package') == 'com.alyn.resamp'
+                                             and n.get('text') in ['Save', 'SAVE', 'OK', 'Confirm', 'Done'])
+                time.sleep(2)
+                root = capture(f'06-probe-nickname-saved-{attempt}')
         clicked = tap_node(root, lambda n: n.get('package') == 'com.alyn.resamp'
-                           and (n.get('text') in ['Play', 'Join', 'Connect']
-                                or n.get('content-desc', '').split('\n')[0] in ['Play', 'Join', 'Connect'])
+                           and (n.get('text') in ['Play', 'Join', 'Connect', 'PLAY ONLINE', 'Play online']
+                                or n.get('content-desc', '').split('\n')[0] in ['Play', 'Join', 'Connect', 'PLAY ONLINE', 'Play online'])
                            and n.get('clickable') == 'true')
         if not clicked:
             break
@@ -109,7 +128,7 @@ try:
         time.sleep(15)
         root = capture(f'06-play-attempt-{attempt}')
     if play_actions:
-        time.sleep(30)
+        time.sleep(60)
         root = capture('07-client-result')
     if root is not None:
         final_text = [n.get('text', '') or n.get('content-desc', '') for n in root.iter('node')]
@@ -126,6 +145,7 @@ try:
         'expected_server_shown_in_client': selection_seen,
         'server_selected': bool(selected),
         'play_actions': play_actions,
+        'probe_nickname_set': probe_nickname_set,
         'server_login': 'NOT_TESTED',
         'game_world': 'NOT_TESTED',
         'barvikha_compatibility': 'UNCONFIRMED',
