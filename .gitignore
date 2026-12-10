@@ -11,3 +11,8 @@
 *.zip
 .DS_Store
 ios/launcher-ios.png
+
+# Generated only by the isolated native-engine research workflow.
+**/vendor/
+**/probe-output/
+**/CacheResults.xcresult/

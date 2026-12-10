@@ -1,0 +1,37 @@
+name: EngineProbe
+options:
+  deploymentTarget:
+    iOS: '16.0'
+settings:
+  base:
+    CLANG_ENABLE_OBJC_ARC: YES
+    CLANG_CXX_LANGUAGE_STANDARD: c++17
+    CODE_SIGNING_ALLOWED: NO
+targets:
+  EngineProbe:
+    type: application
+    platform: iOS
+    sources:
+      - ProbeMain.mm
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.barvikha.revival.engineprobe
+        TARGETED_DEVICE_FAMILY: '1,2'
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: 'Engine research'
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        UIUserInterfaceStyle: Dark
+        NSMicrophoneUsageDescription: 'Voice chat is not used in this offline research test.'
+        NSBluetoothAlwaysUsageDescription: 'Optional game controller support.'
+        NSMotionUsageDescription: 'Optional gyroscope controls in the offline engine test.'
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+schemes:
+  EngineProbe:
+    build:
+      targets:
+        EngineProbe: all
