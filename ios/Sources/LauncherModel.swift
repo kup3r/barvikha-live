@@ -24,6 +24,7 @@ struct LauncherConfig: Codable {
     let servers: [Server]
     let iosCache: CachePackage?
     let news: [ProjectNews]
+    let gameResources: ResourcePackage
 }
 
 struct ProjectNews: Codable, Identifiable {
@@ -90,6 +91,15 @@ enum LauncherValidation {
     @Published var alert: String?
     @Published var needsReSAInstall = false
     @Published var serverCounts: [String: RemoteServer] = [:]
+    @Published var fps = UserDefaults.standard.object(forKey: "fps") as? Int ?? 60 { didSet { UserDefaults.standard.set(fps, forKey: "fps") } }
+    @Published var chatLines = UserDefaults.standard.object(forKey: "chatLines") as? Int ?? 8 { didSet { UserDefaults.standard.set(chatLines, forKey: "chatLines") } }
+    @Published var boldGameFont = UserDefaults.standard.bool(forKey: "boldGameFont") { didSet { UserDefaults.standard.set(boldGameFont, forKey: "boldGameFont") } }
+    @Published var resourceBusy = false
+    @Published var resourceProgress = 0.0
+    @Published var resourceStatus = "Базовые файлы ещё не установлены"
+    @Published var installedResources: ResourceReceipt?
+    private var resourceTask: Task<Void, Never>?
+    var resourceRoot: URL { FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("BarvikhaResources") }
     private var downloadTask: Task<Void, Never>?
 
     init() {
@@ -102,6 +112,8 @@ enum LauncherValidation {
         nickname = UserDefaults.standard.string(forKey: "nickname") ?? ""
         let stored = UserDefaults.standard.integer(forKey: "server")
         selectedID = config.servers.contains(where: { $0.id == stored }) ? stored : (config.servers.first?.id ?? 1)
+        installedResources = GameResourceInstaller.receipt(in: resourceRoot)
+        if installedResources != nil { resourceStatus = "Базовые файлы установлены. Обновления неполные." }
     }
 
     var selected: Server? { config.servers.first { $0.id == selectedID } }
@@ -118,6 +130,7 @@ enum LauncherValidation {
             var request = URLRequest(url: config.serversUrl)
             request.timeoutInterval = 20
             request.cachePolicy = .reloadIgnoringLocalCacheData
+            request.setValue("BarvikhaRevival/0.4", forHTTPHeaderField: "User-Agent")
             let (data, response) = try await URLSession.shared.data(for: request)
             guard (response as? HTTPURLResponse)?.statusCode == 200, data.count <= 1024 * 1024 else {
                 throw LauncherError.invalidResponse
@@ -170,6 +183,45 @@ enum LauncherValidation {
             }
         }
     }
+
+    func resetGameSettings() { fps = 60; chatLines = 8; boldGameFont = false }
+
+    func installResources() {
+        guard !resourceBusy else { return }
+        resourceBusy = true; resourceProgress = 0; resourceStatus = "Подготовка загрузки…"
+        let root = resourceRoot, package = config.gameResources
+        resourceTask = Task {
+            let job = Task.detached(priority: .utility) {
+                try await GameResourceInstaller.install(package, root: root) { value, text in
+                    Task { @MainActor in self.resourceProgress = value; self.resourceStatus = text }
+                }
+            }
+            do {
+                installedResources = try await withTaskCancellationHandler(operation: { try await job.value }, onCancel: { job.cancel() })
+                resourceStatus = "Базовые файлы установлены. Обновления неполные."
+            } catch { resourceStatus = Task.isCancelled ? "Загрузка отменена. Прежние файлы сохранены." : error.localizedDescription }
+            resourceBusy = false
+        }
+    }
+
+    func verifyResources() {
+        guard !resourceBusy, let receipt = installedResources else { return }
+        resourceBusy = true; resourceProgress = 0; resourceStatus = "Проверка файлов…"
+        let root = resourceRoot
+        resourceTask = Task {
+            let job = Task.detached(priority: .utility) {
+                try GameResourceInstaller.verify(receipt, root: root) { value, text in
+                    Task { @MainActor in self.resourceProgress = value; self.resourceStatus = text }
+                }
+            }
+            do {
+                try await withTaskCancellationHandler(operation: { try await job.value }, onCancel: { job.cancel() })
+                resourceStatus = "Проверено: \(receipt.files.count) файлов базы. Обновления неполные."
+            } catch { resourceStatus = Task.isCancelled ? "Проверка отменена" : error.localizedDescription }
+            resourceBusy = false
+        }
+    }
+    func cancelResources() { resourceTask?.cancel() }
 
     func prepareLaunch() {
         guard let server = selected, let link = ExternalClient.joinLink(for: server) else { return }

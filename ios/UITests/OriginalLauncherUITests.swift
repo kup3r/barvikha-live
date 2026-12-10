@@ -1,28 +1,60 @@
 import XCTest
 
 final class OriginalLauncherUITests: XCTestCase {
+    private func tap(_ app: XCUIApplication, _ label: String) {
+        let button = app.buttons[label]
+        XCTAssertTrue(button.waitForExistence(timeout: 10), label)
+        button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    }
+    private func capture(_ name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name; attachment.lifetime = .keepAlways; add(attachment)
+    }
     func testLandscapeMainAndNineServerPicker() {
         XCUIDevice.shared.orientation = .landscapeLeft
-        let app = XCUIApplication()
-        app.launch()
-        XCTAssertTrue(app.buttons["Играть через ReSA"].waitForExistence(timeout: 15))
-        let landscape = NSPredicate { _, _ in app.frame.width > app.frame.height }
-        expectation(for: landscape, evaluatedWith: app)
-        waitForExpectations(timeout: 10)
-        let main = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        main.name = "original-main"
-        main.lifetime = .keepAlways
-        add(main)
-        app.buttons["Выбор сервера"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let app = XCUIApplication(); app.launch()
+        XCTAssertTrue(app.buttons["Играть"].waitForExistence(timeout: 15))
+        XCTAssertGreaterThan(app.frame.width, app.frame.height)
+        XCTAssertGreaterThan(app.buttons["Новость 1"].frame.width / app.frame.width, 0.44)
+        capture("original-main")
+        tap(app, "Выбор сервера")
         XCTAssertTrue(app.buttons["serverCard_9"].waitForExistence(timeout: 5))
-        for id in 1...9 {
-            XCTAssertTrue(app.frame.contains(app.buttons["serverCard_\(id)"].frame))
-        }
-        let picker = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        picker.name = "original-servers"
-        picker.lifetime = .keepAlways
-        add(picker)
-        app.buttons["serverCard_6"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        for id in 1...9 { XCTAssertTrue(app.frame.contains(app.buttons["serverCard_\(id)"].frame)) }
+        capture("original-servers")
+        tap(app, "serverCard_6")
         XCTAssertTrue(app.buttons["selectedServer"].label.contains("ИЗМАЙЛОВСКАЯ"))
+        tap(app, "Настройки"); capture("settings-client")
+        XCTAssertTrue(app.textFields["settingsNickname"].exists)
+        tap(app, "Вкладка Графика"); tap(app, "FPS 90"); capture("settings-graphics")
+        tap(app, "Закрыть настройки")
+        tap(app, "Настройки"); tap(app, "Вкладка Графика")
+        tap(app, "FPS 60"); tap(app, "Закрыть настройки")
+        tap(app, "Магазин"); capture("store"); tap(app, "К оплате")
+        XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 5))
+        app.alerts.buttons["Понятно"].tap()
+        tap(app, "Закрыть магазин")
+        tap(app, "ЕЩЁ НОВОСТИ"); capture("more-news")
+        tap(app, "Архив новостей 4"); capture("news-detail"); tap(app, "Закрыть статью")
+        tap(app, "Закрыть новости")
+        tap(app, "Играть"); capture("game-files")
+        XCTAssertTrue(app.buttons["Установить базовые файлы"].exists)
+        tap(app, "Закрыть файлы игры")
+    }
+    func testInstallBaseFilesAndVerify() {
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let app = XCUIApplication(); app.launch()
+        tap(app, "Играть"); tap(app, "Установить базовые файлы")
+        XCTAssertTrue(app.otherElements["gameDownloadProgress"].waitForExistence(timeout: 20) || !app.buttons["Играть"].isEnabled)
+        capture("game-download-progress")
+        let installed = NSPredicate { _,_ in app.buttons["Играть"].isEnabled }
+        expectation(for: installed, evaluatedWith: app); waitForExpectations(timeout: 420)
+        tap(app, "Играть")
+        XCTAssertTrue(app.buttons["Проверить файлы"].waitForExistence(timeout: 10))
+        tap(app, "Проверить файлы")
+        let verified = NSPredicate { _,_ in app.staticTexts["resourceStatus"].label.contains("Проверено: 332") }
+        expectation(for: verified, evaluatedWith: app); waitForExpectations(timeout: 120)
+        capture("game-files-verified")
+        app.terminate(); app.launch(); tap(app, "Играть")
+        XCTAssertTrue(app.buttons["Проверить файлы"].exists)
     }
 }

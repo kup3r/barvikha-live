@@ -6,12 +6,18 @@ options:
 settings:
   base:
     SWIFT_VERSION: '5.0'
-    CURRENT_PROJECT_VERSION: '3'
-    MARKETING_VERSION: '0.3.0'
+    CURRENT_PROJECT_VERSION: '4'
+    MARKETING_VERSION: '0.4.0'
+packages:
+  ZIPFoundation:
+    url: https://github.com/weichsel/ZIPFoundation.git
+    revision: 22787ffb59de99e5dc1fbfe80b19c97a904ad48d
 targets:
   BarvikhaLauncher:
     type: application
     platform: iOS
+    dependencies:
+      - package: ZIPFoundation
     sources:
       - path: Sources
       - path: Resources
@@ -52,6 +58,7 @@ targets:
       - path: Tests
     dependencies:
       - target: BarvikhaLauncher
+      - package: ZIPFoundation
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
