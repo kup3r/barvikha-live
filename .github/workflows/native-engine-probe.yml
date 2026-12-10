@@ -46,7 +46,7 @@ jobs:
           codesign --force --deep --sign - --timestamp=none "$APP_PATH"
           xcrun simctl install "$DEVICE_ID" "$APP_PATH"
           APP_CONTAINER=$(xcrun simctl get_app_container "$DEVICE_ID" com.barvikha.revival.engineprobe data)
-          GAME_ROOT="$APP_CONTAINER/Library/Application Support/EngineGameFiles"
+          GAME_ROOT="$APP_CONTAINER/Documents"
           python3 prepare_game_data.py --root "$GAME_ROOT" --mode "$DATA_MODE"
           export SIMCTL_CHILD_BARVIKHA_GAME_ROOT="$GAME_ROOT"
           export SIMCTL_CHILD_BARVIKHA_OFFLINE_START=1

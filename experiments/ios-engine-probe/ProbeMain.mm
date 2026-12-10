@@ -74,7 +74,7 @@ static_assert(offsetof(HostArgs80,port)==56,"Wrong port offset");
 - (void)loadEngine {
     NSString *frameworks=[NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"Frameworks"];
     NSString *root=NSProcessInfo.processInfo.environment[@"BARVIKHA_GAME_ROOT"];
-    if(!root.length)root=[NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory,NSUserDomainMask,YES).firstObject stringByAppendingPathComponent:@"EngineGameFiles"];
+    if(!root.length)root=NSSearchPathForDirectoriesInDomains(NSDocumentDirectory,NSUserDomainMask,YES).firstObject;
     self.gameRoot=root;
     [NSFileManager.defaultManager createDirectoryAtPath:root withIntermediateDirectories:YES attributes:nil error:nil];
     setenv("GAMEFILES",[[root stringByAppendingString:@"/"] UTF8String],1);
