@@ -47,7 +47,7 @@ jobs:
           profile: pixel_2
           disable-animations: true
           emulator-boot-timeout: 300
-          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -memory 3072
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -memory 3072 -partition-size 12288
           script: python3 scripts/preview_original_ui.py --install-cache
       - uses: actions/upload-artifact@v4
         if: always()
