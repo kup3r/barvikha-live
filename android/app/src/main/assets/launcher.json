@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "serversUrl": "https://ln.bh-rp.com/b/b15_servers.json",
+  "servers": [
+    {
+      "id": 1,
+      "name": "Северная",
+      "host": "80.66.71.10",
+      "port": 5125
+    },
+    {
+      "id": 2,
+      "name": "Центральная",
+      "host": "80.66.71.13",
+      "port": 5125
+    },
+    {
+      "id": 3,
+      "name": "Южная",
+      "host": "80.66.71.14",
+      "port": 5125
+    },
+    {
+      "id": 4,
+      "name": "Восточная",
+      "host": "80.66.71.40",
+      "port": 5125
+    },
+    {
+      "id": 5,
+      "name": "Западная",
+      "host": "80.66.71.41",
+      "port": 5125
+    },
+    {
+      "id": 6,
+      "name": "Измайловская",
+      "host": "80.66.71.42",
+      "port": 5125
+    }
+  ],
+  "androidCache": {
+    "version": 16,
+    "url": "https://santrope-download.srv4.pro/bh/gm/bh-cache-upd6.zip",
+    "bytes": 156388965,
+    "sha256": "f42cd2e2de390b8596554134e486b1956a8d793f7f0a5896832744bc9525827b",
+    "unpacked_bytes": 367053927,
+    "entries": 365,
+    "platform": "android-legacy",
+    "verified": "ZIP CRC and locally computed SHA-256; not a publisher signature"
+  },
+  "iosCache": null
+}

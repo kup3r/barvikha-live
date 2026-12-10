@@ -1,0 +1,56 @@
+name: BarvikhaLauncher
+options:
+  bundleIdPrefix: com.barvikha.revival
+  deploymentTarget:
+    iOS: '16.0'
+settings:
+  base:
+    SWIFT_VERSION: '5.0'
+    CURRENT_PROJECT_VERSION: '1'
+    MARKETING_VERSION: '0.1.0'
+targets:
+  BarvikhaLauncher:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: Resources
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.barvikha.revival.ios
+        TARGETED_DEVICE_FAMILY: '1,2'
+        CODE_SIGN_STYLE: Automatic
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: 'Барвиха · Revival'
+        UILaunchScreen: {}
+        UIUserInterfaceStyle: Dark
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+  BarvikhaLauncherTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: BarvikhaLauncher
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  BarvikhaLauncher:
+    build:
+      targets:
+        BarvikhaLauncher: all
+        BarvikhaLauncherTests: [test]
+    test:
+      targets:
+        - BarvikhaLauncherTests

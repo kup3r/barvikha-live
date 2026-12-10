@@ -1,0 +1,11 @@
+**/.gradle/
+**/build/
+**/local.properties
+**/*.xcodeproj/
+**/Info.plist
+**/TestResults.xcresult/
+**/package/
+*.ipa
+*.apk
+*.zip
+.DS_Store
