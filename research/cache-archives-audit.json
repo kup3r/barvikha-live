@@ -1,0 +1,229 @@
+{
+  "source": "https://ln.bh-rp.com/b/b49_urls.json",
+  "version": 16,
+  "summary": {
+    "download_bytes": 2403629372,
+    "installed_bytes": 5553412498,
+    "installed_files": 545,
+    "max_stage_bytes": 5553412498,
+    "required_free_bytes": 6130837201
+  },
+  "archives": [
+    {
+      "url": "https://santrope-download.srv4.pro/bh/gm/bh-cache-upd6.zip",
+      "bytes": 156388965,
+      "sha256": "f42cd2e2de390b8596554134e486b1956a8d793f7f0a5896832744bc9525827b",
+      "target": "",
+      "unpacked_bytes": 367053927,
+      "files": 332
+    },
+    {
+      "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/data/vrs2.txt.zip",
+      "bytes": 4350704,
+      "sha256": "02b1e02011351c30a9e4653df25e15249e6bf4ca2e5c1933b2920b8d1bf9c9e6",
+      "target": "data",
+      "unpacked_bytes": 19208407,
+      "files": 247
+    },
+    {
+      "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/models/effects.fxp.zip",
+      "bytes": 20510,
+      "sha256": "c9214e6aa3a470fd8664828cda8a846d12890c470483e53dec5681c2e6bbe0f2",
+      "target": "models",
+      "unpacked_bytes": 646501,
+      "files": 1
+    },
+    {
+      "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/anim/ped.ifp.zip",
+      "bytes": 14135139,
+      "sha256": "62359e6c4f6ad41d24b11e465a9956ec84755c9c56923885bc29a4db63448196",
+      "target": "anim",
+      "unpacked_bytes": 29239320,
+      "files": 3
+    },
+    {
+      "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/SAMP/vrs.txt.zip",
+      "bytes": 53574056,
+      "sha256": "0d10e3538010fb0d49b93d9207cbc80c57f985d922341a921929e73a046dd5f0",
+      "target": "SAMP",
+      "unpacked_bytes": 59306625,
+      "files": 90
+    },
+    {
+      "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/texdb/gta3/gta3.txt.zip",
+      "bytes": 228459974,
+      "sha256": "5fb64cd1e84688c24f74dfe55348bc5067dcb550277da733ada0877ab8b8b9dd",
+      "target": "texdb/gta3",
+      "unpacked_bytes": 405194272,
+      "files": 13
+    },
+    {
+      "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/texdb/gta3.img.zip",
+      "bytes": 152836522,
+      "sha256": "93ed4858c5ac6614dc0e681e01ce8f060f1354dd701c2b41b9d26403fc9791d4",
+      "target": "texdb",
+      "unpacked_bytes": 373473280,
+      "files": 1
+    },
+    {
+      "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/texdb/gta_int/gta_int.txt.zip",
+      "bytes": 490372040,
+      "sha256": "64af564de1769c341eebcad746b0348bfabe66b255a16f020d401385eaecc13b",
+      "target": "texdb/gta_int",
+      "unpacked_bytes": 1045566966,
+      "files": 11
+    },
+    {
+      "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/texdb/gta_int.img.zip",
+      "bytes": 510315839,
+      "sha256": "b5f236fae343430f6f8a6517d9752f92a5b055b20778c3c731a40872e0f5a454",
+      "target": "texdb",
+      "unpacked_bytes": 679839744,
+      "files": 1
+    },
+    {
+      "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/texdb/gui/gui.txt.zip",
+      "bytes": 121265874,
+      "sha256": "ab8bffd8989d6790111797eaee3a2cff1483c28bc6c94375669add926069d054",
+      "target": "texdb/gui",
+      "unpacked_bytes": 787734404,
+      "files": 14
+    },
+    {
+      "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/texdb/hud1_mobile/hud1_mobile.txt.zip",
+      "bytes": 21462748,
+      "sha256": "6923403d2baf990d592d9751e7a059b430c1b99ebe3ed1ee5a79b0d8cba491f3",
+      "target": "texdb/hud1_mobile",
+      "unpacked_bytes": 71042834,
+      "files": 11
+    },
+    {
+      "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/texdb/hud2_mobile/hud2_mobile.txt.zip",
+      "bytes": 28737886,
+      "sha256": "fc45a6e2b3c6a0bb0ab79ec7bde2084a53be5d074b0855f570c55f280a8bca94",
+      "target": "texdb/hud2_mobile",
+      "unpacked_bytes": 70464980,
+      "files": 11
+    },
+    {
+      "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/texdb/samp/samp.txt.zip",
+      "bytes": 26039660,
+      "sha256": "e998acc127d806bd174ec869b933eb90c9e3dc134069f9d2007560aedfbc9ca8",
+      "target": "texdb/samp",
+      "unpacked_bytes": 48751717,
+      "files": 13
+    },
+    {
+      "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/texdb/samp.img.zip",
+      "bytes": 84025654,
+      "sha256": "8def7f0178a3095e67d56db035a1e37a351423d5041da35a648dac345696a53b",
+      "target": "texdb",
+      "unpacked_bytes": 202012672,
+      "files": 1
+    },
+    {
+      "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/texdb/SAMPCOL.img.zip",
+      "bytes": 19656300,
+      "sha256": "331050486a07681becc88aa8457b0728c57dd88a13385b4489f525a0b0949a87",
+      "target": "texdb",
+      "unpacked_bytes": 28428288,
+      "files": 1
+    },
+    {
+      "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/texdb/txd/txd.txt.zip",
+      "bytes": 491967886,
+      "sha256": "c175a0726b05fe754b37638a26a3d02c9a26d1aa6295a67a1b621b9a8cf1f042",
+      "target": "texdb/txd",
+      "unpacked_bytes": 1411128763,
+      "files": 14
+    },
+    {
+      "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/texdb/vrs.txt.zip",
+      "bytes": 19270,
+      "sha256": "70c2db2124a10251e4121c7d090ede14eeaf869c94942b75a56a1397d0042e9c",
+      "target": "texdb",
+      "unpacked_bytes": 87839,
+      "files": 2
+    },
+    {
+      "url": "https://santrope-download.srv4.pro/bh/upd/files-b49/vrs.txt.zip",
+      "bytes": 345,
+      "sha256": "ba15beb3159b9a50aa0ec3cdde85a1f3f817ef7ac342af094a805cf014a0dfd4",
+      "target": "",
+      "unpacked_bytes": 162,
+      "files": 2
+    }
+  ],
+  "updateMarkers": [
+    {
+      "path": "data/vrs2.txt",
+      "md5": "559cb990c9dffd8675f6bc2186971dc2"
+    },
+    {
+      "path": "models/effects.fxp",
+      "md5": "e9f78de409d2d4db2ca88a1930ddc45f"
+    },
+    {
+      "path": "anim/ped.ifp",
+      "md5": "c109b2fb29496dc8591ebffffdecdfd1"
+    },
+    {
+      "path": "SAMP/vrs.txt",
+      "md5": "c410003ef13d451727aeff9082c29a5c"
+    },
+    {
+      "path": "texdb/gta3/gta3.txt",
+      "md5": "e5b1c45745ad52bc3ea3101b404e7f09"
+    },
+    {
+      "path": "texdb/gta3.img",
+      "md5": "b19721be313ed76caaef59ff2dbe1367"
+    },
+    {
+      "path": "texdb/gta_int/gta_int.txt",
+      "md5": "fed0c80c1ed8fe7f6bb00bd58420eac7"
+    },
+    {
+      "path": "texdb/gta_int.img",
+      "md5": "3647107856d84e4e93f9ca7ab50fc4fa"
+    },
+    {
+      "path": "texdb/gui/gui.txt",
+      "md5": "8e10f3519513c6cb5520633c9586ac54"
+    },
+    {
+      "path": "texdb/hud1_mobile/hud1_mobile.txt",
+      "md5": "72765b50180c2d093dc65e0e7c9ff0cf"
+    },
+    {
+      "path": "texdb/hud2_mobile/hud2_mobile.txt",
+      "md5": "b2ca0c5c2ab70a45d5261cac1a03823a"
+    },
+    {
+      "path": "texdb/samp/samp.txt",
+      "md5": "fb2e63d7cf320919dbb79f8dde1eec66"
+    },
+    {
+      "path": "texdb/samp.img",
+      "md5": "ccaa7b1ee202226700e8a44be61c6fb1"
+    },
+    {
+      "path": "texdb/SAMPCOL.img",
+      "md5": "7169933f0eaa80e176b5471b0b2d0b93"
+    },
+    {
+      "path": "texdb/txd/txd.txt",
+      "md5": "565a8b37253a1d142182471135db07c6"
+    },
+    {
+      "path": "texdb/vrs.txt",
+      "md5": "efe937780e95574250dabe07151bdc23"
+    },
+    {
+      "path": "vrs.txt",
+      "md5": "7f6ffaa6bb0b408017b62254211691b5"
+    }
+  ],
+  "allArchiveSHA256AndCRCChecked": true,
+  "allUpdateMarkerMD5Checked": true
+}

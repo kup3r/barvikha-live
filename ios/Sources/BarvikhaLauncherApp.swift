@@ -90,7 +90,7 @@ struct LauncherView: View {
                 Rectangle().fill(Color.white.opacity(0.12)).frame(width: g.width-g.leading-g.trailing, height: 5).position(x: (g.leading+g.width-g.trailing)/2, y: 537.5)
                 Rectangle().fill(LinearGradient(colors: [.yellow,.orange,.red], startPoint: .leading, endPoint: .trailing)).frame(width: max(1,(g.width-g.leading-g.trailing)*min(1,max(0,model.resourceProgress))), height: 5).position(x: g.leading+(g.width-g.leading-g.trailing)*min(1,max(0,model.resourceProgress))/2, y: 537.5).accessibilityElement().accessibilityLabel("Загрузка файлов игры").accessibilityIdentifier("gameDownloadProgress")
             } else {
-                Text(model.installedResources == nil ? "Базовые файлы ещё не установлены · встроенный клиент не подключён" : model.resourceStatus).font(.custom("TTNorms-ExtraLight", size: 9)).foregroundStyle(.white.opacity(0.6)).position(x: g.width/2, y: 532)
+                Text(model.installedResources == nil ? "Полный кэш ещё не установлен · встроенный клиент не подключён" : model.resourceStatus).font(.custom("TTNorms-ExtraLight", size: 9)).foregroundStyle(.white.opacity(0.6)).position(x: g.width/2, y: 532)
             }
             if showSettings { settings(g) }
             if showStore { store(g) }
@@ -131,7 +131,7 @@ struct LauncherView: View {
                 Button("Барвиха \(model.selected?.name ?? "")  ▾") { showServers = true }.buttonStyle(.plain).font(.custom("TTNorms-ExtraLight", size: 17)).frame(width: 270, height: 36).position(x: x+160, y: 220)
                 caption("Выбор сервера", x: x+330, y: 202, w: 285, h: 36)
                 assetButton("reinstall_game_enabled", x: x+30, y: 250, w: 270, h: 48, label: "Переустановить игру") { showSettings = false; showFiles = true }
-                caption("Установка базовых файлов игры", x: x+330, y: 250, w: 285, h: 48)
+                caption("Полный кэш, карта и модели игры", x: x+330, y: 250, w: 285, h: 48)
                 assetButton("reset_settings_enabled", x: x+30, y: 305, w: 270, h: 48, label: "Сбросить настройки") { resetConfirmation = true }
                 caption("Вернуть FPS, чат и шрифт к исходным значениям", x: x+330, y: 305, w: 285, h: 48)
                 HStack { Text("УВЕДОМЛЕНИЯ").font(.custom("TTNorms-Bold", size: 16)); Toggle("", isOn: .constant(false)).labelsHidden().disabled(true) }.frame(width: 270).position(x: x+165, y: 390)
@@ -143,8 +143,8 @@ struct LauncherView: View {
                 Text("ЧАТ").font(.custom("TTNorms-Bold", size: 17)).position(x: x+60, y: 238)
                 choices([8,12,16], value: $model.chatLines, prefix: "Строк чата").position(x: x+199, y: 238)
                 caption("Количество строк в чате", x: x+330, y: 215, w: 285, h: 46)
-                artwork("extra_materials_enabled", x: x+30, y: 277, w: 270, h: 48).opacity(0.5)
-                caption("Пакет улучшенной графики недоступен", x: x+330, y: 277, w: 285, h: 48)
+                assetButton("extra_materials_enabled", x: x+30, y: 277, w: 270, h: 48, label: "Улучшенная графика") { showSettings = false; showFiles = true }
+                caption("Дополнительные материалы входят в полный кэш", x: x+330, y: 277, w: 285, h: 48)
                 Toggle("ЖИРНЫЙ ШРИФТ", isOn: $model.boldGameFont).font(.custom("TTNorms-Bold", size: 16)).frame(width: 270).position(x: x+165, y: 361).accessibilityIdentifier("boldGameFont")
                 caption("Стиль шрифта в игре", x: x+330, y: 338, w: 285, h: 46)
             }
@@ -214,7 +214,7 @@ struct LauncherView: View {
             Text("ФАЙЛЫ ИГРЫ").font(.custom("TTNorms-Bold", size: 25)).position(x: g.width/2, y: 101)
             assetButton("close_enabled", x: x+663, y: 82, w: 20, h: 20, label: "Закрыть файлы игры") { showFiles = false }
             VStack(alignment: .leading, spacing: 15) {
-                Text("Базовый кэш Барвихи · \(model.config.gameResources.bytes / 1048576) МБ").font(.custom("TTNorms-Bold", size: 20))
+                Text("Полный кэш Барвихи · \(String(format: "%.2f", Double(model.config.gameResources.bytes) / 1000000000)) ГБ загрузки").font(.custom("TTNorms-Bold", size: 20))
                 Text(model.config.gameResources.notice).font(.custom("TTNorms-ExtraLight", size: 17))
                 Text(model.resourceStatus).font(.custom("TTNorms-Bold", size: 17)).accessibilityIdentifier("resourceStatus")
                 if model.resourceBusy { ProgressView(value: model.resourceProgress).tint(.orange) }
@@ -223,11 +223,11 @@ struct LauncherView: View {
                         panelButton("Отменить загрузку") { model.cancelResources() }
                         panelButton("Вернуться на главный экран") { showFiles = false }
                     } else {
-                        panelButton(model.installedResources == nil ? "Установить базовые файлы" : "Переустановить базовые файлы") { model.installResources(); showFiles = false }
+                        panelButton(model.installedResources?.complete != true ? "Установить полный кэш" : "Переустановить полный кэш") { model.installResources(); showFiles = false }
                         if model.installedResources != nil { panelButton("Проверить файлы") { model.verifyResources() } }
                     }
                 }
-                Text("Встроенного игрового клиента пока нет. Установка базы не означает готовность к входу на сервер.").font(.custom("TTNorms-ExtraLight", size: 15)).foregroundStyle(.orange)
+                Text("Встроенный игровой движок пока не подключён. Файлы карты и кэш устанавливаются отдельно от него.").font(.custom("TTNorms-ExtraLight", size: 15)).foregroundStyle(.orange)
                 Button("Отдельный тест через ReSA") { model.prepareLaunch() }.buttonStyle(.plain).font(.custom("TTNorms-ExtraLight", size: 14)).foregroundStyle(.white.opacity(0.65))
             }.frame(width: 630, height: 310, alignment: .topLeading).position(x: g.width/2, y: 299)
         }
@@ -257,7 +257,16 @@ struct LauncherView: View {
     private func dim(_ g: LauncherGeometry, action: @escaping () -> Void) -> some View { Color.black.opacity(0.72).frame(width: g.width, height: 540).onTapGesture(perform: action) }
     private func caption(_ text: String, x: CGFloat, y: CGFloat, w: CGFloat, h: CGFloat, size: CGFloat = 16) -> some View { Text(text).font(.custom("TTNorms-ExtraLight", size: size)).foregroundStyle(.white.opacity(0.75)).frame(width: w, height: h, alignment: .leading).position(x: x+w/2, y: y+h/2) }
     private func artwork(_ name: String, x: CGFloat, y: CGFloat, w: CGFloat, h: CGFloat) -> some View { Image(name).resizable().frame(width: w, height: h).position(x: x+w/2, y: y+h/2).accessibilityHidden(true).allowsHitTesting(false) }
-    private func assetButton(_ name: String, x: CGFloat, y: CGFloat, w: CGFloat, h: CGFloat, label: String, action: @escaping () -> Void) -> some View { Button(action: action) { Image(name).resizable().frame(width: w, height: h) }.buttonStyle(.plain).frame(width: w, height: h).contentShape(Rectangle()).accessibilityLabel(label).position(x: x+w/2, y: y+h/2) }
+    private func assetButton(_ name: String, x: CGFloat, y: CGFloat, w: CGFloat, h: CGFloat, label: String, action: @escaping () -> Void) -> some View {
+        let hitWidth = name == "close_enabled" ? max(44, w) : w
+        let hitHeight = name == "close_enabled" ? max(44, h) : h
+        return Button(action: action) {
+            Image(name).resizable().frame(width: w, height: h)
+                .frame(width: hitWidth, height: hitHeight).contentShape(Rectangle())
+        }.buttonStyle(.plain).frame(width: hitWidth, height: hitHeight)
+            .accessibilityLabel(label).position(x: x+w/2, y: y+h/2)
+            .zIndex(name == "close_enabled" ? 10 : 0)
+    }
     private func panelButton(_ label: String, action: @escaping () -> Void) -> some View { Button(label, action: action).buttonStyle(.plain).font(.custom("TTNorms-Bold", size: 16)).foregroundStyle(.black).padding(.horizontal, 16).frame(height: 40).background(LinearGradient(colors: [.yellow,.orange], startPoint: .top, endPoint: .bottom), in: RoundedRectangle(cornerRadius: 6)) }
     private func newsButton(_ index: Int, x: CGFloat, y: CGFloat, w: CGFloat, h: CGFloat) -> some View { Button { if model.config.news.indices.contains(index) { activeNews = model.config.news[index] } } label: { Image("original_news_\(index)").resizable().scaledToFill().frame(width: w, height: h).clipped().clipShape(RoundedRectangle(cornerRadius: 5)) }.buttonStyle(.plain).frame(width: w, height: h).contentShape(Rectangle()).accessibilityLabel("Новость \(index+1)").position(x: x+w/2, y: y+h/2) }
 }

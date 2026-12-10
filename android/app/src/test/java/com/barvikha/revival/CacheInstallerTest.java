@@ -54,4 +54,13 @@ public class CacheInstallerTest {
         Files.write(new File(staging,"models/data.bin").toPath(),new byte[]{3,2,1});
         try{CacheInstaller.verify(staging,(a,b,c)->{});fail("Modified data accepted");}catch(IOException expected){}
     }
+    @Test public void mergesUpdateArchiveInsideStagingDirectory() throws Exception {
+        File staging=new File(temp.getRoot(),"new-installation");
+        CacheInstaller.extract(zip("SAMP/settings.ini",new byte[]{1,2}),staging,2,(a,b,c)->{});
+        File keep=new File(staging,"keep.bin");Files.write(keep.toPath(),new byte[]{3});
+        CacheInstaller.merge(zip("settings.ini",new byte[]{4}),new File(staging,"SAMP"),1,(a,b,c)->{});
+        assertArrayEquals(new byte[]{4},Files.readAllBytes(new File(staging,"SAMP/settings.ini").toPath()));
+        assertArrayEquals(new byte[]{3},Files.readAllBytes(keep.toPath()));
+        CacheInstaller.writeReceipt(staging,2,2);assertEquals(2,CacheInstaller.verify(staging,(a,b,c)->{}));
+    }
 }

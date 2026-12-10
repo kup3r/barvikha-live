@@ -77,8 +77,14 @@ public final class CacheInstaller {
 
     /** Extracts into a NEW staging directory. Failed installs do not change the active cache. */
     public static void extract(File archive, File staging, long maxBytes, Progress progress) throws IOException {
+        extractInternal(archive,staging,maxBytes,false,progress);
+    }
+    public static void merge(File archive, File staging, long maxBytes, Progress progress) throws IOException {
+        extractInternal(archive,staging,maxBytes,true,progress);
+    }
+    private static void extractInternal(File archive, File staging, long maxBytes, boolean merge, Progress progress) throws IOException {
         Path root = staging.toPath().toAbsolutePath().normalize();
-        if (Files.exists(root)) throw new IOException("Папка установки уже существует");
+        if (!merge && Files.exists(root)) throw new IOException("Папка установки уже существует");
         Files.createDirectories(root);
         long total = 0;
         int entries = 0;
@@ -94,6 +100,10 @@ public final class CacheInstaller {
                 if (entry.isDirectory()) Files.createDirectories(path);
                 else {
                     Files.createDirectories(path.getParent());
+                    if(Files.exists(path,LinkOption.NOFOLLOW_LINKS)){
+                        if(!merge||!Files.isRegularFile(path,LinkOption.NOFOLLOW_LINKS))throw new IOException("Конфликт пути обновления");
+                        Files.delete(path);
+                    }
                     try (OutputStream output = Files.newOutputStream(path, StandardOpenOption.CREATE_NEW)) {
                         int count;
                         while ((count = zip.read(buffer)) != -1) {

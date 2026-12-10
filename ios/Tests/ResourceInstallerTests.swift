@@ -65,4 +65,16 @@ final class ResourceInstallerTests: XCTestCase {
         }
         XCTAssertGreaterThan(LauncherGeometry(width: 1174, leading: 75, trailing: 75).heroWidth, 550)
     }
+    func testUpdateArchiveReplacesFilesInsideNewInstallation() throws {
+        let root = try root(); defer { try? FileManager.default.removeItem(at: root) }
+        let zip = try archive([("keep.bin", Data([1]), .file), ("SAMP/settings.ini", Data([2,3]), .file)], in: root)
+        let target = root.appendingPathComponent("new-installation")
+        _ = try GameResourceInstaller.extract(zip, to: target, maxBytes: 3, fileCount: 2) { _ in }
+        try FileManager.default.removeItem(at: zip)
+        let update = try archive([("settings.ini", Data([4]), .file), ("vrs.txt", Data([5]), .file)], in: root)
+        _ = try GameResourceInstaller.extract(update, to: target.appendingPathComponent("SAMP"), maxBytes: 2, fileCount: 2, merge: true) { _ in }
+        XCTAssertEqual(try Data(contentsOf: target.appendingPathComponent("keep.bin")), Data([1]))
+        XCTAssertEqual(try Data(contentsOf: target.appendingPathComponent("SAMP/settings.ini")), Data([4]))
+        XCTAssertEqual(try Data(contentsOf: target.appendingPathComponent("SAMP/vrs.txt")), Data([5]))
+    }
 }

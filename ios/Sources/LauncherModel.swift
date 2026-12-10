@@ -96,7 +96,7 @@ enum LauncherValidation {
     @Published var boldGameFont = UserDefaults.standard.bool(forKey: "boldGameFont") { didSet { UserDefaults.standard.set(boldGameFont, forKey: "boldGameFont") } }
     @Published var resourceBusy = false
     @Published var resourceProgress = 0.0
-    @Published var resourceStatus = "Базовые файлы ещё не установлены"
+    @Published var resourceStatus = "Полный кэш ещё не установлен"
     @Published var installedResources: ResourceReceipt?
     private var resourceTask: Task<Void, Never>?
     var resourceRoot: URL { FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("BarvikhaResources") }
@@ -113,7 +113,7 @@ enum LauncherValidation {
         let stored = UserDefaults.standard.integer(forKey: "server")
         selectedID = config.servers.contains(where: { $0.id == stored }) ? stored : (config.servers.first?.id ?? 1)
         installedResources = GameResourceInstaller.receipt(in: resourceRoot)
-        if installedResources != nil { resourceStatus = "Базовые файлы установлены. Обновления неполные." }
+        if let receipt = installedResources { resourceStatus = receipt.complete ? "Кэш установлен: \(receipt.files.count) файлов. Движок пока не подключён." : "Установлена только база. Нужен полный кэш." }
     }
 
     var selected: Server? { config.servers.first { $0.id == selectedID } }
@@ -198,7 +198,7 @@ enum LauncherValidation {
             }
             do {
                 installedResources = try await withTaskCancellationHandler(operation: { try await job.value }, onCancel: { job.cancel() })
-                resourceStatus = "Базовые файлы установлены. Обновления неполные."
+                resourceStatus = "Кэш установлен: \(installedResources?.files.count ?? 0) файлов. Движок пока не подключён."
             } catch { resourceStatus = Task.isCancelled ? "Загрузка отменена. Прежние файлы сохранены." : error.localizedDescription }
             resourceBusy = false
         }
@@ -216,7 +216,7 @@ enum LauncherValidation {
             }
             do {
                 try await withTaskCancellationHandler(operation: { try await job.value }, onCancel: { job.cancel() })
-                resourceStatus = "Проверено: \(receipt.files.count) файлов базы. Обновления неполные."
+                resourceStatus = "Проверено: \(receipt.files.count) файлов. Движок пока не подключён."
             } catch { resourceStatus = Task.isCancelled ? "Проверка отменена" : error.localizedDescription }
             resourceBusy = false
         }

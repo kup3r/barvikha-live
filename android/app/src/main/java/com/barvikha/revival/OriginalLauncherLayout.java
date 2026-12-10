@@ -36,7 +36,7 @@ public final class OriginalLauncherLayout extends FrameLayout {
     private TextView downloadCaption, fileStatus;
     private boolean cacheInstalled,cacheBusy;
     private float cacheProgress;
-    private String cacheText="Базовые файлы ещё не установлены";
+    private String cacheText="Полный кэш ещё не установлен";
     private int selected;
 
     public OriginalLauncherLayout(Context context, JSONObject data, String nick, int selectedIndex, Actions callbacks) {
@@ -87,7 +87,7 @@ public final class OriginalLauncherLayout extends FrameLayout {
         downloadTrack=new View(context);downloadTrack.setBackgroundColor(0x55555555);place(stage,downloadTrack,60,535,900,5);
         downloadFill=new View(context);downloadFill.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xffffd600,0xffff8600,0xffed452b}));place(stage,downloadFill,60,535,1,5);
         downloadCaption=text(stage,"",12,Color.WHITE,80,514,850,20,false,Gravity.CENTER_VERTICAL);
-        setCacheState(false,false,0,"Базовые файлы ещё не установлены · встроенный клиент не подключён");
+        setCacheState(false,false,0,"Полный кэш ещё не установлен · встроенный клиент не подключён");
         setSelected(selected);
     }
 
@@ -169,7 +169,7 @@ public final class OriginalLauncherLayout extends FrameLayout {
             TextView server=text(box,"Барвиха "+config.optJSONArray("servers").optJSONObject(selected).optString("name")+"  ▾",17,Color.WHITE,30,124,270,36,false,Gravity.CENTER);server.setOnClickListener(v->showServers());
             caption(box,"Выбор сервера",330,124,285,36);
             image(box,"reinstall_game_enabled",30,172,270,48,()->{hideServers();showFiles();}).setContentDescription("Переустановить игру");
-            caption(box,"Установка базовых файлов игры",330,172,285,48);
+            caption(box,"Полный кэш, карта и модели игры",330,172,285,48);
             image(box,"reset_settings_enabled",30,227,270,48,()->actions.message("Сброс настроек","Для сброса нажми кнопку подтверждения в настройках графики.")).setContentDescription("Сбросить настройки");
             // Reset only launcher game preferences; installed data and nickname are retained.
             box.getChildAt(box.getChildCount()-1).setOnClickListener(v->new android.app.AlertDialog.Builder(getContext()).setTitle("Сбросить настройки игры?").setMessage("FPS, строки чата и шрифт вернутся к исходным значениям. Файлы сохранятся.").setPositiveButton("Сбросить",(d,which)->{prefs.edit().putInt("fps",60).putInt("chatLines",8).putBoolean("boldGameFont",false).apply();showSettings(false);}).setNegativeButton("Отмена",null).show());
@@ -182,7 +182,7 @@ public final class OriginalLauncherLayout extends FrameLayout {
             caption(box,"Ограничение кадров в игре",330,84,285,46);
             text(box,"ЧАТ",17,Color.WHITE,30,137,60,46,true,Gravity.CENTER_VERTICAL);choices(box,new int[]{8,12,16},"chatLines",8,"Строк чата",95,142);
             caption(box,"Количество строк в чате",330,137,285,46);
-            image(box,"extra_materials_enabled",30,199,270,48,null).setAlpha(0.5f);caption(box,"Пакет улучшенной графики недоступен",330,199,285,48);
+            image(box,"extra_materials_enabled",30,199,270,48,this::showFiles).setContentDescription("Улучшенная графика");caption(box,"Дополнительные материалы входят в полный кэш",330,199,285,48);
             text(box,"ЖИРНЫЙ ШРИФТ",16,Color.WHITE,30,260,218,46,true,Gravity.CENTER_VERTICAL);
             toggle(box,prefs.getBoolean("boldGameFont",false),true,249,268,()->{prefs.edit().putBoolean("boldGameFont",!prefs.getBoolean("boldGameFont",false)).apply();showSettings(true);}).setContentDescription("Жирный шрифт");
             caption(box,"Стиль шрифта в игре",330,260,285,46);
@@ -230,12 +230,12 @@ public final class OriginalLauncherLayout extends FrameLayout {
         FrameLayout box=panel("background_settings",130,65,700,410,this::hideServers);
         text(box,"ФАЙЛЫ ИГРЫ",25,Color.WHITE,100,15,500,45,true,Gravity.CENTER);
         image(box,"close_enabled",663,17,20,20,this::hideServers).setContentDescription("Закрыть файлы игры");
-        text(box,"Базовый кэш Барвихи · 149 МБ",20,Color.WHITE,35,76,630,32,true,Gravity.CENTER_VERTICAL);
+        text(box,"Полный кэш Барвихи · "+String.format(java.util.Locale.ROOT,"%.2f",config.optJSONObject("gameResources").optLong("bytes")/1000000000.0)+" ГБ загрузки",20,Color.WHITE,35,76,630,32,true,Gravity.CENTER_VERTICAL);
         caption(box,config.optJSONObject("gameResources").optString("notice"),35,116,630,62);
         fileStatus=text(box,cacheText,17,Color.WHITE,35,182,630,50,true,Gravity.CENTER_VERTICAL);fileStatus.setContentDescription("Состояние файлов игры");
         if(cacheBusy){command(box,"Отменить загрузку",35,248,240,40,actions::cancel);command(box,"На главный экран",295,248,280,40,this::hideServers);}
-        else{command(box,cacheInstalled?"Переустановить базовые файлы":"Установить базовые файлы",35,248,350,40,()->{hideServers();actions.install();});if(cacheInstalled)command(box,"Проверить файлы",403,248,240,40,actions::verify);}
-        caption(box,"Встроенного игрового клиента пока нет. Установка базы не означает готовность к входу на сервер.",35,307,630,50);
+        else{command(box,cacheInstalled?"Переустановить полный кэш":"Установить полный кэш",35,248,350,40,()->{hideServers();actions.install();});if(cacheInstalled)command(box,"Проверить файлы",403,248,240,40,actions::verify);}
+        caption(box,"Встроенный игровой движок пока не подключён. Файлы карты и кэш устанавливаются отдельно от него.",35,307,630,50);
         TextView external=text(box,"Отдельный тест через ReSA",14,0xffaaaaaa,35,365,500,29,false,Gravity.CENTER_VERTICAL);external.setOnClickListener(v->actions.external());external.setContentDescription("Отдельный тест через ReSA");
     }
     public void setCacheState(boolean installed,boolean busy,float fraction,String status){

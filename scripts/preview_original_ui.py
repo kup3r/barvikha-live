@@ -60,7 +60,11 @@ def tree():
 
 def click(label):
     current=tree()
-    if not tap(current,label):
+    for attempt in range(8):
+        if tap(current,label):
+            time.sleep(0.7);return
+        time.sleep(1);current=tree()
+    if True:
         ET.ElementTree(current).write(out/'failure.xml',encoding='utf-8')
         capture('failure')
         raise AssertionError('Missing control: '+label)
@@ -78,8 +82,8 @@ click('Играть');capture('09-game-files')
 result=json.loads((out/'result.json').read_text())
 result.update({'settings_tabs':True,'fps_persisted':True,'store_no_payment':True,'news_archive':True,'native_client_embedded':False})
 if '--install-cache' in __import__('sys').argv:
-    click('Установить базовые файлы');capture('10-game-download')
-    deadline=time.time()+420
+    click('Установить полный кэш');capture('10-game-download')
+    deadline=time.time()+1500
     while time.time()<deadline:
         current=tree()
         if any(n.get('content-desc')=='Играть' and n.get('enabled')=='true' for n in current.iter('node')):break
@@ -89,10 +93,10 @@ if '--install-cache' in __import__('sys').argv:
     assert any(n.get('content-desc')=='Проверить файлы' for n in tree().iter('node')), 'Installation failed'
     click('Проверить файлы')
     def wait_verified():
-        deadline=time.time()+120
+        deadline=time.time()+300
         while time.time()<deadline:
             current=tree()
-            if any('Проверено: 332' in n.get('text','') for n in current.iter('node')):return
+            if any('Проверено: 545' in n.get('text','') for n in current.iter('node')):return
             time.sleep(2)
         raise AssertionError('File verification did not finish')
     wait_verified();capture('11-game-files-verified')
@@ -102,8 +106,8 @@ if '--install-cache' in __import__('sys').argv:
     active=active_cache()
     assert re.fullmatch(r'cache-[0-9a-f-]+',active)
     entries=adb('shell','run-as','com.barvikha.revival','find','files/'+active,'-type','f').splitlines()
-    assert len(entries)==333, f'Expected 332 game files plus receipt, got {len(entries)}'
-    click('Переустановить базовые файлы');click('ic_settings_enabled');click('Переустановить игру');click('Отменить загрузку')
+    assert len(entries)==546, f'Expected 545 game files plus receipt, got {len(entries)}'
+    click('Переустановить полный кэш');click('ic_settings_enabled');click('Переустановить игру');click('Отменить загрузку')
     deadline=time.time()+90
     while time.time()<deadline:
         current=tree()
@@ -112,5 +116,5 @@ if '--install-cache' in __import__('sys').argv:
     else:raise AssertionError('Cancellation did not finish')
     assert active_cache()==active, 'Cancellation replaced the active installation'
     click('Проверить файлы');wait_verified();capture('12-cancel-preserved-files')
-    result.update({'base_files_installed':332,'files_verified':332,'cancel_preserved_active_installation':True})
+    result.update({'full_cache_files_installed':545,'files_verified':545,'cancel_preserved_active_installation':True})
 (out/'result.json').write_text(json.dumps(result,indent=2),encoding='utf-8')

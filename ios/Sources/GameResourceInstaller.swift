@@ -2,6 +2,15 @@ import Foundation
 import CryptoKit
 import ZIPFoundation
 
+struct ResourceArchive: Codable {
+    let url: URL
+    let bytes: Int64
+    let sha256: String
+    let target: String
+    let unpacked_bytes: Int64
+    let files: Int
+}
+
 struct ResourcePackage: Codable {
     let url: URL
     let bytes: Int64
@@ -11,6 +20,8 @@ struct ResourcePackage: Codable {
     let files: Int
     let complete: Bool
     let notice: String
+    let archives: [ResourceArchive]?
+    let required_free_bytes: Int64?
 }
 
 enum ResourceError: LocalizedError {
@@ -119,29 +130,55 @@ enum GameResourceInstaller {
     }
     static func install(_ package: ResourcePackage, root: URL,
                         progress: @escaping (Double, String) -> Void) async throws -> ResourceReceipt {
-        guard package.platform == "android-assets", package.url.scheme == "https", package.bytes > 0,
+        let parts = package.archives ?? [ResourceArchive(url: package.url, bytes: package.bytes, sha256: package.sha256,
+                                                        target: "", unpacked_bytes: package.unpacked_bytes, files: package.files)]
+        guard package.platform == "android-assets", !parts.isEmpty, parts.count <= 100,
               package.unpacked_bytes > 0, package.files > 0, package.files <= 100000,
-              package.sha256.range(of: "^[a-f0-9]{64}$", options: .regularExpression) != nil
+              parts.allSatisfy({ $0.url.scheme == "https" && $0.bytes > 0 && $0.unpacked_bytes > 0 && $0.files > 0 && $0.files <= 100000 && $0.sha256.range(of: "^[a-f0-9]{64}$", options: .regularExpression) != nil }),
+              parts.reduce(Int64(0), { $0 + $1.bytes }) == package.bytes
         else { throw ResourceError.invalidPackage }
         let fm = FileManager.default
         try fm.createDirectory(at: root, withIntermediateDirectories: true)
         let free = try root.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage ?? 0
-        guard free >= package.bytes + package.unpacked_bytes + 64 * 1024 * 1024 else { throw ResourceError.noSpace }
+        let required = package.required_free_bytes ?? package.bytes + package.unpacked_bytes + 64 * 1024 * 1024
+        guard free >= required else { throw ResourceError.noSpace }
         let job = root.appendingPathComponent("staging-" + UUID().uuidString)
         try fm.createDirectory(at: job, withIntermediateDirectories: false)
         defer { try? fm.removeItem(at: job) }
-        let archiveURL = job.appendingPathComponent("payload.zip")
-        let transfer = ResourceDownload(destination: archiveURL, size: package.bytes) { bytes in
-            progress(Double(bytes) / Double(package.bytes) * 0.7, "Загрузка: \(bytes / 1048576) / \(package.bytes / 1048576) МБ")
-        }
-        _ = try await transfer.download(package.url)
-        try Task.checkCancellation()
-        progress(0.7, "Проверка SHA-256…")
-        guard try LauncherValidation.sha256(of: archiveURL) == package.sha256 else { throw ResourceError.hashMismatch }
         let staging = job.appendingPathComponent("files")
-        let files = try extract(archiveURL, to: staging, maxBytes: package.unpacked_bytes, fileCount: package.files) { bytes in
-            progress(0.75 + Double(bytes) / Double(package.unpacked_bytes) * 0.25, "Распаковка: \(bytes / 1048576) / \(package.unpacked_bytes / 1048576) МБ")
+        var inventory: [String: ResourceFile] = [:]
+        var downloaded: Int64 = 0, extracted: Int64 = 0
+        let expandedTotal = parts.reduce(Int64(0), { $0 + $1.unpacked_bytes })
+        for (index, part) in parts.enumerated() {
+            try Task.checkCancellation()
+            let archiveURL = job.appendingPathComponent("part-\(index).zip")
+            let beforeDownload = downloaded, beforeExtract = extracted
+            let transfer = ResourceDownload(destination: archiveURL, size: part.bytes) { bytes in
+                let fraction = Double(beforeDownload + bytes) / Double(package.bytes) * 0.8 + Double(beforeExtract) / Double(expandedTotal) * 0.2
+                progress(fraction, "Часть \(index+1) / \(parts.count): \((beforeDownload+bytes)/1048576) / \(package.bytes/1048576) МБ")
+            }
+            _ = try await transfer.download(part.url)
+            try Task.checkCancellation()
+            progress(Double(downloaded+part.bytes)/Double(package.bytes)*0.8+Double(extracted)/Double(expandedTotal)*0.2,
+                     "Проверка архива \(index+1) / \(parts.count)…")
+            guard try LauncherValidation.sha256(of: archiveURL) == part.sha256 else { throw ResourceError.hashMismatch }
+            downloaded += part.bytes
+            let downloadFraction = Double(downloaded)/Double(package.bytes)*0.8
+            let target = part.target.isEmpty ? staging : try safeURL(root: staging, path: part.target)
+            let files = try extract(archiveURL, to: target, maxBytes: part.unpacked_bytes, fileCount: part.files, merge: index > 0) { bytes in
+                progress(downloadFraction+Double(beforeExtract+bytes)/Double(expandedTotal)*0.2,
+                         "Распаковка части \(index+1) / \(parts.count): \(bytes/1048576) / \(part.unpacked_bytes/1048576) МБ")
+            }
+            extracted += part.unpacked_bytes
+            for file in files {
+                let path = part.target.isEmpty ? file.path : part.target + "/" + file.path
+                if let old = inventory[path.lowercased()], old.path != path { throw ResourceError.unsafePath }
+                inventory[path.lowercased()] = ResourceFile(path: path, bytes: file.bytes, sha256: file.sha256)
+            }
+            try fm.removeItem(at: archiveURL)
         }
+        let files = inventory.values.sorted { $0.path < $1.path }
+        guard files.count == package.files, files.reduce(Int64(0), { $0 + $1.bytes }) == package.unpacked_bytes else { throw ResourceError.archiveLimit }
         try Task.checkCancellation()
         let directory = "cache-" + UUID().uuidString
         let active = root.appendingPathComponent(directory)
@@ -152,13 +189,13 @@ enum GameResourceInstaller {
         do { try JSONEncoder().encode(value).write(to: root.appendingPathComponent("active.json"), options: .atomic) }
         catch { try? fm.removeItem(at: active); throw error }
         if let old { try? fm.removeItem(at: root.appendingPathComponent(old.directory)) }
-        progress(1, "Базовые файлы установлены: \(files.count) файлов. Обновления неполные.")
+        progress(1, "Кэш установлен: \(files.count) файлов. Игровой движок пока не подключён.")
         return value
     }
-    static func extract(_ archiveURL: URL, to staging: URL, maxBytes: Int64, fileCount: Int,
+    static func extract(_ archiveURL: URL, to staging: URL, maxBytes: Int64, fileCount: Int, merge: Bool = false,
                         progress: (Int64) -> Void) throws -> [ResourceFile] {
         let fm = FileManager.default
-        guard !fm.fileExists(atPath: staging.path) else { throw ResourceError.unsafePath }
+        guard merge || !fm.fileExists(atPath: staging.path) else { throw ResourceError.unsafePath }
         try fm.createDirectory(at: staging, withIntermediateDirectories: true)
         do {
             let archive = try Archive(url: archiveURL, accessMode: .read)
@@ -171,6 +208,10 @@ enum GameResourceInstaller {
                 guard seen.insert(url.path.lowercased()).inserted else { throw ResourceError.unsafePath }
                 if entry.type == .directory { try fm.createDirectory(at: url, withIntermediateDirectories: true); continue }
                 try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+                if fm.fileExists(atPath: url.path) {
+                    guard merge, (try fm.attributesOfItem(atPath: url.path)[.type] as? FileAttributeType) == .typeRegular else { throw ResourceError.unsafePath }
+                    try fm.removeItem(at: url)
+                }
                 guard fm.createFile(atPath: url.path, contents: nil) else { throw ResourceError.unsafePath }
                 let output = try FileHandle(forWritingTo: url)
                 var hasher = SHA256(), count: Int64 = 0

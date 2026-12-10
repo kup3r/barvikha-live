@@ -1,4 +1,4 @@
-name: Test base game resource installation
+name: Test complete game resource installation
 on:
   workflow_dispatch:
     inputs:
@@ -13,7 +13,7 @@ jobs:
   preview:
     if: inputs.platform != 'ios'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -59,7 +59,7 @@ jobs:
   ios-cache:
     if: inputs.platform != 'android'
     runs-on: macos-15-intel
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Install XcodeGen
@@ -67,12 +67,13 @@ jobs:
       - name: Generate project
         working-directory: ios
         run: xcodegen generate
-      - name: Install real base archive and verify files on iPhone Simulator
+      - name: Install complete cache and verify files on iPhone Simulator
         working-directory: ios
         shell: bash
         run: |
           DEVICE_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; data=json.load(sys.stdin); print(next(d["udid"] for group in data["devices"].values() for d in group if d["name"].startswith("iPhone")))')
-          xcodebuild test -parallel-testing-enabled NO -project BarvikhaLauncher.xcodeproj -scheme BarvikhaLauncher -only-testing:OriginalLauncherUITests/OriginalLauncherUITests/testInstallBaseFilesAndVerify -destination "platform=iOS Simulator,id=$DEVICE_ID" -derivedDataPath build-sim -resultBundlePath CacheResults.xcresult CODE_SIGNING_ALLOWED=NO
+          xcrun simctl boot "$DEVICE_ID" || true
+          xcodebuild test -parallel-testing-enabled NO -project BarvikhaLauncher.xcodeproj -scheme BarvikhaLauncher -only-testing:OriginalLauncherUITests/OriginalLauncherUITests/testInstallFullCacheAndVerify -destination "platform=iOS Simulator,id=$DEVICE_ID" -derivedDataPath build-sim -resultBundlePath CacheResults.xcresult CODE_SIGNING_ALLOWED=NO
       - name: Export screenshots
         if: always()
         working-directory: ios

@@ -23,7 +23,7 @@ public final class MainActivity extends Activity {
     private volatile Thread resourceThread;
     private volatile boolean cancelRequested;
     private long lastProgress;
-    private String resourceStatus="Базовые файлы ещё не установлены · встроенный клиент не подключён";
+    private String resourceStatus="Кэш ещё не установлен · встроенный клиент не подключён";
 
     @Override public void onCreate(Bundle saved){
         super.onCreate(saved);preferences=getSharedPreferences("launcher",MODE_PRIVATE);
@@ -47,8 +47,8 @@ public final class MainActivity extends Activity {
         if(Build.VERSION.SDK_INT>=30){android.view.WindowInsetsController controller=getWindow().getInsetsController();if(controller!=null){controller.hide(WindowInsets.Type.systemBars());controller.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);}}
         else getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         getWindow().getDecorView().post(()->{if(Build.VERSION.SDK_INT>=30&&getWindow().getInsetsController()!=null)getWindow().getInsetsController().hide(WindowInsets.Type.systemBars());});
-        if(cacheDirectory()!=null)resourceStatus="Базовые файлы установлены. Обновления неполные.";
-        original.setCacheState(cacheDirectory()!=null,false,0,resourceStatus);
+        if(cacheDirectory()!=null)resourceStatus=hasFullCache()?"Полный кэш установлен. Встроенный движок пока не подключён.":"Установлена только база. Нужен полный кэш.";
+        original.setCacheState(hasFullCache(),false,0,resourceStatus);
         refreshServers();
     }
     private void info(String title,String message){new AlertDialog.Builder(this).setTitle(title).setMessage(message).setPositiveButton("Понятно",null).show();}
@@ -60,6 +60,7 @@ public final class MainActivity extends Activity {
         String relative=preferences.getString("activeCache","");if(!relative.matches("cache-[0-9a-f-]+"))return null;
         File directory=new File(getFilesDir(),relative);return directory.isDirectory()?directory:null;
     }
+    private boolean hasFullCache(){return cacheDirectory()!=null&&preferences.getInt("cacheVersion",0)>=config.optJSONObject("gameResources").optInt("version",16);}
     private void refreshServers(){
         if(refreshing)return;refreshing=true;
         worker.submit(()->{
@@ -72,7 +73,7 @@ public final class MainActivity extends Activity {
             JSONArray loaded=remote;handler.post(()->{if(isDestroyed())return;if(loaded!=null)original.setServerStats(loaded);refreshing=false;});
         });
     }
-    private void publish(float fraction,String text){handler.post(()->{if(!isDestroyed()){resourceStatus=text;original.setCacheState(cacheDirectory()!=null,installing,fraction,text);}});}
+    private void publish(float fraction,String text){handler.post(()->{if(!isDestroyed()){resourceStatus=text;original.setCacheState(hasFullCache(),installing,fraction,text);}});}
     private void updateProgress(long bytes,long total,String phase){
         long now=SystemClock.elapsedRealtime();if(now-lastProgress<200&&bytes!=total)return;lastProgress=now;
         float fraction=(float)bytes/Math.max(1,total);
@@ -91,22 +92,42 @@ public final class MainActivity extends Activity {
             try{
                 CacheInstaller.checkInterrupted();JSONObject data=config.getJSONObject("gameResources");
                 long packed=data.getLong("bytes"),unpacked=data.getLong("unpacked_bytes");
-                if(getFilesDir().getUsableSpace()<packed+unpacked+64L*1024*1024)throw new IOException("Недостаточно свободного места");
-                CacheInstaller.download(new URL(data.getString("url")),archive,packed,data.getString("sha256"),this::updateProgress);
-                CacheInstaller.extract(archive,staging,unpacked,this::updateProgress);
+                long required=data.optLong("required_free_bytes",packed+unpacked+64L*1024*1024);
+                if(getFilesDir().getUsableSpace()<required)throw new IOException("Недостаточно свободного места. Нужно около "+String.format(java.util.Locale.ROOT,"%.1f",required/1000000000.0)+" ГБ свободно.");
+                JSONArray parts=data.optJSONArray("archives");if(parts==null){parts=new JSONArray();parts.put(data);}
+                long expandedTotal=0;for(int i=0;i<parts.length();i++)expandedTotal+=parts.getJSONObject(i).getLong("unpacked_bytes");
+                long downloaded=0,extracted=0;
+                for(int i=0;i<parts.length();i++){
+                    CacheInstaller.checkInterrupted();JSONObject part=parts.getJSONObject(i);
+                    final int partIndex=i,partCount=parts.length();final long beforeDownload=downloaded,beforeExtract=extracted,expanded=expandedTotal;
+                    long partPacked=part.getLong("bytes"),partExpanded=part.getLong("unpacked_bytes");
+                    CacheInstaller.download(new URL(part.getString("url")),archive,partPacked,part.getString("sha256"),(bytes,total,phase)->{
+                        float fraction=(float)((beforeDownload+bytes)*0.8/packed+beforeExtract*0.2/expanded);
+                        long now=SystemClock.elapsedRealtime();if(now-lastProgress<250&&bytes!=total)return;lastProgress=now;
+                        publish(fraction,phase.equals("Проверка SHA-256")?"Проверка архива "+(partIndex+1)+" / "+partCount:"Часть "+(partIndex+1)+" / "+partCount+": "+(beforeDownload+bytes)/1048576+" / "+packed/1048576+" МБ");
+                    });
+                    downloaded+=partPacked;final long downloadedNow=downloaded;
+                    File target=part.optString("target","").isEmpty()?staging:CacheInstaller.safePath(staging.toPath().toAbsolutePath().normalize(),part.getString("target")).toFile();
+                    CacheInstaller.Progress extraction=(bytes,total,phase)->{
+                        long now=SystemClock.elapsedRealtime();if(now-lastProgress<250&&bytes!=total)return;lastProgress=now;
+                        publish((float)(downloadedNow*0.8/packed+(beforeExtract+bytes)*0.2/expanded),"Распаковка части "+(partIndex+1)+" / "+partCount+": "+bytes/1048576+" / "+total/1048576+" МБ");
+                    };
+                    if(i==0)CacheInstaller.extract(archive,target,partExpanded,extraction);else CacheInstaller.merge(archive,target,partExpanded,extraction);
+                    extracted+=partExpanded;Files.deleteIfExists(archive.toPath());
+                }
                 publish(0.99f,"Сохранение списка проверки файлов…");
                 CacheInstaller.writeReceipt(staging,unpacked,data.getInt("files"));CacheInstaller.checkInterrupted();
                 committed=new File(getFilesDir(),"cache-"+UUID.randomUUID());Files.move(staging.toPath(),committed.toPath());
                 File old=cacheDirectory();
                 if(!preferences.edit().putString("activeCache",committed.getName()).putInt("cacheVersion",data.getInt("version")).commit())throw new IOException("Не удалось сохранить установку");
                 committed=null;if(old!=null)try{CacheInstaller.removeTree(old);}catch(IOException ignored){}
-                result="Базовые файлы установлены: 332 файла. Обновления неполные.";
+                result="Кэш установлен: "+data.getInt("files")+" файлов. Встроенный движок пока не подключён.";
             }catch(Exception ex){result=cancelRequested?"Загрузка отменена. Прежние файлы сохранены.":"Ошибка: "+ex.getMessage();}
             finally{
                 try{CacheInstaller.removeTree(staging);if(committed!=null)CacheInstaller.removeTree(committed);Files.deleteIfExists(archive.toPath());}catch(IOException ignored){}
                 resourceThread=null;Thread.interrupted();
             }
-            String status=result;handler.post(()->{if(isDestroyed())return;installing=false;resourceStatus=status;original.setCacheState(cacheDirectory()!=null,false,1,status);});
+            String status=result;handler.post(()->{if(isDestroyed())return;installing=false;resourceStatus=status;original.setCacheState(hasFullCache(),false,1,status);});
         });
     }
     private void verifyFiles(){
@@ -114,10 +135,10 @@ public final class MainActivity extends Activity {
         installing=true;cancelRequested=false;lastProgress=0;publish(0,"Проверка файлов…");
         worker.submit(()->{
             resourceThread=Thread.currentThread();if(cancelRequested)resourceThread.interrupt();String result;
-            try{int count=CacheInstaller.verify(active,this::updateProgress);result="Проверено: "+count+" файлов базы. Обновления неполные.";}
+            try{int count=CacheInstaller.verify(active,this::updateProgress);result="Проверено: "+count+" файлов. Встроенный движок пока не подключён.";}
             catch(Exception ex){result=cancelRequested?"Проверка отменена":"Ошибка проверки: "+ex.getMessage();}
             finally{resourceThread=null;Thread.interrupted();}
-            String status=result;handler.post(()->{if(isDestroyed())return;installing=false;resourceStatus=status;original.setCacheState(cacheDirectory()!=null,false,1,status);});
+            String status=result;handler.post(()->{if(isDestroyed())return;installing=false;resourceStatus=status;original.setCacheState(hasFullCache(),false,1,status);});
         });
     }
     private void cancelResources(){cancelRequested=true;Thread thread=resourceThread;if(thread!=null)thread.interrupt();publish(0,"Отмена загрузки…");}
