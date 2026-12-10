@@ -31,6 +31,15 @@ print('Complete cache prepared:',len(files),'files',config['unpacked_bytes'],'by
 if args.mode=='full_mapped':
     # Streaming.cpp in the pinned engine reads these VER2 archives from renamed
     # locations. Use the real Barvikha archive contents, never placeholder data.
+    # The original cache contains an empty upper-case Textures directory.
+    # Preserve the exact lower-case spelling expected by the native file index.
+    for directory in root.iterdir():
+        if directory.is_dir() and directory.name.lower()=='textures' and directory.name!='textures':
+            temporary=root/'texture-case-normalization'
+            assert temporary.parent==root and not temporary.exists()
+            directory.rename(temporary)
+            temporary.rename(root/'textures')
+            break
     aliases={
         'textures/game.img':'texdb/gta3.img',
         'textures/interiors.img':'texdb/gta_int.img',
@@ -43,7 +52,8 @@ if args.mode=='full_mapped':
         with src.open('rb')as stream:assert stream.read(4)==b'VER2','Not a VER2 model archive'
         dst.parent.mkdir(parents=True,exist_ok=True)
         if dst.exists():dst.unlink()
-        dst.hardlink_to(src)
+        shutil.copy2(src,dst)
+        assert dst.stat().st_size==src.stat().st_size and dst.stat().st_nlink==1
     for destination,source in {'data/script/main.scm':'SAMP/main.scm','data/gta.dat':'SAMP/gta.dat'}.items():
         dst=root/destination;dst.parent.mkdir(parents=True,exist_ok=True)
         shutil.copy2(root/source,dst)
