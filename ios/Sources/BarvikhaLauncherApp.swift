@@ -68,7 +68,7 @@ struct LauncherView: View {
     }
 
     private var chrome: some View {
-        ZStack(alignment: .topLeading) {
+        Group {
             HStack(spacing: 3) {
                 Text("Никнейм:").font(.custom("TTNorms-ExtraLight", size: 10)).foregroundStyle(.gray)
                 TextField("Name_Surname", text: $model.nickname).font(.custom("TTNorms-Bold", size: 12)).textInputAutocapitalization(.never).autocorrectionDisabled().foregroundStyle(.white)
@@ -86,18 +86,18 @@ struct LauncherView: View {
             assetButton("donate_enabled", x: 924, y: 204, w: 36, h: 130, label: "Магазин") { model.needsReSAInstall = false; model.alert = "Магазин возрождённого проекта ещё не подключён." }
             artwork("logo", x: 904, y: 475, w: 56, h: 56)
             Text("Внешний ReSA · тест совместимости").font(.custom("TTNorms-ExtraLight", size: 7)).foregroundStyle(Color(red: 0.64, green: 0.55, blue: 0.51)).frame(width: 800, height: 10).position(x: 475, y: 533)
-        }.frame(width: 960, height: 540)
+        }
     }
 
     private var newsColumns: some View {
-        ZStack(alignment: .topLeading) {
+        Group {
             newsButton(0, x: 105, y: 218, w: 476, h: 268)
             artwork("last_news", x: 582, y: 52, w: 257, h: 111)
             newsButton(1, x: 585, y: 164, w: 250, h: 141)
             newsButton(2, x: 585, y: 315, w: 250, h: 141)
-            Button("ЕЩЁ НОВОСТИ") { showNewsList = true }.font(.custom("TTNorms-ExtraLight", size: 11)).foregroundStyle(.white)
+            Button("ЕЩЁ НОВОСТИ") { showNewsList = true }.buttonStyle(.plain).font(.custom("TTNorms-ExtraLight", size: 11)).foregroundStyle(.white)
                 .frame(width: 114, height: 29).background(Color(red: 0.36, green: 0.286, blue: 0.267).opacity(0.47), in: RoundedRectangle(cornerRadius: 10)).position(x: 711, y: 470.5)
-        }.frame(width: 960, height: 540)
+        }
     }
 
     private var serverPicker: some View {
@@ -114,21 +114,21 @@ struct LauncherView: View {
                             Text("\(model.serverCounts[server.address].map { String($0.players) } ?? "—") / \(model.serverCounts[server.address]?.maxplayers ?? 850)").font(.custom("TTNorms-ExtraLight", size: 10))
                         }.foregroundStyle(.white).frame(width: 75).offset(y: 45)
                     }.frame(width: 77, height: 77)
-                }.buttonStyle(.plain).accessibilityLabel("Сервер \(server.name)").position(x: 298.5 + CGFloat(index % 5) * 91, y: 218.5 + CGFloat(index / 5) * 104)
+                }.buttonStyle(.plain).frame(width: 77, height: 77).contentShape(Rectangle()).accessibilityLabel("Сервер \(server.name)").position(x: 298.5 + CGFloat(index % 5) * 91, y: 218.5 + CGFloat(index / 5) * 104)
             }
             assetButton("close_enabled", x: 700, y: 135, w: 16, h: 16, label: "Закрыть выбор сервера") { showServers = false }
         }.frame(width: 960, height: 540)
     }
 
     private func artwork(_ name: String, x: CGFloat, y: CGFloat, w: CGFloat, h: CGFloat) -> some View {
-        Image(name).resizable().frame(width: w, height: h).position(x: x + w/2, y: y + h/2).accessibilityHidden(true)
+        Image(name).resizable().frame(width: w, height: h).position(x: x + w/2, y: y + h/2).accessibilityHidden(true).allowsHitTesting(false)
     }
     private func assetButton(_ name: String, x: CGFloat, y: CGFloat, w: CGFloat, h: CGFloat, label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) { Image(name).resizable().frame(width: w, height: h) }.buttonStyle(.plain).accessibilityLabel(label).position(x: x + w/2, y: y + h/2)
+        Button(action: action) { Image(name).resizable().frame(width: w, height: h) }.buttonStyle(.plain).frame(width: w, height: h).contentShape(Rectangle()).accessibilityLabel(label).position(x: x + w/2, y: y + h/2)
     }
     private func newsButton(_ index: Int, x: CGFloat, y: CGFloat, w: CGFloat, h: CGFloat) -> some View {
         Button { if model.config.news.indices.contains(index) { activeNews = model.config.news[index] } } label: {
             Image("original_news_\(index).jpg").resizable().scaledToFill().frame(width: w, height: h).clipped().clipShape(RoundedRectangle(cornerRadius: 5))
-        }.buttonStyle(.plain).accessibilityLabel("Новость \(index+1)").position(x: x + w/2, y: y + h/2)
+        }.buttonStyle(.plain).frame(width: w, height: h).contentShape(Rectangle()).accessibilityLabel("Новость \(index+1)").position(x: x + w/2, y: y + h/2)
     }
 }
