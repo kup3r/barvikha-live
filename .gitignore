@@ -1,5 +1,6 @@
 **/.gradle/
 **/build/
+**/build-sim/
 **/local.properties
 **/*.xcodeproj/
 **/Info.plist
@@ -9,3 +10,4 @@
 *.apk
 *.zip
 .DS_Store
+ios/launcher-ios.png

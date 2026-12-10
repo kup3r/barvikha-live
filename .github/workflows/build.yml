@@ -20,6 +20,8 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
@@ -53,7 +55,17 @@ jobs:
         shell: bash
         run: |
           DEVICE_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; data=json.load(sys.stdin); print(next(d["udid"] for group in data["devices"].values() for d in group if d["name"].startswith("iPhone")))')
-          xcodebuild test -project BarvikhaLauncher.xcodeproj -scheme BarvikhaLauncher -destination "platform=iOS Simulator,id=$DEVICE_ID" -resultBundlePath TestResults.xcresult CODE_SIGNING_ALLOWED=NO
+          echo "SIM_DEVICE_ID=$DEVICE_ID" >> "$GITHUB_ENV"
+          xcodebuild test -project BarvikhaLauncher.xcodeproj -scheme BarvikhaLauncher -destination "platform=iOS Simulator,id=$DEVICE_ID" -derivedDataPath build-sim -resultBundlePath TestResults.xcresult CODE_SIGNING_ALLOWED=NO
+      - name: Capture launcher on simulator
+        working-directory: ios
+        run: |
+          xcrun simctl boot "$SIM_DEVICE_ID" || true
+          xcrun simctl bootstatus "$SIM_DEVICE_ID" -b
+          xcrun simctl install "$SIM_DEVICE_ID" build-sim/Build/Products/Debug-iphonesimulator/BarvikhaLauncher.app
+          xcrun simctl launch "$SIM_DEVICE_ID" com.barvikha.revival.ios
+          sleep 3
+          xcrun simctl io "$SIM_DEVICE_ID" screenshot launcher-ios.png
       - name: Build unsigned device application
         working-directory: ios
         run: xcodebuild build -project BarvikhaLauncher.xcodeproj -scheme BarvikhaLauncher -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO
@@ -74,3 +86,8 @@ jobs:
         with:
           name: ios-test-results
           path: ios/TestResults.xcresult
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-preview
+          path: ios/launcher-ios.png
+          if-no-files-found: error
