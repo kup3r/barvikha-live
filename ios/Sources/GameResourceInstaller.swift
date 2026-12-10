@@ -33,7 +33,7 @@ enum ResourceError: LocalizedError {
         case .hashMismatch: return "Контрольная сумма архива не совпала."
         case .unsafePath: return "Небезопасный путь в архиве."
         case .archiveLimit: return "Состав архива не совпал с проверенным пакетом."
-        case .damagedFiles: return "Часть установленных файлов повреждена. Переустанови базовые файлы."
+        case .damagedFiles: return "Часть установленных файлов повреждена. Переустанови полный кэш."
         case .noSpace: return "Недостаточно свободного места для установки."
         }
     }
@@ -73,7 +73,7 @@ private final class ResourceDownload: NSObject, URLSessionDownloadDelegate, @unc
                 configuration.timeoutIntervalForResource = 3600
                 session = URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
                 var request = URLRequest(url: url)
-                request.setValue("BarvikhaRevival/0.4", forHTTPHeaderField: "User-Agent")
+                request.setValue("BarvikhaRevival/0.5", forHTTPHeaderField: "User-Agent")
                 task = session!.downloadTask(with: request)
                 task!.resume(); lock.unlock()
             }
@@ -139,6 +139,10 @@ enum GameResourceInstaller {
         else { throw ResourceError.invalidPackage }
         let fm = FileManager.default
         try fm.createDirectory(at: root, withIntermediateDirectories: true)
+        var storage = root
+        var attributes = URLResourceValues()
+        attributes.isExcludedFromBackup = true
+        try storage.setResourceValues(attributes)
         let free = try root.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage ?? 0
         let required = package.required_free_bytes ?? package.bytes + package.unpacked_bytes + 64 * 1024 * 1024
         guard free >= required else { throw ResourceError.noSpace }

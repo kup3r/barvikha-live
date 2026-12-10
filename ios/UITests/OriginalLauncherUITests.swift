@@ -5,7 +5,7 @@ final class OriginalLauncherUITests: XCTestCase {
     private func tap(_ app: XCUIApplication, _ label: String) {
         let button = app.buttons[label]
         XCTAssertTrue(button.waitForExistence(timeout: 10), label)
-        button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        button.tap()
     }
     private func capture(_ name: String) {
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
@@ -26,7 +26,11 @@ final class OriginalLauncherUITests: XCTestCase {
         XCTAssertTrue(app.buttons["selectedServer"].label.contains("ИЗМАЙЛОВСКАЯ"))
         tap(app, "Настройки"); capture("settings-client")
         XCTAssertTrue(app.textFields["settingsNickname"].exists)
-        tap(app, "Вкладка Графика"); tap(app, "FPS 90"); capture("settings-graphics")
+        tap(app, "Вкладка Графика")
+        let controls = XCTAttachment(string: app.debugDescription)
+        controls.name = "graphics-controls-before-touch"; controls.lifetime = .keepAlways; add(controls)
+        tap(app, "FPS 90"); capture("settings-graphics")
+        XCTAssertTrue(app.buttons["FPS 90"].isSelected)
         tap(app, "Закрыть настройки")
         let closed = NSPredicate { _,_ in !app.buttons["Вкладка Клиент"].exists }
         expectation(for: closed, evaluatedWith: app); waitForExpectations(timeout: 5)

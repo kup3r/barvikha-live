@@ -99,12 +99,13 @@ if '--install-cache' in __import__('sys').argv:
         prefs=ET.fromstring(adb('shell','run-as','com.barvikha.revival','cat','shared_prefs/launcher.xml'))
         return next((n.text for n in prefs if n.get('name')=='activeCache'),None)
     def staging_exists():
-        return 'staging-' in adb('shell','run-as','com.barvikha.revival','ls','files')
+        return ('staging-' in adb('shell','run-as','com.barvikha.revival','ls','files') or 'game-cache.zip' in adb('shell','run-as','com.barvikha.revival','ls','cache'))
     click('Установить полный кэш');capture('10-game-download',xml=False)
-    deadline=time.time()+1500
+    started=time.time();deadline=started+1500
     while time.time()<deadline:
         if active_cache():break
-        if not staging_exists():
+        if not staging_exists() and time.time()-started>20:
+            (out/'install-logcat.txt').write_text(adb('logcat','-d','-t','2500'),encoding='utf-8')
             failed=capture('install-failure')
             (out/'install-logcat.txt').write_text(adb('logcat','-d','-t','2500'),encoding='utf-8')
             raise AssertionError('Installation failed: '+str([n.get('text')for n in failed.iter('node')if 'Ошибка' in n.get('text','')]))
@@ -126,6 +127,7 @@ if '--install-cache' in __import__('sys').argv:
     entries=adb('shell','run-as','com.barvikha.revival','find','files/'+active,'-type','f').splitlines()
     assert len(entries)==546, f'Expected 545 game files plus receipt, got {len(entries)}'
     click('Переустановить полный кэш')
+    assert staging_exists(), 'Reinstall did not start; inspect free storage'
     # During progress, tap controls at their previously observed screen bounds;
     # asking uiautomator to wait for idle here is unreliable by design.
     assert tap(ET.parse(out/'01-main.xml').getroot(),'ic_settings_enabled')
@@ -142,6 +144,8 @@ if '--install-cache' in __import__('sys').argv:
         if not staging_exists():break
         time.sleep(2)
     else:raise AssertionError('Cancellation did not finish')
+    cancelled=capture('cancelled-reinstall')
+    assert any('Загрузка отменена' in n.get('text','') for n in cancelled.iter('node')), 'Cancellation was not acknowledged'
     assert active_cache()==active, 'Cancellation replaced the active installation'
     click('Проверить файлы');wait_verified();capture('12-cancel-preserved-files')
     result.update({'full_cache_files_installed':545,'files_verified':545,'cancel_preserved_active_installation':True})

@@ -139,10 +139,10 @@ struct LauncherView: View {
                 caption("Push-сервис ещё не подключён", x: x+330, y: 368, w: 285, h: 44)
             } else {
                 Text("FPS").canvasFont("TTNorms-Bold", size: 17).canvasPosition(x: x+60, y: 185)
-                choices([30,60,90], value: $model.fps, prefix: "FPS").canvasPosition(x: x+199, y: 185)
+                choices([30,60,90], value: $model.fps, prefix: "FPS", x: x+199, y: 185)
                 caption("Ограничение кадров в игре", x: x+330, y: 162, w: 285, h: 46)
                 Text("ЧАТ").canvasFont("TTNorms-Bold", size: 17).canvasPosition(x: x+60, y: 238)
-                choices([8,12,16], value: $model.chatLines, prefix: "Строк чата").canvasPosition(x: x+199, y: 238)
+                choices([8,12,16], value: $model.chatLines, prefix: "Строк чата", x: x+199, y: 238)
                 caption("Количество строк в чате", x: x+330, y: 215, w: 285, h: 46)
                 assetButton("extra_materials_enabled", x: x+30, y: 277, w: 270, h: 48, label: "Улучшенная графика") { showSettings = false; showFiles = true }
                 caption("Дополнительные материалы входят в полный кэш", x: x+330, y: 277, w: 285, h: 48)
@@ -153,14 +153,23 @@ struct LauncherView: View {
         }
     }
 
-    private func choices(_ options: [Int], value: Binding<Int>, prefix: String) -> some View {
-        HStack(spacing: 2) {
-            ForEach(options, id: \.self) { option in
-                Button { value.wrappedValue = option } label: {
-                    Text(String(option)).canvasFont("TTNorms-ExtraLight", size: 18).canvasFrame(width: 47, height: 31).background(value.wrappedValue == option ? Color.orange.opacity(0.5) : .clear).overlay(Rectangle().stroke(Color.orange.opacity(0.65), lineWidth: value.wrappedValue == option ? 1 : 0))
-                }.buttonStyle(.plain).accessibilityLabel("\(prefix) \(option)").accessibilityAddTraits(value.wrappedValue == option ? .isSelected : [])
+    private func choices(_ options: [Int], value: Binding<Int>, prefix: String, x: CGFloat, y: CGFloat) -> some View {
+        ForEach(Array(options.enumerated()), id: \.element) { index, option in
+            Button {
+                value.wrappedValue = option
+                print("Game setting \(prefix) = \(option)")
+            } label: {
+                Text(String(option)).canvasFont("TTNorms-ExtraLight", size: 18)
+                    .canvasFrame(width: 47, height: 33)
+                    .background(value.wrappedValue == option ? Color.orange.opacity(0.5) : .clear)
+                    .overlay(Rectangle().stroke(Color.orange.opacity(0.65), lineWidth: value.wrappedValue == option ? 1 : 0).allowsHitTesting(false))
+                    .contentShape(Rectangle())
             }
-        }.canvasFrame(width: 150, height: 33)
+            .buttonStyle(.plain).accessibilityLabel("\(prefix) \(option)")
+            .accessibilityValue(value.wrappedValue == option ? "Выбрано" : "Не выбрано")
+            .accessibilityAddTraits(value.wrappedValue == option ? .isSelected : [])
+            .canvasPosition(x: x+CGFloat(index-1)*49, y: y)
+        }
     }
 
     private func store(_ g: LauncherGeometry) -> some View {
