@@ -108,7 +108,7 @@ enum NativeProjection {
                 try fm.createDirectory(at: output.deletingLastPathComponent(), withIntermediateDirectories: true)
                 try independentCopy(input, to: output)
                 if index % 20 == 0 || index + 1 == receipt.files.count {
-                    progress(Double(index + 1) / Double(max(1, receipt.files.count)), "Подготовка файлов: \(index + 1)/\(receipt.files.count)")
+                    progress(0.65 * Double(index + 1) / Double(max(1, receipt.files.count)), "Подготовка файлов: \(index + 1)/\(receipt.files.count)")
                 }
             }
             let upper = root.appendingPathComponent("Textures"), lower = root.appendingPathComponent("textures")
@@ -122,16 +122,17 @@ enum NativeProjection {
                 try fm.moveItem(at: text, to: temporary)
                 try fm.moveItem(at: temporary, to: root.appendingPathComponent("TEXT"))
             }
+            try LegacyModelAdapter.prepare(root: root) { value, message in progress(0.65 + value * 0.35, message) }
             let aliases = ["textures/game.img":"texdb/gta3.img", "textures/interiors.img":"texdb/gta_int.img", "textures/multiplayer.img":"texdb/samp.img", "textures/mpcoll.img":"texdb/SAMPCOL.img", "textures/player.img":"texdb/player.img", "data/script/main.scm":"SAMP/main.scm", "data/gta.dat":"SAMP/gta.dat"]
             for (destination, origin) in aliases {
-                let input = try GameResourceInstaller.safeURL(root: source, path: origin)
+                let input = try GameResourceInstaller.safeURL(root: root, path: origin)
                 let output = try GameResourceInstaller.safeURL(root: root, path: destination)
                 try fm.createDirectory(at: output.deletingLastPathComponent(), withIntermediateDirectories: true)
                 if fm.fileExists(atPath: output.path) { try fm.removeItem(at: output) }
                 try independentCopy(input, to: output)
             }
             progress(1, "Проверка путей карты и моделей…")
-            try WorldProjection.apply(source: source, root: root)
+            try WorldProjection.apply(root: root)
             // Old jobs were removed before staging was created. Comparing a
             // directory URL from enumeration with a non-directory URL can mark
             // this very job as different because of a trailing slash.

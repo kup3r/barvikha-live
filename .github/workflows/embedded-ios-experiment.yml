@@ -25,6 +25,11 @@ jobs:
       - name: Generate experimental project
         working-directory: experiments/embedded-launcher
         run: xcodegen generate
+      - name: Verify Swift model conversion against independent complete-cache checksums
+        run: |
+          swiftc -O experiments/embedded-launcher/Sources/LegacyModelAdapter.swift experiments/embedded-launcher/verify-models/main.swift -o "$RUNNER_TEMP/verify-models"
+          python3 experiments/ios-engine-probe/prepare_game_data.py --root "$RUNNER_TEMP/legacy-model-cache" --mode full
+          "$RUNNER_TEMP/verify-models" "$RUNNER_TEMP/legacy-model-cache" research/legacy-model-conversion.json
       - name: Verify canonical-cache isolation on iOS Simulator
         working-directory: experiments/embedded-launcher
         run: |

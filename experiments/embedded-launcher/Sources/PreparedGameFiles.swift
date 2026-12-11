@@ -9,8 +9,14 @@ enum PreparedGameFiles {
         let job: String
         let files: [FileRecord]
     }
-    private static let version = 2
-    private static let required = ["textures/game.bin", "textures/interiors.bin", "textures/multiplayer.bin", "textures/menu.bin", "textures/mobile.bin", "textures/player.bin", "textures/txd.bin", "textures/game.img", "TEXT/american.gxt", "models/game.img", "models/interiors.img", "models/multiplayer.img", "models/multiplayer_col.img", "models/clothes.img", "models/anim.img", "models/cuts.img", "models/carrec.img", "models/script.img", "models/multiplayer_script.img", "data/gta.dat"]
+    private static let version = 3
+    private static let required = [
+        "textures/game.bin", "textures/interiors.bin", "textures/multiplayer.bin", "textures/menu.bin", "textures/mobile.bin", "textures/player.bin", "textures/txd.bin",
+        "textures/game.img", "textures/interiors.img", "textures/multiplayer.img", "textures/mpcoll.img", "textures/player.img", "TEXT/american.gxt",
+        "models/game.img", "models/gta3.img", "models/interiors.img", "models/gta_int.img", "models/multiplayer.img", "models/multiplayer_col.img", "models/clothes.img", "models/player.img",
+        "models/anim.img", "models/cuts.img", "models/carrec.img", "models/script.img", "models/multiplayer_script.img", "data/gta.dat", "data/script/main.scm",
+        "model-conversion-report.json", "texture-conversion-report.json", "world-paths.json"
+    ]
 
     static func prepare(_ receipt: ResourceReceipt, source: URL, work: URL, progress: @escaping (Double, String) -> Void) throws -> URL {
         let fm = FileManager.default
@@ -36,6 +42,7 @@ enum PreparedGameFiles {
         progress(0, "Подготовка рабочей папки…")
         let root = try NativeProjection.prepare(receipt, source: source, work: work) { value, message in progress(value * 0.2, message) }
         try LegacyTextureAdapter.prepare(root: root) { value, message in progress(0.2 + value * 0.8, message) }
+        guard FileManager.default.fileExists(atPath: root.appendingPathComponent("model-conversion-report.json").path) else { throw ResourceError.unsafePath }
         let files = try required.map { path -> FileRecord in
             let attributes = try fm.attributesOfItem(atPath: root.appendingPathComponent(path).path)
             guard attributes[.type] as? FileAttributeType == .typeRegular, let size = attributes[.size] as? NSNumber, size.uint64Value > 0 else { throw ResourceError.unsafePath }

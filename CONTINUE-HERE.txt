@@ -266,3 +266,26 @@ CI и физическая проверка0.8 ещё впереди. RootIPA П
 Android выполнен только read-only ABI audit в research/android-native-bridge-audit.json.
 Game extends SDLActivity, initialize/setenv нативно регистрируются Boot.reg,
 нет iOS Host API. ARM64 core libs PT_LOAD0x4000. ВстроенныйAndroid НЕ готов.
+
+СЛЕДУЮЩАЯ СБОРКА 0.9.0(10) — МОДЕЛИ
+0.8 run48766287085 FAILED только тест сравнения URL с/без завершающего slash;
+6 из7unit passed, reuse фактически вернул тот же physical path. Тест исправлен
+на сравнение .path. DeviceIPA0.8 НЕ создана, rootIPA всё ещё0.7.
+В ходе разбора найдены legacy asset envelopes в IMG: 0xAC134AF0,
+0x9C128A90,0x9C138A90 -> TEA8 (разные ключи),0x15128934 -> XTEA16
+delta0x11FA8275. libclient.so pinnedSHA2174f80f... C asset dispatcher0x2BAD8,
+key init0x11344E XOR0x94653AFB/ROR19. Только фиксированные кодеки файлов,
+никаких изменений auth/session/proof/исполняемых библиотек.
+Python/NumPy независимая реализация в work/convert_legacy_models.py завершилась:
+gta3 3034, gta_int908, samp1824, SAMPCOL13, player0 =5779 записей.
+Полные выходные SHA в research/legacy-model-conversion.json. Две исходные
+пустые модели в samp сохранены пустыми; не выдумывать геометрию.
+LegacyModelAdapter.swift добавлен, но ещё не проверен CI на момент записи.
+NativeProjection адаптирует рабочие texdb IMG ПЕРЕД алиасами; обе группы
+алиасов теперь клонируются из рабочего root, а не из canonical source.
+PreparedGameFiles version3 с model-conversion-report;0.9 обязана пересоздать
+копию один раз. Полная проверка Swift SHA и идемпотентности 5 IMG добавлена
+в embedded workflow до unit. Нужен новый commit/push/manual run.
+Скрипты work/audit_world_models.py:11139 IDE definitions,19606 map instances,
+IDs0..19999, ни одного missing DFF по имени, все54DAT refs присутствуют.
+Это не доказывает runtime-совместимость, gameplay/online по-прежнему false.

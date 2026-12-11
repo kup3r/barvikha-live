@@ -9,7 +9,7 @@ enum NativeDiagnostics {
     }
     static func export(root: URL) throws -> URL {
         let fm = FileManager.default
-        var text = "Барвиха · встроенный клиент 0.8\n" + ISO8601DateFormatter().string(from: Date()) + "\n\n"
+        var text = "Барвиха · встроенный клиент\n" + ISO8601DateFormatter().string(from: Date()) + "\n\n"
         let info = Bundle.main.infoDictionary ?? [:]
         text += "Версия: \(info["CFBundleShortVersionString"] ?? "?") (\(info["CFBundleVersion"] ?? "?"))\n"
         text += "Система: \(ProcessInfo.processInfo.operatingSystemVersionString)\n"

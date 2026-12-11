@@ -11,7 +11,10 @@ final class NativeProjectionTests: XCTestCase {
             let file = source.appendingPathComponent(path)
             try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             // Synthetic copy fixtures only; never passed to a native game API.
-            let data = path == "texdb/gta3.img" ? Data(repeating: 0x31, count: 2_097_152) : Data(path.utf8)
+            var data = Data(path.utf8)
+            if path.hasSuffix(".img") {
+                data = Data("VER2".utf8) + Data(repeating: 0, count: path == "texdb/gta3.img" ? 2_097_148 : 4)
+            }
             try data.write(to: file)
             files.append(ResourceFile(path: path, bytes: Int64(data.count), sha256: try LauncherValidation.sha256(of: file)))
         }
@@ -81,11 +84,11 @@ final class NativeProjectionTests: XCTestCase {
         let marker = first.appendingPathComponent("native-settings-marker")
         try Data("keep runtime settings".utf8).write(to: marker)
         let second = try PreparedGameFiles.prepare(receipt, source: source, work: work) { _,_ in }
-        XCTAssertEqual(first, second)
+        XCTAssertEqual(first.path, second.path)
         XCTAssertTrue(FileManager.default.fileExists(atPath: marker.path))
         try FileManager.default.removeItem(at: second.appendingPathComponent("textures/game.bin"))
         let third = try PreparedGameFiles.prepare(receipt, source: source, work: work) { _,_ in }
-        XCTAssertNotEqual(second, third)
+        XCTAssertNotEqual(second.path, third.path)
         XCTAssertTrue(FileManager.default.fileExists(atPath: third.appendingPathComponent("textures/game.bin").path))
         for file in files { XCTAssertEqual(try LauncherValidation.sha256(of: source.appendingPathComponent(file.path)), file.sha256) }
     }

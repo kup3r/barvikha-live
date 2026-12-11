@@ -1,0 +1,267 @@
+{
+  "archives": [
+    {
+      "path": "anim/anim.img",
+      "bytes": 10942464,
+      "converted": {},
+      "decodedKinds": {},
+      "unusualExamples": [],
+      "sha256": "bdde1f918fb12e4b4b9e46927f8a0281b6d80b85551b716e74cca68c6c9138ae",
+      "examples": []
+    },
+    {
+      "path": "anim/cuts.img",
+      "bytes": 16029696,
+      "converted": {},
+      "decodedKinds": {},
+      "unusualExamples": [],
+      "sha256": "2c14266a47364899b654c224571773483b1127e878ca49a86662af59ee3edc3c",
+      "examples": []
+    },
+    {
+      "path": "data/maps/paths.img",
+      "bytes": 135168,
+      "converted": {},
+      "decodedKinds": {},
+      "unusualExamples": [],
+      "sha256": "397f25f5a9873f281b3cfd752faf4806e505faa3fc706486886b31a35be1e2bb",
+      "examples": []
+    },
+    {
+      "path": "data/paths/carrec.img",
+      "bytes": 2357248,
+      "converted": {},
+      "decodedKinds": {},
+      "unusualExamples": [],
+      "sha256": "207d3d1cbcf07744dd6b3110d977d3838e53970d785e465dcada3dee5e08c522",
+      "examples": []
+    },
+    {
+      "path": "data/script/script.img",
+      "bytes": 4096,
+      "converted": {},
+      "decodedKinds": {},
+      "unusualExamples": [],
+      "sha256": "99053a8ebc73015ca554f20e74f46b910a356049c2ec624afbcae8607add211d",
+      "examples": []
+    },
+    {
+      "path": "data/script/scriptv1.img",
+      "bytes": 4096,
+      "converted": {},
+      "decodedKinds": {},
+      "unusualExamples": [],
+      "sha256": "99053a8ebc73015ca554f20e74f46b910a356049c2ec624afbcae8607add211d",
+      "examples": []
+    },
+    {
+      "path": "SAMP/script.img",
+      "bytes": 4096,
+      "converted": {},
+      "decodedKinds": {},
+      "unusualExamples": [],
+      "sha256": "99053a8ebc73015ca554f20e74f46b910a356049c2ec624afbcae8607add211d",
+      "examples": []
+    },
+    {
+      "path": "SAMP/script2.img",
+      "bytes": 194560,
+      "converted": {},
+      "decodedKinds": {},
+      "unusualExamples": [],
+      "sha256": "845b2e526447af09d022e4298f818b0fa90d97425ab67db747045b0c4d47fc9b",
+      "examples": []
+    },
+    {
+      "path": "texdb/gta3.img",
+      "bytes": 373473280,
+      "converted": {
+        "15128934": 31,
+        "ac134af0": 2995,
+        "9c138a90": 5,
+        "9c128a90": 3
+      },
+      "decodedKinds": {
+        "00000010": 3031,
+        "334c4f43": 3
+      },
+      "unusualExamples": [],
+      "sha256": "7346e4ee4c63b3ac54f8d634101a1cbe82124cbc5b4b579bf78cc03f167caafa",
+      "examples": [
+        {
+          "file": "wheel_gn1.dff",
+          "decodedSHA256": "6fbbe83378ef7c9c28007e4d31d8e9430de83240ea39256d6a830c7f9baa1bd0",
+          "bytes": 100352
+        },
+        {
+          "file": "wheel_gn2.dff",
+          "decodedSHA256": "e9f1da2f910c9385001353a586d7b45310868938362e8ff8c73d18faf41f0b66",
+          "bytes": 165888
+        },
+        {
+          "file": "wheel_gn3.dff",
+          "decodedSHA256": "4cc9bf3fff9ae452c96e2b2c4490a1fb179a78a3eb83e563f18c04f25e22a14e",
+          "bytes": 147456
+        },
+        {
+          "file": "wheel_gn4.dff",
+          "decodedSHA256": "76488f1308773b62d2bee6857ed385bc27c9efbf6a6f35b2806710c4d64d5066",
+          "bytes": 149504
+        },
+        {
+          "file": "wheel_gn5.dff",
+          "decodedSHA256": "abb8643a9e433b094d3bb71ed76983839a08867469c18144f2951600b94c9a1e",
+          "bytes": 200704
+        }
+      ]
+    },
+    {
+      "path": "texdb/gta_int.img",
+      "bytes": 679839744,
+      "converted": {
+        "15128934": 156,
+        "ac134af0": 356,
+        "9c138a90": 331,
+        "9c128a90": 65
+      },
+      "decodedKinds": {
+        "00000010": 876,
+        "334c4f43": 30,
+        "0000002b": 2
+      },
+      "unusualExamples": [],
+      "sha256": "48675e3d79a53eb676d3a25d46ba34e9e6e1908c0d12d8eb1f240724e3127034",
+      "examples": [
+        {
+          "file": "BALOO_PODYEZD_01.DFF",
+          "decodedSHA256": "232100abfafbaa18fa1c1a0a52a4d7a603c82a2a655f7515bd4db16f673200d9",
+          "bytes": 120832
+        },
+        {
+          "file": "BALOO_PODYEZD_02.DFF",
+          "decodedSHA256": "89a97d6cf88490e97e1fa34f320baca82a92e3170b6aecaf1522ac2f93b61329",
+          "bytes": 190464
+        },
+        {
+          "file": "EMPR_MAR00.col",
+          "decodedSHA256": "1e6b9737c32490b30fbb6130e6c6885b39718247f862c99a6ed8c20cce891f52",
+          "bytes": 172032
+        },
+        {
+          "file": "HOSPITAL_01.dff",
+          "decodedSHA256": "b0f36d4a7ef0945458d413c1702ead59df5facf572a0877d2f8ac2f4e1f0b7fa",
+          "bytes": 317440
+        },
+        {
+          "file": "HOSPITAL_02.dff",
+          "decodedSHA256": "e5472a30fbdb7ebcc0b65547c791816e81ab4a99e4ca82a70b3d19dcb78a2ce1",
+          "bytes": 225280
+        }
+      ]
+    },
+    {
+      "path": "texdb/player.img",
+      "bytes": 16412672,
+      "converted": {},
+      "decodedKinds": {},
+      "unusualExamples": [],
+      "sha256": "8283bef75a863a98198ad6b1e78b082efcbc46d4b5015a69e35c78f4500149df",
+      "examples": []
+    },
+    {
+      "path": "texdb/samp.img",
+      "bytes": 202012672,
+      "converted": {
+        "15128934": 905,
+        "9c138a90": 635,
+        "9c128a90": 283,
+        "ac134af0": 1
+      },
+      "decodedKinds": {
+        "00000010": 1818,
+        "00000000": 2,
+        "0000002b": 3,
+        "334c4f43": 1
+      },
+      "unusualExamples": [
+        {
+          "name": "lf_cityRd30.dff",
+          "prefix": "00000000000000000000000000000000"
+        },
+        {
+          "name": "lf_cityRd28.dff",
+          "prefix": "00000000000000000000000000000000"
+        }
+      ],
+      "sha256": "5e8fd3905a2492bdf831dacf1c9306960d98afc7c7deb07ae886a6a95255abbd",
+      "examples": [
+        {
+          "file": "lf_fishRd1.dff",
+          "decodedSHA256": "46ed1f72d42c66218a8ff96bee8f6285fdc87ede86f944a3df9e91ccd1682224",
+          "bytes": 4096
+        },
+        {
+          "file": "lf_fishRd2.dff",
+          "decodedSHA256": "46ed1f72d42c66218a8ff96bee8f6285fdc87ede86f944a3df9e91ccd1682224",
+          "bytes": 4096
+        },
+        {
+          "file": "lf_pier1.dff",
+          "decodedSHA256": "46ed1f72d42c66218a8ff96bee8f6285fdc87ede86f944a3df9e91ccd1682224",
+          "bytes": 4096
+        },
+        {
+          "file": "lf_pier2.dff",
+          "decodedSHA256": "46ed1f72d42c66218a8ff96bee8f6285fdc87ede86f944a3df9e91ccd1682224",
+          "bytes": 4096
+        },
+        {
+          "file": "lf_pier3.dff",
+          "decodedSHA256": "46ed1f72d42c66218a8ff96bee8f6285fdc87ede86f944a3df9e91ccd1682224",
+          "bytes": 4096
+        }
+      ]
+    },
+    {
+      "path": "texdb/SAMPCOL.img",
+      "bytes": 28428288,
+      "converted": {
+        "9c138a90": 13
+      },
+      "decodedKinds": {
+        "4c4c4f43": 3,
+        "334c4f43": 10
+      },
+      "unusualExamples": [],
+      "sha256": "34d5d365cd531c2a920a2853b0bacb17108bbccea5a0fd72ee71991cf84d9fc7",
+      "examples": [
+        {
+          "file": "empr1.col",
+          "decodedSHA256": "334689ce37cbe8843f8aedb17cb40e5b11cbf4244a1a88294b1f229196d2f688",
+          "bytes": 2999284
+        },
+        {
+          "file": "empr2.col",
+          "decodedSHA256": "f14a7f4b57945b772bd3af2eb3fa1431bf6e33e7a908e6404b28ed4e3e125787",
+          "bytes": 2869748
+        },
+        {
+          "file": "lf_zavod1.col",
+          "decodedSHA256": "ff4734753a51eae2aafc621e116cfc0d5b23057e40ca000601206057160cfbc6",
+          "bytes": 76964
+        },
+        {
+          "file": "lf_upd20520.col",
+          "decodedSHA256": "9e89be4e02f6a603e98667ac2bc003319bb781987ff6db7d74be6d0ffc958702",
+          "bytes": 283348
+        },
+        {
+          "file": "ints.col",
+          "decodedSHA256": "b269390118e2762f3ccdc96d7c5013091b6f11388696518a273849445066b369",
+          "bytes": 543560
+        }
+      ]
+    }
+  ],
+  "gameplayConfirmed": false
+}

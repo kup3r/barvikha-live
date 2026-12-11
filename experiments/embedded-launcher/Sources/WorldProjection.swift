@@ -1,7 +1,7 @@
 import Foundation
 
 enum WorldProjection {
-    static func apply(source: URL, root: URL) throws {
+    static func apply(root: URL) throws {
         let fm = FileManager.default
         let aliases = [
             "models/game.img":"texdb/gta3.img", "models/gta3.img":"texdb/gta3.img",
@@ -13,7 +13,7 @@ enum WorldProjection {
             "models/multiplayer_script.img":"SAMP/script.img"
         ]
         for (destination, origin) in aliases {
-            let input = try GameResourceInstaller.safeURL(root: source, path: origin)
+            let input = try GameResourceInstaller.safeURL(root: root, path: origin)
             let output = try GameResourceInstaller.safeURL(root: root, path: destination)
             try fm.createDirectory(at: output.deletingLastPathComponent(), withIntermediateDirectories: true)
             if fm.fileExists(atPath: output.path) { try fm.removeItem(at: output) }
