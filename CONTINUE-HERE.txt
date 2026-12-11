@@ -302,3 +302,12 @@ Swift128ветка добавлена, ещё CI не выполнен. Перв
 Нужен новый commit/push/run. CLI baseline reproducible:
 experiments/ios-engine-probe/model_reference.py --source CACHE --destination NEWDIR
 (NumPy только для исследовательского reference, не runtime приложения).
+
+ТЕКУЩАЯ CI-ПРОВЕРКА 0.9: run48862624828, commit faae986, macos26.
+На19:52UTC11декабря queued. В этом run впервые проверяются полные SHA
+всех5SwiftIMG, затем10unit и deviceIPA. Дождаться реального результата,
+ошибки исправить. До SUCCESS rootIPA НЕ менять (там всё ещё0.7).
+ПослеSUCCESS скачатьтолькоbarvikha-ios-embedded-experimental, вызвать
+python work/verify_embedded_ipa.py --directory НОВАЯ_ПАПКА --version0.9.0
+--build10 --run48862624828 (нужны пробелы CLI между флагами/значениями).
+Обновитьdocs/root/sourceZIP и датьIPA на повторную проверку телефона.

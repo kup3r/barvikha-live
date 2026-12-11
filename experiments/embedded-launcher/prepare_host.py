@@ -20,6 +20,9 @@ assert text.count(needle)==1
 text=text.replace(needle,'{ if nativePlay?() != true { showFiles = true } }.disabled(model.resourceBusy)')
 text=text.replace('Полный кэш ещё не установлен · встроенный клиент не подключён','Экспериментальный встроенный клиент · только offline-тест')
 text=text.replace('Встроенный игровой движок пока не подключён. Файлы карты и кэш устанавливаются отдельно от него.','В этой экспериментальной сборке движок встроен. Формат кэша ещё адаптируется; вход на серверы не подключён.')
+footer='caption("Параметры игры сохраняются. Встроенный движок пока не подключён.", x: x+30, y: 423, w: 590, h: 27, size: 12)'
+assert text.count(footer)==1
+text=text.replace(footer,'caption("Настройки сохраняются в лаунчере.", x: x+30, y: 423, w: 285, h: 27, size: 12)')
 needle='            if !graphicsTab {'
 assert text.count(needle)==1
 text=text.replace(needle,'''            if let nativeDiagnostics {
