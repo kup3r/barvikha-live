@@ -1,0 +1,275 @@
+{
+  "description": "Only actual source path names, not game asset contents. Synthetic files are used in CI.",
+  "references": [
+    {
+      "config": "data/default.dat",
+      "requested": "DATA/DEFAULT.IDE",
+      "actual": "data/default.ide"
+    },
+    {
+      "config": "data/default.dat",
+      "requested": "DATA/VEHICLES.IDE",
+      "actual": "data/vehicles.ide"
+    },
+    {
+      "config": "data/default.dat",
+      "requested": "DATA/PEDS.IDE",
+      "actual": "data/peds.ide"
+    },
+    {
+      "config": "data/default.dat",
+      "requested": "MODELS/COLL/WEAPONS.COL",
+      "actual": "models/coll/weapons.col"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/SCRIPT/SCRIPT.IMG",
+      "actual": "data/script/script.img"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/paths.IMG",
+      "actual": "data/maps/paths.img"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "texdb/SAMP.IDE",
+      "actual": "texdb/SAMP.ide"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/generic/vegepart.IDE",
+      "actual": "data/maps/generic/vegepart.ide"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/generic/dynamic.IDE",
+      "actual": "data/maps/generic/dynamic.ide"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/generic/dynamic2.IDE",
+      "actual": "data/maps/generic/dynamic2.ide"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/generic/multiobj.IDE",
+      "actual": "data/maps/generic/multiobj.ide"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/generic/procobj.IDE",
+      "actual": "data/maps/generic/procobj.ide"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/leveldes/levelxre.IDE",
+      "actual": "data/maps/leveldes/levelxre.ide"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/drift_isla.IDE",
+      "actual": "data/maps/drift_isla.IDE"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/empire.IDE",
+      "actual": "data/maps/empire.ide"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/ints.IDE",
+      "actual": "data/maps/ints.ide"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/ship_ide.IDE",
+      "actual": "data/maps/ship_ide.IDE"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/lfMap_land.IDE",
+      "actual": "data/maps/lfMap_land.ide"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/lfMap_gen.IDE",
+      "actual": "data/maps/lfMap_gen.ide"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/upd19-06-20.IDE",
+      "actual": "data/maps/upd19-06-20.ide"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/island_right.IDE",
+      "actual": "data/maps/island_right.ide"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/vokzal.IDE",
+      "actual": "data/maps/vokzal.IDE"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/trees.IDE",
+      "actual": "data/maps/trees.ide"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/halloween.IDE",
+      "actual": "data/maps/halloween.IDE"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/SNOW.IDE",
+      "actual": "data/maps/SNOW.IDE"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/EVN3_GOTHAM.IDE",
+      "actual": "data/maps/EVN3_GOTHAM.IDE"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/msc.IDE",
+      "actual": "data/maps/msc.IDE"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/msc_ng.IDE",
+      "actual": "data/maps/msc_ng.IDE"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/un25.IDE",
+      "actual": "data/maps/un25.IDE"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/veh_mods/veh_mods.IDE",
+      "actual": "data/maps/veh_mods/veh_mods.ide"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAP.ZON",
+      "actual": "data/map.zon"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/INFO.ZON",
+      "actual": "data/info.zon"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/un25.IPL",
+      "actual": "data/maps/un25.IPL"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/msc_NG.IPL",
+      "actual": "data/maps/msc_NG.IPL"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/msc.IPL",
+      "actual": "data/maps/msc.IPL"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/EVN3_GOTHAM.IPL",
+      "actual": "data/maps/EVN3_GOTHAM.IPL"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/spusk.IPL",
+      "actual": "data/maps/SPUSK.IPL"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/drift_isla.IPL",
+      "actual": "data/maps/drift_isla.IPL"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/ints.IPL",
+      "actual": "data/maps/ints.ipl"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/int_en.IPL",
+      "actual": "data/maps/int_en.ipl"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/lfMap_land.IPL",
+      "actual": "data/maps/lfMap_land.ipl"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/lfMap_gen.IPL",
+      "actual": "data/maps/lfMap_gen.ipl"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/lfMap_gen2.IPL",
+      "actual": "data/maps/lfMap_gen2.ipl"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/upd19-06-20.IPL",
+      "actual": "data/maps/upd19-06-20.IPL"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/upd19-06-20_gen.IPL",
+      "actual": "data/maps/upd19-06-20_gen.IPL"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/island_right.IPL",
+      "actual": "data/maps/island_right.IPL"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/island_right2.IPL",
+      "actual": "data/maps/island_right2.ipl"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/island_right4.IPL",
+      "actual": "data/maps/island_right4.IPL"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/garages.IPL",
+      "actual": "data/maps/garages.ipl"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/treesCenter.IPL",
+      "actual": "data/maps/treesCenter.ipl"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/treesMyrino.IPL",
+      "actual": "data/maps/treesMyrino.IPL"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/treesPicea.IPL",
+      "actual": "data/maps/treesPicea.ipl"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/treesRightIsland.IPL",
+      "actual": "data/maps/treesRightIsland.ipl"
+    },
+    {
+      "config": "SAMP/gta.dat",
+      "requested": "DATA/MAPS/christmas.IPL",
+      "actual": "data/maps/christmas.IPL"
+    }
+  ]
+}

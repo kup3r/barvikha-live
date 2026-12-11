@@ -5,13 +5,14 @@ final class NativeProjectionTests: XCTestCase {
     private func fixture() throws -> (URL, URL, ResourceReceipt) {
         let parent = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let source = parent.appendingPathComponent("canonical-cache")
-        let paths = ["texdb/gta3.img", "texdb/gta_int.img", "texdb/samp.img", "texdb/SAMPCOL.img", "texdb/player.img", "SAMP/main.scm", "SAMP/gta.dat", "data/gta.dat", "SAMP/settings.ini", "Textures/example.txd", "Text/american.gxt", "anim/anim.img", "anim/cuts.img", "data/paths/carrec.img", "data/script/script.img", "SAMP/script.img"]
+        let paths = ["texdb/gta3.img", "texdb/gta_int.img", "texdb/samp.img", "texdb/SAMPCOL.img", "texdb/player.img", "SAMP/main.scm", "SAMP/gta.dat", "data/gta.dat", "data/default.dat", "data/default.ide", "SAMP/settings.ini", "Textures/example.txd", "Text/american.gxt", "anim/anim.img", "anim/cuts.img", "data/paths/carrec.img", "data/script/script.img", "SAMP/script.img"]
         var files: [ResourceFile] = []
         for path in paths {
             let file = source.appendingPathComponent(path)
             try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             // Synthetic copy fixtures only; never passed to a native game API.
             var data = Data(path.utf8)
+            if path == "data/default.dat" { data = Data("IDE DATA\\DEFAULT.IDE\n".utf8) }
             if path.hasSuffix(".img") {
                 data = Data("VER2".utf8) + Data(repeating: 0, count: path == "texdb/gta3.img" ? 2_097_148 : 4)
             }
@@ -60,6 +61,20 @@ final class NativeProjectionTests: XCTestCase {
         XCTAssertThrowsError(try NativeProjection.prepare(receipt, source: source, work: parent.appendingPathComponent("other-work"))) { error in
             XCTAssertTrue(error.localizedDescription.contains("DATA/MAPS/missing.ipl"))
         }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: parent.appendingPathComponent("other-work/last-world-error.json").path))
+    }
+    func testDefaultIDEIsResolvedThroughRootSymlinkAndDirectoryURL() throws {
+        let (parent, source, receipt) = try fixture()
+        defer { try? FileManager.default.removeItem(at: parent) }
+        let root = try NativeProjection.prepare(receipt, source: source, work: parent.appendingPathComponent("work"))
+        let alias = parent.appendingPathComponent("Длинный псевдоним Documents")
+        try FileManager.default.createSymbolicLink(at: alias, withDestinationURL: root.resolvingSymlinksInPath())
+        let directoryURL = URL(fileURLWithPath: alias.path + "/", isDirectory: true)
+        try Data("IDE DATA\\DEFAULT.IDE\n".utf8).write(to: root.appendingPathComponent("data/default.dat"))
+        XCTAssertTrue(try ResourcePathIndex.files(in: directoryURL).contains("data/default.ide"))
+        try WorldProjection.apply(root: directoryURL)
+        XCTAssertEqual(try String(contentsOf: root.appendingPathComponent("data/default.dat"), encoding: .utf8), "IDE data/default.ide\n")
+        XCTAssertEqual(try String(contentsOf: source.appendingPathComponent("data/default.dat"), encoding: .utf8), "IDE DATA\\DEFAULT.IDE\n")
     }
     func testSecondPreparationReusesCompleteFilesAndRebuildsAnIncompleteCopy() throws {
         let (parent, source, original) = try fixture()

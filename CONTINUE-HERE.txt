@@ -380,3 +380,21 @@ work/embedded-ios-device-4 — исходный download; work/ios-09-final.log 
 модель/ОС заново. Если проблема осталась, использовать новый экспорт:
 ≡ -> ДИАГНОСТИКА КЛИЕНТА -> Сохранить отчёт. Проверять native stage и
 фактическую загрузку мира/игрока/input, не выдавать принятый start за игру.
+
+НОВЫЙ ФИЗИЧЕСКИЙ РЕЗУЛЬТАТ 0.9.0
+Пользователь сообщил: «В кэше не найден файл карты: DATA/DEFAULT.IDE».
+До запуска движка не дошло. Файл data/default.ide есть в исходных545файлах.
+WorldProjection строил индекс через file.path.dropFirst(root.path.count+1),
+что неверно при разном представлении /var и /private/var или других alias.
+Готовится0.9.1(11): ResourcePathIndex использует относительные строки
+DirectoryEnumerator(atPath:) после нормализации root. Тот же дефект убран
+из заголовков диагностического отчёта. MissingReference сохраняет подробности
+в NativeExperiment/last-world-error.json до удаления неудачной staging-копии.
+Добавлен полный unit с DEFAULT.IDE через symlink/DirectoryURL, synthetic
+fixture54реальныхпутей и быстрый macOS Swift CLI с5представлениями root.
+Причина на устройстве пока гипотеза, точный старый path не получен из лога.
+Модели/текстуры преобразуются тем же кодом, что проверен в48864639782.
+В workflow новый optional verify_models(defaulttrue); hotfix можно запускать
+сfalse, чтобы не повторять скачивание2.4ГБ при неизменённом конвертере.
+build-for-testing выполняется во время bootSimulator, затем test-without-building,
+чтобы не ждать boot до компиляции. Все unit обязательны. Новый run ещё нужен.

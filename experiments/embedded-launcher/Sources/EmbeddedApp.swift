@@ -138,6 +138,11 @@ enum NativeProjection {
             // this very job as different because of a trailing slash.
             return root
         } catch {
+            if let missing = error as? WorldProjection.MissingReference {
+                if let data = try? JSONSerialization.data(withJSONObject: missing.diagnostic, options: [.prettyPrinted,.sortedKeys]) {
+                    try? data.write(to: work.appendingPathComponent("last-world-error.json"), options: .atomic)
+                }
+            }
             guard staging.deletingLastPathComponent().standardizedFileURL.path == work.standardizedFileURL.path else { throw ResourceError.unsafePath }
             try? fm.removeItem(at: staging); throw error
         }

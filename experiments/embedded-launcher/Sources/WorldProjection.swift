@@ -1,6 +1,17 @@
 import Foundation
 
 enum WorldProjection {
+    struct MissingReference: LocalizedError {
+        let requested: String
+        let root: URL
+        let indexedPaths: [String]
+        var errorDescription: String? { "В кэше не найден файл карты: \(requested)" }
+        var diagnostic: [String: Any] {
+            ["requested":requested,"root":root.path,"resolvedRoot":root.resolvingSymlinksInPath().path,
+             "indexedFiles":indexedPaths.count,"samplePaths":Array(indexedPaths.prefix(12)),
+             "sameFilename":indexedPaths.filter { URL(fileURLWithPath: $0).lastPathComponent.lowercased() == URL(fileURLWithPath: requested).lastPathComponent.lowercased() }]
+        }
+    }
     static func apply(root: URL) throws {
         let fm = FileManager.default
         let aliases = [
@@ -22,13 +33,8 @@ enum WorldProjection {
         // The old Android loader tolerated upper-case/backslash references.
         // Resolve each real file against the projected tree before launch.
         var index: [String: String] = [:]
-        let enumeration = fm.enumerator(at: root, includingPropertiesForKeys: [.isRegularFileKey], options: [.skipsHiddenFiles])!
-        for case let file as URL in enumeration {
-            if try file.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true {
-                let relative = String(file.path.dropFirst(root.path.count + 1))
-                index[relative.lowercased()] = relative
-            }
-        }
+        let paths = try ResourcePathIndex.files(in: root)
+        for relative in paths { index[relative.lowercased()] = relative }
         let directives: Set<String> = ["IDE","IPL","IMG","COLFILE","MODELFILE","TEXDICTION"]
         var resolved: [[String: String]] = []
         for config in ["data/default.dat", "data/gta.dat"] {
@@ -43,7 +49,7 @@ enum WorldProjection {
                 guard let command = parts.first, directives.contains(command.uppercased()), parts.count >= 2 else { rewritten.append(line); continue }
                 let requested = parts.last!.replacingOccurrences(of: "\\", with: "/")
                 guard let actual = index[requested.lowercased()] else {
-                    throw LegacyTextureAdapter.Failure(message: "В кэше не найден файл карты: \(requested)")
+                    throw MissingReference(requested: requested, root: root, indexedPaths: paths)
                 }
                 parts[parts.count-1] = actual
                 rewritten.append(parts.joined(separator: " "))

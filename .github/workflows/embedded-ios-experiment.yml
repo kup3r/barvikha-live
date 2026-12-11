@@ -2,6 +2,10 @@ name: Build iOS launcher with experimental embedded engine
 on:
   workflow_dispatch:
     inputs:
+      verify_models:
+        description: Recheck complete model archives (unchanged converters were verified in run 48864639782)
+        type: boolean
+        default: true
       runner:
         description: macOS image for testing and the device build
         type: choice
@@ -26,17 +30,23 @@ jobs:
         working-directory: experiments/embedded-launcher
         run: xcodegen generate
       - name: Verify Swift model conversion against independent complete-cache checksums
+        if: inputs.verify_models != false
         run: |
           swiftc -O experiments/embedded-launcher/Sources/LegacyModelAdapter.swift experiments/embedded-launcher/verify-models/main.swift -o "$RUNNER_TEMP/verify-models"
           python3 experiments/ios-engine-probe/prepare_game_data.py --root "$RUNNER_TEMP/legacy-model-cache" --mode full
           "$RUNNER_TEMP/verify-models" "$RUNNER_TEMP/legacy-model-cache" research/legacy-model-conversion.json
+      - name: Verify actual map path names through directory aliases
+        run: |
+          swiftc experiments/embedded-launcher/Sources/ResourcePathIndex.swift experiments/embedded-launcher/verify-world-paths/main.swift -o "$RUNNER_TEMP/verify-world-paths"
+          "$RUNNER_TEMP/verify-world-paths" research/world-path-fixture.json
       - name: Verify canonical-cache isolation on iOS Simulator
         working-directory: experiments/embedded-launcher
         run: |
           DEVICE_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; data=json.load(sys.stdin); print(next(d["udid"] for group in data["devices"].values() for d in group if d["name"].startswith("iPhone")))')
           xcrun simctl boot "$DEVICE_ID" || true
+          xcodebuild build-for-testing -parallel-testing-enabled NO -project BarvikhaEmbedded.xcodeproj -scheme BarvikhaEmbedded -destination "platform=iOS Simulator,id=$DEVICE_ID" -derivedDataPath build-sim CODE_SIGNING_ALLOWED=NO
           xcrun simctl bootstatus "$DEVICE_ID" -b
-          xcodebuild test -parallel-testing-enabled NO -project BarvikhaEmbedded.xcodeproj -scheme BarvikhaEmbedded -destination "platform=iOS Simulator,id=$DEVICE_ID" -derivedDataPath build-sim -resultBundlePath NativeProjectionResults.xcresult CODE_SIGNING_ALLOWED=NO
+          xcodebuild test-without-building -parallel-testing-enabled NO -project BarvikhaEmbedded.xcodeproj -scheme BarvikhaEmbedded -destination "platform=iOS Simulator,id=$DEVICE_ID" -derivedDataPath build-sim -resultBundlePath NativeProjectionResults.xcresult CODE_SIGNING_ALLOWED=NO
       - name: Build experimental device application
         working-directory: experiments/embedded-launcher
         run: |

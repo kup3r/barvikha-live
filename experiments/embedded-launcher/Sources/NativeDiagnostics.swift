@@ -16,19 +16,19 @@ enum NativeDiagnostics {
         if let data = try? JSONSerialization.data(withJSONObject: NativeGameBridge.hostStatus(), options: [.sortedKeys]), let status = String(data: data, encoding: .utf8) {
             text += "Host: \(status)\n"
         }
-        var candidates = [root.appendingPathComponent("native-preparation.json")]
+        var candidates: [(relative: String, file: URL)] = [("native-preparation.json",root.appendingPathComponent("native-preparation.json"))]
         let work = root.appendingPathComponent("NativeExperiment")
-        if let iterator = fm.enumerator(at: work, includingPropertiesForKeys: [.isRegularFileKey], options: [.skipsHiddenFiles]) {
-            for case let file as URL in iterator where file.pathExtension == "log" || file.pathExtension == "json" { candidates.append(file) }
+        for relative in (try? ResourcePathIndex.files(in: work)) ?? [] {
+            let file = work.appendingPathComponent(relative)
+            if file.pathExtension == "log" || file.pathExtension == "json" { candidates.append(("NativeExperiment/"+relative,file)) }
         }
-        for file in candidates.sorted(by: { $0.path < $1.path }) {
+        for (relative, file) in candidates.sorted(by: { $0.relative < $1.relative }) {
             guard let properties = try? fm.attributesOfItem(atPath: file.path), properties[.type] as? FileAttributeType == .typeRegular,
                   let size = properties[.size] as? NSNumber, let reader = try? FileHandle(forReadingFrom: file) else { continue }
             do {
                 try reader.seek(toOffset: size.uint64Value > 262144 ? size.uint64Value - 262144 : 0)
                 let data = try reader.readToEnd() ?? Data()
                 try reader.close()
-                let relative = String(file.path.dropFirst(root.path.count + 1))
                 text += "\n=== \(relative) ===\n" + (String(data: data, encoding: .utf8) ?? "Не текстовый файл") + "\n"
             } catch { try? reader.close() }
             if text.utf8.count > 2_000_000 { break }
