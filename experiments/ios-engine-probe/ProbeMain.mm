@@ -114,6 +114,7 @@ static_assert(offsetof(HostArgs80,port)==56,"Wrong port offset");
     if(!api||header[0]<32||header[1]!=2){self.report[@"loadError"]=@"Engine API v2 header rejected";[self persist];return;}
     self.report[@"apiSize"]=@(header[0]);self.report[@"apiVersion"]=@(header[1]);
     self.report[@"configureResult"]=@(_configure(root.UTF8String));
+    setenv("GAMEFILES",[[root stringByAppendingString:@"/"] UTF8String],1);
     if(_bootstrapReady)self.report[@"bootstrapReady"]=@(_bootstrapReady());
     if(_bootstrapStatus){const char *s=_bootstrapStatus();if(s)self.report[@"bootstrapStatus"]=[NSString stringWithUTF8String:s]?:@"invalid-UTF8";}
     self.report[@"canStart"] = @(_canStart());

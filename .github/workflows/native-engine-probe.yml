@@ -20,6 +20,12 @@ jobs:
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
+      - name: Check both texture converters before downloading the cache
+        if: inputs.data_mode == 'full_mapped'
+        working-directory: experiments/ios-engine-probe
+        run: |
+          python3 -m unittest test_texture_container.py -v
+          swiftc ../embedded-launcher/Sources/LegacyTextureAdapter.swift VerifySwiftTextures.swift -o verify-swift-textures
       - name: Prepare pinned vendor binaries for simulator-only research
         working-directory: experiments/ios-engine-probe
         run: python3 prepare_vendor.py
@@ -48,6 +54,9 @@ jobs:
           APP_CONTAINER=$(xcrun simctl get_app_container "$DEVICE_ID" com.barvikha.revival.engineprobe data)
           GAME_ROOT="$APP_CONTAINER/Documents"
           python3 prepare_game_data.py --root "$GAME_ROOT" --mode "$DATA_MODE"
+          if [ "$DATA_MODE" = "full_mapped" ]; then
+            ./verify-swift-textures "$GAME_ROOT"
+          fi
           export SIMCTL_CHILD_BARVIKHA_GAME_ROOT="$GAME_ROOT"
           export SIMCTL_CHILD_BARVIKHA_OFFLINE_START=1
           xcrun simctl launch --stdout="$PWD/probe-output/stdout.log" --stderr="$PWD/probe-output/stderr.log" "$DEVICE_ID" com.barvikha.revival.engineprobe

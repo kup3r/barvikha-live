@@ -26,7 +26,9 @@ import Darwin
             defer { preparing = false; model.resourceBusy = false }
             do {
                 let root = try await Task.detached(priority: .utility) {
-                    try NativeProjection.prepare(receipt, source: source, work: work)
+                    let projected = try NativeProjection.prepare(receipt, source: source, work: work)
+                    try LegacyTextureAdapter.prepare(root: projected)
+                    return projected
                 }.value
                 let result = NativeGameBridge.startOffline(atRoot: root.path, nickname: name)
                 if result["started"] as? Bool == true {
@@ -51,7 +53,7 @@ enum NativeProjection {
             try fm.removeItem(at: old)
         }
         let free = try work.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage ?? 0
-        guard free >= 1_600_000_000 else { throw NSError(domain: "NativeProjection", code: 1, userInfo: [NSLocalizedDescriptionKey:"Для экспериментального движка нужно ещё около 1,6 ГБ свободно сверх установленного кэша."]) }
+        guard free >= 2_800_000_000 else { throw NSError(domain: "NativeProjection", code: 1, userInfo: [NSLocalizedDescriptionKey:"Для подготовки моделей и текстур нужно ещё около 2,8 ГБ свободно сверх установленного кэша."]) }
         let staging = work.appendingPathComponent("job-"+UUID().uuidString)
         let root = staging.appendingPathComponent("Documents")
         try fm.createDirectory(at: root, withIntermediateDirectories: true)
@@ -67,6 +69,12 @@ enum NativeProjection {
             if fm.fileExists(atPath: upper.path) {
                 let temporary = root.appendingPathComponent("texture-case-normalization")
                 try fm.moveItem(at: upper, to: temporary); try fm.moveItem(at: temporary, to: lower)
+            }
+            let text = root.appendingPathComponent("Text")
+            if fm.fileExists(atPath: text.path) {
+                let temporary = root.appendingPathComponent("text-case-normalization")
+                try fm.moveItem(at: text, to: temporary)
+                try fm.moveItem(at: temporary, to: root.appendingPathComponent("TEXT"))
             }
             let aliases = ["textures/game.img":"texdb/gta3.img", "textures/interiors.img":"texdb/gta_int.img", "textures/multiplayer.img":"texdb/samp.img", "textures/mpcoll.img":"texdb/SAMPCOL.img", "textures/player.img":"texdb/player.img", "data/script/main.scm":"SAMP/main.scm", "data/gta.dat":"SAMP/gta.dat"]
             for (destination, origin) in aliases {

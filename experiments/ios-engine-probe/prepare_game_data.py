@@ -40,6 +40,10 @@ if args.mode=='full_mapped':
             directory.rename(temporary)
             temporary.rename(root/'textures')
             break
+    if (root/'Text').is_dir():
+        temporary=root/'text-case-normalization'
+        (root/'Text').rename(temporary)
+        temporary.rename(root/'TEXT')
     aliases={
         'textures/game.img':'texdb/gta3.img',
         'textures/interiors.img':'texdb/gta_int.img',
