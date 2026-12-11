@@ -2,7 +2,7 @@ import SwiftUI
 
 enum NativeDiagnostics {
     static func record(root: URL, progress: Double, message: String) {
-        let value: [String: Any] = ["time":ISO8601DateFormatter().string(from: Date()),"progress":progress,"message":message]
+        let value: [String: Any] = ["time":ISO8601DateFormatter().string(from: Date()),"progress":progress,"message":message,"memory":NativeGameBridge.memoryStatus()]
         if let data = try? JSONSerialization.data(withJSONObject: value, options: [.prettyPrinted,.sortedKeys]) {
             try? data.write(to: root.appendingPathComponent("native-preparation.json"), options: .atomic)
         }
@@ -13,6 +13,7 @@ enum NativeDiagnostics {
         let info = Bundle.main.infoDictionary ?? [:]
         text += "Версия: \(info["CFBundleShortVersionString"] ?? "?") (\(info["CFBundleVersion"] ?? "?"))\n"
         text += "Система: \(ProcessInfo.processInfo.operatingSystemVersionString)\n"
+        text += "Память при экспорте: \(NativeGameBridge.memoryStatus())\n"
         if let data = try? JSONSerialization.data(withJSONObject: NativeGameBridge.hostStatus(), options: [.sortedKeys]), let status = String(data: data, encoding: .utf8) {
             text += "Host: \(status)\n"
         }

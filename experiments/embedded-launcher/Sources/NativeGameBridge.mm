@@ -5,6 +5,8 @@
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
+#include <mach/mach.h>
+#include <sys/resource.h>
 
 struct NativeHostArguments {
     uint32_t size,reserved;
@@ -66,6 +68,17 @@ static NSString *retainedRoot,*retainedNickname;
     return result;
 }
 + (void)requestStop {if(stopHost)stopHost();}
++ (NSDictionary<NSString *,id> *)memoryStatus {
+    NSMutableDictionary *result=[NSMutableDictionary dictionary];
+    struct rusage usage={};
+    if(getrusage(RUSAGE_SELF,&usage)==0)result[@"peakResidentBytes"]=@((uint64_t)usage.ru_maxrss);
+    task_vm_info_data_t info={};mach_msg_type_number_t count=TASK_VM_INFO_COUNT;
+    if(task_info(mach_task_self(),TASK_VM_INFO,(task_info_t)&info,&count)==KERN_SUCCESS){
+        result[@"residentBytes"]=@(info.resident_size);
+        result[@"physicalFootprintBytes"]=@(info.phys_footprint);
+    }
+    return result;
+}
 + (NSDictionary<NSString *,id> *)hostStatus {
     if(!engine)return @{@"available":@NO};
     auto copyStatus=reinterpret_cast<int(*)(void *,size_t)>(dlsym(engine,"ReSAIOSHostCopyStatus"));

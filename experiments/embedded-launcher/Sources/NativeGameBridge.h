@@ -5,5 +5,6 @@ NS_ASSUME_NONNULL_BEGIN
 + (NSDictionary<NSString *,id> *)startOfflineAtRoot:(NSString *)root nickname:(NSString *)nickname NS_SWIFT_NAME(startOffline(atRoot:nickname:));
 + (void)requestStop;
 + (NSDictionary<NSString *,id> *)hostStatus;
++ (NSDictionary<NSString *,id> *)memoryStatus;
 @end
 NS_ASSUME_NONNULL_END

@@ -36,11 +36,13 @@ import Darwin
             defer { preparing = false; model.resourceBusy = false }
             do {
                 let root = try await Task.detached(priority: .utility) {
+                    try autoreleasepool {
                     try PreparedGameFiles.prepare(receipt, source: source, work: work) { value, message in
                         Task { @MainActor in
                             model.resourceProgress = value; model.resourceStatus = message
                             NativeDiagnostics.record(root: model.resourceRoot, progress: value, message: message)
                         }
+                    }
                     }
                 }.value
                 let result = NativeGameBridge.startOffline(atRoot: root.path, nickname: name)

@@ -1,0 +1,30 @@
+name: Compare preparation memory on the full legacy cache
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  memory:
+    runs-on: macos-15-intel
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Compile original and bounded converters
+        run: |
+          mkdir -p "$RUNNER_TEMP/baseline-sources"
+          git show 481abd5:experiments/embedded-launcher/Sources/LegacyModelAdapter.swift > "$RUNNER_TEMP/baseline-sources/LegacyModelAdapter.swift"
+          git show 481abd5:experiments/embedded-launcher/Sources/LegacyTextureAdapter.swift > "$RUNNER_TEMP/baseline-sources/LegacyTextureAdapter.swift"
+          swiftc -O "$RUNNER_TEMP/baseline-sources/LegacyModelAdapter.swift" "$RUNNER_TEMP/baseline-sources/LegacyTextureAdapter.swift" experiments/embedded-launcher/verify-preparation-memory/main.swift -o "$RUNNER_TEMP/memory-baseline"
+          swiftc -O experiments/embedded-launcher/Sources/LegacyModelAdapter.swift experiments/embedded-launcher/Sources/LegacyTextureAdapter.swift experiments/embedded-launcher/verify-preparation-memory/main.swift -o "$RUNNER_TEMP/memory-fixed"
+      - name: Download and verify the complete original cache
+        run: python3 experiments/ios-engine-probe/prepare_game_data.py --root "$RUNNER_TEMP/legacy-memory-cache" --mode full
+      - name: Measure separate old and fixed preparation processes
+        run: python3 experiments/embedded-launcher/verify-preparation-memory/run.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preparation-memory-comparison
+          path: memory-results/
+          if-no-files-found: warn

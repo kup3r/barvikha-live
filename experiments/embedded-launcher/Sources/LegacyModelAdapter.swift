@@ -92,13 +92,14 @@ enum LegacyModelAdapter {
         var converted: [String: Int] = [:], kinds: [String: Int] = [:]
         var examples: [[String: Any]] = []
         for index in 0..<count {
+            try autoreleasepool {
             let entry = index * 32
             let offset = UInt64(word(directory, entry)) * 2048
             let streaming = UInt64(directory[entry+4]) | UInt64(directory[entry+5]) << 8
             let archived = UInt64(directory[entry+6]) | UInt64(directory[entry+7]) << 8
             let bytes = (archived == 0 ? streaming : archived) * 2048
             guard offset <= size, bytes <= size - offset, bytes == 0 || offset >= 8 + UInt64(count * 32) else { throw Failure(message: "Модель выходит за границы IMG") }
-            if bytes == 0 { continue }
+            if bytes == 0 { return }
             try file.seek(toOffset: offset)
             let prefix = try file.read(upToCount: 4) ?? Data()
             guard prefix.count == 4 else { throw Failure(message: "Обрезана запись IMG") }
@@ -119,15 +120,16 @@ enum LegacyModelAdapter {
                 }
             }
             if index % 100 == 0 || index + 1 == count { progress(Double(index + 1) / Double(max(1, count))) }
+            }
         }
         return ["bytes":size,"entries":count,"converted":converted,"decodedKinds":kinds,"examples":examples]
     }
     static func prepare(root: URL, progress: (Double, String) -> Void = { _,_ in }) throws {
         var reports: [[String: Any]] = []
         for (index, path) in paths.enumerated() {
-            var report = try adapt(root.appendingPathComponent(path)) { fraction in
+            var report = try autoreleasepool { try adapt(root.appendingPathComponent(path)) { fraction in
                 progress((Double(index) + fraction) / Double(paths.count), "Модели \(index + 1)/\(paths.count): \(Int(fraction * 100))%")
-            }
+            } }
             report["path"] = path
             reports.append(report)
         }

@@ -51,10 +51,10 @@ enum LegacyTextureAdapter {
         for (index, item) in databases.enumerated() {
             let (target, database, variant) = item
             progress(Double(index) / 7, "Текстуры \(index + 1)/7: \(database)")
-            reports.append(try wrap(root: root, destination: outputRoot.appendingPathComponent("textures/\(target).bin"), database: database, variant: variant) { written, total in
+            reports.append(try autoreleasepool { try wrap(root: root, destination: outputRoot.appendingPathComponent("textures/\(target).bin"), database: database, variant: variant) { written, total in
                 let fraction = Double(written) / Double(max(1, total))
                 progress((Double(index) + fraction) / 7, "Текстуры \(index + 1)/7: \(database) · \(Int(fraction * 100))%")
-            })
+            } })
         }
         let report: [String: Any] = ["complete": true, "gameWorldConfirmed": false, "containers": reports]
         try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys]).write(to: outputRoot.appendingPathComponent("texture-conversion-report.json"), options: .atomic)
@@ -63,7 +63,11 @@ enum LegacyTextureAdapter {
         let stream = try FileHandle(forReadingFrom: url)
         defer { try? stream.close() }
         var hash = SHA256()
-        while let data = try stream.read(upToCount: 1_048_576), !data.isEmpty { hash.update(data: data) }
+        while try autoreleasepool(invoking: {
+            guard let data = try stream.read(upToCount: 1_048_576), !data.isEmpty else { return false }
+            hash.update(data: data)
+            return true
+        }) {}
         return hash.finalize().map { String(format: "%02x", $0) }.joined()
     }
     private static func word(_ data: Data, _ offset: Int) -> UInt32 {
@@ -116,11 +120,13 @@ enum LegacyTextureAdapter {
                 for input in [dataURL, thumbsURL] {
                     let stream = try FileHandle(forReadingFrom: input)
                     do {
-                        while let block = try stream.read(upToCount: 1_048_576), !block.isEmpty {
+                        while try autoreleasepool(invoking: {
+                            guard let block = try stream.read(upToCount: 1_048_576), !block.isEmpty else { return false }
                             try writer.write(contentsOf: block)
                             written += UInt64(block.count)
                             if written - lastReported >= 32 * 1024 * 1024 || written == total { progress(written, total); lastReported = written }
-                        }
+                            return true
+                        }) {}
                         try stream.close()
                     } catch { try? stream.close(); throw error }
                 }

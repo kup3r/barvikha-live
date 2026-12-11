@@ -437,3 +437,26 @@ work/embedded-ios-device-5 — скачанный артефакт, work/ios-091
 новый нашёлвсе54ссылки вкаждом. TEST EXECUTE SUCCEEDED,11unit/0failures.
 Deviceframework3байт-в-байтпроверены. Далее нужен ответпользователя после
 установки0.9.1 на тотжеiPhone13/iOS26.3. Не спрашивать модель/ОС повторно.
+
+НОВЫЙ РЕАЛЬНЫЙ ОТЧЁТ0.9.1: C:/Users/kuper/Downloads/Telegram Desktop/barvikha-client-report.txt.
+Копия приватноwork/phone-reports/0.9.1-preparation-termination.txt, НЕпубликоватьraw.
+Все54ссылки разрешены, модели5791преобразованы. Последняя запись:
+«Текстуры7/7:txd35%», progress0.92648,21:22:40Z. Нет texture-conversion-report,
+нет prepared.json/engine report/native logs. Процесс вылетает ещёвподготовке,
+не в игровом рендере. Hostavailablefalse после перезапуска само по себе ничего
+не доказывает, отсутствие итоговых файлов/последнийэтап локализуют подготовку.
+ГипотезаautoreleasedFoundationData накапливаются в долгомTask.detached:
+модели~1ГБ,копирование+SHAтекстур~2ГБ. iOSJetsam/terminationlog НЕполучен,
+поэтомуневыдаватьOOMпричинузаподтверждённую! СтруктурныйresearchJSON сохранён.
+
+Готовится0.9.2(12): локальныеautoreleasepool накаждой модели,1МБкопировании,
+1МБSHA,каждойтекстурнойбазе/IMG ивнешнийpoolзадачи. Изменяютсялишьвремена
+жизнибуферов,неформат. ВпрогрессJSONдобавленыresident/physFootprint/peakRSS
+черезNativeGameBridge.memoryStatus (selftask_info/getrusage,безengine).
+Новыйpreparation-memory-probe.yml сравнивает отдельныепроцессы0.9.1baseline
+изgit481abd5иfixedнаполномкэше,проверяет12SHA (5IMG+7RSC1),меряетпикRSS.
+Fixedbudget256MiB; гипотеза накопленияподтверждаетсянаMacлишьпоизмерению,
+физическаяпричинавсёещёнеизвестна. СамdriverclonesIMGвотдельнуюtempкопию,
+canonicalнеизменён,stagecleanupпроверяетRUNNER_TEMP/точноепредопределённоеимя.
+Нужныcommit/push,manualmemory-probe иembeddedrunverify_models=false.
+Не выдавать IPA0.9.2 доPASSmemoryprobe+11unit+device+проверкибинарников.
