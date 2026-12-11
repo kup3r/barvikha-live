@@ -268,7 +268,8 @@
   ],
   "gameplayConfirmed": false,
   "sourceLibrarySHA256": "2174f80fef3f44b89ae44e2f8d935a5ac47651b3bf92314b620c4ac38c6a4c6f",
-  "implementation": "Independent NumPy reference; full Swift comparison pending CI",
+  "implementation": "Independent NumPy reference; all five complete Swift archives and idempotence matched in final CI",
   "totalConvertedMembers": 5791,
-  "canonicalInputModified": false
+  "canonicalInputModified": false,
+  "swiftVerificationRun": "https://github.com/kup3r/barvikha-live/actions/runs/48864639782"
 }

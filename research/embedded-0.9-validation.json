@@ -9,10 +9,16 @@
   "unitTestFailures": 0,
   "canonicalInputPreserved": true,
   "finalBuildRun": "https://github.com/kup3r/barvikha-live/actions/runs/48864639782",
-  "finalBuildStatus": "in_progress",
-  "deviceBuildConfirmed": false,
+  "finalBuildStatus": "success",
+  "deviceBuildConfirmed": true,
   "physicalDeviceTested": false,
   "gameplayConfirmed": false,
   "onlineConnectionImplemented": false,
-  "requestedBarvikhaHUDConnected": false
+  "requestedBarvikhaHUDConnected": false,
+  "finalBuildUnitTestsPassed": 10,
+  "finalBuildUnitTestFailures": 0,
+  "deviceArtifactSHA256": "625d40bc3f96a55386bad0cad7ef238b0d002dd7bc47e3ba21b748615b88a0a3",
+  "deviceArtifactBytes": 23247730,
+  "sourceCommit": "8f8bdfad5072f3a83a9469d721e021721bf9340a",
+  "originalDeviceFrameworksVerified": true
 }

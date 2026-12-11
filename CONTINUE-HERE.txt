@@ -342,3 +342,41 @@ HUDпока не внедрять фиктивными статами/кнопк
 research/hud-assets/index.jsonсSHAисходныхсжатыхbytes; horn/armor визуально
 проверены. Portableextractor сохранён experiments/ios-engine-probe/
 extract_hud_sprites.py (Pillow, sourcecacheнеизменён). Связь сигройещёнет.
+
+Если0.9всёещёпоказываетshowroom/Infernusбезуправления: запроситьотчёт
+телефона и проверить native stages, загрузку DAT/IDE/IPL/IMG, player/clothes,
+коллизии и offline spawn/input state. Наличие нативного HUD само по себе
+не доказывает, что frontend/spawn/input handshake завершён. Не объявлять
+причину по одномускриншоту. Read-only UIexports is_attached/input_policy/
+spawn_keyboard_focused доступны длябудущей диагностики; ихABIещёнепроверен.
+read_metrics ABI1, min72байта, return0=success, но FPSполенеподтверждено:
+research/hud-bridge-audit.json. Не читать неизвестныеполя какFPS.
+
+
+ФИНАЛЬНАЯ ТЕСТОВАЯ IPA 0.9.0(10) — 11 декабря 2026
+https://github.com/kup3r/barvikha-live/actions/runs/48864639782 — SUCCESS, commit 8f8bdfa.
+Полные SHA-256 всех5IMG Swift совпали с независимым Python-результатом;
+повторное преобразование не меняет архивы. Все10iOSunit прошли без ошибок.
+Release iPhoneOS arm64 собрана. ZIP CRC, версия, min iOS16 и18частей кэша
+проверены локально. Все3device-framework побайтово равны официальному IPA.
+Размер IPA: 23247730байт. SHA256:
+625d40bc3f96a55386bad0cad7ef238b0d002dd7bc47e3ba21b748615b88a0a3
+Файл: Barvikha-0.9.0-embedded-unsigned.ipa (также generic имя без версии).
+Новая версия адаптирует5791запись DFF/COL/IFP, пути карты и одежды,
+сохраняет готовые файлы для повторного запуска и экспортирует журналы.
+Физический результат0.9 ещё не получен; карта, персонаж и управление
+не считаются подтверждёнными. Подключение к серверам отсутствует.
+Новый HUD из пользовательского образца в IPA0.9 ещё не подключён.
+Требование FPS рядом сPING, образец и10оригинальных спрайтов сохранены
+в research/HUD-REQUIREMENTS.txt и research/hud-assets/.
+
+АКТУАЛЬНЫЕ АРТЕФАКТЫ
+Root generic IPA уже заменена на проверенную0.9.0(10).
+Versioned Barvikha-0.9.0-embedded-unsigned.ipa — тот же файл.
+Предыдущая0.7 сохранена отдельно: Barvikha-0.7.0-embedded-unsigned.ipa.
+work/embedded-ios-device-4 — исходный download; work/ios-09-final.log —
+полный финальный лог,10unit/0failures и BUILD SUCCEEDED проверены.
+Дальше нужен результат0.9 на известном iPhone13/iOS26.3. Не спрашивать
+модель/ОС заново. Если проблема осталась, использовать новый экспорт:
+≡ -> ДИАГНОСТИКА КЛИЕНТА -> Сохранить отчёт. Проверять native stage и
+фактическую загрузку мира/игрока/input, не выдавать принятый start за игру.
