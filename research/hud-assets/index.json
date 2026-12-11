@@ -1,0 +1,106 @@
+{
+  "sourceDataSHA256": "d40a8dd4fbb772524c7e62f7c68b62151932fe35ec91d2fbeaee9e54596d0b78",
+  "sprites": [
+    {
+      "name": "armoricon",
+      "width": 256,
+      "height": 256,
+      "source": "texdb/mobile/mobile.dxt.dat",
+      "offset": 9457856,
+      "codec": "0x83f3",
+      "compressedLevelSHA256": "8251f36a33c1a4c1521e179f06337d492801f85a37c6ff24d01dce75af36ebe1",
+      "png": "armoricon.png"
+    },
+    {
+      "name": "horn",
+      "width": 256,
+      "height": 256,
+      "source": "texdb/mobile/mobile.dxt.dat",
+      "offset": 13988704,
+      "codec": "0x83f3",
+      "compressedLevelSHA256": "9ed2a2465cb78af2820c6d1273a29c03f993d32694f1b0741f016b706e1d4584",
+      "png": "horn.png"
+    },
+    {
+      "name": "brake",
+      "width": 256,
+      "height": 256,
+      "source": "texdb/mobile/mobile.dxt.dat",
+      "offset": 10425024,
+      "codec": "0x83f3",
+      "compressedLevelSHA256": "5492383402b0ca7cb36c14fd7044e5fdf6dbb2b9396068a4a7a6006029c8965f",
+      "png": "brake.png"
+    },
+    {
+      "name": "handbrake",
+      "width": 256,
+      "height": 256,
+      "source": "texdb/mobile/mobile.dxt.dat",
+      "offset": 13879328,
+      "codec": "0x83f3",
+      "compressedLevelSHA256": "57f33e16bdfb543a96fa990c34c33eafa4fdb4e1a21f73f5bc5dfed62a68b178",
+      "png": "handbrake.png"
+    },
+    {
+      "name": "accelerate",
+      "width": 256,
+      "height": 256,
+      "source": "texdb/mobile/mobile.dxt.dat",
+      "offset": 6660800,
+      "codec": "0x83f3",
+      "compressedLevelSHA256": "a97e460d5cdcc67fc5073fbdfbed55bb03facf896987230e5cb165f8943934ec",
+      "png": "accelerate.png"
+    },
+    {
+      "name": "hud_left",
+      "width": 256,
+      "height": 256,
+      "source": "texdb/mobile/mobile.dxt.dat",
+      "offset": 16551392,
+      "codec": "0x83f3",
+      "compressedLevelSHA256": "10b553f0cef6055b71d36ad89abe44c88b8e9f12d67947fcc5ec7347fc46eb07",
+      "png": "hud_left.png"
+    },
+    {
+      "name": "hud_right",
+      "width": 256,
+      "height": 256,
+      "source": "texdb/mobile/mobile.dxt.dat",
+      "offset": 17600480,
+      "codec": "0x83f3",
+      "compressedLevelSHA256": "ef1dca343a4095ccb6ea84449f53d77dd014709633392211f9cd1ae68a7e133e",
+      "png": "hud_right.png"
+    },
+    {
+      "name": "hud_trailer",
+      "width": 256,
+      "height": 256,
+      "source": "texdb/mobile/mobile.dxt.dat",
+      "offset": 18567680,
+      "codec": "0x83f3",
+      "compressedLevelSHA256": "83a3b2ad1cde02c0668b0cd829b263ecfa1b4793f7fac29a021ab77f2e9e15d0",
+      "png": "hud_trailer.png"
+    },
+    {
+      "name": "hud_analognub",
+      "width": 64,
+      "height": 64,
+      "source": "texdb/mobile/mobile.dxt.dat",
+      "offset": 14076128,
+      "codec": "0x83f3",
+      "compressedLevelSHA256": "0f8a0d8d9b518a37f164ef677a870b324fdc6a9b085c90e3b714ba4a93ee4299",
+      "png": "hud_analognub.png"
+    },
+    {
+      "name": "hud_circle",
+      "width": 256,
+      "height": 256,
+      "source": "texdb/mobile/mobile.dxt.dat",
+      "offset": 15327456,
+      "codec": "0x83f3",
+      "compressedLevelSHA256": "1d67aa5ddb5352fd9ca50984a5bf6383d03ef41aaa05d219115e8b4b100ac6f1",
+      "png": "hud_circle.png"
+    }
+  ],
+  "inGameHUDConnected": false
+}

@@ -1,0 +1,17 @@
+{
+  "vendor": "Pinned ReSA iOS 1.2.3 framework, original executable unchanged",
+  "scope": "Read-only ABI inspection for a future HUD",
+  "uiABIVersion": 1,
+  "readMetrics": {
+    "export": "resa_ui_read_metrics",
+    "minimumOutputBytes": 72,
+    "successReturnCode": 0,
+    "fieldLayoutConfirmed": false,
+    "gameFPSFieldConfirmed": false
+  },
+  "notes": [
+    "A function named read_metrics alone does not prove it exposes the renderer FPS or player statistics.",
+    "FPS next to PING must use actual rendered-game frames, not display refresh rate or the launcher timer.",
+    "Game HUD, touch actions, server ping, hunger and chat bindings are not implemented in IPA 0.9."
+  ]
+}

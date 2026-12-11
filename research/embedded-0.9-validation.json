@@ -1,0 +1,18 @@
+{
+  "version": "0.9.0",
+  "build": 10,
+  "logicValidationRun": "https://github.com/kup3r/barvikha-live/actions/runs/48863114152",
+  "logicValidationRunConclusion": "Cancelled intentionally after all validation passed; newer settings-footer build supersedes its packaging",
+  "independentPythonSwiftArchiveSHA256Matches": 5,
+  "secondModelAdaptationLeavesArchivesUnchanged": true,
+  "unitTestsPassed": 10,
+  "unitTestFailures": 0,
+  "canonicalInputPreserved": true,
+  "finalBuildRun": "https://github.com/kup3r/barvikha-live/actions/runs/48864639782",
+  "finalBuildStatus": "in_progress",
+  "deviceBuildConfirmed": false,
+  "physicalDeviceTested": false,
+  "gameplayConfirmed": false,
+  "onlineConnectionImplemented": false,
+  "requestedBarvikhaHUDConnected": false
+}

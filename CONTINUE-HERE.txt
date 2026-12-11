@@ -311,3 +311,34 @@ experiments/ios-engine-probe/model_reference.py --source CACHE --destination NEW
 python work/verify_embedded_ipa.py --directory НОВАЯ_ПАПКА --version0.9.0
 --build10 --run48862624828 (нужны пробелы CLI между флагами/значениями).
 Обновитьdocs/root/sourceZIP и датьIPA на повторную проверку телефона.
+
+АКТУАЛЬНЫЕ RUN ID ПОСЛЕ РЕЗЕРВНОГО INTEL
+ARM48862624828 отменён в очереди: Intel стартовал быстрее.
+Intel48863114152 commitfaae986: все5реальныхSwiftIMG SHA совпали сPython,
+идемпотентность тожеPASS; unit ещё выполнялись на20:06UTC.
+Небольшая правкаprepare_host.py убрала пересечение подписи настроек и
+кнопки диагностики. Последнийcodecommit8f8bdfa. ФинальныйIntelrun
+48864639782 содержит эту правку. Проверить10unit, devicebuild, скачать
+его IPA послеSUCCESS. Новый номерверсии всё ещё0.9.0(10), не0.8.
+ПервыйIntelrun можно отменить ПОСЛЕunitPASS, если финальный продолжает
+выполнение, чтобы не тратить дополнительную device-сборку старойподписи.
+
+Пользователь ДОПОЛНИЛ задачу: HUD как на последнем зимнем скриншоте,
+реальный FPS рядом сPING надрадаром. Сохранены research/HUD-REQUIREMENTS.txt,
+research/references/barvikha-hud-reference.png, hud-asset-candidates.json
+(64реальныхsprite-кандидата из3texdb). Это будущаяинтеграция, НЕ готовыйHUD0.9.
+Запрос не отменяет исправление карты/персонажа и повторного запуска.
+HUDпока не внедрять фиктивными статами/кнопками; сначала реальные игровые
+данные и действия. Физический0.9тест телефона ещё НУЖЕН послеCI.
+
+20:15UTC: Intel48863114152 реальноPASS10unit/0failures +5полныхIMG SHA
+и идемпотентность. Run отменён намеренно вdevicebuild, посколькуфинальный
+48864639782 включает исправленную подписьнастроек. ЕгоIPAждёмдальше.
+Полныйlog первогоrunсохранён work/ios-09-validation.log, строкиPASSпроверены.
+ЗадержкаunitбылаcoldbootSimulator(~7.5мин)+сборка(~7мин), сами10тестов2.65сек.
+Результат research/embedded-0.9-validation.json отмечает partial/cancelled,
+не выдаёт отменённыйrunзаготовуюdeviceсборку.
+ДляHUDизmobile DATдетерминированноизвлечены10реальныхPNG/DDSспрайтов:
+research/hud-assets/index.jsonсSHAисходныхсжатыхbytes; horn/armor визуально
+проверены. Portableextractor сохранён experiments/ios-engine-probe/
+extract_hud_sprites.py (Pillow, sourcecacheнеизменён). Связь сигройещёнет.

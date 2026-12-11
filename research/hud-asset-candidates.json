@@ -1,0 +1,520 @@
+{
+  "reference": "references/barvikha-hud-reference.png",
+  "requestedFPSPosition": "Immediately next to PING above radar",
+  "hudImplemented": false,
+  "assetsDecodedAndConnected": false,
+  "candidates": [
+    {
+      "database": "mobile",
+      "texture": "accelerate",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/mobile/mobile.txt",
+      "descriptorSHA256": "8d20d8484287e23dc8accadf7ceeae82b980b540c5f1cf24fd1950654153279b"
+    },
+    {
+      "database": "mobile",
+      "texture": "accelerate_solo",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/mobile/mobile.txt",
+      "descriptorSHA256": "8d20d8484287e23dc8accadf7ceeae82b980b540c5f1cf24fd1950654153279b"
+    },
+    {
+      "database": "mobile",
+      "texture": "ArcadeJoystick_Base",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/mobile/mobile.txt",
+      "descriptorSHA256": "8d20d8484287e23dc8accadf7ceeae82b980b540c5f1cf24fd1950654153279b"
+    },
+    {
+      "database": "mobile",
+      "texture": "ArcadeJoystick_Knob",
+      "width": 512,
+      "height": 512,
+      "descriptor": "texdb/mobile/mobile.txt",
+      "descriptorSHA256": "8d20d8484287e23dc8accadf7ceeae82b980b540c5f1cf24fd1950654153279b"
+    },
+    {
+      "database": "mobile",
+      "texture": "ArcadeJoystick_Knob_orange",
+      "width": 512,
+      "height": 512,
+      "descriptor": "texdb/mobile/mobile.txt",
+      "descriptorSHA256": "8d20d8484287e23dc8accadf7ceeae82b980b540c5f1cf24fd1950654153279b"
+    },
+    {
+      "database": "mobile",
+      "texture": "ArcadeJoystick_Knob_Teal",
+      "width": 512,
+      "height": 512,
+      "descriptor": "texdb/mobile/mobile.txt",
+      "descriptorSHA256": "8d20d8484287e23dc8accadf7ceeae82b980b540c5f1cf24fd1950654153279b"
+    },
+    {
+      "database": "mobile",
+      "texture": "ArcadeJoystick_Knob_white",
+      "width": 512,
+      "height": 512,
+      "descriptor": "texdb/mobile/mobile.txt",
+      "descriptorSHA256": "8d20d8484287e23dc8accadf7ceeae82b980b540c5f1cf24fd1950654153279b"
+    },
+    {
+      "database": "mobile",
+      "texture": "armoricon",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/mobile/mobile.txt",
+      "descriptorSHA256": "8d20d8484287e23dc8accadf7ceeae82b980b540c5f1cf24fd1950654153279b"
+    },
+    {
+      "database": "mobile",
+      "texture": "brake",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/mobile/mobile.txt",
+      "descriptorSHA256": "8d20d8484287e23dc8accadf7ceeae82b980b540c5f1cf24fd1950654153279b"
+    },
+    {
+      "database": "mobile",
+      "texture": "ButtonsIOSSimple",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/mobile/mobile.txt",
+      "descriptorSHA256": "8d20d8484287e23dc8accadf7ceeae82b980b540c5f1cf24fd1950654153279b"
+    },
+    {
+      "database": "mobile",
+      "texture": "handbrake",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/mobile/mobile.txt",
+      "descriptorSHA256": "8d20d8484287e23dc8accadf7ceeae82b980b540c5f1cf24fd1950654153279b"
+    },
+    {
+      "database": "mobile",
+      "texture": "horn",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/mobile/mobile.txt",
+      "descriptorSHA256": "8d20d8484287e23dc8accadf7ceeae82b980b540c5f1cf24fd1950654153279b"
+    },
+    {
+      "database": "mobile",
+      "texture": "hud_analognub",
+      "width": 64,
+      "height": 64,
+      "descriptor": "texdb/mobile/mobile.txt",
+      "descriptorSHA256": "8d20d8484287e23dc8accadf7ceeae82b980b540c5f1cf24fd1950654153279b"
+    },
+    {
+      "database": "mobile",
+      "texture": "hud_circle",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/mobile/mobile.txt",
+      "descriptorSHA256": "8d20d8484287e23dc8accadf7ceeae82b980b540c5f1cf24fd1950654153279b"
+    },
+    {
+      "database": "mobile",
+      "texture": "hud_left",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/mobile/mobile.txt",
+      "descriptorSHA256": "8d20d8484287e23dc8accadf7ceeae82b980b540c5f1cf24fd1950654153279b"
+    },
+    {
+      "database": "mobile",
+      "texture": "hud_right",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/mobile/mobile.txt",
+      "descriptorSHA256": "8d20d8484287e23dc8accadf7ceeae82b980b540c5f1cf24fd1950654153279b"
+    },
+    {
+      "database": "mobile",
+      "texture": "hud_trailer",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/mobile/mobile.txt",
+      "descriptorSHA256": "8d20d8484287e23dc8accadf7ceeae82b980b540c5f1cf24fd1950654153279b"
+    },
+    {
+      "database": "mobile",
+      "texture": "menu_back",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/mobile/mobile.txt",
+      "descriptorSHA256": "8d20d8484287e23dc8accadf7ceeae82b980b540c5f1cf24fd1950654153279b"
+    },
+    {
+      "database": "mobile",
+      "texture": "menu_down",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/mobile/mobile.txt",
+      "descriptorSHA256": "8d20d8484287e23dc8accadf7ceeae82b980b540c5f1cf24fd1950654153279b"
+    },
+    {
+      "database": "mobile",
+      "texture": "menu_up",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/mobile/mobile.txt",
+      "descriptorSHA256": "8d20d8484287e23dc8accadf7ceeae82b980b540c5f1cf24fd1950654153279b"
+    },
+    {
+      "database": "mobile",
+      "texture": "TouchFinger",
+      "width": 64,
+      "height": 128,
+      "descriptor": "texdb/mobile/mobile.txt",
+      "descriptorSHA256": "8d20d8484287e23dc8accadf7ceeae82b980b540c5f1cf24fd1950654153279b"
+    },
+    {
+      "database": "hud1_mobile",
+      "texture": "accelerate",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/hud1_mobile/hud1_mobile.txt",
+      "descriptorSHA256": "a589ec602350bed4151a1f9129fac49adf26055497fdc9d91dde2ddcdc29eae4"
+    },
+    {
+      "database": "hud1_mobile",
+      "texture": "accelerate_solo",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/hud1_mobile/hud1_mobile.txt",
+      "descriptorSHA256": "a589ec602350bed4151a1f9129fac49adf26055497fdc9d91dde2ddcdc29eae4"
+    },
+    {
+      "database": "hud1_mobile",
+      "texture": "armoricon",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/hud1_mobile/hud1_mobile.txt",
+      "descriptorSHA256": "a589ec602350bed4151a1f9129fac49adf26055497fdc9d91dde2ddcdc29eae4"
+    },
+    {
+      "database": "hud1_mobile",
+      "texture": "brake",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/hud1_mobile/hud1_mobile.txt",
+      "descriptorSHA256": "a589ec602350bed4151a1f9129fac49adf26055497fdc9d91dde2ddcdc29eae4"
+    },
+    {
+      "database": "hud1_mobile",
+      "texture": "handbrake",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/hud1_mobile/hud1_mobile.txt",
+      "descriptorSHA256": "a589ec602350bed4151a1f9129fac49adf26055497fdc9d91dde2ddcdc29eae4"
+    },
+    {
+      "database": "hud1_mobile",
+      "texture": "horn",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/hud1_mobile/hud1_mobile.txt",
+      "descriptorSHA256": "a589ec602350bed4151a1f9129fac49adf26055497fdc9d91dde2ddcdc29eae4"
+    },
+    {
+      "database": "hud1_mobile",
+      "texture": "hud_left",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/hud1_mobile/hud1_mobile.txt",
+      "descriptorSHA256": "a589ec602350bed4151a1f9129fac49adf26055497fdc9d91dde2ddcdc29eae4"
+    },
+    {
+      "database": "hud1_mobile",
+      "texture": "hud_right",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/hud1_mobile/hud1_mobile.txt",
+      "descriptorSHA256": "a589ec602350bed4151a1f9129fac49adf26055497fdc9d91dde2ddcdc29eae4"
+    },
+    {
+      "database": "hud1_mobile",
+      "texture": "hud_trailer",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/hud1_mobile/hud1_mobile.txt",
+      "descriptorSHA256": "a589ec602350bed4151a1f9129fac49adf26055497fdc9d91dde2ddcdc29eae4"
+    },
+    {
+      "database": "hud1_mobile",
+      "texture": "menu_back",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/hud1_mobile/hud1_mobile.txt",
+      "descriptorSHA256": "a589ec602350bed4151a1f9129fac49adf26055497fdc9d91dde2ddcdc29eae4"
+    },
+    {
+      "database": "hud1_mobile",
+      "texture": "menu_down",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/hud1_mobile/hud1_mobile.txt",
+      "descriptorSHA256": "a589ec602350bed4151a1f9129fac49adf26055497fdc9d91dde2ddcdc29eae4"
+    },
+    {
+      "database": "hud1_mobile",
+      "texture": "menu_up",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/hud1_mobile/hud1_mobile.txt",
+      "descriptorSHA256": "a589ec602350bed4151a1f9129fac49adf26055497fdc9d91dde2ddcdc29eae4"
+    },
+    {
+      "database": "hud1_mobile",
+      "texture": "ArcadeJoystick_Base",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/hud1_mobile/hud1_mobile.txt",
+      "descriptorSHA256": "a589ec602350bed4151a1f9129fac49adf26055497fdc9d91dde2ddcdc29eae4"
+    },
+    {
+      "database": "hud1_mobile",
+      "texture": "ArcadeJoystick_Knob",
+      "width": 512,
+      "height": 512,
+      "descriptor": "texdb/hud1_mobile/hud1_mobile.txt",
+      "descriptorSHA256": "a589ec602350bed4151a1f9129fac49adf26055497fdc9d91dde2ddcdc29eae4"
+    },
+    {
+      "database": "hud1_mobile",
+      "texture": "ArcadeJoystick_Knob_orange",
+      "width": 512,
+      "height": 512,
+      "descriptor": "texdb/hud1_mobile/hud1_mobile.txt",
+      "descriptorSHA256": "a589ec602350bed4151a1f9129fac49adf26055497fdc9d91dde2ddcdc29eae4"
+    },
+    {
+      "database": "hud1_mobile",
+      "texture": "ArcadeJoystick_Knob_Teal",
+      "width": 512,
+      "height": 512,
+      "descriptor": "texdb/hud1_mobile/hud1_mobile.txt",
+      "descriptorSHA256": "a589ec602350bed4151a1f9129fac49adf26055497fdc9d91dde2ddcdc29eae4"
+    },
+    {
+      "database": "hud1_mobile",
+      "texture": "ArcadeJoystick_Knob_white",
+      "width": 512,
+      "height": 512,
+      "descriptor": "texdb/hud1_mobile/hud1_mobile.txt",
+      "descriptorSHA256": "a589ec602350bed4151a1f9129fac49adf26055497fdc9d91dde2ddcdc29eae4"
+    },
+    {
+      "database": "hud1_mobile",
+      "texture": "ButtonsIOSSimple",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/hud1_mobile/hud1_mobile.txt",
+      "descriptorSHA256": "a589ec602350bed4151a1f9129fac49adf26055497fdc9d91dde2ddcdc29eae4"
+    },
+    {
+      "database": "hud1_mobile",
+      "texture": "TouchFinger",
+      "width": 64,
+      "height": 128,
+      "descriptor": "texdb/hud1_mobile/hud1_mobile.txt",
+      "descriptorSHA256": "a589ec602350bed4151a1f9129fac49adf26055497fdc9d91dde2ddcdc29eae4"
+    },
+    {
+      "database": "hud1_mobile",
+      "texture": "hud_analognub",
+      "width": 72,
+      "height": 72,
+      "descriptor": "texdb/hud1_mobile/hud1_mobile.txt",
+      "descriptorSHA256": "a589ec602350bed4151a1f9129fac49adf26055497fdc9d91dde2ddcdc29eae4"
+    },
+    {
+      "database": "hud1_mobile",
+      "texture": "hud_circle",
+      "width": 208,
+      "height": 208,
+      "descriptor": "texdb/hud1_mobile/hud1_mobile.txt",
+      "descriptorSHA256": "a589ec602350bed4151a1f9129fac49adf26055497fdc9d91dde2ddcdc29eae4"
+    },
+    {
+      "database": "hud2_mobile",
+      "texture": "accelerate",
+      "width": 260,
+      "height": 256,
+      "descriptor": "texdb/hud2_mobile/hud2_mobile.txt",
+      "descriptorSHA256": "eab813ee5eb3819060b789b6fb6efc9e3b56e84ecc53907c2a6bde345fa7f0bd"
+    },
+    {
+      "database": "hud2_mobile",
+      "texture": "armoricon",
+      "width": 260,
+      "height": 264,
+      "descriptor": "texdb/hud2_mobile/hud2_mobile.txt",
+      "descriptorSHA256": "eab813ee5eb3819060b789b6fb6efc9e3b56e84ecc53907c2a6bde345fa7f0bd"
+    },
+    {
+      "database": "hud2_mobile",
+      "texture": "brake",
+      "width": 256,
+      "height": 276,
+      "descriptor": "texdb/hud2_mobile/hud2_mobile.txt",
+      "descriptorSHA256": "eab813ee5eb3819060b789b6fb6efc9e3b56e84ecc53907c2a6bde345fa7f0bd"
+    },
+    {
+      "database": "hud2_mobile",
+      "texture": "handbrake",
+      "width": 268,
+      "height": 268,
+      "descriptor": "texdb/hud2_mobile/hud2_mobile.txt",
+      "descriptorSHA256": "eab813ee5eb3819060b789b6fb6efc9e3b56e84ecc53907c2a6bde345fa7f0bd"
+    },
+    {
+      "database": "hud2_mobile",
+      "texture": "horn",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/hud2_mobile/hud2_mobile.txt",
+      "descriptorSHA256": "eab813ee5eb3819060b789b6fb6efc9e3b56e84ecc53907c2a6bde345fa7f0bd"
+    },
+    {
+      "database": "hud2_mobile",
+      "texture": "hud_left",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/hud2_mobile/hud2_mobile.txt",
+      "descriptorSHA256": "eab813ee5eb3819060b789b6fb6efc9e3b56e84ecc53907c2a6bde345fa7f0bd"
+    },
+    {
+      "database": "hud2_mobile",
+      "texture": "hud_right",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/hud2_mobile/hud2_mobile.txt",
+      "descriptorSHA256": "eab813ee5eb3819060b789b6fb6efc9e3b56e84ecc53907c2a6bde345fa7f0bd"
+    },
+    {
+      "database": "hud2_mobile",
+      "texture": "hud_trailer7",
+      "width": 256,
+      "height": 260,
+      "descriptor": "texdb/hud2_mobile/hud2_mobile.txt",
+      "descriptorSHA256": "eab813ee5eb3819060b789b6fb6efc9e3b56e84ecc53907c2a6bde345fa7f0bd"
+    },
+    {
+      "database": "hud2_mobile",
+      "texture": "menu_back",
+      "width": 260,
+      "height": 256,
+      "descriptor": "texdb/hud2_mobile/hud2_mobile.txt",
+      "descriptorSHA256": "eab813ee5eb3819060b789b6fb6efc9e3b56e84ecc53907c2a6bde345fa7f0bd"
+    },
+    {
+      "database": "hud2_mobile",
+      "texture": "menu_down",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/hud2_mobile/hud2_mobile.txt",
+      "descriptorSHA256": "eab813ee5eb3819060b789b6fb6efc9e3b56e84ecc53907c2a6bde345fa7f0bd"
+    },
+    {
+      "database": "hud2_mobile",
+      "texture": "menu_up",
+      "width": 256,
+      "height": 276,
+      "descriptor": "texdb/hud2_mobile/hud2_mobile.txt",
+      "descriptorSHA256": "eab813ee5eb3819060b789b6fb6efc9e3b56e84ecc53907c2a6bde345fa7f0bd"
+    },
+    {
+      "database": "hud2_mobile",
+      "texture": "hud_analognub",
+      "width": 72,
+      "height": 72,
+      "descriptor": "texdb/hud2_mobile/hud2_mobile.txt",
+      "descriptorSHA256": "eab813ee5eb3819060b789b6fb6efc9e3b56e84ecc53907c2a6bde345fa7f0bd"
+    },
+    {
+      "database": "hud2_mobile",
+      "texture": "hud_circle",
+      "width": 208,
+      "height": 208,
+      "descriptor": "texdb/hud2_mobile/hud2_mobile.txt",
+      "descriptorSHA256": "eab813ee5eb3819060b789b6fb6efc9e3b56e84ecc53907c2a6bde345fa7f0bd"
+    },
+    {
+      "database": "hud2_mobile",
+      "texture": "accelerate_solo",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/hud2_mobile/hud2_mobile.txt",
+      "descriptorSHA256": "eab813ee5eb3819060b789b6fb6efc9e3b56e84ecc53907c2a6bde345fa7f0bd"
+    },
+    {
+      "database": "hud2_mobile",
+      "texture": "ArcadeJoystick_Base",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/hud2_mobile/hud2_mobile.txt",
+      "descriptorSHA256": "eab813ee5eb3819060b789b6fb6efc9e3b56e84ecc53907c2a6bde345fa7f0bd"
+    },
+    {
+      "database": "hud2_mobile",
+      "texture": "ArcadeJoystick_Knob",
+      "width": 512,
+      "height": 512,
+      "descriptor": "texdb/hud2_mobile/hud2_mobile.txt",
+      "descriptorSHA256": "eab813ee5eb3819060b789b6fb6efc9e3b56e84ecc53907c2a6bde345fa7f0bd"
+    },
+    {
+      "database": "hud2_mobile",
+      "texture": "ArcadeJoystick_Knob_orange",
+      "width": 512,
+      "height": 512,
+      "descriptor": "texdb/hud2_mobile/hud2_mobile.txt",
+      "descriptorSHA256": "eab813ee5eb3819060b789b6fb6efc9e3b56e84ecc53907c2a6bde345fa7f0bd"
+    },
+    {
+      "database": "hud2_mobile",
+      "texture": "ArcadeJoystick_Knob_Teal",
+      "width": 512,
+      "height": 512,
+      "descriptor": "texdb/hud2_mobile/hud2_mobile.txt",
+      "descriptorSHA256": "eab813ee5eb3819060b789b6fb6efc9e3b56e84ecc53907c2a6bde345fa7f0bd"
+    },
+    {
+      "database": "hud2_mobile",
+      "texture": "ArcadeJoystick_Knob_white",
+      "width": 512,
+      "height": 512,
+      "descriptor": "texdb/hud2_mobile/hud2_mobile.txt",
+      "descriptorSHA256": "eab813ee5eb3819060b789b6fb6efc9e3b56e84ecc53907c2a6bde345fa7f0bd"
+    },
+    {
+      "database": "hud2_mobile",
+      "texture": "ButtonsIOSSimple",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/hud2_mobile/hud2_mobile.txt",
+      "descriptorSHA256": "eab813ee5eb3819060b789b6fb6efc9e3b56e84ecc53907c2a6bde345fa7f0bd"
+    },
+    {
+      "database": "hud2_mobile",
+      "texture": "hud_trailer",
+      "width": 256,
+      "height": 256,
+      "descriptor": "texdb/hud2_mobile/hud2_mobile.txt",
+      "descriptorSHA256": "eab813ee5eb3819060b789b6fb6efc9e3b56e84ecc53907c2a6bde345fa7f0bd"
+    },
+    {
+      "database": "hud2_mobile",
+      "texture": "TouchFinger",
+      "width": 64,
+      "height": 128,
+      "descriptor": "texdb/hud2_mobile/hud2_mobile.txt",
+      "descriptorSHA256": "eab813ee5eb3819060b789b6fb6efc9e3b56e84ecc53907c2a6bde345fa7f0bd"
+    }
+  ]
+}
