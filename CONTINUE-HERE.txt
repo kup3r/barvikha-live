@@ -1,7 +1,7 @@
 СОСТОЯНИЕ ДЛЯ ПРОДОЛЖЕНИЯ — 11 декабря 2026
 
-Пользователь отменил перенос в облачный чат и хочет продолжить в этом же чате
-завтра. Облачный чат НЕ создан. Пользователь: iPhone 13, iOS 26.3.
+Пользователь вернулся 11 декабря, включил ПК и попросил продолжать здесь.
+Перенос в облачный чат ранее отменён. Облачный чат НЕ создан. Пользователь: iPhone 13, iOS 26.3.
 GitHub: https://github.com/kup3r/barvikha-live, работа велась в main.
 
 Проверенная обычная версия 0.5.0, приложение 0ec05ba:
@@ -122,3 +122,86 @@ commit user.name kup3r, user.email291916524+kup3r@users.noreply.github.com.
 Не передавать токены или локальные credentials в облако/репозиторий.
 GitHub connector ранее был unauthenticated, использовали gh.
 Новых агентов/нового облачного чата пользователь теперь НЕ просит.
+
+АКТУАЛЬНОЕ ПРОДОЛЖЕНИЕ 11 декабря ~09:55 UTC — это новее текста выше
+Текущий pushed commit b20c56a, main.
+0.6.1(7) device build48754394177 SUCCESS,2 NativeProjectionTests pass.
+work/embedded-ios-device-2 IPA сверена CRC,arm64 iPhoneOS,3 framework
+byte-identical официальному IPA; заменена outputs/Barvikha-embedded-experimental-unsigned.ipa.
+Сейчас ЭТО ИСПРАВЛЕННАЯ0.6.1, SHA c05c2783e7169bf441629d9efbbc2a9b8f39f9049bba28531e2ce844944fd1bc,23173214bytes.
+В источниках уже0.7.0(8) с полноценным Swift-конвертером. Ждать новый CI.
+work/verify_embedded_ipa.py теперь hardcoded0.6.1/7/run48754394177;
+для проверки будущей0.7 изменить directory, version/build/run корректно.
+
+ТЕКСТУРЫ: RSC1 schema и CRC32 доказаны на7 реальных stock bins:
+run48756194883 SUCCESS,artifact work/resource-format-5.
+В прежнем collector dd stderrstats попадали вbinary exec-out и портилиCRC,
+исправлено read_range data[:count], теперь обе CRC каждой базы совпадают
+с header[8]/[11]. research/stock-texture-container-checksums.json содержит
+подтверждённые заголовки. RSGD indexes зашифрованы, неplain JSON; их не трогали.
+
+Реализован experiments/ios-engine-probe/texture_container.py:
+lossless RSC1 wrapper text+TOC+DAT+legacyTMB. Никаких fake data/emptybins.
+Использоватьdxt дляgta3/gta_int/samp/menu/mobile/txd;player толькоpvr поимени,
+ноactualpayload DXT. Headerformat2, реальныеGLcodecs проверенычерезrecords.
+19/11/2/137 TOC holes соответствуют affiliate=, native parser поддерживает.
+LegacyTMB остаётся прежним, RTC2 runtime совместимость пока не подтверждена.
+Все7 контейнеров локально собраны work/texture-conversion-3, SHA в
+research/barvikha-texture-conversion.json.3 Python unit pass.
+
+SAMP.TXT ПРОЧИТАН, больше НЕблокер: old libclient.so file-read hook0x42a60
+сравнивает caller offsetGTASA0x1bcee1 и AES-CBC decrypt полных32bytegroups;
+init0x2b518 берётkeybytes ^0x35 иfixedIV. Использован кодек самого старогоAPK,
+нетаккаунтов/сетевыхcredentials/обходасерверов/модификациипроверок.
+SHA input066c446083530eadf7bab1c91c47c2c58d16839eab03e9252e507d9a16869348
+SHA output23563c484710364baf3c689d0e887283db32d52ede5bb391d243c453693bc6a1
+Прочитано1101record, точноTOC1101. key/IV какконстантыформатавPython/Swift.
+Pythonиспользуетcryptographyеслиесть(локальноPYTHONPATHwork/tools/python),
+иначеopensslMac. Decoderhash-scopedточноэтотasset, unknownreject.
+CodecpinnedlibrarySHA/auditвresearch/legacy-samp-descriptor-audit.json.
+Локальныеисследовательскиескриптыwork/read_aes_usage.py,decode_samp_descriptor.py.
+
+Первый fulltexture nativeprobe48756190193 SUCCESS какдиагностика:
+work/engine-probe-textures-1. ВсесемьRSC1header+geometryпрошли!
+Теперьnativeerror missing/empty/truncatedTEXT/american.gxt.
+ЭтоREGISTRY: sourceText/american.gxt(1.34MB) vsnativeTEXT.
+ИсправлениеText->temporary->TEXT УЖЕвprepare_game_data.py иNativeProjection.
+GXTреальныеheaders4,16,TABL,TKEY,TDAT; подделокнет.
+
+ВТОРОЙ probe48757164652 сейчасrunning, commit301e161,macos26.
+ПередскачиваниемкомпилируетреальныйSwiftLegacyTextureAdapter.swift вMacCLI
+VerifySwiftTextures.swift(compileSUCCESS). ПослеPythonконвертациивсех7баз
+Swiftсамделаетвсе7, SHAсверяетсясPython,temporarySwiftoutputsудаляются.
+ПослеTextcasefix пробуетrealnativeOFFLINEstart. Ждатьартефакт/логи/кадры.
+Необъявлятьмирработающимбезснимка!
+
+SwiftLegacyTextureAdapter.swift вexperiments/embedded-launcher/Sources:
+CommonCryptoAES,CryptoKitSHA,CRC32,streamcopybounded1MB,strictbounds/codec/TOC.
+3новыхSwiftunit плюс2NativeProjectionunit. EmbeddedClient вызываетconverter
+вTask.detachedпослеNativeProjection,beforeNativeGameBridge.startOffline.
+СвободноместадляNativeexperimentтеперь2.8GBсверхустановленного5.55GB.
+Версия0.7.0(8).Изменениеосновной0.5ненужно.
+
+Device0.7run48757160057 намеренноотменён: HomebrewXcodeGeninstallвисел~7мин
+(кмоментуcancelужеуспелперейтикunit). Новаясборка48758322211main b20c56a
+с pinnedofficialXcodeGen2.49.1installer — install1secSUCCESS,unit+deviceпокаrunning.
+scripts/install_xcodegen.pyскачиваетофициальныйzip,проверяетSHA
+85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b,
+безbrew. Nativeprobeпокастарыйbrew(ARMтамбыстро).
+
+ДваошибочныхCI48756140015/48756144565настаромcommitотмененысразу;
+неиспользоватькакизмерение.
+Gitcommitidentityнепостоянная: НУЖНО -c user.name=kup3r
+-c user.email=291916524+kup3r@users.noreply.github.com наgitcommit.
+ПроверятьLASTEXITCODEпередpush/dispatch.
+
+НовыйsourceZIPужепересоздавалсяс316files,work/package_outputs.pyignore
+дополненstage/vendor/probe-output/xcresult,ноПОСЛЕпоследнихизменений
+пересоздатьещёраз(теперьбольшефайлов).
+README0.5основнаяосталась,experimentalREADME0.7. DocsVERIFICATIONиCLIENT-RESEARCH
+дополненысегодняшнимпрогрессом/покаpending,обновитьпослеCI.
+RootoutputsCLIENT-RESEARCHнужносинхронизироватьсauthoringsource.
+ПрифинальномCIрезультатеобновитьэтотcheckpointиреальныеIPA/checksums/sourceZIP,
+pushdocs. ИгровойвходнасерверывсёещёНЕреализован/НЕподтверждён.
+ReSAaccountrequiredофициально,onlinechecksнеобходились.
+Пользователь: iPhone13iOS26.3;непроситьэтиданныеповторно.

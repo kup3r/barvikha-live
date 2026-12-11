@@ -159,3 +159,17 @@ https://resa-mp.com/news/resa-multiplayer-1-1-8-is-out
 локальные проверки DAT/TOC, но запуск мира с ними ещё проверяется.
 Эксперимент не выполняет вход на сервер. Реальные ограничения и результаты
 указаны в VERIFICATION.txt, обычная0.5 не выдаётся за игровой клиент.
+
+ПОДТВЕРЖДЁННЫЙ NATIVE START 11 декабря
+Run48757164652: обе реализации конвертера создали все 7 контейнеров
+с одинаковыми SHA-256. Корень с TEXT вместо Text принят: canStart=1.
+HostStart вернул 0; run-enter/state=running зафиксирован в native логе.
+Metal открыл drawable 2622x1206, скомпилировал 5 shader stages,
+создал камеру, загрузил interiors3051/game1456/multiplayer1101/txd3323.
+Затем SIGABRT на MTLPixelFormatABGR4Unorm(42). Снимки показывают SpringBoard,
+а не игровой мир. Поэтому gameWorldConfirmed=false.
+Apple относит ABGR4Unorm к неподдерживаемым форматам Simulator:
+https://developer.apple.com/documentation/metal/developing-metal-apps-that-run-in-simulator
+Это подтверждает ограничение симулятора; физический iPhone ещё нужно
+проверить. Нельзя объявлять игру работающей только по start=0.
+Структурированный результат: research/native-texture-start-result.json.

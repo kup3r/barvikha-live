@@ -30,7 +30,7 @@ jobs:
         working-directory: experiments/ios-engine-probe
         run: python3 prepare_vendor.py
       - name: Install XcodeGen
-        run: brew list xcodegen || brew install xcodegen
+        run: python3 scripts/install_xcodegen.py
       - name: Generate and build isolated host
         working-directory: experiments/ios-engine-probe
         run: |
@@ -59,25 +59,7 @@ jobs:
           fi
           export SIMCTL_CHILD_BARVIKHA_GAME_ROOT="$GAME_ROOT"
           export SIMCTL_CHILD_BARVIKHA_OFFLINE_START=1
-          xcrun simctl launch --stdout="$PWD/probe-output/stdout.log" --stderr="$PWD/probe-output/stderr.log" "$DEVICE_ID" com.barvikha.revival.engineprobe
-          sleep 10
-          xcrun simctl io "$DEVICE_ID" screenshot probe-output/frame-10.png
-          sleep 20
-          xcrun simctl io "$DEVICE_ID" screenshot probe-output/frame-30.png
-          sleep 30
-          xcrun simctl io "$DEVICE_ID" screenshot probe-output/frame-60.png
-          cp "$APP_CONTAINER/Documents/engine-probe.json" probe-output/engine-probe.json || true
-          cp "$APP_CONTAINER/Documents/texture-conversion-report.json" probe-output/texture-conversion-report.json || true
-          python3 - "$APP_CONTAINER" <<'PY'
-          import pathlib,sys,shutil
-          root=pathlib.Path(sys.argv[1]); destination=pathlib.Path('probe-output/native-files');destination.mkdir(exist_ok=True)
-          for file in root.rglob('*.log'):
-              if file.is_file() and file.stat().st_size <= 2*1024*1024:
-                  name='--'.join(file.relative_to(root).parts)
-                  shutil.copy2(file,destination/name)
-          PY
-          xcrun simctl spawn "$DEVICE_ID" log show --last 5m --style compact --predicate 'process == "EngineProbe"' > probe-output/native-console.log || true
-          xcrun simctl list devices > probe-output/simulator.txt
+          python3 capture_probe.py --device "$DEVICE_ID" --container "$APP_CONTAINER"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

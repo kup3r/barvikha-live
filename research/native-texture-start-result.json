@@ -1,0 +1,65 @@
+{
+  "apiSize": 32,
+  "bootstrapStatus": "bootstrap-ready-engine-not-linked",
+  "statusABI": 2,
+  "hostActiveFlag": 1,
+  "probeVersion": 1,
+  "gameWorldConfirmed": false,
+  "fileVisibility": {
+    "Textures/game.img": {
+      "bytes": 0,
+      "links": 0,
+      "exists": false,
+      "readable": false
+    },
+    "textures/game.bin": {
+      "bytes": 120529676,
+      "links": 1,
+      "exists": true,
+      "readable": true
+    },
+    "textures/game.img": {
+      "bytes": 373473280,
+      "links": 1,
+      "exists": true,
+      "readable": true
+    },
+    "texdb/gta3.img": {
+      "bytes": 373473280,
+      "links": 1,
+      "exists": true,
+      "readable": true
+    }
+  },
+  "startResult": 0,
+  "lastResult": 0,
+  "hostState": 6,
+  "canStart": 1,
+  "offlineOnly": true,
+  "startRequested": true,
+  "bootstrapReady": 1,
+  "apiVersion": 2,
+  "configureResult": 1,
+  "experimental": true,
+  "canStartFlag": 0,
+  "stateToken": "starting",
+  "windows": 1,
+  "engineABI": 2,
+  "runGeneration": 1,
+  "vendorVersion": "1.2.3",
+  "sourceRun": "https://github.com/kup3r/barvikha-live/actions/runs/48757164652",
+  "pythonSwiftSevenContainerSHA256Match": true,
+  "metalInitialized": true,
+  "loadedTextureDatabases": [
+    "interiors",
+    "game",
+    "multiplayer",
+    "txd"
+  ],
+  "crash": {
+    "signal": "SIGABRT",
+    "reason": "Simulator Metal rejects MTLPixelFormatABGR4Unorm (42)",
+    "stage": "RsRwInitialize: RwEngineStart"
+  },
+  "simulatorLimitationSource": "https://developer.apple.com/documentation/metal/developing-metal-apps-that-run-in-simulator"
+}

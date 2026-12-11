@@ -1,11 +1,17 @@
 name: Build iOS launcher with experimental embedded engine
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: macOS image for testing and the device build
+        type: choice
+        options: [macos-26, macos-15-intel]
+        default: macos-26
 permissions:
   contents: read
 jobs:
   embedded-device:
-    runs-on: macos-15-intel
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 40
     env:
       HOMEBREW_NO_AUTO_UPDATE: '1'

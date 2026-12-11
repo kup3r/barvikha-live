@@ -18,3 +18,5 @@ ios/launcher-ios.png
 **/CacheResults.xcresult/
 **/stage/
 **/NativeProjectionResults.xcresult/
+**/__pycache__/
+**/verify-swift-textures
