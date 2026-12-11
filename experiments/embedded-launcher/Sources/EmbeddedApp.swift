@@ -4,9 +4,11 @@ import Darwin
 @main struct EmbeddedLauncherApp: App {
     @StateObject private var model = LauncherModel()
     @StateObject private var client = EmbeddedClient()
+    @State private var showDiagnostics = false
     var body: some Scene {
         WindowGroup {
-            LauncherView(model: model, nativePlay: { client.launch(model) }).preferredColorScheme(.dark)
+            LauncherView(model: model, nativePlay: { client.launch(model) }, nativeDiagnostics: { showDiagnostics = true }).preferredColorScheme(.dark)
+                .sheet(isPresented: $showDiagnostics) { NativeDiagnosticsView(root: model.resourceRoot) }
         }
     }
 }
@@ -14,11 +16,19 @@ import Darwin
 @MainActor final class EmbeddedClient: ObservableObject {
     private var preparing = false
     private var started = false
+    private var monitor: Task<Void, Never>?
     func launch(_ model: LauncherModel) -> Bool {
         guard let receipt = model.installedResources, receipt.complete else { return false }
+        let current = NativeGameBridge.hostStatus()
+        if current["active"] as? Bool == true || current["starting"] as? Bool == true {
+            model.resourceStatus = "Встроенный клиент ещё работает"
+            return true
+        }
         guard !preparing, !started else { return true }
         preparing = true; model.resourceBusy = true
+        model.resourceProgress = 0
         model.resourceStatus = "Подготовка файлов встроенного движка…"
+        NativeDiagnostics.record(root: model.resourceRoot, progress: 0, message: model.resourceStatus)
         let source = model.resourceRoot.appendingPathComponent(receipt.directory)
         let work = model.resourceRoot.appendingPathComponent("NativeExperiment")
         let name = LauncherValidation.validNickname(model.nickname) ? model.nickname : "Kuper_Test"
@@ -26,30 +36,63 @@ import Darwin
             defer { preparing = false; model.resourceBusy = false }
             do {
                 let root = try await Task.detached(priority: .utility) {
-                    let projected = try NativeProjection.prepare(receipt, source: source, work: work)
-                    try LegacyTextureAdapter.prepare(root: projected)
-                    return projected
+                    try PreparedGameFiles.prepare(receipt, source: source, work: work) { value, message in
+                        Task { @MainActor in
+                            model.resourceProgress = value; model.resourceStatus = message
+                            NativeDiagnostics.record(root: model.resourceRoot, progress: value, message: message)
+                        }
+                    }
                 }.value
                 let result = NativeGameBridge.startOffline(atRoot: root.path, nickname: name)
+                NativeDiagnostics.record(root: model.resourceRoot, progress: 1, message: "Результат запуска: \(result)")
                 if result["started"] as? Bool == true {
                     started = true
-                    model.resourceStatus = "Запрос offline-запуска принят. Игровой мир проверяется отдельно."
+                    model.resourceStatus = "Запуск игры…"
+                    observeExit(model)
                 } else {
                     model.resourceStatus = "Встроенный движок загружен, но кэш ещё требует адаптации."
                     model.alert = "Экспериментальный клиент пока не запустил игру.\n\(result["error"] ?? "Неизвестный результат")\n\nОнлайн-подключение в этой сборке не выполняется."
                 }
-            } catch { model.resourceStatus = error.localizedDescription; model.alert = error.localizedDescription }
+            } catch {
+                model.resourceStatus = error.localizedDescription; model.alert = error.localizedDescription
+                NativeDiagnostics.record(root: model.resourceRoot, progress: model.resourceProgress, message: error.localizedDescription)
+            }
         }
         return true
+    }
+    private func observeExit(_ model: LauncherModel) {
+        monitor?.cancel()
+        monitor = Task { [weak self, weak model] in
+            while !Task.isCancelled {
+                do { try await Task.sleep(nanoseconds: 2_000_000_000) } catch { return }
+                guard let self, let model else { return }
+                let status = NativeGameBridge.hostStatus()
+                // An unknown ABI/status must never unlock preparation, which
+                // deletes old working copies. A live engine may still use one.
+                guard status["available"] as? Bool == true else { continue }
+                let active = status["active"] as? Bool == true
+                let starting = status["starting"] as? Bool == true
+                if !active && !starting {
+                    self.started = false
+                    self.monitor = nil
+                    model.resourceStatus = "Клиент завершён. Можно запустить игру снова."
+                    if let code = status["lastResult"] as? Int, code != 0 {
+                        model.alert = "Встроенный клиент завершился с кодом \(code)."
+                    }
+                    return
+                }
+                if active && !starting { model.resourceStatus = "Встроенный клиент работает" }
+            }
+        }
     }
 }
 
 enum NativeProjection {
-    static func prepare(_ receipt: ResourceReceipt, source: URL, work: URL) throws -> URL {
+    static func prepare(_ receipt: ResourceReceipt, source: URL, work: URL, progress: (Double, String) -> Void = { _,_ in }) throws -> URL {
         let fm = FileManager.default
         try fm.createDirectory(at: work, withIntermediateDirectories: true)
         for old in try fm.contentsOfDirectory(at: work, includingPropertiesForKeys: nil) where old.lastPathComponent.hasPrefix("job-") {
-            guard old.deletingLastPathComponent().standardizedFileURL == work.standardizedFileURL else { throw ResourceError.unsafePath }
+            guard old.deletingLastPathComponent().standardizedFileURL.path == work.standardizedFileURL.path else { throw ResourceError.unsafePath }
             try fm.removeItem(at: old)
         }
         let free = try work.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage ?? 0
@@ -58,12 +101,15 @@ enum NativeProjection {
         let root = staging.appendingPathComponent("Documents")
         try fm.createDirectory(at: root, withIntermediateDirectories: true)
         do {
-            for file in receipt.files {
+            for (index, file) in receipt.files.enumerated() {
                 let input = try GameResourceInstaller.safeURL(root: source, path: file.path)
                 let output = try GameResourceInstaller.safeURL(root: root, path: file.path)
                 guard (try fm.attributesOfItem(atPath: input.path)[.type] as? FileAttributeType) == .typeRegular else { throw ResourceError.unsafePath }
                 try fm.createDirectory(at: output.deletingLastPathComponent(), withIntermediateDirectories: true)
                 try independentCopy(input, to: output)
+                if index % 20 == 0 || index + 1 == receipt.files.count {
+                    progress(Double(index + 1) / Double(max(1, receipt.files.count)), "Подготовка файлов: \(index + 1)/\(receipt.files.count)")
+                }
             }
             let upper = root.appendingPathComponent("Textures"), lower = root.appendingPathComponent("textures")
             if fm.fileExists(atPath: upper.path) {
@@ -84,16 +130,18 @@ enum NativeProjection {
                 if fm.fileExists(atPath: output.path) { try fm.removeItem(at: output) }
                 try independentCopy(input, to: output)
             }
+            progress(1, "Проверка путей карты и моделей…")
+            try WorldProjection.apply(source: source, root: root)
             // Old jobs were removed before staging was created. Comparing a
             // directory URL from enumeration with a non-directory URL can mark
             // this very job as different because of a trailing slash.
             return root
         } catch {
-            guard staging.deletingLastPathComponent().standardizedFileURL == work.standardizedFileURL else { throw ResourceError.unsafePath }
+            guard staging.deletingLastPathComponent().standardizedFileURL.path == work.standardizedFileURL.path else { throw ResourceError.unsafePath }
             try? fm.removeItem(at: staging); throw error
         }
     }
-    private static func independentCopy(_ input: URL, to output: URL) throws {
+    static func independentCopy(_ input: URL, to output: URL) throws {
         // APFS clones have independent inodes and preserve the canonical cache
         // even if an experimental engine writes to its working copy.
         let status = input.path.withCString { source in

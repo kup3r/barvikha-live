@@ -1,0 +1,17 @@
+{
+  "version": "0.7.0",
+  "build": 8,
+  "device": "iPhone 13",
+  "os": "iOS 26.3",
+  "evidence": "User report and screenshot in this chat, 2026-12-11",
+  "nativeRenderingConfirmed": true,
+  "nativeHUDConfirmed": true,
+  "infernusVisible": true,
+  "playerVisible": false,
+  "controlsWorking": false,
+  "barvikhaMapVisible": false,
+  "repeatLaunch": "User reports endless preparation on the second launch",
+  "gameplayConfirmed": false,
+  "onlineConnectionConfirmed": false,
+  "nextVersion": "0.8.0: reuse prepared files, model aliases, resolved map paths, export diagnostics; physical outcome pending"
+}

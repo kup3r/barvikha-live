@@ -5,7 +5,7 @@ final class NativeProjectionTests: XCTestCase {
     private func fixture() throws -> (URL, URL, ResourceReceipt) {
         let parent = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let source = parent.appendingPathComponent("canonical-cache")
-        let paths = ["texdb/gta3.img", "texdb/gta_int.img", "texdb/samp.img", "texdb/SAMPCOL.img", "texdb/player.img", "SAMP/main.scm", "SAMP/gta.dat", "data/gta.dat", "SAMP/settings.ini", "Textures/example.txd"]
+        let paths = ["texdb/gta3.img", "texdb/gta_int.img", "texdb/samp.img", "texdb/SAMPCOL.img", "texdb/player.img", "SAMP/main.scm", "SAMP/gta.dat", "data/gta.dat", "SAMP/settings.ini", "Textures/example.txd", "Text/american.gxt", "anim/anim.img", "anim/cuts.img", "data/paths/carrec.img", "data/script/script.img", "SAMP/script.img"]
         var files: [ResourceFile] = []
         for path in paths {
             let file = source.appendingPathComponent(path)
@@ -43,5 +43,50 @@ final class NativeProjectionTests: XCTestCase {
         XCTAssertTrue(try FileManager.default.contentsOfDirectory(at: work, includingPropertiesForKeys: nil).isEmpty)
         let original = receipt.files.first { $0.path == "texdb/gta3.img" }!
         XCTAssertEqual(try LauncherValidation.sha256(of: source.appendingPathComponent(original.path)), original.sha256)
+    }
+    func testWorldPathsResolveActualCaseAndMissingReferenceFails() throws {
+        let (parent, source, receipt) = try fixture()
+        defer { try? FileManager.default.removeItem(at: parent) }
+        let config = source.appendingPathComponent("SAMP/gta.dat")
+        try Data("# Keep comments\nIMG MODELS\\CLOTHES.IMG\nIPL SAMP\\settings.ini\n".utf8).write(to: config)
+        let root = try NativeProjection.prepare(receipt, source: source, work: parent.appendingPathComponent("work"))
+        let actual = try String(contentsOf: root.appendingPathComponent("data/gta.dat"), encoding: .utf8)
+        XCTAssertEqual(actual, "# Keep comments\nIMG models/clothes.img\nIPL SAMP/settings.ini\n")
+        XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("models/clothes.img")), try Data(contentsOf: source.appendingPathComponent("texdb/player.img")))
+        try Data("IPL DATA\\MAPS\\missing.ipl\n".utf8).write(to: config)
+        XCTAssertThrowsError(try NativeProjection.prepare(receipt, source: source, work: parent.appendingPathComponent("other-work"))) { error in
+            XCTAssertTrue(error.localizedDescription.contains("DATA/MAPS/missing.ipl"))
+        }
+    }
+    func testSecondPreparationReusesCompleteFilesAndRebuildsAnIncompleteCopy() throws {
+        let (parent, source, original) = try fixture()
+        defer { try? FileManager.default.removeItem(at: parent) }
+        var files = original.files
+        let text = Data("cat=0 name=Default\n\"road\" width=4 height=4\n".utf8)
+        let payload = Data([0x34,0x12,0xf0,0x83,4,0,4,0,12,0,0,0,0,0,0,0,1,2,3,4,5,6,7,8])
+        let toc = Data([24,0,0,0,0,0,0,0])
+        for database in ["gta3","gta_int","samp","menu","mobile","player","txd"] {
+            let variant = database == "player" ? "pvr" : "dxt"
+            for (suffix, bytes) in [("txt",text),(variant+".dat",payload),(variant+".toc",toc),(variant+".tmb",Data("thumbnail".utf8))] {
+                let path = "texdb/\(database)/\(database).\(suffix)"
+                let file = source.appendingPathComponent(path)
+                try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try bytes.write(to: file)
+                files.append(ResourceFile(path: path, bytes: Int64(bytes.count), sha256: try LauncherValidation.sha256(of: file)))
+            }
+        }
+        let receipt = ResourceReceipt(directory: original.directory, archiveSHA256: original.archiveSHA256, platform: original.platform, complete: true, files: files)
+        let work = parent.appendingPathComponent("work")
+        let first = try PreparedGameFiles.prepare(receipt, source: source, work: work) { _,_ in }
+        let marker = first.appendingPathComponent("native-settings-marker")
+        try Data("keep runtime settings".utf8).write(to: marker)
+        let second = try PreparedGameFiles.prepare(receipt, source: source, work: work) { _,_ in }
+        XCTAssertEqual(first, second)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: marker.path))
+        try FileManager.default.removeItem(at: second.appendingPathComponent("textures/game.bin"))
+        let third = try PreparedGameFiles.prepare(receipt, source: source, work: work) { _,_ in }
+        XCTAssertNotEqual(second, third)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: third.appendingPathComponent("textures/game.bin").path))
+        for file in files { XCTAssertEqual(try LauncherValidation.sha256(of: source.appendingPathComponent(file.path)), file.sha256) }
     }
 }

@@ -45,11 +45,16 @@ enum LegacyTextureAdapter {
         }
         return decoded
     }
-    static func prepare(root: URL, destinationRoot: URL? = nil) throws {
+    static func prepare(root: URL, destinationRoot: URL? = nil, progress: (Double, String) -> Void = { _,_ in }) throws {
         let outputRoot = destinationRoot ?? root
         var reports: [[String: Any]] = []
-        for (target, database, variant) in databases {
-            reports.append(try wrap(root: root, destination: outputRoot.appendingPathComponent("textures/\(target).bin"), database: database, variant: variant))
+        for (index, item) in databases.enumerated() {
+            let (target, database, variant) = item
+            progress(Double(index) / 7, "Текстуры \(index + 1)/7: \(database)")
+            reports.append(try wrap(root: root, destination: outputRoot.appendingPathComponent("textures/\(target).bin"), database: database, variant: variant) { written, total in
+                let fraction = Double(written) / Double(max(1, total))
+                progress((Double(index) + fraction) / 7, "Текстуры \(index + 1)/7: \(database) · \(Int(fraction * 100))%")
+            })
         }
         let report: [String: Any] = ["complete": true, "gameWorldConfirmed": false, "containers": reports]
         try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys]).write(to: outputRoot.appendingPathComponent("texture-conversion-report.json"), options: .atomic)
@@ -64,7 +69,7 @@ enum LegacyTextureAdapter {
     private static func word(_ data: Data, _ offset: Int) -> UInt32 {
         UInt32(data[offset]) | UInt32(data[offset+1]) << 8 | UInt32(data[offset+2]) << 16 | UInt32(data[offset+3]) << 24
     }
-    static func wrap(root: URL, destination: URL, database: String, variant: String) throws -> [String: Any] {
+    static func wrap(root: URL, destination: URL, database: String, variant: String, progress: (UInt64, UInt64) -> Void = { _,_ in }) throws -> [String: Any] {
         let fm = FileManager.default
         let folder = root.appendingPathComponent("texdb/\(database)")
         let text = try descriptor(Data(contentsOf: folder.appendingPathComponent(database + ".txt")), database: database)
@@ -107,10 +112,15 @@ enum LegacyTextureAdapter {
             let writer = try FileHandle(forWritingTo: temporary)
             do {
                 try writer.write(contentsOf: header); try writer.write(contentsOf: text); try writer.write(contentsOf: toc)
+                var written = UInt64(header.count + text.count + toc.count), lastReported = written
                 for input in [dataURL, thumbsURL] {
                     let stream = try FileHandle(forReadingFrom: input)
                     do {
-                        while let block = try stream.read(upToCount: 1_048_576), !block.isEmpty { try writer.write(contentsOf: block) }
+                        while let block = try stream.read(upToCount: 1_048_576), !block.isEmpty {
+                            try writer.write(contentsOf: block)
+                            written += UInt64(block.count)
+                            if written - lastReported >= 32 * 1024 * 1024 || written == total { progress(written, total); lastReported = written }
+                        }
                         try stream.close()
                     } catch { try? stream.close(); throw error }
                 }

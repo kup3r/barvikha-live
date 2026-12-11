@@ -66,4 +66,17 @@ static NSString *retainedRoot,*retainedNickname;
     return result;
 }
 + (void)requestStop {if(stopHost)stopHost();}
++ (NSDictionary<NSString *,id> *)hostStatus {
+    if(!engine)return @{@"available":@NO};
+    auto copyStatus=reinterpret_cast<int(*)(void *,size_t)>(dlsym(engine,"ReSAIOSHostCopyStatus"));
+    auto token=reinterpret_cast<const char *(*)(uint32_t)>(dlsym(engine,"ReSAIOSHostStateToken"));
+    uint8_t bytes[64]={};uint32_t fields[7]={};
+    if(!copyStatus||!copyStatus(bytes,sizeof(bytes)))return @{@"available":@NO};
+    memcpy(fields,bytes,sizeof(fields));
+    if(fields[0]!=28||fields[1]!=2)return @{@"available":@NO};
+    NSMutableDictionary *result=[@{@"available":@YES,@"starting":@(bytes[21]!=0),@"active":@(bytes[22]!=0),@"lastResult":@((int32_t)fields[4])}mutableCopy];
+    const char *name=token?token(fields[3]):nullptr;
+    if(name)result[@"state"]=[NSString stringWithUTF8String:name];
+    return result;
+}
 @end

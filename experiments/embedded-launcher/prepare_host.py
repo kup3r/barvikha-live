@@ -14,12 +14,18 @@ assert text.count('@main struct BarvikhaLauncherApp: App')==1
 text=text.replace('@main struct BarvikhaLauncherApp: App','struct OriginalLauncherApp: App')
 needle='    @ObservedObject var model: LauncherModel'
 assert text.count(needle)==1
-text=text.replace(needle,needle+'\n    var nativePlay: (() -> Bool)? = nil')
+text=text.replace(needle,needle+'\n    var nativePlay: (() -> Bool)? = nil\n    var nativeDiagnostics: (() -> Void)? = nil')
 needle='{ showFiles = true }.disabled(model.resourceBusy)'
 assert text.count(needle)==1
 text=text.replace(needle,'{ if nativePlay?() != true { showFiles = true } }.disabled(model.resourceBusy)')
 text=text.replace('Полный кэш ещё не установлен · встроенный клиент не подключён','Экспериментальный встроенный клиент · только offline-тест')
 text=text.replace('Встроенный игровой движок пока не подключён. Файлы карты и кэш устанавливаются отдельно от него.','В этой экспериментальной сборке движок встроен. Формат кэша ещё адаптируется; вход на серверы не подключён.')
+needle='            if !graphicsTab {'
+assert text.count(needle)==1
+text=text.replace(needle,'''            if let nativeDiagnostics {
+                Button("ДИАГНОСТИКА КЛИЕНТА", action: nativeDiagnostics).buttonStyle(.plain).canvasFont("TTNorms-Bold", size: 13).foregroundStyle(.yellow).canvasFrame(width: 270, height: 27).canvasPosition(x: x+470, y: 433)
+            }
+'''+needle)
 main.write_text(text,encoding='utf-8')
 
 vendor=here/'vendor';vendor.mkdir(exist_ok=True)

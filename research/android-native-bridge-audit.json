@@ -1,0 +1,143 @@
+{
+  "sourceAPK_SHA256": "78daf39c7bf04cba249d270b5e901c3bc4b587553386fad0ca9ab0097946f83e",
+  "androidEmbedded": false,
+  "gameWorldConfirmed": false,
+  "libraries": [
+    {
+      "name": "libalyn_resa.so",
+      "bytes": 20014992,
+      "sha256": "aee9134adf62d17dcc06d744c3a94844a207372ece8ce386962fb7948314c056",
+      "machine": "EM_AARCH64",
+      "loadAlignments": [
+        "0x4000",
+        "0x4000",
+        "0x4000"
+      ],
+      "hasSDLMain": true
+    },
+    {
+      "name": "libalyn_resa_gl.so",
+      "bytes": 20090736,
+      "sha256": "a393b1ac58e400e03b62f0eadc30305c07d1f31bde6f403d6100f86f8d3b6b41",
+      "machine": "EM_AARCH64",
+      "loadAlignments": [
+        "0x4000",
+        "0x4000",
+        "0x4000"
+      ],
+      "hasSDLMain": true
+    },
+    {
+      "name": "libSDL2.so",
+      "bytes": 1314152,
+      "sha256": "e220b92854fae4f311fdde3c6a804296dc23f51d0cf5d69cad003fd7274d962d",
+      "machine": "EM_AARCH64",
+      "loadAlignments": [
+        "0x4000",
+        "0x4000",
+        "0x4000"
+      ],
+      "hasSDLMain": false
+    },
+    {
+      "name": "liballoader.so",
+      "bytes": 5463640,
+      "sha256": "6dd6909642c818c8eafeb2e8f937c7dd418faf97da40616c65b31b808bf23127",
+      "machine": "EM_AARCH64",
+      "loadAlignments": [
+        "0x4000",
+        "0x4000",
+        "0x4000"
+      ],
+      "hasSDLMain": false
+    },
+    {
+      "name": "libbass.so",
+      "bytes": 324744,
+      "sha256": "9a761481e30d44a2a96df1f0986f2aab629be469a6b2fcfdf043923a1f18e365",
+      "machine": "EM_AARCH64",
+      "loadAlignments": [
+        "0x4000",
+        "0x4000",
+        "0x4000"
+      ],
+      "hasSDLMain": false
+    },
+    {
+      "name": "libc++_shared.so",
+      "bytes": 1292896,
+      "sha256": "92ee8da641b969254cc8723f64aa115d36c8ffa87115e38bc9cb89e3eefee839",
+      "machine": "EM_AARCH64",
+      "loadAlignments": [
+        "0x4000",
+        "0x4000",
+        "0x4000",
+        "0x4000"
+      ],
+      "hasSDLMain": false
+    }
+  ],
+  "ABIs": [
+    "arm64-v8a",
+    "armeabi-v7a",
+    "x86_64"
+  ],
+  "hostClasses": [
+    {
+      "name": "Lcom/alyn/resa/Boot;",
+      "super": "Ljava/lang/Object;",
+      "nativeMethods": [
+        "dN(Ljava/lang/String; I)Ljava/lang/String;",
+        "reg(Ljava/lang/Class; I)V"
+      ]
+    },
+    {
+      "name": "Lcom/alyn/resa/Game;",
+      "super": "Lorg/libsdl/app/SDLActivity;",
+      "nativeMethods": [
+        "nativeAccelerometer(F F F)V",
+        "nativeCustomModelDownloadFinished(J J J Z J)Z",
+        "nativeCustomModelDownloadProgress(J J J J)Z",
+        "nativeDisplayPeakRefreshRate(F)V",
+        "nativeGyroscope(F F)V",
+        "nativeGyroscopeAvailable(Z)V",
+        "nativeHeartbeatWatchdog()J",
+        "nativeKeyboardImeInsetChanged(F)V",
+        "nativeKeyboardSend([B)V",
+        "nativeKeyboardTextChanged([B I)V",
+        "nativeOfferKeyToScripts(I I I)Z",
+        "nativeOwnApiPinOk(Ljava/lang/String; [B)Z",
+        "nativeOwnApiRefuseProxy(Ljava/lang/String;)Z",
+        "nativePhysicalInputDeviceChanged(Z Z)V",
+        "nativePhysicalKeyEvent(I I I I I I)V",
+        "nativePhysicalKeyboardPresenceChanged(Z)V",
+        "nativePhysicalMouseEvent(I I F F F F F F)V",
+        "nativePresentationFocusChanged(Z)V",
+        "nativePresentationVisibilityChanged(Z)V",
+        "nativeRenderWorkerHoldsContext()Z",
+        "nativeRequestScreenshot()Z",
+        "nativeScreenshotCompleted(J Z Ljava/lang/String;)V",
+        "nativeSubmitLaunchProof(Ljava/lang/String; Ljava/lang/String; J Ljava/lang/String;)V",
+        "nativeSubmitSession(Ljava/lang/String; J)V",
+        "nativeUiTrace(Ljava/lang/String;)V",
+        "nativeVsync(J J)V",
+        "initialize(Ljava/lang/String; Landroid/content/res/AssetManager; Ljava/lang/String; Z)V",
+        "setenv(Ljava/lang/String;)V"
+      ]
+    },
+    {
+      "name": "Lcom/alyn/resa/J;",
+      "super": "Ljava/lang/Object;",
+      "nativeMethods": [
+        "nativeAttached()Z",
+        "nativeBack()Z",
+        "nativeDetach()V",
+        "nativeHitTest(F F)Z",
+        "nativeInputMode()I",
+        "nativeInputPolicy()I",
+        "nativeSpawnKeyboardFocused()Z",
+        "nativeVoiceControlAt(F F)Z"
+      ]
+    }
+  ]
+}

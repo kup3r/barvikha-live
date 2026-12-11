@@ -241,3 +241,28 @@ EmbeddedClient.started не сбрасывается после штатного
 нужен status-monitor черезHostCopyStatus, когда будет подтверждён runtime.
 Настройки игры из UI пока сохраняются в лаунчере; применение к native.ini
 не подтверждено. Не выдавать это за работающий игровой FPS-параметр.
+
+АКТУАЛЬНОЕ УТОЧНЕНИЕ ПО ТЕЛЕФОНУ И 0.8.0
+0.7.0(8) пользователь запустил на iPhone13/iOS26.3. Сначала сообщил
+о машине, затем уточнил: персонажа, управления и карты нет. Скриншот
+codex-clipboard-c00068f4-77b8-43f5-8e0b-8d2094e4a93f.png подтверждает
+HUD, Infernus, пустую серую сцену, зону Royal Casino. Повторный запуск
+зависает на подготовке. НЕЛЬЗЯ считать это рабочим игровым клиентом.
+ARMdefault run48760806917 завершился SUCCESS, но это всё ещё0.7.
+
+Готовится0.8.0(9): PreparedGameFiles сохраняет prepared.json и повторно
+использует валидные файлы (версии/источник/размеры/RSC1), регрессия unit.
+NativeProjection сравнивает parent.path вместо directoryURL с разным slash.
+WorldProjection копирует реальные IMG в models/game,interiors,multiplayer,
+multiplayer_col,clothes,player,anim,cuts,carrec,script,multiplayer_script;
+переписывает ссылки data/default.dat и data/gta.dat по реальному регистру.
+Все54ссылки исходного кэша найдены локально, но runtime эффект неизвестен.
+HostCopyStatus monitor отслеживает завершение без удаления живого кэша.
+Прогресс семи текстурных баз отображается по реальным байтам. В настройках
+кнопка ДИАГНОСТИКА КЛИЕНТА -> Сохранить отчёт, логи локально и вручную.
+CI и физическая проверка0.8 ещё впереди. RootIPA ПОКА0.7, не заменять
+до успешного теста и проверки новой device-сборки verify_embedded_ipa.py.
+
+Android выполнен только read-only ABI audit в research/android-native-bridge-audit.json.
+Game extends SDLActivity, initialize/setenv нативно регистрируются Boot.reg,
+нет iOS Host API. ARM64 core libs PT_LOAD0x4000. ВстроенныйAndroid НЕ готов.

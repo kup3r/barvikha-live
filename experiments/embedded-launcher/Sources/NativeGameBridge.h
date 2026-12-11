@@ -4,5 +4,6 @@ NS_ASSUME_NONNULL_BEGIN
 @interface NativeGameBridge : NSObject
 + (NSDictionary<NSString *,id> *)startOfflineAtRoot:(NSString *)root nickname:(NSString *)nickname NS_SWIFT_NAME(startOffline(atRoot:nickname:));
 + (void)requestStop;
++ (NSDictionary<NSString *,id> *)hostStatus;
 @end
 NS_ASSUME_NONNULL_END
