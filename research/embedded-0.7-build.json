@@ -1,0 +1,15 @@
+{
+  "file": "Barvikha-embedded-experimental-unsigned.ipa",
+  "bytes": 23190173,
+  "sha256": "66b31d08e65c0c6c9068f8662cc2fc07153965c23e5c6729f5e5753fdbf5c16f",
+  "version": "0.7.0",
+  "build": 8,
+  "frameworksVerifiedAgainstOfficialIPA": true,
+  "gameWorldConfirmed": false,
+  "deviceTested": false,
+  "sourceRun": "https://github.com/kup3r/barvikha-live/actions/runs/48758322211",
+  "unitTestsPassed": 5,
+  "onlineImplemented": false,
+  "minimumIOS": "16.0",
+  "nativeFrameworkMinimumIOS": "15.1"
+}

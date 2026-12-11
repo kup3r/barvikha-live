@@ -205,3 +205,39 @@ RootoutputsCLIENT-RESEARCHнужносинхронизироватьсauthorings
 pushdocs. ИгровойвходнасерверывсёещёНЕреализован/НЕподтверждён.
 ReSAaccountrequiredофициально,onlinechecksнеобходились.
 Пользователь: iPhone13iOS26.3;непроситьэтиданныеповторно.
+
+ПОСЛЕДНЕЕ СОСТОЯНИЕ 11 декабря ~10:16 UTC
+0.7.0(8) SUCCESS run48758322211. Все5 iOS unit PASS +device release build.
+Root outputs/Barvikha-embedded-experimental-unsigned.ipa УЖЕ0.7.0(8),
+23190173bytes SHA66b31d08e65c0c6c9068f8662cc2fc07153965c23e5c6729f5e5753fdbf5c16f.
+work/embedded-ios-device-3 содержит download. IPA/device/framework identity
+проверены work/verify_embedded_ipa.py (теперь CLI --directory --version --build --run).
+Пользователю дана ссылка и задан async-вопрос о результате Play на iPhone13/iOS26.3.
+Не спрашивать модель/ОС заново. Физический результат пока НЕ получен.
+USB iPhone и idevice CLI на ПК не обнаружены; самостоятельно телефон не тестировался.
+
+Native probe48757164652 SUCCESS diagnostic с настоящим canStart1/start0/run-enter.
+Полные7 SHA Swift==Python, Metal и5 shaders стартуют,4текстурныебазы прочитаны.
+Затем SIGABRT MTLPixelFormatABGR4Unorm42; frame60 — SpringBoard,мираНЕТ.
+Apple официально НЕ поддерживает ABGR4Unorm вSimulator, ссылка вresearchJSON.
+Источник rawlogs/screens work/engine-probe-textures-2, structured
+research/native-texture-start-result.json. Не объявлять worldConfirmed=true.
+Не отключать проверки/nativeauth ради запуска. Physical phone нужен дальше.
+
+Текущий pushed head cd2895b (следом будут docs/checkpoint commits).
+Добавлен bounded capture_probe.py: 30slaunch/20sscreenshots, сохраняет
+reports и tail большихlogs даже при зависании. syntax py_compile pass.
+XcodeGen installer pinned2.49.1 работает1sec. Default embedded runner
+теперьmacos26 ARM, fallbackinputmacos15Intel. Проверка новогоdefault
+run48760806917 ЕЩЁrunning на момент записи; нужно проверить исход позже.
+Предыдущий эксперимент48757160057 отменён намеренно; не путать с0.7green.
+
+Обычные ios/android/config byte-unchanged относительно0ec05ba — gitdiff пуст.
+RootsourceZIP пересобрать после заключительных docs. Research иREADME
+содержат реальную границу: offline-beta, онлайн ещё не реализован.
+Пока не менять запуск после нового успешного CI без нужды. При телефонном
+результате продолжить по точномуerror/crashstage. Потенциальное улучшение:
+EmbeddedClient.started не сбрасывается после штатного выхода из игры;
+нужен status-monitor черезHostCopyStatus, когда будет подтверждён runtime.
+Настройки игры из UI пока сохраняются в лаунчере; применение к native.ini
+не подтверждено. Не выдавать это за работающий игровой FPS-параметр.
