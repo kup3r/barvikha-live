@@ -1,6 +1,6 @@
 """Lossless RSC1 wrapping of readable legacy MobileTexDB streams.
 
-An experimental file-format adapter, not a renderer or a cache decryptor.
+Includes the verified old-APK file codec for its exact samp descriptor.
 Input files are never modified. Unsupported descriptors fail closed. The old
 thumbnail stream is preserved verbatim; runtime thumbnail support is unproven.
 """

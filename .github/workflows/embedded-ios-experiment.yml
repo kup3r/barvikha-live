@@ -15,7 +15,7 @@ jobs:
       - name: Prepare isolated experimental sources and verified device frameworks
         run: python3 experiments/embedded-launcher/prepare_host.py
       - name: Install XcodeGen
-        run: brew list xcodegen || brew install xcodegen
+        run: python3 scripts/install_xcodegen.py
       - name: Generate experimental project
         working-directory: experiments/embedded-launcher
         run: xcodegen generate

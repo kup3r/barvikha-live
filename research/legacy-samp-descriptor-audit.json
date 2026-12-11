@@ -1,0 +1,7 @@
+{
+  "inputSHA256": "066c446083530eadf7bab1c91c47c2c58d16839eab03e9252e507d9a16869348",
+  "outputSHA256": "23563c484710364baf3c689d0e887283db32d52ede5bb391d243c453693bc6a1",
+  "sourceLibrarySHA256": "2174f80fef3f44b89ae44e2f8d935a5ac47651b3bf92314b620c4ac38c6a4c6f",
+  "algorithm": "AES-128-CBC, complete 32-byte groups, final tail unchanged",
+  "decodedEntries": 1101
+}
