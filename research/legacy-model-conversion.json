@@ -175,11 +175,13 @@
         "15128934": 905,
         "9c138a90": 635,
         "9c128a90": 283,
+        "15128970": 1,
         "ac134af0": 1
       },
       "decodedKinds": {
         "00000010": 1818,
         "00000000": 2,
+        "33504e41": 1,
         "0000002b": 3,
         "334c4f43": 1
       },
@@ -193,7 +195,7 @@
           "prefix": "00000000000000000000000000000000"
         }
       ],
-      "sha256": "5e8fd3905a2492bdf831dacf1c9306960d98afc7c7deb07ae886a6a95255abbd",
+      "sha256": "c38ca8242a5fec06c8286f655b61569c0c75d4f62e12247f32cb3ffc1fa721be",
       "examples": [
         {
           "file": "lf_fishRd1.dff",
@@ -226,14 +228,15 @@
       "path": "texdb/SAMPCOL.img",
       "bytes": 28428288,
       "converted": {
-        "9c138a90": 13
+        "9c138a90": 13,
+        "15128970": 11
       },
       "decodedKinds": {
-        "4c4c4f43": 3,
-        "334c4f43": 10
+        "4c4c4f43": 4,
+        "334c4f43": 20
       },
       "unusualExamples": [],
-      "sha256": "34d5d365cd531c2a920a2853b0bacb17108bbccea5a0fd72ee71991cf84d9fc7",
+      "sha256": "ac599b94b6b90f4422360babfe29332325b7f0c0bc725f82f0c772f69dfa395c",
       "examples": [
         {
           "file": "empr1.col",
@@ -246,22 +249,26 @@
           "bytes": 2869748
         },
         {
-          "file": "lf_zavod1.col",
-          "decodedSHA256": "ff4734753a51eae2aafc621e116cfc0d5b23057e40ca000601206057160cfbc6",
-          "bytes": 76964
+          "file": "lf_pier.col",
+          "decodedSHA256": "18d0814116bedde269194b70167d0e0477e906659c5067174e59751555df1b2e",
+          "bytes": 45644
         },
         {
-          "file": "lf_upd20520.col",
-          "decodedSHA256": "9e89be4e02f6a603e98667ac2bc003319bb781987ff6db7d74be6d0ffc958702",
-          "bytes": 283348
+          "file": "lf_poles.col",
+          "decodedSHA256": "38c433d75dc55c1d568b2122cfce0b678aed8ade6b624477441783862874dca9",
+          "bytes": 83940
         },
         {
-          "file": "ints.col",
-          "decodedSHA256": "b269390118e2762f3ccdc96d7c5013091b6f11388696518a273849445066b369",
-          "bytes": 543560
+          "file": "lf_posRds.col",
+          "decodedSHA256": "ab22d68cf1834b8d195ee414066c2f640458a504cbf96e4f64c54baf169a6a83",
+          "bytes": 28124
         }
       ]
     }
   ],
-  "gameplayConfirmed": false
+  "gameplayConfirmed": false,
+  "sourceLibrarySHA256": "2174f80fef3f44b89ae44e2f8d935a5ac47651b3bf92314b620c4ac38c6a4c6f",
+  "implementation": "Independent NumPy reference; full Swift comparison pending CI",
+  "totalConvertedMembers": 5791,
+  "canonicalInputModified": false
 }

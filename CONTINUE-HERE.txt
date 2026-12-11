@@ -289,3 +289,16 @@ PreparedGameFiles version3 с model-conversion-report;0.9 обязана пер�
 Скрипты work/audit_world_models.py:11139 IDE definitions,19606 map instances,
 IDs0..19999, ни одного missing DFF по имени, все54DAT refs присутствуют.
 Это не доказывает runtime-совместимость, gameplay/online по-прежнему false.
+
+ДОПОЛНЕНИЕ: все13IMG проверены на границы записей, нарушений нет.
+В samp1IFP и SAMPCOL11COL найден пятый envelope0x15128970. Его128bit
+кодек0x113980 с whitening/rotating key восстановлен, реальные prefix
+ANP3/COL3 совпали (нулевые blocks остаются plaintext и не дешифруются).
+Python теперь5791запись:3034+908+1825+24. НовыеSAMPsha
+c38ca8242a5fec06c8286f655b61569c0c75d4f62e12247f32cb3ffc1fa721be,
+SAMPCOLsha ac599b94b6b90f4422360babfe29332325b7f0c0bc725f82f0c772f69dfa395c.
+Swift128ветка добавлена, ещё CI не выполнен. Первый0.9 run48861894552
+отменён в очереди без исполнения: найден этот дополнительный формат.
+Нужен новый commit/push/run. CLI baseline reproducible:
+experiments/ios-engine-probe/model_reference.py --source CACHE --destination NEWDIR
+(NumPy только для исследовательского reference, не runtime приложения).

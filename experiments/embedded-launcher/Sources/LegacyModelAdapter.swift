@@ -9,7 +9,8 @@ enum LegacyModelAdapter {
         0xac134af0: [437858185,4065044607,3868540918,2594741846],
         0x9c128a90: [445656969,4164659503,3845578532,715345443],
         0x9c138a90: [437858185,4065044607,3868581718,2594741846],
-        0x15128934: [4196494291,1904456495,354828067,675418659]
+        0x15128934: [4196494291,1904456495,354828067,675418659],
+        0x15128970: [445656969,4164659503,3845578532,715345443,1711730998,2083322766,3803885367,606745722]
     ]
     struct Failure: LocalizedError {
         let message: String
@@ -17,6 +18,29 @@ enum LegacyModelAdapter {
     }
     private static func word(_ data: Data, _ offset: Int) -> UInt32 {
         UInt32(data[offset]) | UInt32(data[offset+1]) << 8 | UInt32(data[offset+2]) << 16 | UInt32(data[offset+3]) << 24
+    }
+    private static func rotateLeft(_ word: UInt32, _ amount: UInt32) -> UInt32 {
+        (word << amount) | (word >> (32 - amount))
+    }
+    private static func decode128(_ buffer: UnsafeMutableRawBufferPointer, length: Int, key: [UInt32]) {
+        for offset in stride(from: 0, to: length, by: 16) {
+            var a = UInt32(littleEndian: buffer.loadUnaligned(fromByteOffset: offset, as: UInt32.self)) ^ key[4]
+            var b = UInt32(littleEndian: buffer.loadUnaligned(fromByteOffset: offset+4, as: UInt32.self)) ^ key[5]
+            var c = UInt32(littleEndian: buffer.loadUnaligned(fromByteOffset: offset+8, as: UInt32.self)) ^ key[6]
+            var d = UInt32(littleEndian: buffer.loadUnaligned(fromByteOffset: offset+12, as: UInt32.self)) ^ key[7]
+            var sum: UInt32 = 0x9e3779b9 &* 32
+            for _ in 0..<32 {
+                var index = Int((sum >> 11) & 3)
+                let nextC = b &- ((a &+ sum) ^ (rotateLeft(key[index|4], c & 31) &+ (c << 4)) ^ (rotateLeft(key[index], c >> 27) &+ (c >> 5)))
+                sum = sum &- 0x9e3779b9
+                index = Int(sum & 3)
+                let nextA = d &- ((c &+ sum) ^ (rotateLeft(key[index|4], a & 31) &+ (a << 4)) ^ (rotateLeft(key[index], a >> 27) &+ (a >> 5)))
+                (a,b,c,d) = (nextA,a,nextC,c)
+            }
+            for (index, value) in [a,b,c,d].enumerated() {
+                buffer.storeBytes(of: (value &- key[index]).littleEndian, toByteOffset: offset + index * 4, as: UInt32.self)
+            }
+        }
     }
     static func decode(_ data: Data) throws -> Data? {
         guard data.count >= 4, let key = keys[word(data, 0)] else { return nil }
@@ -27,6 +51,7 @@ enum LegacyModelAdapter {
         guard length > 0, length <= data.count - start, blocks <= length / 2048 else { throw Failure(message: "Неверные границы модели старого кэша") }
         var payload = Data(data[start..<(start + length)])
         payload.withUnsafeMutableBytes { (buffer: UnsafeMutableRawBufferPointer) in
+            if word(data, 0) == 0x15128970 { decode128(buffer, length: blocks * 2048, key: key); return }
             let delta: UInt32 = xtea ? 0x11fa8275 : 0x9e3779b9
             let rounds = xtea ? 16 : 8
             for offset in stride(from: 0, to: blocks * 2048, by: 8) {
