@@ -57,4 +57,8 @@ if args.mode=='full_mapped':
     for destination,source in {'data/script/main.scm':'SAMP/main.scm','data/gta.dat':'SAMP/gta.dat'}.items():
         dst=root/destination;dst.parent.mkdir(parents=True,exist_ok=True)
         shutil.copy2(root/source,dst)
-    print('Experimental geometry path projection applied; texture caches are not fabricated',flush=True)
+    from texture_container import adapt
+    report=adapt(root,root/'textures')
+    (root/'texture-conversion-report.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
+    assert report['complete'],'Unsupported texture database; refusing incomplete native probe'
+    print('Real geometry projection and seven lossless texture containers prepared',flush=True)

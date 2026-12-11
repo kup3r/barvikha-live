@@ -58,6 +58,7 @@ jobs:
           sleep 30
           xcrun simctl io "$DEVICE_ID" screenshot probe-output/frame-60.png
           cp "$APP_CONTAINER/Documents/engine-probe.json" probe-output/engine-probe.json || true
+          cp "$APP_CONTAINER/Documents/texture-conversion-report.json" probe-output/texture-conversion-report.json || true
           python3 - "$APP_CONTAINER" <<'PY'
           import pathlib,sys,shutil
           root=pathlib.Path(sys.argv[1]); destination=pathlib.Path('probe-output/native-files');destination.mkdir(exist_ok=True)

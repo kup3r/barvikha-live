@@ -72,7 +72,11 @@ for game_root in game_roots:
     resource_paths.update(p for p in paths if p.endswith('.bin'))
 report['game_files']=sorted(set(game_listing))
 def read_range(path,offset,count):
-    return adb('exec-out','dd','if='+path,'bs=1','skip='+str(offset),'count='+str(count))
+    # Some Android adbd builds merge dd's stderr statistics into exec-out.
+    # Read only the requested binary range before computing a checksum.
+    data=adb('exec-out','dd','if='+path,'bs=1','skip='+str(offset),'count='+str(count))
+    if len(data)<count:raise ValueError('Short resource read')
+    return data[:count]
 for path in sorted(resource_paths):
     size=int(adb('shell','stat','-c','%s',path).strip())
     if size<32:continue
@@ -86,6 +90,7 @@ for path in sorted(resource_paths):
         text=read_range(path,fields[6],fields[7]);toc=read_range(path,fields[9],fields[10])
         record.update({'headerWords':list(fields),'textCRC32':zlib.crc32(text)&0xffffffff,'tocCRC32':zlib.crc32(toc)&0xffffffff,
                        'dataFirst64Hex':read_range(path,fields[12],64).hex(),'thumbnailFirst64Hex':read_range(path,fields[14],64).hex()})
+        assert record['textCRC32']==fields[8] and record['tocCRC32']==fields[11], 'RSC1 checksum interpretation rejected'
     else:
         magic,version,flags,count,index_bytes,payload_offset,total=struct.unpack('<4sHHIIQQ',header[:32])
         record.update({'version':version,'flags':flags,'entries':count,'indexBytes':index_bytes,'payloadOffset':payload_offset,'declaredBytes':total})

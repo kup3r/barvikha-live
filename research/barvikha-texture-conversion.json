@@ -1,0 +1,109 @@
+{
+  "complete": true,
+  "gameWorldConfirmed": false,
+  "containers": [
+    {
+      "database": "gta3",
+      "variant": "dxt",
+      "textures": 1456,
+      "bytes": 120529676,
+      "sha256": "c7ee033dee96457267fa922908c7e47c4c1d22e382c91fc5701054776ce7bb11",
+      "codecs": [
+        33776,
+        33779
+      ],
+      "thumbnailFormat": "legacy-preserved",
+      "runtimeConfirmed": false,
+      "file": "game.bin"
+    },
+    {
+      "database": "gta_int",
+      "variant": "dxt",
+      "textures": 3051,
+      "bytes": 348133878,
+      "sha256": "5d83c76d991a2631d3b23b90bab7ec28195af84ea7ab5ae98e648df64f84316d",
+      "codecs": [
+        5121,
+        33776,
+        33779
+      ],
+      "thumbnailFormat": "legacy-preserved",
+      "runtimeConfirmed": false,
+      "file": "interiors.bin"
+    },
+    {
+      "database": "samp",
+      "variant": "dxt",
+      "textures": 1101,
+      "bytes": 15907883,
+      "sha256": "8619806391d23314fd37ac107da163d331db20fd6f8aa57c6faca3821f4ef1e6",
+      "codecs": [
+        33776,
+        33779
+      ],
+      "thumbnailFormat": "legacy-preserved",
+      "runtimeConfirmed": false,
+      "file": "multiplayer.bin"
+    },
+    {
+      "database": "menu",
+      "variant": "dxt",
+      "textures": 43,
+      "bytes": 9886752,
+      "sha256": "3d1f8d35b62193645537147487a00f46c0ea4122f3f0747759d7fe565bc8a3b1",
+      "codecs": [
+        33776,
+        33779
+      ],
+      "thumbnailFormat": "legacy-preserved",
+      "runtimeConfirmed": false,
+      "file": "menu.bin"
+    },
+    {
+      "database": "mobile",
+      "variant": "dxt",
+      "textures": 391,
+      "bytes": 23538659,
+      "sha256": "b3a3c0e5dfa8c8498135730a879ca4a270111214bd428e10a492733f1d843291",
+      "codecs": [
+        33776,
+        33779
+      ],
+      "thumbnailFormat": "legacy-preserved",
+      "runtimeConfirmed": false,
+      "file": "mobile.bin"
+    },
+    {
+      "database": "player",
+      "variant": "pvr",
+      "textures": 394,
+      "bytes": 12297233,
+      "sha256": "1bbf2f7004c6496782be05873f5105b162e9fafe5b41f7fb5e89f62d1e146451",
+      "codecs": [
+        33776,
+        33779
+      ],
+      "thumbnailFormat": "legacy-preserved",
+      "runtimeConfirmed": false,
+      "file": "player.bin"
+    },
+    {
+      "database": "txd",
+      "variant": "dxt",
+      "textures": 3323,
+      "bytes": 470900149,
+      "sha256": "294ed3ae9c7e0cd00af883e073a6fecf866f3b2d0c76698a4149f5260890aace",
+      "codecs": [
+        5121,
+        32819,
+        33635,
+        33776,
+        33779
+      ],
+      "thumbnailFormat": "legacy-preserved",
+      "runtimeConfirmed": false,
+      "file": "txd.bin"
+    }
+  ],
+  "unsupported": []
+}
