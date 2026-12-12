@@ -339,7 +339,9 @@ imgui.OnInitialize(function()
     textures.radar_atlas=imgui.CreateTextureFromFile(folder..'radar_atlas.png')
     assert(textures.radar_atlas and textures.hud_weapon_unarmed and textures.hud1_icon_health,'Required Barvikha HUD texture did not load')
 end)
-local subscription=imgui.OnFrame(function() return ready and not drawFailed and not isPauseMenuActive() end,function()
+local subscription=imgui.OnFrame(function()
+    return ready and not drawFailed and not isPauseMenuActive() and ped() and doesCharExist(ped()) and isPlayerPlaying(player())
+end,function()
     local ok,err=pcall(draw)
     if not ok then
         drawFailed=true;releaseInputs();displayHud(true);displayRadar(true);report('hud-draw-error',err)
@@ -348,7 +350,7 @@ end)
 subscription.HideCursor=true;subscription.LockPlayer=false
 function onD3DPresent()
     local time=now()
-    if lastFrame and time-lastFrame>0.5 then releaseInputs() end
+    if (lastFrame and time-lastFrame>0.5) or isGamePaused() or isPauseMenuActive() or (ready and not doesCharExist(ped())) then releaseInputs() end
     lastFrame=time
     if not sampleAt or time<sampleAt or time-sampleAt>5 then sampleAt=time;frames=0;fps=nil end
     frames=frames+1

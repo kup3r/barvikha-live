@@ -8,7 +8,7 @@ manifest=(base/'Resources/HUD/assets.json').read_text()
 lua=LuaRuntime(unpack_returned_tuples=True)
 lua.globals().asset_manifest=manifest
 lua.execute(r"""
-texts={};reports={};commands={};keys={};deleted={};skin=nil;currentCar=411;inCar=true;time=0
+texts={};reports={};commands={};keys={};deleted={};skin=nil;currentCar=411;inCar=true;time=0;paused=false;playerExists=true
 PLAYER_PED=1;PLAYER_HANDLE=0;AL_DPI_SCALE=3
 function script_name() end;function script_author() end;function script_version() end;function print() end
 io.open=function(path,mode)
@@ -17,7 +17,7 @@ io.open=function(path,mode)
 end
 function getGameDirectory() return '/test/Documents' end
 function getScreenResolution() return 3840,1773 end
-function isPlayerPlaying() return true end;function doesCharExist() return true end
+function isPlayerPlaying() return playerExists end;function doesCharExist() return playerExists end
 function requestModel() end;function loadAllModelsNow() end;function hasModelLoaded() return true end
 function setPlayerModel(player,id) skin=id end
 function isCharInAnyCar() return inCar end;function storeCarCharIsIn() return 3 end
@@ -29,7 +29,7 @@ function getTimeOfDay() return 10,7 end;function storeWantedLevel() return 2 end
 function getCharHealth() return 100 end;function getCharArmour() return 80 end
 function getCurrentCharWeapon() return 24 end;function getAmmoInCharWeapon() return 97 end
 function getPlayerMoney() return 1234567 end
-function isGamePaused() return false end;function isPauseMenuActive() return false end
+function isGamePaused() return paused end;function isPauseMenuActive() return paused end
 function setGameKeyState(key,value) keys[key]=value end
 function deleteWidget(id) deleted[id]=true end
 function displayHud(v) hudVisible=v end;function displayRadar(v) radarVisible=v end
@@ -87,6 +87,10 @@ assert lua.globals().created==411 and lua.globals().warped==7
 # Background gap releases a stuck accelerator, and leaving the car does too.
 lua.eval('drawFrame')();touch(2,6,1191,505);tick();assert lua.globals()['keys'][16]==255
 lua.globals().time=10;lua.eval('onD3DPresent')();assert lua.globals()['keys'][16]==0
+touch(1,6,1191,505);touch(2,7,1191,505);tick();assert lua.globals()['keys'][16]==255
+lua.globals().paused=True;lua.eval('onD3DPresent')();assert lua.globals()['keys'][16]==0
+assert not lua.eval('frameCondition')();lua.globals().paused=False
+lua.globals().playerExists=False;assert not lua.eval('frameCondition')();lua.globals().playerExists=True
 lua.globals().inCar=False;tick();lua.globals().commands=lua.table();lua.eval('drawFrame')()
 reports=[json.loads(s)for s in lua.globals().reports.values()]
 assert any(r['skinApplied'] and r['divoSeen'] for r in reports)
