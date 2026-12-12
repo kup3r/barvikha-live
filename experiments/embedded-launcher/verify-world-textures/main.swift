@@ -14,10 +14,11 @@ let root = URL(fileURLWithPath: args[1], isDirectory: true)
 let plan = try Data(contentsOf: URL(fileURLWithPath: args[2]))
 let golden = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: args[3]))) as! [String: Any]
 let hashes = golden["dictionaries"] as! [String: [String: Any]]
+let decoded = try JSONDecoder().decode(WorldTextureDictionaries.Plan.self, from: plan)
 try WorldTextureDictionaries.prepare(root: root, planData: plan) { value, label in print(label) }
 var verified = 0
 for name in hashes.keys.sorted() {
-    let url = root.appendingPathComponent("textures/\(name).bin")
+    let url = root.appendingPathComponent(decoded.version == 2 ? "mods/modpack/texdb/\(name).bin" : "textures/\(name).bin")
     let file = try FileHandle(forReadingFrom: url)
     var digest = SHA256()
     while try autoreleasepool(invoking: {

@@ -66,9 +66,18 @@ enum OfflineTestContent {
         try fm.createDirectory(at: assets, withIntermediateDirectories: true)
         guard let script = Bundle.main.url(forResource: "barvikha_hud", withExtension: "lua") else { throw ResourceError.unsafePath }
         try Data(contentsOf: script).write(to: scripts.appendingPathComponent("barvikha_hud.lua"), options: .atomic)
-        for name in ["armoricon", "global_wallet_icon", "s_turn_left", "s_turn_right"] {
-            guard let input = Bundle.main.url(forResource: name, withExtension: "png") else { throw ResourceError.unsafePath }
-            try Data(contentsOf: input).write(to: assets.appendingPathComponent(name+".png"), options: .atomic)
+        guard let bundledAssets = Bundle.main.resourceURL?.appendingPathComponent("HUD"),
+              fm.fileExists(atPath: bundledAssets.appendingPathComponent("radar_atlas.png").path) else { throw ResourceError.unsafePath }
+        for input in try fm.contentsOfDirectory(at: bundledAssets, includingPropertiesForKeys: [.isRegularFileKey]) {
+            guard try input.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true else { continue }
+            try Data(contentsOf: input).write(to: assets.appendingPathComponent(input.lastPathComponent), options: .atomic)
+        }
+        // The physical log reported ProggyClean fallback and absent native
+        // fonts. Reuse the real cache fonts at the paths requested by this host.
+        let fonts = root.appendingPathComponent("fonts")
+        try fm.createDirectory(at: fonts, withIntermediateDirectories: true)
+        for (source, target) in [("arial-b.ttf","arial_bold.ttf"),("sampaux3.ttf","sampaux3.ttf")] {
+            try Data(contentsOf: root.appendingPathComponent("SAMP/fonts/\(source)")).write(to: fonts.appendingPathComponent(target), options: .atomic)
         }
         let report: [String: Any] = ["car":"bugattidivo", "originalCarID":15145, "offlineSlot":411, "skin":"1chel_v_kepke", "skinID":8,
                                    "HUD":"AL Loader script", "runtimeConfirmed":false]

@@ -1,9 +1,9 @@
 import Foundation
 import CryptoKit
 
-// Mobile TexDBs are global in the old Android loader. The embedded engine
-// also opens a named textures/<IDE texture dictionary>.bin for model materials.
-// Build those real dictionaries from the verified cache; never paint substitutes.
+// The physical 0.10.1 log shows only the seven global banks are opened.
+// Plan 2 uses the engine's modpack override for game.bin; creating a file named
+// after each IDE dictionary does not register it with the native texture loader.
 enum WorldTextureDictionaries {
     struct Record: Codable {
         let source: String
@@ -26,17 +26,20 @@ enum WorldTextureDictionaries {
     static func prepare(root: URL, planData: Data, progress: (Double, String) -> Void = { _,_ in }) throws {
         let fm = FileManager.default
         let hash = SHA256.hash(data: planData).map { String(format: "%02x", $0) }.joined()
-        let pointer = root.appendingPathComponent("world-texture-dictionaries.json")
         let plan = try JSONDecoder().decode(Plan.self, from: planData)
-        guard plan.version == 1, !plan.dictionaries.isEmpty else { throw ResourceError.unsafePath }
+        guard [1,2].contains(plan.version), !plan.dictionaries.isEmpty else { throw ResourceError.unsafePath }
+        let global = plan.version == 2
+        guard !global || Set(plan.dictionaries.keys) == Set(["game"]) else { throw ResourceError.unsafePath }
+        let pointer = root.appendingPathComponent(global ? "world-global-textures.json" : "world-texture-dictionaries.json")
+        func output(_ name: String) -> URL { root.appendingPathComponent(global ? "mods/modpack/texdb/\(name).bin" : "textures/\(name).bin") }
         let reserved: Set<String> = ["game","interiors","multiplayer","mobile","menu","player","txd"]
         for (name, records) in plan.dictionaries {
             guard name.range(of: #"\A[a-z0-9_-]{1,31}\z"#, options: .regularExpression) != nil,
-                  !reserved.contains(name), !records.isEmpty else { throw ResourceError.unsafePath }
+                  (global || !reserved.contains(name)), !records.isEmpty else { throw ResourceError.unsafePath }
         }
         if let data = try? Data(contentsOf: pointer), let saved = try? JSONDecoder().decode(Receipt.self, from: data),
            saved.planSHA256 == hash, Set(saved.files.keys) == Set(plan.dictionaries.keys), saved.files.allSatisfy({ name, size in
-               let file = root.appendingPathComponent("textures/\(name).bin")
+               let file = output(name)
                guard let attrs = try? fm.attributesOfItem(atPath: file.path), attrs[.type] as? FileAttributeType == .typeRegular,
                      (attrs[.size] as? NSNumber)?.uint64Value == size, let stream = try? FileHandle(forReadingFrom: file) else { return false }
                defer { try? stream.close() }
@@ -45,21 +48,22 @@ enum WorldTextureDictionaries {
         var files: [String: UInt64] = [:]
         for (index, name) in plan.dictionaries.keys.sorted().enumerated() {
             files[name] = try autoreleasepool {
-                try write(root: root, name: name, records: plan.dictionaries[name]!)
+                try write(root: root, name: name, records: plan.dictionaries[name]!, destination: output(name))
             }
             if index % 25 == 0 || index+1 == plan.dictionaries.count {
-                progress(Double(index+1)/Double(plan.dictionaries.count), "Текстуры моделей: \(index+1)/\(plan.dictionaries.count)")
+                progress(Double(index+1)/Double(plan.dictionaries.count), global ? "Общая база материалов карты готова" : "Текстуры моделей: \(index+1)/\(plan.dictionaries.count)")
             }
         }
         let saved = Receipt(planSHA256: hash, files: files)
         try JSONEncoder().encode(saved).write(to: pointer, options: .atomic)
-        let report: [String: Any] = ["dictionaries": files.count, "payloadBytes": files.values.reduce(0,+), "missingTextureNames": plan.missing,
+        let report: [String: Any] = ["planVersion":plan.version, "destination":global ? "mods/modpack/texdb/game.bin" : "textures/<IDE>.bin", "dictionaries": files.count, "textures":plan.dictionaries.values.reduce(0) { $0+$1.count }, "payloadBytes": files.values.reduce(0,+), "missingTextureNames": plan.missing,
                                    "pixelPayloads": "original cache records", "runtimeConfirmed": false]
         try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted,.sortedKeys]).write(to: root.appendingPathComponent("world-texture-report.json"), options: .atomic)
     }
-    static func write(root: URL, name: String, records: [Record]) throws -> UInt64 {
+    static func write(root: URL, name: String, records: [Record], destination: URL? = nil) throws -> UInt64 {
         let fm = FileManager.default
-        let destination = try GameResourceInstaller.safeURL(root: root, path: "textures/\(name).bin")
+        let destination = try destination ?? GameResourceInstaller.safeURL(root: root, path: "textures/\(name).bin")
+        guard destination.standardizedFileURL.path.hasPrefix(root.standardizedFileURL.path+"/") else { throw ResourceError.unsafePath }
         try fm.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
         var sources: [String: FileHandle] = [:]
         defer { for handle in sources.values { try? handle.close() } }

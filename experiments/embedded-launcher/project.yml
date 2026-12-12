@@ -20,6 +20,10 @@ targets:
       - path: Sources
       - path: Resources
         buildPhase: resources
+        excludes: [HUD]
+      - path: Resources/HUD
+        type: folder
+        buildPhase: resources
       - path: stage/Resources
         buildPhase: resources
         excludes: [Original]
@@ -37,8 +41,8 @@ targets:
       path: Info.plist
       properties:
         CFBundleDisplayName: 'Барвиха · Engine test'
-        CFBundleShortVersionString: '0.10.1'
-        CFBundleVersion: '14'
+        CFBundleShortVersionString: '0.11.0'
+        CFBundleVersion: '15'
         UILaunchScreen: {}
         UIRequiresFullScreen: true
         UIUserInterfaceStyle: Dark

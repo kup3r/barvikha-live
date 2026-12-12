@@ -49,6 +49,18 @@ static NSString *retainedRoot,*retainedNickname;
     result[@"engineLoaded"]=@YES;result[@"engineABI"]=@2;
     result[@"configured"]=@(configure(root.UTF8String));
     setenv("GAMEFILES",[[root stringByAppendingString:@"/"] UTF8String],1);
+    UIDevice.currentDevice.batteryMonitoringEnabled=YES;
+    UIWindow *window=nil;
+    for(UIScene *scene in UIApplication.sharedApplication.connectedScenes){
+        if([scene isKindOfClass:UIWindowScene.class])for(UIWindow *candidate in ((UIWindowScene *)scene).windows)if(candidate.isKeyWindow)window=candidate;
+    }
+    CGSize size=window?window.bounds.size:UIScreen.mainScreen.bounds.size;
+    UIEdgeInsets insets=window?window.safeAreaInsets:UIEdgeInsetsZero;
+    NSDictionary *hudDevice=@{@"batteryLevel":@(UIDevice.currentDevice.batteryLevel),
+        @"safeLeft":@(size.width>0?insets.left/size.width:0),@"safeRight":@(size.width>0?insets.right/size.width:0),
+        @"safeTop":@(size.height>0?insets.top/size.height:0),@"safeBottom":@(size.height>0?insets.bottom/size.height:0)};
+    [[NSJSONSerialization dataWithJSONObject:hudDevice options:NSJSONWritingSortedKeys error:nil]
+        writeToFile:[root stringByAppendingPathComponent:@"barvikha-device.json"] atomically:YES];
     int ready=canStart();result[@"canStart"]=@(ready);
     if(copyStatus&&token){uint8_t state[64]={};if(copyStatus(state,sizeof(state))){uint32_t fields[7]={};memcpy(fields,state,sizeof(fields));if(fields[0]==28&&fields[1]==2){const char *s=token(fields[3]);if(s)result[@"state"]=[NSString stringWithUTF8String:s];}}}
     if(!ready){

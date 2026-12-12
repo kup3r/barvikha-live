@@ -43,7 +43,7 @@ import Darwin
                             NativeDiagnostics.record(root: model.resourceRoot, progress: value * 0.8, message: message)
                         }
                     }
-                    guard let plan = Bundle.main.url(forResource: "world-textures", withExtension: "json") else { throw ResourceError.unsafePath }
+                    guard let plan = Bundle.main.url(forResource: "world-global-textures", withExtension: "json") else { throw ResourceError.unsafePath }
                     try WorldTextureDictionaries.prepare(root: prepared, planData: Data(contentsOf: plan)) { value, message in
                         Task { @MainActor in
                             model.resourceProgress = 0.8 + value * 0.2; model.resourceStatus = message

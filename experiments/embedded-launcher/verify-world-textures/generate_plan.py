@@ -87,3 +87,26 @@ out=Path(__file__).resolve().parents[1]/'Resources/world-textures.json';out.pare
 report={'definitions':definitions,'dictionaries':len(plan['dictionaries']),'textureRecords':sum(map(len,plan['dictionaries'].values())),'payloadBytes':sum(r['bytes']for v in plan['dictionaries'].values()for r in v),'missingNames':len(set().union(*missing.values())),'missingReferences':sum(map(len,missing.values())),'planSHA256':hashlib.sha256(out.read_bytes()).hexdigest(),'runtimeConfirmed':False}
 (Path(__file__).resolve().parents[3]/'research/world-textures-plan.json').write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
 for f in handles:f.close()
+
+# Native iOS opens a fixed set of global banks, not 1104 IDE-named banks.
+# Flatten affiliates, normalize name hashes and include the stock interior
+# supplement, keeping all game textures (including radar/weapon icons).
+# World material choices follow the model-bank selection above. Resolve a
+# shared name deterministically and record conflicting choices for review.
+global_records={n:dict(r,name=n) for n,r in banks['gta3'].items()}
+choices=collections.defaultdict(list)
+for records in plan['dictionaries'].values():
+    for r in records:
+        choices[r['name'].lower()].append(r)
+conflicts={}
+priority={'texdb/gta_int/':0,'texdb/samp/':1,'texdb/txd/':2,'texdb/gta3/':3,'textures/gta_int/':4,'texdb/mobile/':5}
+for name,records in sorted(choices.items()):
+    ordered=sorted(records,key=lambda r:(next((v for k,v in priority.items() if r['source'].startswith(k)),9),r['source'],r['offset']))
+    global_records[name]=dict(ordered[0],name=name)
+    variants={(r['source'],r['offset']) for r in records}
+    if len(variants)>1:conflicts[name]=[list(v)for v in sorted(variants)]
+global_plan={'version':2,'dictionaries':{'game':[global_records[n]for n in sorted(global_records)]},'missing':plan['missing'],'sourceManifestVersion':16}
+global_path=out.with_name('world-global-textures.json');global_path.write_text(json.dumps(global_plan,separators=(',',':')))
+global_report={'textures':len(global_records),'pixelPayloadBytes':sum(r['bytes']for r in global_records.values()),'planSHA256':hashlib.sha256(global_path.read_bytes()).hexdigest(),'collisionChoices':conflicts,'destination':'mods/modpack/texdb/game.bin','runtimeConfirmed':False}
+(Path(__file__).resolve().parents[3]/'research/world-global-textures-plan.json').write_text(json.dumps(global_report,indent=2))
+print('Global bank:',global_report['textures'],'textures,',global_report['pixelPayloadBytes'],'pixel bytes,',len(conflicts),'shared-name choices')

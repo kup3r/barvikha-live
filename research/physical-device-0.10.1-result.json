@@ -1,0 +1,37 @@
+{
+  "version": "0.10.1 (14)",
+  "source": "user-supplied diagnostic report 3; raw report kept private",
+  "nativeEngineStarted": true,
+  "offline": true,
+  "scriptLoaded": true,
+  "skinApplied": true,
+  "divoCreated": true,
+  "worldTexturesVisuallyConfirmed": false,
+  "globalTextureBanksLoaded": [
+    "interiors",
+    "game",
+    "multiplayer",
+    "txd",
+    "menu",
+    "player",
+    "mobile"
+  ],
+  "namedDictionariesPrepared": 1104,
+  "namedDictionariesLoadedInNativeLog": 0,
+  "nativeBodyFont": "ProggyClean.ttf fallback",
+  "nativeArialBoldFontMissing": true,
+  "nativeHudOwner": "native-widgets",
+  "nativeTextureFailures": [
+    "flake1",
+    "flake2",
+    "lampost_16clr"
+  ],
+  "observedFoundTextures": [
+    "BS_GEN06",
+    "bs_gen03",
+    "BS_GEN02",
+    "4elik_sa",
+    "nodamage_divo20"
+  ],
+  "interpretation": "The screenshot remains the evidence of missing world appearance. Successful texture lookup does not prove a textured draw. No crash is recorded in this report; Host is inactive when exported."
+}

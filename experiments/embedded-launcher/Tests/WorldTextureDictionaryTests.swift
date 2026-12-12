@@ -3,6 +3,29 @@ import CryptoKit
 @testable import BarvikhaEmbedded
 
 final class WorldTextureDictionaryTests: XCTestCase {
+    func testGlobalBankUsesModpackOverrideAndKeepsBaseBankAndPixels() throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? fm.removeItem(at: root) }
+        try fm.createDirectory(at: root.appendingPathComponent("textures"), withIntermediateDirectories: true)
+        let base = Data("original prepared game bank".utf8)
+        try base.write(to: root.appendingPathComponent("textures/game.bin"))
+        let recordBytes = Data([0x52,0xa1,0xf0,0x83,4,0,4,0,12,0,0,0,0,0,0,0,1,2,3,4,5,6,7,8])
+        try recordBytes.write(to: root.appendingPathComponent("source.dat"))
+        let record = WorldTextureDictionaries.Record(source: "source.dat", offset: 0, bytes: 24, header: recordBytes.prefix(16).map { String(format: "%02x", $0) }.joined(), name: "bs_gen01")
+        let plan = try JSONEncoder().encode(WorldTextureDictionaries.Plan(version: 2, dictionaries: ["game":[record]], missing: [:]))
+        try WorldTextureDictionaries.prepare(root: root, planData: plan)
+        let output = root.appendingPathComponent("mods/modpack/texdb/game.bin")
+        let data = try Data(contentsOf: output)
+        XCTAssertEqual(data.prefix(4), Data("RSC1".utf8))
+        XCTAssertEqual(data.suffix(22), recordBytes.suffix(22))
+        XCTAssertEqual(data.suffix(24).prefix(2), Data([0xb7,0xb4])) // lower-case name hash
+        XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("textures/game.bin")), base)
+        XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("source.dat")), recordBytes)
+        let modified = try output.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+        try WorldTextureDictionaries.prepare(root: root, planData: plan)
+        XCTAssertEqual(try output.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate, modified)
+    }
     func testNamedDictionaryPreservesPixelBytesAndReusesReceipt() throws {
         let fm = FileManager.default
         let root = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)

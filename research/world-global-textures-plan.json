@@ -1,0 +1,673 @@
+{
+  "textures": 5619,
+  "pixelPayloadBytes": 433284536,
+  "planSHA256": "de81bbf46fd0b5a57055339e9fe7fb90ac9f4c4efef5b403e07bd51b4c113462",
+  "collisionChoices": {
+    "airvent_gz": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        20241600
+      ],
+      [
+        "texdb/samp/samp.dxt.dat",
+        5023520
+      ]
+    ],
+    "alumox64": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        20003632
+      ],
+      [
+        "texdb/samp/samp.dxt.dat",
+        5042728
+      ]
+    ],
+    "app4": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        10768528
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        103931220
+      ]
+    ],
+    "bat": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        6348344
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        106652228
+      ]
+    ],
+    "black": [
+      [
+        "texdb/samp/samp.dxt.dat",
+        35168
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        107155060
+      ]
+    ],
+    "blue": [
+      [
+        "texdb/samp/samp.dxt.dat",
+        67904
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        4888
+      ]
+    ],
+    "bs_gen02": [
+      [
+        "texdb/gta3/gta3.dxt.dat",
+        53445052
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        359825994
+      ]
+    ],
+    "bs_gen06": [
+      [
+        "texdb/gta3/gta3.dxt.dat",
+        54842794
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        401957050
+      ]
+    ],
+    "camera": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        9918600
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        119565428
+      ]
+    ],
+    "chrome": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        20796512
+      ],
+      [
+        "texdb/samp/samp.dxt.dat",
+        6578560
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        121096748
+      ]
+    ],
+    "chrome_1": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        144817108
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        232104500
+      ]
+    ],
+    "cj_black_metal": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        12792432
+      ],
+      [
+        "texdb/samp/samp.dxt.dat",
+        33744
+      ]
+    ],
+    "cj_lamppost1": [
+      [
+        "texdb/samp/samp.dxt.dat",
+        6748136
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        8457800
+      ]
+    ],
+    "cj_lightwood": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        11780200
+      ],
+      [
+        "texdb/samp/samp.dxt.dat",
+        15744336
+      ]
+    ],
+    "cj_slatedwood": [
+      [
+        "texdb/gta3/gta3.dxt.dat",
+        388608
+      ],
+      [
+        "texdb/samp/samp.dxt.dat",
+        6819344
+      ]
+    ],
+    "concretenewb256": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        20244360
+      ],
+      [
+        "texdb/samp/samp.dxt.dat",
+        7136680
+      ]
+    ],
+    "door_main": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        11271304
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        123131660
+      ]
+    ],
+    "dveri": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        10724808
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        123437820
+      ]
+    ],
+    "dwmolc2": [
+      [
+        "texdb/gta3/gta3.dxt.dat",
+        11373744
+      ],
+      [
+        "texdb/samp/samp.dxt.dat",
+        8266712
+      ]
+    ],
+    "elecbox2": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        20255312
+      ],
+      [
+        "texdb/samp/samp.dxt.dat",
+        8343352
+      ]
+    ],
+    "fish1": [
+      [
+        "texdb/gta3/gta3.dxt.dat",
+        4563872
+      ],
+      [
+        "texdb/samp/samp.dxt.dat",
+        1697976
+      ]
+    ],
+    "gen_log": [
+      [
+        "texdb/samp/samp.dxt.dat",
+        15755288
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        398893002
+      ]
+    ],
+    "gen_log_end": [
+      [
+        "texdb/samp/samp.dxt.dat",
+        8920880
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        463481578
+      ]
+    ],
+    "generic_door": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        5378128
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        124569252
+      ]
+    ],
+    "grassdead": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        6392064
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        366102298
+      ]
+    ],
+    "grill_tun1_raptor": [
+      [
+        "texdb/gta3/gta3.dxt.dat",
+        25646860
+      ],
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        240945492
+      ]
+    ],
+    "gun_melee": [
+      [
+        "texdb/gta3/gta3.dxt.dat",
+        12356368
+      ],
+      [
+        "texdb/samp/samp.dxt.dat",
+        9418448
+      ]
+    ],
+    "helipad_bits": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        20266264
+      ],
+      [
+        "texdb/samp/samp.dxt.dat",
+        9760560
+      ]
+    ],
+    "hots3": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        123034284
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        126207484
+      ]
+    ],
+    "kirpich": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        8385480
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        127038244
+      ]
+    ],
+    "krom": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        114200088
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        232200932
+      ]
+    ],
+    "leather": [
+      [
+        "texdb/gta3/gta3.dxt.dat",
+        29151892
+      ],
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        275379532
+      ]
+    ],
+    "metal1_128": [
+      [
+        "texdb/samp/samp.dxt.dat",
+        15766280
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        25265096
+      ]
+    ],
+    "metall": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        323029164
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        11461752
+      ]
+    ],
+    "ml_door": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        13508528
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        129477612
+      ]
+    ],
+    "nodamage_kamaz54115": [
+      [
+        "texdb/gta3/gta3.dxt.dat",
+        14546776
+      ],
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        152541396
+      ]
+    ],
+    "nrg50092brakes64": [
+      [
+        "texdb/gta3/gta3.dxt.dat",
+        6708512
+      ],
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        26244952
+      ]
+    ],
+    "nrg50092metal128": [
+      [
+        "texdb/gta3/gta3.dxt.dat",
+        14923760
+      ],
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        26239456
+      ]
+    ],
+    "okno": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        20208768
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        130697076
+      ]
+    ],
+    "out_targt": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        28779120
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        131582092
+      ]
+    ],
+    "pinelo128": [
+      [
+        "texdb/samp/samp.dxt.dat",
+        3480984
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        401891498
+      ]
+    ],
+    "plastic": [
+      [
+        "texdb/samp/samp.dxt.dat",
+        12275808
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        155614512
+      ]
+    ],
+    "plate_number": [
+      [
+        "texdb/gta3/gta3.dxt.dat",
+        6818112
+      ],
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        114202920
+      ]
+    ],
+    "plate_print": [
+      [
+        "texdb/gta3/gta3.dxt.dat",
+        6823616
+      ],
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        114202848
+      ]
+    ],
+    "red": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        5692520
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        13247112
+      ]
+    ],
+    "ret_t_1": [
+      [
+        "texdb/gta3/gta3.dxt.dat",
+        1527576
+      ],
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        307854738
+      ]
+    ],
+    "server_rack_diff": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        10350408
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        136051708
+      ]
+    ],
+    "setka_chrome63": [
+      [
+        "texdb/gta3/gta3.dxt.dat",
+        25648268
+      ],
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        132737652
+      ]
+    ],
+    "smyst": [
+      [
+        "texdb/gta3/gta3.dxt.dat",
+        17692040
+      ],
+      [
+        "texdb/samp/samp.dxt.dat",
+        13520448
+      ]
+    ],
+    "swat": [
+      [
+        "texdb/gta3/gta3.dxt.dat",
+        18500280
+      ],
+      [
+        "texdb/samp/samp.dxt.dat",
+        14095064
+      ]
+    ],
+    "toolbox_raptor22": [
+      [
+        "texdb/gta3/gta3.dxt.dat",
+        25108520
+      ],
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        241734548
+      ]
+    ],
+    "tun_black_wall1": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        107512224
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        220061108
+      ]
+    ],
+    "upt_fence_mesh": [
+      [
+        "texdb/samp/samp.dxt.dat",
+        4252056
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        4094336
+      ]
+    ],
+    "vehiclelights128": [
+      [
+        "texdb/samp/samp.dxt.dat",
+        14426136
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        140603988
+      ]
+    ],
+    "vehicletyres128": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        326789918
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        140669612
+      ]
+    ],
+    "washapartwall1_256": [
+      [
+        "texdb/samp/samp.dxt.dat",
+        14814440
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        1569408
+      ]
+    ],
+    "waterclear256": [
+      [
+        "texdb/samp/samp.dxt.dat",
+        4569784
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        153376712
+      ]
+    ],
+    "wheel": [
+      [
+        "texdb/gta3/gta3.dxt.dat",
+        1068488
+      ],
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        327207442
+      ]
+    ],
+    "white": [
+      [
+        "texdb/samp/samp.dxt.dat",
+        0
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        480
+      ]
+    ],
+    "wmoice": [
+      [
+        "texdb/gta3/gta3.dxt.dat",
+        21125528
+      ],
+      [
+        "texdb/samp/samp.dxt.dat",
+        14934800
+      ]
+    ],
+    "ws_carpark1": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        20345600
+      ],
+      [
+        "texdb/samp/samp.dxt.dat",
+        15191968
+      ]
+    ],
+    "ws_carpark2": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        20389320
+      ],
+      [
+        "texdb/samp/samp.dxt.dat",
+        15235688
+      ]
+    ],
+    "ws_carpark3": [
+      [
+        "texdb/samp/samp.dxt.dat",
+        15279408
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        373070138
+      ]
+    ],
+    "ws_carparkwall1": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        20607832
+      ],
+      [
+        "texdb/samp/samp.dxt.dat",
+        15323128
+      ]
+    ],
+    "ws_fluorescent1": [
+      [
+        "texdb/gta_int/gta_int.dxt.dat",
+        20739080
+      ],
+      [
+        "texdb/samp/samp.dxt.dat",
+        15388752
+      ]
+    ],
+    "yellow": [
+      [
+        "texdb/samp/samp.dxt.dat",
+        44496
+      ],
+      [
+        "texdb/txd/txd.dxt.dat",
+        9072952
+      ]
+    ]
+  },
+  "destination": "mods/modpack/texdb/game.bin",
+  "runtimeConfirmed": false
+}

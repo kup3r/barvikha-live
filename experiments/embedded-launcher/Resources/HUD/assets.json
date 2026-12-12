@@ -1,0 +1,2585 @@
+{
+  "radar": {
+    "tiles": 144,
+    "columns": 12,
+    "bounds": [
+      -3000,
+      -3000,
+      3000,
+      3000
+    ],
+    "image": "radar_atlas.png"
+  },
+  "records": [
+    {
+      "name": "radar00",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 107177344,
+      "levelSHA256": "84f1e3589391bd767a645b55747a49dcd093f68cb90fb31488e90f16ed5ce02b",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar01",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 107221064,
+      "levelSHA256": "02a2341ac11ca21d0185b745f89a447053bdd85f596f40616b39ebcac0271619",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar02",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 107264784,
+      "levelSHA256": "c0ae46801d5c7d6de297a8a8b01310fe0d7055626c4916165d33e53d7883de10",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar03",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 107308504,
+      "levelSHA256": "99d47e2e819d2aa26f9274dd4203efb996b6b8203aecf052d2fac36dd3e13904",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar04",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 107352224,
+      "levelSHA256": "a78b879c1d55abafdb9d299d309278acfbea3b2cfe31bf367601d45a333fa526",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar05",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 107395944,
+      "levelSHA256": "f03f8b3cb4c88b8c84c1095fae4c139087821cef0d666c56352984c83a645ae5",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar06",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 107439664,
+      "levelSHA256": "8fda544e32eca792b1e4befba74688ac48831b937ea41f51f042e02270670991",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar07",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 107483384,
+      "levelSHA256": "edef4048b6095a2bd74c5de243453fc6759dd4b06d5bd744c665a409b5719992",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar08",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 107527104,
+      "levelSHA256": "f32c575033078e0f794c51797f7c8ce658b338515a78196ebd3707d271fdb8be",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar09",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 107570824,
+      "levelSHA256": "c793df4552d1b0aa90d34ee295c5dd2080b18a5f8e7f211ad0eae9792c369d54",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar10",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 107614544,
+      "levelSHA256": "9b0a97e0f08ae53e6c49fff3a8fd7b5d6292ad53ed0be97e4a67ecedfe5f1a90",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar100",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 107658264,
+      "levelSHA256": "c767590982aad91dce56c379e35ccbc60df3fb6e59c5ae6134c409d5fd41566f",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar101",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 107701984,
+      "levelSHA256": "cd799ce5d592f2fcd58ffad877253420e1968d0bdbd941be37c962baecc61df7",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar102",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 107745704,
+      "levelSHA256": "87ea08b4ee058b2f2eed21fe5ae2b7e2052a260575b43caa6706062e98322f8a",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar103",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 107789424,
+      "levelSHA256": "8c22690bc1ff7a75ef0729eb54dd2b32c77d0bd88608ae525c4f7288fc38e6da",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar104",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 107833144,
+      "levelSHA256": "1b11781dce6dd01d4a1589a2ca9aed894ce62c1ff9d2b7e524f0913e53e93dcd",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar105",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 107876864,
+      "levelSHA256": "729b72c3857c50b027e84c12d81248ebc816d4ec6a9f458e2a9eb9a83a1dc864",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar106",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 107920584,
+      "levelSHA256": "e6a472a04a6e51e384a8e1d43dbd168c2ea3b5407a0503888afeba6662fd4ccd",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar107",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 107964304,
+      "levelSHA256": "425fa5e2cef6ccad68ab9dfab3aa0059be1b6d08d262535d1cd1690fe9112cfc",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar108",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 108008024,
+      "levelSHA256": "948b7906533ae22f3c22daa75b5d7fa2a994ec25d00a7b5ccdda57fce86b3eec",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar109",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 108051744,
+      "levelSHA256": "f161bffcc5681bd0cc5d3ca8e33b0191bc4236eb066d77dc79f20ae8007f3802",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar11",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 108095464,
+      "levelSHA256": "4c533e543ed0c3953b21c1c5542cce86f8f7c4eb9d03a3c123759b6d122d25c8",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar110",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 108139184,
+      "levelSHA256": "607aaa43e39d35dbd0eb31a264bfb7061df9c91686123dc97505a2ba6d4a2212",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar111",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 108182904,
+      "levelSHA256": "c0d8e59f57e7d64ced00e4159c0399007a91e1b564b760613ebcf8eba810efd0",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar112",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 108226624,
+      "levelSHA256": "9325ebd7d5783f6c6b26f19396bad4f4ffce470633cc8db7b341c27677ac79fd",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar113",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 108270344,
+      "levelSHA256": "370ebc2e6a30ee130098575f9a215c09ed53b6095773847a50010f5d6a5c9590",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar114",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 108314064,
+      "levelSHA256": "1a08aa4d6ccc8f4310d47bf80592c32291deeddbcce726095f693d8c2bf6da4b",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar115",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 108357784,
+      "levelSHA256": "9d2c3d3573ee4be78295fd667142338d449e9006b44f1de7458b0379a1898b31",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar116",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 108401504,
+      "levelSHA256": "271a20e5906adc4aa48909ff4d50fce93aeba68f52e5a6bd8b2f4ecb3bca0549",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar117",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 108445224,
+      "levelSHA256": "91cc3a9bbf5c43c5431f6a4fe93076317b65dea364c7a7576437468015fa6c49",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar118",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 108488944,
+      "levelSHA256": "7100a9b25464091ee1efac01cbfaac5c778a0687d0d0465b2b525ed5c32907cd",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar119",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 108532664,
+      "levelSHA256": "4891fa7c23c33b0fed92153cacb5da81e4239545ca190a1e9117ec0cfacac305",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar12",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 108576384,
+      "levelSHA256": "70b24fe0a5a669748e4b00e305db35e53c0ee5c6ab0fa2b9a25ca8feadd6f3e4",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar120",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 108620104,
+      "levelSHA256": "fa2f436ca40ba7ecbd823b01a74252cc482cd2fd1de6b183cffd5f629fab8fdf",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar121",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 108663824,
+      "levelSHA256": "6524b41a8f728e3b2062da11c4633556b4a274f443dc511d109f6b7926667ca2",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar122",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 108707544,
+      "levelSHA256": "48a4e7ee624a3bdb2e2c7f02d843f61669324574d143d5c51bb590f248efcf84",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar123",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 108751264,
+      "levelSHA256": "d87d50f872f46abeeea150501993c13443b674471941202abf6aaf0370b8fe13",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar124",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 108794984,
+      "levelSHA256": "0d3bbadf037a9344c093d35bd967e7b620fbb60414d9f136a6e708c8d7e4386c",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar125",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 108838704,
+      "levelSHA256": "60c93c146d58b97c5d7ac4fe518569e60afcdf409311ed1d9c7d1e79543da96a",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar126",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 108882424,
+      "levelSHA256": "6cc8430461f846cb7bfab7f406e4a0ae3787d1f17fc7215b17f051d338b31fbc",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar127",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 108926144,
+      "levelSHA256": "5e544086f42e53519be469b6cf95539fe29ebbebb65fb47ef23452ae9f3b64a6",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar128",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 108969864,
+      "levelSHA256": "7a23bf394ac8939be8f715b2c4523047e2b20a4dad41675fc2d6213aae3b6f4c",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar129",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 109013584,
+      "levelSHA256": "6c967493c9c5a8664f5b69a27ad5c077364d461b28ccd77c7797cede248eaca5",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar13",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 109057304,
+      "levelSHA256": "a08c495bc9a16ae24e3eea4ecaaab5b44514497abdd50488c2ac295288c986ca",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar130",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 109101024,
+      "levelSHA256": "a0f37b05d9abf09ce8a5e6fff289b9ffb1817713e421d39ae92e184840ec7abf",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar131",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 109144744,
+      "levelSHA256": "d21eb47612e5370a49f868a378d32ffc8c6b009dea6195a5894a79414bff4bdf",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar132",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 109188464,
+      "levelSHA256": "4529595645e2a9859e68b56c9c4becb6c9552c30bf7670e2502ed17d1ea4a48d",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar133",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 109232184,
+      "levelSHA256": "ab01b3c5718bee6a779b8d58027c715cd03118990b31ae6b7a3d05b8975e1d47",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar134",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 109275904,
+      "levelSHA256": "8dd2f686466de9ea0401b90b7ec32b1187110271f0d4a8d8185c7bb51394379d",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar135",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 109319624,
+      "levelSHA256": "d4f708cd94f58ec8cbe4322ce092b237f3107d228feb45ec2ae327780725650a",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar136",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 109363344,
+      "levelSHA256": "1f24da37c73c940e04e17592dc3808992998f594244d9115ea49a18f94e81dbf",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar137",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 109407064,
+      "levelSHA256": "08facfe797320113c30ea15e0a9099052384cafa9dc29630e6b3d4904a7aa1e3",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar138",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 109450784,
+      "levelSHA256": "222cbf32dbd14cdb3d7911a1d10a8b1fa5cd2f886bad7283df8c7e903fe47ef9",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar139",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 109494504,
+      "levelSHA256": "68cfae4a2c21f756485c77b80d32d3feaada24b5bf6e24f3e3358bc15fb2d676",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar14",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 109538224,
+      "levelSHA256": "65313ef7cc416a4b4df612fc7896e8e10594947d1c02a1ae70f9f8cce025c7f3",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar140",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 109581944,
+      "levelSHA256": "884398b57461faac982e2ec7df42bbf5fcdf51e8b39207004ece0bd869dec799",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar141",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 109625664,
+      "levelSHA256": "2ffd12d283435b11b6875b4ce38782c89ac3b6fea5602244d8c3809a66a3e1c6",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar142",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 109669384,
+      "levelSHA256": "4ea94be15c5bb610d07dad27a6c924efc99d1cb0f9aa2075a4445c56d49f85c4",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar143",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 109713104,
+      "levelSHA256": "5987c34f761dd53fe4a38e690cf63cc392e63ad649776d3ecb1e9fbcc02bf3e5",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar15",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 109756824,
+      "levelSHA256": "c860545cc18d3550274e39b177222e696dd1902aec074cee45bab63b58193db9",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar16",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 109800544,
+      "levelSHA256": "d2fb65fc36427a2a259d466dc5bc882dc93d509e522bd70b03cf1e7643b79372",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar17",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 109844264,
+      "levelSHA256": "a8908e724de3028896705a824e1cacb976a8d9c27863ff87d58b835e3853bb41",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar18",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 109887984,
+      "levelSHA256": "415aa1ce2448e2911c6e7f77fdf1ac22e5b883b6053fb62584f5a5995bf5a253",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar19",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 109931704,
+      "levelSHA256": "bbca0c1722bef63ea4c9f1833f9a447309ce8ad7350f5767d1ca874296d0913b",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar20",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 109975424,
+      "levelSHA256": "875222138458030577d1809136f3eeae1ebec42225d0114bc00d9d6f002d1357",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar21",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 110019144,
+      "levelSHA256": "9673e6b8b54ad4e3f56342a08597214f65e6cce230234b920803babaa896ffe9",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar22",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 110062864,
+      "levelSHA256": "e05699b5b92533b29e9ac1840516f806e158c03932d510971cc4bc0cd94a21a5",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar23",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 110106584,
+      "levelSHA256": "12755959b470267de13c89cbf1e7429d449dc6f1f3587d4fc90c878321ee6fb7",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar24",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 110150304,
+      "levelSHA256": "30c8b30b886fd0fd17d8661b1c3df30265e77021d08e2d65aef2d96470e57508",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar25",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 110194024,
+      "levelSHA256": "1aeb048e9a57fc18a50ede8350be6361059c5d803e43b961610aea366d65d489",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar26",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 110237744,
+      "levelSHA256": "8135501c6e984fd4be85c187134b15efcab6037a492df5b62335af62c5d48792",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar27",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 110281464,
+      "levelSHA256": "62fa98acbf16dd3cab2cc9255cb82e9581ac166dfd3381f6ca4d3c80483ee0b3",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar28",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 110325184,
+      "levelSHA256": "49d8a0c758dcc93aadd7b2a9dc4f6c2fcc78fc65559c850da1f056eca1be622a",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar29",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 110368904,
+      "levelSHA256": "f9d0ec92c46ef058d71de39c760d1ec7a75b907357aa3b40b998d00a89d0baff",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar30",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 110412624,
+      "levelSHA256": "122c60c5882faa3a2a1f2fde5f3e91b929a924ec8236cab70b1fba888d20faee",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar31",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 110456344,
+      "levelSHA256": "7b255bc28fde3a18dbf1a9708a63bef2d790500754b491ce9b31ba1bbe662527",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar32",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 110500064,
+      "levelSHA256": "ba5f7c2e01aff241d3653ff56d3fb1c3a0ba4b071fade0201983dd07ad2f51b0",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar33",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 110543784,
+      "levelSHA256": "a3e3078b6018fb82a127c054d57df57e21cd31a37b60adedbdf08c17c2169116",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar34",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 110587504,
+      "levelSHA256": "5c40ba8d16812325ed6a65c1c2368d6b3faa8216e50cb3547eecd6c1ca657f0e",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar35",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 110631224,
+      "levelSHA256": "cbc8c9e11123b548f6a71f79a55e9753c374627f394527b2aa1aba48f9b2cdc0",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar36",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 110674944,
+      "levelSHA256": "bdc3529cc2d7432d3f02271490830552f05f82484e1985346d65f2aa5cbd81ff",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar37",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 110718664,
+      "levelSHA256": "c5906932d5f6d7afbcf1ad87f316f5271fb4dc4a90f2c660738d2392496f567c",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar38",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 110762384,
+      "levelSHA256": "99c83cdeb93ea87fd42ac8225076f016fa34d4dbfd3e0e73fff53ec981d75e10",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar39",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 110806104,
+      "levelSHA256": "1da9d61ba865fc3afa77f48bc577c5934c51de90b4662d7488152e9ac029cfcb",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar40",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 110849824,
+      "levelSHA256": "d5e8e677966df1d8932cc403ce5b2b3b7b41a3c7d13231ca24fe17972350a38c",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar41",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 110893544,
+      "levelSHA256": "7e527013b18ae2d0d9196d3af141bc2aa30552f6613699f9e6a76ed03639254b",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar42",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 110937264,
+      "levelSHA256": "09d226664ec30e7db82aca065e695fe75a155f04ed330a47736a100aa513e237",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar43",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 110980984,
+      "levelSHA256": "eebace71959f912fef548e07d9f3c9f9eea6a454b2f6a96f3707c82a0b5bcb50",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar44",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 111024704,
+      "levelSHA256": "f6d17a8aff2f38dc30eca50d4f66b7be9a2534807ae47350ec0b9b95e1971689",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar45",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 111068424,
+      "levelSHA256": "78e8ecc060fcadca49f0a032a48a5eab504d45d716d9a1af39e4b7ea57d99a63",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar46",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 111112144,
+      "levelSHA256": "4b449eb944848bcbd3f9e0d100a309fb1c439afc957ad589cd52968705ecc17f",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar47",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 111155864,
+      "levelSHA256": "52f9cb0d5547933c4544c19ece7ac82ccdce369cc931e12d595a8c76e1ff23b3",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar48",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 111199584,
+      "levelSHA256": "336647c5c06f2e1df158adc9c0e3bbd7f9ac2ad5f8e4aa93283e644992c90e02",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar49",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 111243304,
+      "levelSHA256": "429d003450e98b35ef9e21fee0adc08911649c346ebba7fa084acc3fe4c7f4ee",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar50",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 111287024,
+      "levelSHA256": "721d2d07128467346985f852b2f44dc31240df11df29692c34d29aa265e3dbe0",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar51",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 111330744,
+      "levelSHA256": "22610ac3f1ab412cdba4bb7be4ef28822e35a3fa059302ba3af8bf76c62a87e7",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar52",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 111374464,
+      "levelSHA256": "a35b16bee342673cba6e7b9e34132520cc4d00b9e11892ac68991d6cca3f77f4",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar53",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 111418184,
+      "levelSHA256": "3ec74799d5fe70873d10aeb09cc0ac54baf54569252e7d4f71d6c03cc8bbc37c",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar54",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 111461904,
+      "levelSHA256": "ef1be025f08f6ce28d3d92c29fd8a6da3520681e48d7a17d15545d110d03efde",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar55",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 111505624,
+      "levelSHA256": "25d970e77173e450b6d5d4b674ca422db5f7744acd78e924209210a5ae9bb5f8",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar56",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 111549344,
+      "levelSHA256": "0696d98a0038d7eecab3482925f7e9dd83a3a08898e0e7fdd5c1bea74c72e00c",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar57",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 111593064,
+      "levelSHA256": "95e6db3551b94dfb7902858a7c685a5ed82c6665cd451a93b6aa38a74b14aadc",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar58",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 111636784,
+      "levelSHA256": "8f120e7eee9983a5af405da6e121d9f3b3bcf1918c54bc892485447a64e940e8",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar59",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 111680504,
+      "levelSHA256": "b8595929c1f32121b72db12d654f48aa86de6e51a6868f82b24bab42cb860341",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar60",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 111724224,
+      "levelSHA256": "f379fb9fd8739cc05f3462c5864402670c086b2484e006c535e123d6493eb7ac",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar61",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 111767944,
+      "levelSHA256": "c9add23c1353e60bbefac144cc1ccae10448a00ef1eaf2ba14672b53375ddfd0",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar62",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 111811664,
+      "levelSHA256": "ff08d11d5aa99cf2443b23d4adaa0839a0e8a03dfcc7eae2e1d56d3c5ab4596a",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar63",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 111855384,
+      "levelSHA256": "27c4c7ef993e77bf5b729b16ee893191c13c00c6cee4ba796948632f01e5ab9f",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar64",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 111899104,
+      "levelSHA256": "fb0e75d61258ef6d476b46a7c90de1a9e14318da94ad9bac18bf92cf89ddaf6f",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar65",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 111942824,
+      "levelSHA256": "3daa5d9ee766d7558240c16d29bf75f7328c6780506d0b70b0ea3a29a31a51e8",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar66",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 111986544,
+      "levelSHA256": "fd2f9d04ef2dacf6102fd9eff8831e9d01a87c0e7795eefc28448c1ebdb9d5a1",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar67",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 112030264,
+      "levelSHA256": "03c818cfe878c2642e56fdb45cfbae6e89c581d95dd01aaa554c3dde5fa7a22c",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar68",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 112073984,
+      "levelSHA256": "89df3715d210fa9a1157d5d3be292f79add606b51f98804b89b751bdd2f150e8",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar69",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 112117704,
+      "levelSHA256": "9c78894ed5adbc6e4dc21a031908b3310b8a0768ca634713d5835cdc4e22ab02",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar70",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 112161424,
+      "levelSHA256": "d7960c5c89b6e3c60a49b46ba4d0ca8457a659569f5bbce95a76049922da5726",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar71",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 112205144,
+      "levelSHA256": "7ea03279e6b9fadcefc4b9cb5fa0a9c3588952b19ec6d712ee0d9b18886dffe2",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar72",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 112248864,
+      "levelSHA256": "17d211793f8c86ad38337e4003ebdbc784a0735bb5ec5d2239b2db65a66d34bc",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar73",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 112292584,
+      "levelSHA256": "b6c0394b96592f551459b96b7b1a897022a5ba746a2850972fb70d2f9320b817",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar74",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 112336304,
+      "levelSHA256": "174712f1b1837aa3530d56dd96d51a68784153120119c950a7cb0138b5e6a412",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar75",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 112380024,
+      "levelSHA256": "8fd4d3dd2fd8e011ff046b3f93f4d62ecb1800e7490209b0f40e12f5602ee9c5",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar76",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 112423744,
+      "levelSHA256": "4ddab1dfe7ba12b999601b4a51c7136f0587f3d2b981afced65b88925dfaf6c5",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar77",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 112467464,
+      "levelSHA256": "588e43ad172c11aad73be0e5401ca02cc967a7036be08dfdfb2580cbb2799889",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar78",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 112511184,
+      "levelSHA256": "327fa5e62e36e36f5dddf5dd63ab7c4ff8d89d56f9124e6944df78e5fb703f5d",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar79",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 112554904,
+      "levelSHA256": "683bf43f32be4c48cc6ea306a98e63527eab57e50698518ceb60bfab0d917adf",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar80",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 112598624,
+      "levelSHA256": "5e572c3cb877857d51e4c259d66e25bbe7fb900e433b5ecc24193bbbb7873038",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar81",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 112642344,
+      "levelSHA256": "8448dd803fb6a3976993031c6346225a0f90ace72accc715b3a0095fafcf32ad",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar82",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 112686064,
+      "levelSHA256": "c25ce38562258b4a43b9ce9be0bd6778971566312357f89d89f9105cfed0be2c",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar83",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 112729784,
+      "levelSHA256": "228646aeb8c3cb6c68df50a529a704e306a4fada53b88539a6000fd1eab1e571",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar84",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 112773504,
+      "levelSHA256": "5c1c26785d92af8c4c8978b2d011aff241d108da967aac0a6ad098997c49d6a2",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar85",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 112817224,
+      "levelSHA256": "57b0cd0b494d2ed4ea715ac545df6fa6870b95a3dc31e91de52c6915bf459901",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar86",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 112860944,
+      "levelSHA256": "215789e8af312bad99efe144452f792119ba8ed07ca1d73fabfe910d0508dd95",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar87",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 112904664,
+      "levelSHA256": "af9bf121e1d92863801189bf2b75b35ae2c2324b2591b8392c067122551f041b",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar88",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 112948384,
+      "levelSHA256": "59094ed5c0429e30f746a0f1c2c268dcd6c560d624f70ffe3fabe0d19b72cfcf",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar89",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 112992104,
+      "levelSHA256": "2665c8c4a1b86c75d650def9804bcd638bbf521ae1b56446a3d624175d85565c",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar90",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 113035824,
+      "levelSHA256": "e847848e08dec033ec050e86599a9645489b52c3643e3650dc7d39cc35d1ac4c",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar91",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 113079544,
+      "levelSHA256": "753f773f73c5afb5cb68ca146f1c4552aedfa6b173e96eb88437e65a42e4baf6",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar92",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 113123264,
+      "levelSHA256": "26c55727628ea0c78935c30dbcc7850786bc06339fd01a5b547ca984fe7112a1",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar93",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 113166984,
+      "levelSHA256": "ed5faa7d387f7a33fbd7ead40fbaf96ebfd393f0f288ecc8f853f918b0df69ef",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar94",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 113210704,
+      "levelSHA256": "6664c6ae5f77af9988bfb3aa8c5dd331be6c2b87c497711f269b8ce0d9a500e3",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar95",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 113254424,
+      "levelSHA256": "35dc74eb700312b15b3a60f66bd407b1d58772e0577897a8b1b5090b047c8349",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar96",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 113298144,
+      "levelSHA256": "e3abaadd0830ded5200b04944d55b020cca5b64d0075a5a8841a86fa5c4a7916",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar97",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 113341864,
+      "levelSHA256": "c2a6a773ccbdda72c22ba3eb0c4499c38b98bec22ff2a7b4f4b4ceea4370e5fb",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar98",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 113385584,
+      "levelSHA256": "2ff4e14686b3913754834ec6db49041093cdbe7dbe72358622ce567d541acfe9",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar99",
+      "source": "texdb/gta3/gta3.dxt.dat",
+      "offset": 113429304,
+      "levelSHA256": "59082e1518c450b3c6b5c4fed7f2f2511a7d83e9ff550c55312769a9b9f492ea",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud1_voice",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 23408984,
+      "levelSHA256": "1f0f487c02e002d3b2ae21257031e7f7711a62f692df7f13a69e381955d63bc2",
+      "size": [
+        124,
+        124
+      ]
+    },
+    {
+      "name": "hud2_voice",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 23470504,
+      "levelSHA256": "85f19f3761c264af258db4cd1357bb56f1aebffa3132c2cef5fe6f8adedaddf0",
+      "size": [
+        108,
+        108
+      ]
+    },
+    {
+      "name": "hud1_background",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 25445624,
+      "levelSHA256": "786fbab9a20bc835d43106187960e091f1bd9d173b6b2780ff674435eaba8d02",
+      "size": [
+        308,
+        240
+      ]
+    },
+    {
+      "name": "hud1_icon_armour",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 25741320,
+      "levelSHA256": "6e63968b618a1274775a044d97088a0b423e3573cfd4bb4b027919344585ad8a",
+      "size": [
+        8,
+        12
+      ]
+    },
+    {
+      "name": "hud1_icon_health",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 25741720,
+      "levelSHA256": "3e7dbbd822e0a4e33ea2217c561ce948de40c434ed5a5c77852d2e1358998cd6",
+      "size": [
+        12,
+        12
+      ]
+    },
+    {
+      "name": "hud1_icon_money",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 25742312,
+      "levelSHA256": "6b688ba59e0f505359482412e18775ff1e3cad641c323026dce8ebd55bf89fce",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "name": "hud1_icon_satiety",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 25747788,
+      "levelSHA256": "3c4b2ca08c8d46f731b7addaca2739336dfc379f1236f14c8b77ae2d3bc3c428",
+      "size": [
+        12,
+        12
+      ]
+    },
+    {
+      "name": "hud1_icon_wanted",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 25748380,
+      "levelSHA256": "5251b28f3ef348c60b66a5b92b2a7d68f3b45daa415d1a7d9973750c33be956e",
+      "size": [
+        20,
+        20
+      ]
+    },
+    {
+      "name": "hud1_icon_wanted_background",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 25749996,
+      "levelSHA256": "39c58b344529bd800ff2dbf627c5939b345d4576b81f1f15a2c4a4e5c7d31f2f",
+      "size": [
+        20,
+        20
+      ]
+    },
+    {
+      "name": "hud1_money_background",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 25751612,
+      "levelSHA256": "5c65fb8d306c20c1e60324ddb4c306e0f3743dcf0c636e2cfbf46944950dfd46",
+      "size": [
+        304,
+        52
+      ]
+    },
+    {
+      "name": "hud1_progress_armour",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 25814860,
+      "levelSHA256": "b589150a5a9f94981ef5dd97bec45cba35500ed38708a932452e2c9df8dd2759",
+      "size": [
+        24,
+        180
+      ]
+    },
+    {
+      "name": "hud1_progress_background",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 25832156,
+      "levelSHA256": "eb6350d10235dc49e4af77a03e3ab52ddf3cd49c4ec28387a28547b7860a94d0",
+      "size": [
+        24,
+        180
+      ]
+    },
+    {
+      "name": "hud1_progress_health",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 25849452,
+      "levelSHA256": "0037314f4b72f6dc05cadadcaaae12f470f1156518b59d37c4f57845ed4df559",
+      "size": [
+        24,
+        180
+      ]
+    },
+    {
+      "name": "hud1_progress_satiety",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 25866748,
+      "levelSHA256": "0cdd2661fc40adb0c268a2fb4a48316ddb1229d79fc83baa29fdaf2984662eee",
+      "size": [
+        24,
+        180
+      ]
+    },
+    {
+      "name": "hud1_weapon_background",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 25884044,
+      "levelSHA256": "8e69575f9c4f20655803268fc5d1f5cc95cf17fec16afc7deb5778c2e4a82190",
+      "size": [
+        212,
+        200
+      ]
+    },
+    {
+      "name": "hud2_background",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 26053660,
+      "levelSHA256": "31bab8f100cd1817a3d4ac5389609bcd024a7f5141ddb052b71f10f9cd15c16f",
+      "size": [
+        432,
+        144
+      ]
+    },
+    {
+      "name": "hud2_icon_armour",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 26302508,
+      "levelSHA256": "171cd2e304ffe22b7316684f06276250b65814aaaadf9d3d9dde215e617a4b1a",
+      "size": [
+        36,
+        28
+      ]
+    },
+    {
+      "name": "hud2_icon_health",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 26306556,
+      "levelSHA256": "40e647bda5e2e28e98bfc766e27c39202ea4ea848b43b8c51c2643270c7ca78d",
+      "size": [
+        16,
+        24
+      ]
+    },
+    {
+      "name": "hud2_icon_money",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 26308108,
+      "levelSHA256": "bbd49ea4120e62b7caa8fa406258df98421381ae90ae9a2f0486ad0b1e6cca4e",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "name": "hud2_icon_satiety",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 26313584,
+      "levelSHA256": "cd5a4313194b18b9fc402beffab3cffcb9b30bf6ecd41fe23b2d45403baf762b",
+      "size": [
+        12,
+        28
+      ]
+    },
+    {
+      "name": "hud2_icon_wanted",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 26314944,
+      "levelSHA256": "0750ed62aaaf8c0aae3d325e9f79595e513cb7f87b7e9198f66cabf261b84e91",
+      "size": [
+        24,
+        24
+      ]
+    },
+    {
+      "name": "hud2_icon_wanted_background",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 26317264,
+      "levelSHA256": "7188df682276c21f61bb26ca7d59290ba38db5b2bac929c6b9d6886fe1f11f7a",
+      "size": [
+        24,
+        24
+      ]
+    },
+    {
+      "name": "hud2_logo",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 26319584,
+      "levelSHA256": "dbac2fbea0c1d1ebaae045a54a39043dc1effe81c414ed45a58d56f37e86e4d3",
+      "size": [
+        132,
+        120
+      ]
+    },
+    {
+      "name": "hud2_progress_armour",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 26382960,
+      "levelSHA256": "530a68defa7a40bee0c34b3e0aa8008394d1f583e1a1d9306373ecaab66e5771",
+      "size": [
+        164,
+        12
+      ]
+    },
+    {
+      "name": "hud2_progress_background",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 26390848,
+      "levelSHA256": "02bf3b4b807e68173a55467a6b7387949fe5e1b2c6e691a1a9a5072da0f1fe9c",
+      "size": [
+        164,
+        12
+      ]
+    },
+    {
+      "name": "hud2_progress_health",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 26398736,
+      "levelSHA256": "e1be5e73ee7e6a6fa808bdcb4d388648753659d3ee33d728ae089a16082785a6",
+      "size": [
+        164,
+        12
+      ]
+    },
+    {
+      "name": "hud2_progress_satiety",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 26406624,
+      "levelSHA256": "c51363be43997e79efbc110b8f94a1ada1bfea2f6c6d9f235d16020ad7818358",
+      "size": [
+        164,
+        12
+      ]
+    },
+    {
+      "name": "hud2_weapon_background",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 26414512,
+      "levelSHA256": "d6cca856ef39b7f6fdbafd12eedf7f7e07f71f58db6cbe9350bbe56b048e539f",
+      "size": [
+        148,
+        148
+      ]
+    },
+    {
+      "name": "hud_menu_button_0",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 26502144,
+      "levelSHA256": "e5d83e635f5c58a7b5f7f262590554ce32ec908e305030cf5c44d5cf32882ea4",
+      "size": [
+        68,
+        72
+      ]
+    },
+    {
+      "name": "hud_menu_button_1",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 26521744,
+      "levelSHA256": "175a6b8116c06946a08d62867e9c0de82aa7253b5709b93de2d62de6db199146",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "name": "hud_menu_button_2",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 26542496,
+      "levelSHA256": "99e179547b675c0425d411ced1761544f2142910c416b42340c3b736a1b50f33",
+      "size": [
+        56,
+        72
+      ]
+    },
+    {
+      "name": "hud_menu_button_3",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 26558640,
+      "levelSHA256": "e96ff9f96a72250c4ec2b6691867c972ff91d6dd5db162b145e5e0d5aea23a43",
+      "size": [
+        128,
+        128
+      ]
+    },
+    {
+      "name": "hud_menu_button_4",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 26646036,
+      "levelSHA256": "78c4003c3f6a5da19c6b70928a7921ecdd73573c32bd7180dcfab328d36b71ff",
+      "size": [
+        60,
+        60
+      ]
+    },
+    {
+      "name": "hud_menu_button_5",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 26660452,
+      "levelSHA256": "9ada4c194a214d68fabe005001eaa88ff89de0e2ba4fa304cbd2baf037482bbd",
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "name": "hud_menu_button_6",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 26682312,
+      "levelSHA256": "3f2b58220b39efa15c663ba2ae4ba5bfc22e927d83aeb45c182d730605015a33",
+      "size": [
+        128,
+        128
+      ]
+    },
+    {
+      "name": "hud_menu_button_hide",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 26769708,
+      "levelSHA256": "db4ab11d94b961b05812774246659c26a3aef8c1875724233108e97f2f054c14",
+      "size": [
+        76,
+        76
+      ]
+    },
+    {
+      "name": "hud_menu_button_show",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 26792828,
+      "levelSHA256": "52c54774a942c5b877ef1fc7115602ddd825e4af442da7b3d4ce0c1d1fe28552",
+      "size": [
+        48,
+        48
+      ]
+    },
+    {
+      "name": "hud_veh_menu_button_0",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 26802060,
+      "levelSHA256": "1ab76d243589dababee6b8c6c059b58ac68f8296907a50678f34ab764c232789",
+      "size": [
+        128,
+        128
+      ]
+    },
+    {
+      "name": "hud_veh_menu_button_1",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 26889456,
+      "levelSHA256": "2885b50ce24797773be5eb8f39673e126e155cf6cb80db390cd6068c4bda7552",
+      "size": [
+        128,
+        128
+      ]
+    },
+    {
+      "name": "hud_veh_menu_button_2",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 26976852,
+      "levelSHA256": "99e179547b675c0425d411ced1761544f2142910c416b42340c3b736a1b50f33",
+      "size": [
+        56,
+        72
+      ]
+    },
+    {
+      "name": "hud_veh_menu_button_3",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 26992996,
+      "levelSHA256": "e96ff9f96a72250c4ec2b6691867c972ff91d6dd5db162b145e5e0d5aea23a43",
+      "size": [
+        128,
+        128
+      ]
+    },
+    {
+      "name": "hud_veh_menu_button_4",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 27080392,
+      "levelSHA256": "78c4003c3f6a5da19c6b70928a7921ecdd73573c32bd7180dcfab328d36b71ff",
+      "size": [
+        60,
+        60
+      ]
+    },
+    {
+      "name": "hud_veh_menu_button_5",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 27094808,
+      "levelSHA256": "3719d1e13c3751e941d660ca38a292c599c30ad40bb18b45cd60ad7c5cc0f822",
+      "size": [
+        128,
+        128
+      ]
+    },
+    {
+      "name": "hud_veh_menu_button_6",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 27182204,
+      "levelSHA256": "82c71d36f1e78c1e3d41540d50abbf7b37e2e33ffa09f738d460b02182c8cd51",
+      "size": [
+        128,
+        128
+      ]
+    },
+    {
+      "name": "hud_weapon_ak47",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 27269600,
+      "levelSHA256": "e1314ef778b72a806710a41a13f869f1162eaf8455af472060912d133cc1cb0a",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_baseballbat",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 27619140,
+      "levelSHA256": "d2056e77b1dce479b8b1e6ecf427740485e029250b22e833bc3dfdd491b05861",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_brassknuckle",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 27968680,
+      "levelSHA256": "2f517cb7a20790b24a45b59f845f2f5392befe8f5ae355cd44e729bc2173c7b8",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_camera",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 28318220,
+      "levelSHA256": "dbc4d79ce85f93dd063e28912c47f51e55e1f254ad0c8a482e23a5d3adb4664d",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_cane",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 28667760,
+      "levelSHA256": "e50e541ff48856ebd86ffccf9f15b96b6a0d251eb17c5bca50dc31fff39d3d73",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_chainsaw",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 29017300,
+      "levelSHA256": "123031d41420e3c67510b66183ccd42ca7716e5831ab1063823cdfaf90394d39",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_countryrifle",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 29366840,
+      "levelSHA256": "bed6c23e159dfb1fb4a0176b686d3cb50c9a3a79e2b3c9e935c85b527005ca15",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_desert_eagle",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 29716380,
+      "levelSHA256": "a058bdbded45058d48d7e761bd85261141f9587ce3f35bebbc46b53aba784509",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_detonator",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 30065920,
+      "levelSHA256": "37cb47a77698cf7e337888c838c5e8332d7e112ec018a7cca4429df7131e58e0",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_dildo1",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 30415460,
+      "levelSHA256": "566b1749a1e2302d8b2136e86903734007ff44cbff0254e6d8dc33bc3a5e3983",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_dildo2",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 30765000,
+      "levelSHA256": "18d38831b68d4a787dbfe195dd924a521684d684b633620d80504c244095c4bb",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_extinguisher",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 31114540,
+      "levelSHA256": "5a84103ae071e911d072f3552b0d1407f1d50af21a7f0765a53403a2be81e6ff",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_flowers",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 31464080,
+      "levelSHA256": "74b4eb38344b1d5d91c09cc021bf32d83e5f26c2d25602068874cd2ff2bcc0ce",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_fthrower",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 31813620,
+      "levelSHA256": "eb759eba5f7ad8ea3b0409f6a5ef961ac0f1bbb9d353b98d6402c5f1fb463f54",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_golfclub",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 32163160,
+      "levelSHA256": "6911d7c049c34f9dc0efbe1a84862045af54e762cf94aad70e385ee80ed1fa70",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_grenade",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 32512700,
+      "levelSHA256": "a0d9403aaefe0566087a01bb50a539d432ef83632b5115363e7b721e66d2cef5",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_infrared",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 32862240,
+      "levelSHA256": "d01a10b1ccdedf6ede19eb5cf9caaa04ec86713edc6bd6b04528b5cd9d445510",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_katana",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 33211780,
+      "levelSHA256": "c2a3de954bbbd53963dfedd0f4ebcb078d2e6f6472c4435b3e296a51211d3f52",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_knife",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 33561320,
+      "levelSHA256": "54dcd4f5776ef3f78e80ba5b559a2fb3ebda355d5bfd24c33a1c53c390ef5a8b",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_m4",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 33910860,
+      "levelSHA256": "76c601bed4882eeec80b0b56fc4db9fd33415bd285440bb18a9f37e15872a3d2",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_micro_uzi",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 34260400,
+      "levelSHA256": "4a1a31b0d910c704366c1267a805184a02d0cd8a4e9097abd3da4a31954943ca",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_minigun",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 34609940,
+      "levelSHA256": "30b3f0018dccb101611b92d4b1772b6c148f442591993ec96b11a90dd446fa1f",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_molotov",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 34959480,
+      "levelSHA256": "5ea1e66d79ce1cd6a4d69feacc63352fc55a5e757887d0c4ffeb8228cfaee0fe",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_mp5",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 35309020,
+      "levelSHA256": "e6acb827433ab7da1dc6ca11dd34803834600360a5095692db634fdd12b8b854",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_nightstick",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 35658560,
+      "levelSHA256": "af51c2b231682c8271e8174407d3a590116d086154c56457690bf071327eb31f",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_nightvision",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 36008100,
+      "levelSHA256": "d01a10b1ccdedf6ede19eb5cf9caaa04ec86713edc6bd6b04528b5cd9d445510",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_pistol",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 36357640,
+      "levelSHA256": "f4482598bcc5b455e3c8b9c230923fe4e45a9abbfeea40bafa083c55d2a984fc",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_pistol_silenced",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 36707180,
+      "levelSHA256": "bd6e1751d2eaa52e0edfbd16224e92efad8b9bed029c0574c41793d63d9604e1",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_poolcue",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 37056720,
+      "levelSHA256": "2c83776ce11949dc21a9c05bc60bf99ca34fa9c77fbcc190754d02f8fc8362ee",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_rlauncher",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 37406260,
+      "levelSHA256": "f592700752462cabfd339aa633829c1771927f8e9bb5f0a4c77d4c2b5e2833b9",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_rlauncher_hs",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 37755800,
+      "levelSHA256": "0c7b1e59996e6f7cd6b3d042bb2820d6a6baa53e116e1d770c8e4bb3456c1b9e",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_satchel_charge",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 38105340,
+      "levelSHA256": "7baefabd0b30a417942fc9b76997ed5451f314a68bbecdccaf30dea3196b284a",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_sawnoff",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 38454880,
+      "levelSHA256": "881eaa60ccdce1d4f828696e36222a2b2a3896256fdf9c5e738d3fcd037b354f",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_shotgun",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 38804420,
+      "levelSHA256": "02608e4db66bcf655052ec11553755f613c779b4a48a494ecfd6bf1de1ca4cec",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_shovel",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 39153960,
+      "levelSHA256": "9b7587ae4b41de05c13828783abd8f41f66c589c121bf9979af0de1a4472cd62",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_sniperrifle",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 39503500,
+      "levelSHA256": "6ce0a63fefdef3c118b46d91ed0c39a77ec7a4e58d2368eb6882079d75ae2344",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_spas12",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 39853040,
+      "levelSHA256": "cc915cb6f0ce05e72c38c719282d04a18a26d7f3b00cf8d80f133530829b1900",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_spraycan",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 40202580,
+      "levelSHA256": "83ee9bbdda5503a199cb780d265ad9540f4a6228cd56250fff360f0e7d5da464",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_tec9",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 40552120,
+      "levelSHA256": "898af2d8fc55eaa4ef4a34d4f51df738671994b4d5acdfb396cfb619d53fc861",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_unarmed",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 40901660,
+      "levelSHA256": "f3782586afca435043f40a4453924137c0b667b176ca76b04eebea954925d3ee",
+      "size": [
+        128,
+        128
+      ]
+    },
+    {
+      "name": "hud_weapon_vibe1",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 40989056,
+      "levelSHA256": "18d38831b68d4a787dbfe195dd924a521684d684b633620d80504c244095c4bb",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_weapon_vibe2",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 41338596,
+      "levelSHA256": "566b1749a1e2302d8b2136e86903734007ff44cbff0254e6d8dc33bc3a5e3983",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "arrow_hud",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 78416380,
+      "levelSHA256": "90819dda559787b3c82e8be4e5cdfedf2d4db290dae304a5ed786bf68b705f9d",
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "name": "fist",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 89384604,
+      "levelSHA256": "21c532dbd8b34f0569bc87419ee4a0f66e194e4182263c7d84dda6f081c2580a",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "radar_centre",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 92935132,
+      "levelSHA256": "436eea87b644003768e47d88420c0fd64fcab9d86726cc157543ce5d7d261dbb",
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "name": "radar_north",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 93089244,
+      "levelSHA256": "cb30738a8154c0210dd94aa5ffabd8c28ddb6ba6f83201f8bde6eb1bc9c8cb5f",
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "name": "hud_drift",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 232120900,
+      "levelSHA256": "3348e538721a1c725079679afc3bcaf766d0940f5104b524a8c56e2ce9efb49d",
+      "size": [
+        200,
+        200
+      ]
+    },
+    {
+      "name": "hud_drift_active",
+      "source": "texdb/txd/txd.dxt.dat",
+      "offset": 232160916,
+      "levelSHA256": "3ec4e3845e81a5e8763e5026e138e65683e07cd4e3100a54278759403f6cbf8b",
+      "size": [
+        200,
+        200
+      ]
+    },
+    {
+      "name": "accelerate",
+      "source": "texdb/mobile/mobile.dxt.dat",
+      "offset": 6660800,
+      "levelSHA256": "a97e460d5cdcc67fc5073fbdfbed55bb03facf896987230e5cb165f8943934ec",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "armoricon",
+      "source": "texdb/mobile/mobile.dxt.dat",
+      "offset": 9457856,
+      "levelSHA256": "8251f36a33c1a4c1521e179f06337d492801f85a37c6ff24d01dce75af36ebe1",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "brake",
+      "source": "texdb/mobile/mobile.dxt.dat",
+      "offset": 10425024,
+      "levelSHA256": "5492383402b0ca7cb36c14fd7044e5fdf6dbb2b9396068a4a7a6006029c8965f",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "handbrake",
+      "source": "texdb/mobile/mobile.dxt.dat",
+      "offset": 13879328,
+      "levelSHA256": "57f33e16bdfb543a96fa990c34c33eafa4fdb4e1a21f73f5bc5dfed62a68b178",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "horn",
+      "source": "texdb/mobile/mobile.dxt.dat",
+      "offset": 13988704,
+      "levelSHA256": "9ed2a2465cb78af2820c6d1273a29c03f993d32694f1b0741f016b706e1d4584",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_analognub",
+      "source": "texdb/mobile/mobile.dxt.dat",
+      "offset": 14076128,
+      "levelSHA256": "0f8a0d8d9b518a37f164ef677a870b324fdc6a9b085c90e3b714ba4a93ee4299",
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "name": "hud_car",
+      "source": "texdb/mobile/mobile.dxt.dat",
+      "offset": 14890336,
+      "levelSHA256": "644ed1608c48f156b495437106cc49b0e1c5061a58bd95e5524bcd0b8370d781",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_circle",
+      "source": "texdb/mobile/mobile.dxt.dat",
+      "offset": 15327456,
+      "levelSHA256": "1d67aa5ddb5352fd9ca50984a5bf6383d03ef41aaa05d219115e8b4b100ac6f1",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_crouch",
+      "source": "texdb/mobile/mobile.dxt.dat",
+      "offset": 15414880,
+      "levelSHA256": "209a331b8d5a61d371093477891ac111704b7fe964e084c91415a751c2fe335f",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_lockon",
+      "source": "texdb/mobile/mobile.dxt.dat",
+      "offset": 16638816,
+      "levelSHA256": "d0de1aa475cb79210b70feadbe6ee4f82b28ab9f1d2703a944955a22376450d8",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_swapgun",
+      "source": "texdb/mobile/mobile.dxt.dat",
+      "offset": 17950176,
+      "levelSHA256": "fc88c46223057cf73e40e714d6cb0b12eb7148f10445a1b960a51cbb29f1b20a",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_trailer",
+      "source": "texdb/mobile/mobile.dxt.dat",
+      "offset": 18567680,
+      "levelSHA256": "83a3b2ad1cde02c0668b0cd829b263ecfa1b4793f7fac29a021ab77f2e9e15d0",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hud_x",
+      "source": "texdb/mobile/mobile.dxt.dat",
+      "offset": 18829952,
+      "levelSHA256": "77565d49cefcc572fb13f9476643939cfc8293982f1ea767f2ac93159cf3b2ce",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "s_turn_left",
+      "source": "texdb/gui/gui.dxt.dat",
+      "offset": 92736,
+      "levelSHA256": "6da0e05e7953201fc73802ed4917124c8a7892ff801c1b057273939534f0b3f9",
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "name": "s_turn_right",
+      "source": "texdb/gui/gui.dxt.dat",
+      "offset": 98240,
+      "levelSHA256": "ae9aebba56a0a975a4215b9e61cff05447d6554a31dc069f65ce397dc9d03fc9",
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "name": "micro_icon",
+      "source": "texdb/gui/gui.dxt.dat",
+      "offset": 1107344,
+      "levelSHA256": "26036ea0291920e2323dd31369acfd0100436b700b51ac653187d6f5eeb314df",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "global_wallet_icon",
+      "source": "texdb/gui/gui.dxt.dat",
+      "offset": 13142858,
+      "levelSHA256": "864e4e013d94e4f633a1269df5b0a8ef8d1a51827877597cc70be15a02dbd135",
+      "size": [
+        36,
+        32
+      ]
+    },
+    {
+      "name": "global_gps",
+      "source": "texdb/gui/gui.dxt.dat",
+      "offset": 13181586,
+      "levelSHA256": "d47b41805816277022fdd581e2d6f03a17bda667320c4bd783c6c71a55e6e2c8",
+      "size": [
+        24,
+        32
+      ]
+    },
+    {
+      "name": "global_settings",
+      "source": "texdb/gui/gui.dxt.dat",
+      "offset": 13182370,
+      "levelSHA256": "238c8cee27bcb033812c92ebb1d7e3059bd8fde2b70a51d0ad644c271a0aeec4",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "name": "global_car",
+      "source": "texdb/gui/gui.dxt.dat",
+      "offset": 68258484,
+      "levelSHA256": "9a2d2f17bd72ed527f75ba5fc16ab96c0739ccdaacd64f9195890db9ec4b6ad0",
+      "size": [
+        40,
+        44
+      ]
+    },
+    {
+      "name": "global_menu",
+      "source": "texdb/gui/gui.dxt.dat",
+      "offset": 68357668,
+      "levelSHA256": "e5f0a139a8776a6aa4ad24a665d99f954558007c00fef3ede6d835f80beae136",
+      "size": [
+        40,
+        40
+      ]
+    }
+  ]
+}
