@@ -1,0 +1,13 @@
+{
+  "dictionariesSHA256Matched": 1,
+  "idempotenceChecked": true,
+  "peakResidentBytes": 19668992,
+  "physicalTexturesConfirmed": false,
+  "sourceRun": "https://github.com/kup3r/barvikha-live/actions/runs/48992706275",
+  "sourceCommit": "9a91fcf",
+  "textureCount": 5613,
+  "planSHA256": "7b996903fe15ca621309b34896ab9091b56517c26d4fc13e8bd70c3b2bff532d",
+  "bankSHA256": "d1d0136c3502f472a68afcd12dc0c271d7de3844856cd9acb530ecb1a4cbc0c5",
+  "bankBytes": 433513969,
+  "lua51LogicTestPassed": true
+}
