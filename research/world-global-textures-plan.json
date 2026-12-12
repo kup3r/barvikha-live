@@ -1,7 +1,7 @@
 {
-  "textures": 5619,
-  "pixelPayloadBytes": 433284536,
-  "planSHA256": "de81bbf46fd0b5a57055339e9fe7fb90ac9f4c4efef5b403e07bd51b4c113462",
+  "textures": 5613,
+  "pixelPayloadBytes": 433087752,
+  "planSHA256": "7b996903fe15ca621309b34896ab9091b56517c26d4fc13e8bd70c3b2bff532d",
   "collisionChoices": {
     "airvent_gz": [
       [
@@ -668,6 +668,14 @@
       ]
     ]
   },
+  "namesKeptInUntouchedBaseBank": [
+    "vehicle_generic_alloy_launch.txd",
+    "vehicle_generic_carbon_launch.txd",
+    "vehicle_generic_chromeprts_launch.txd",
+    "vehicle_generic_detail_launch.txd",
+    "vehicle_generic_reflection_launch.txd",
+    "vehicle_generic_truck_interior_launch.txd"
+  ],
   "destination": "mods/modpack/texdb/game.bin",
   "runtimeConfirmed": false
 }

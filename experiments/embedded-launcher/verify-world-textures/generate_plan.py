@@ -93,7 +93,11 @@ for f in handles:f.close()
 # supplement, keeping all game textures (including radar/weapon icons).
 # World material choices follow the model-bank selection above. Resolve a
 # shared name deterministically and record conflicting choices for review.
-global_records={n:dict(r,name=n) for n,r in banks['gta3'].items()}
+# Six auxiliary .txd/sibling names exceed the material-name capacity of this
+# writer. Leave those in the untouched original game bank (native fallback),
+# instead of truncating names or failing preparation of the entire map bank.
+base_only_names=sorted(n for n in banks['gta3'] if len(n.encode())>31)
+global_records={n:dict(r,name=n) for n,r in banks['gta3'].items() if n not in base_only_names}
 choices=collections.defaultdict(list)
 for records in plan['dictionaries'].values():
     for r in records:
@@ -107,6 +111,6 @@ for name,records in sorted(choices.items()):
     if len(variants)>1:conflicts[name]=[list(v)for v in sorted(variants)]
 global_plan={'version':2,'dictionaries':{'game':[global_records[n]for n in sorted(global_records)]},'missing':plan['missing'],'sourceManifestVersion':16}
 global_path=out.with_name('world-global-textures.json');global_path.write_text(json.dumps(global_plan,separators=(',',':')))
-global_report={'textures':len(global_records),'pixelPayloadBytes':sum(r['bytes']for r in global_records.values()),'planSHA256':hashlib.sha256(global_path.read_bytes()).hexdigest(),'collisionChoices':conflicts,'destination':'mods/modpack/texdb/game.bin','runtimeConfirmed':False}
+global_report={'textures':len(global_records),'pixelPayloadBytes':sum(r['bytes']for r in global_records.values()),'planSHA256':hashlib.sha256(global_path.read_bytes()).hexdigest(),'collisionChoices':conflicts,'namesKeptInUntouchedBaseBank':base_only_names,'destination':'mods/modpack/texdb/game.bin','runtimeConfirmed':False}
 (Path(__file__).resolve().parents[3]/'research/world-global-textures-plan.json').write_text(json.dumps(global_report,indent=2))
 print('Global bank:',global_report['textures'],'textures,',global_report['pixelPayloadBytes'],'pixel bytes,',len(conflicts),'shared-name choices')
