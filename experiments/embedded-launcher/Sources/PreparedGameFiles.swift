@@ -9,7 +9,9 @@ enum PreparedGameFiles {
         let job: String
         let files: [FileRecord]
     }
-    private static let version = 3
+    // New working directory also drops native material/streaming caches created
+    // before the named texture dictionaries and offline model definitions.
+    private static let version = 4
     private static let required = [
         "textures/game.bin", "textures/interiors.bin", "textures/multiplayer.bin", "textures/menu.bin", "textures/mobile.bin", "textures/player.bin", "textures/txd.bin",
         "textures/game.img", "textures/interiors.img", "textures/multiplayer.img", "textures/mpcoll.img", "textures/player.img", "TEXT/american.gxt",

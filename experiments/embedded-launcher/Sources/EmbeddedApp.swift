@@ -107,7 +107,7 @@ enum NativeProjection {
             try fm.removeItem(at: old)
         }
         let free = try work.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage ?? 0
-        guard free >= 2_800_000_000 else { throw NSError(domain: "NativeProjection", code: 1, userInfo: [NSLocalizedDescriptionKey:"Для подготовки моделей и текстур нужно ещё около 2,8 ГБ свободно сверх установленного кэша."]) }
+        guard free >= 3_400_000_000 else { throw NSError(domain: "NativeProjection", code: 1, userInfo: [NSLocalizedDescriptionKey:"Для подготовки моделей и словарей текстур нужно ещё около 3,4 ГБ свободно сверх установленного кэша."]) }
         let staging = work.appendingPathComponent("job-"+UUID().uuidString)
         let root = staging.appendingPathComponent("Documents")
         try fm.createDirectory(at: root, withIntermediateDirectories: true)
