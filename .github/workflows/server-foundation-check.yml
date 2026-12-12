@@ -6,6 +6,7 @@ permissions:
 jobs:
   server:
     strategy:
+      fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
@@ -19,7 +20,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y lib32stdc++6 lib32gcc-s1
+          sudo apt-get install -y lib32stdc++6 lib32gcc-s1 lib32atomic1
       - name: Compile the real Pawn mode with the pinned official runtime
         run: python server/prepare.py --runtime runtime
       - name: Boot the mode and verify its real UDP query

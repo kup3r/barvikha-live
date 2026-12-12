@@ -1,7 +1,7 @@
 """Pinned official open.mp runtime, no third-party server plugins.
 
 python server/prepare.py --runtime C:/path/to/private-runtime
-Compile on Windows; export the AMX with make_package.py for a game host.
+Compile on Windows/Linux; export the AMX with make_package.py for a game host.
 """
 from pathlib import Path
 import argparse,hashlib,urllib.request,zipfile,tarfile,shutil,subprocess,json,secrets,os

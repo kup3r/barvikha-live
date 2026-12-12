@@ -1,0 +1,14 @@
+"""Create an upload package with the compiled mode; never include runtime secrets."""
+from pathlib import Path
+import argparse,zipfile,hashlib,json,struct
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('--amx',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
+a=p.parse_args();source=Path(__file__).resolve().parent;data=a.amx.read_bytes()
+assert struct.unpack_from('<H',data,4)[0]==0xF1E0,'Invalid AMX magic'
+a.output.parent.mkdir(parents=True,exist_ok=True)
+with zipfile.ZipFile(a.output,'w',compression=zipfile.ZIP_DEFLATED) as z:
+ z.writestr('gamemodes/barvikha.amx',data)
+ for name in ['README.txt','config.openmp.example.json','server.cfg.example','gamemodes/barvikha.pwn']:
+  z.write(source/name,name)
+ z.writestr('build.json',json.dumps({'gamemode':'Barvikha Foundation 0.1','runtime':'open.mp v1.6.7.3218','amxSHA256':hashlib.sha256(data).hexdigest(),'persistentAccounts':False},indent=2))
+with zipfile.ZipFile(a.output) as z:assert z.testzip() is None
+print(a.output,hashlib.sha256(a.output.read_bytes()).hexdigest())

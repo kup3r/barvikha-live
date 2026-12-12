@@ -1,0 +1,10 @@
+{
+  "name": "Barvikha Live | Foundation",
+  "language": "Russian",
+  "max_players": 50,
+  "announce": false,
+  "enable_query": true,
+  "network": {"port": 5125, "bind": "0.0.0.0"},
+  "pawn": {"main_scripts": ["barvikha 1"], "side_scripts": [], "legacy_plugins": []},
+  "rcon": {"enable": false, "password": "KEEP_THE_HOSTING_PANEL_PASSWORD"}
+}
