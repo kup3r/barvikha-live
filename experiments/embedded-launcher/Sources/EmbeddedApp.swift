@@ -23,7 +23,10 @@ import Darwin
     private var started = false
     private var monitor: Task<Void, Never>?
     func launch(_ model: LauncherModel, online: Bool = false) -> Bool {
-        guard let receipt = model.installedResources, receipt.complete else { return false }
+        guard let receipt = model.installedResources, receipt.complete else {
+            if online { model.alert = "Сначала установи файлы игры в лаунчере."; return true }
+            return false
+        }
         guard !online || (model.selected != nil && LauncherValidation.validNickname(model.nickname)) else {
             model.alert = "Выбери сервер и укажи корректный никнейм для сетевого теста."
             return true

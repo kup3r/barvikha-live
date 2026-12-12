@@ -50,6 +50,7 @@ struct NativeDiagnosticsView: View {
     @State private var report: URL?
     @State private var status = "Сбор отчёта…"
     var body: some View {
+        ScrollView {
         VStack(spacing: 22) {
             Text("Диагностика клиента").font(.title2.bold())
             Text(status).multilineTextAlignment(.center)
@@ -61,7 +62,8 @@ struct NativeDiagnosticsView: View {
             if let report { ShareLink("Сохранить отчёт", item: report).buttonStyle(.borderedProminent) }
             Button("Завершить встроенный клиент") { NativeGameBridge.requestStop(); status = "Запрос завершения отправлен. Обнови отчёт после выхода." }.buttonStyle(.bordered)
             Button("Обновить отчёт") { collect() }
-        }.padding(30).preferredColorScheme(.dark).onAppear { collect() }
+        }.padding(30).frame(maxWidth: .infinity)
+        }.preferredColorScheme(.dark).onAppear { collect() }
     }
     private func collect() {
         do { report = try NativeDiagnostics.export(root: root); status = "Отчёт содержит этап подготовки, пути карты и журналы движка. Он сохраняется на устройстве; отправка выбирается вручную." }
