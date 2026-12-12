@@ -1,0 +1,19 @@
+{
+  "version": "0.12.0 (16)",
+  "bitmapHUDAndRadarVisibleInUserScreenshot": true,
+  "worldTexturesVisibleInUserScreenshot": true,
+  "gestureCaptureConfirmedByUser": false,
+  "screenshotConnectedLabelNotAcceptedAsNetworkProof": true,
+  "attachedReport5ContainsOfflineOnlyTrue": true,
+  "attachedReport5SessionOfflineOnlyTrue": true,
+  "attachedReport5CannotConfirmOnlineSession": true,
+  "rawReportPublished": false,
+  "nextVersion": "0.13.0 (17)",
+  "changes": [
+    "Main Play launches selected online endpoint",
+    "Separate offline and own-host buttons",
+    "Preserve native pre-authentication controls",
+    "Observe transport, InitGame, genuine dialogs, responses and native spawned state",
+    "Native pause from minimap"
+  ]
+}

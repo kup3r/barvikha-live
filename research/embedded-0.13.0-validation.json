@@ -1,0 +1,90 @@
+{
+  "version": "0.13.0",
+  "build": 17,
+  "sourceCommit": "0c5a04a",
+  "sourceRun": "https://github.com/kup3r/barvikha-live/actions/runs/49031144418",
+  "unitTestsPassed": 25,
+  "failures": 0,
+  "deviceArtifactBytes": 36875056,
+  "deviceArtifactSHA256": "3c995f2937eb2a4fdb0576509907022402d9303aa57dfb5df122e3ab7af78bf2",
+  "originalFrameworksUnchanged": true,
+  "hudBridgeExportVerifiedInReleaseExecutable": true,
+  "hudPNGFilesVerified": 116,
+  "hudPNGBytesPreserved": true,
+  "loadingBackgroundPixelsVerified": true,
+  "luaNativeAndFallbackModesPassed": true,
+  "luaOnlineNoOfflineSpawnTestPassed": true,
+  "UIKitActualPNGDrawingTestPassed": true,
+  "UIKitHitTestingAndRetinaCoordinatesTestPassed": true,
+  "mapModalAndLuaPanZoomTestPassed": true,
+  "loadingProgressUsesMeasuredPreparationAndIndeterminateEngineHandoff": true,
+  "globalTexturePlanUnchangedFromVerified0110": true,
+  "globalTextureCount": 5613,
+  "basePreparedReceiptVersion": 4,
+  "previousPhysicalDeviceWorldTexturesVisible": true,
+  "currentPhysicalDeviceTested": false,
+  "currentInputCaptureConfirmedOnDevice": false,
+  "onlineLaunchAdapterPrepared": true,
+  "mainPlayLaunchesSelectedServer": true,
+  "nativeLoginControlsPreservedUntilObservedInitAndSpawn": true,
+  "networkDiagnosticHasNoDialogBodiesOrResponses": true,
+  "pauseFromMinimapWithFiveNativePagesTested": true,
+  "mazeHostEndpointEditable": true,
+  "pauseProfileValuesAreNotInvented": true,
+  "realServerConnectionConfirmed": false,
+  "serverQueryResult": "All six user-provided endpoints unconfirmed; query timeout does not prove offline",
+  "offlineModelOverridesRestoredBeforeOnlineTest": true,
+  "nativeServerDialogsSuspendCustomHUD": true,
+  "accountOrLaunchProofChecksModified": false,
+  "serverRegistrationImplemented": false,
+  "pausePreviews": [
+    {
+      "page": "main",
+      "file": "research/previews/pause-0.13.0/main.png",
+      "sha256": "c4861be37e8c3720256355d1e616e3ff7b2416dcd58f1676222438c849028e01",
+      "pixels": [
+        1688,
+        780
+      ]
+    },
+    {
+      "page": "settings",
+      "file": "research/previews/pause-0.13.0/settings.png",
+      "sha256": "06f13cff75d5c975cfe51e2e19d49f6b36f416a7d1c8d6f6358fc874a2343d5f",
+      "pixels": [
+        1688,
+        780
+      ]
+    },
+    {
+      "page": "stats",
+      "file": "research/previews/pause-0.13.0/stats.png",
+      "sha256": "31b6b366228e47aa08aff290e7aa811e3249dacfb7030762343f93ce7a88ba9b",
+      "pixels": [
+        1688,
+        780
+      ]
+    },
+    {
+      "page": "help",
+      "file": "research/previews/pause-0.13.0/help.png",
+      "sha256": "e047144cb2e7b30ddaa5cd48280c693071adbe304f8c63b7e1718c53a29948d7",
+      "pixels": [
+        1688,
+        780
+      ]
+    },
+    {
+      "page": "exit",
+      "file": "research/previews/pause-0.13.0/exit.png",
+      "sha256": "8a9acb96603afafe0850907d4312c86ba89b78f3be43b0c3da2d27886e18ee34",
+      "pixels": [
+        1688,
+        780
+      ]
+    }
+  ],
+  "nativePausePagesVisuallyInspected": true,
+  "previewSource": "Actual UIKit renderer in iOS Simulator XCTest; synthetic profile fixture, not physical phone",
+  "ownServerFoundationValidation": "research/server-foundation-0.1-validation.json"
+}

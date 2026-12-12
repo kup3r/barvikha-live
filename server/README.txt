@@ -17,10 +17,11 @@
 Повторный спавн сбрасывает тестовые деньги; это не готовая ролевая экономика.
 
 Maze Host
-1. В панели нужен движок open.mp со стандартным SA-MP-протоколом. Наш runtime
-   закреплён на официальном open.mp v1.6.7.3218. Доступность конкретного движка
-   в тарифе/панели Maze Host пока не проверена. Старый CRMP-сервер с другим
-   протоколом не является проверенной заменой.
+1. В панели выбрать SA-MP 0.3.7 или open.mp, если он доступен. AMX использует
+   стандартные SA-MP natives и VM/file version 8. Проверенный runtime —
+   официальный open.mp v1.6.7.3218; старый SA-MP runtime отдельно не тестировался.
+   Доступность движка в твоём тарифе пока не проверена. Старый CRMP-сервер
+   с другим протоколом не является проверенной заменой.
 2. Остановить сервер в панели. Загрузить gamemodes/barvikha.amx из пакета.
 3. Указать основной мод barvikha 1. Образцы server.cfg.example и
    config.openmp.example.json показывают настройки; не заменять ими целиком
@@ -56,3 +57,6 @@ https://open.mp/docs/server/Installation
 https://open.mp/docs/server/config.json
 https://open.mp/docs/scripting/functions/ShowPlayerDialog
 https://resa-mp.com/al-loader/api-docs.md
+
+Инструкция самого хостинга по FTP, модам и IP:порту:
+https://wiki.maze-host.ru/SA:MP_/_CR:MP
