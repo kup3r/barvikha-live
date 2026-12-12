@@ -1,0 +1,137 @@
+{
+  "runs": {
+    "baseline": {
+      "exitCode": 0,
+      "complete": true,
+      "label": "baseline",
+      "modelSHA256Matches": 5,
+      "peakResidentBytes": 3001384960,
+      "physicalCrashCauseConfirmed": false,
+      "samples": [
+        {
+          "peakResidentBytes": 2715648,
+          "phase": "begin"
+        },
+        {
+          "peakResidentBytes": 998096896,
+          "phase": "models-complete"
+        },
+        {
+          "peakResidentBytes": 998100992,
+          "phase": "textures-0%"
+        },
+        {
+          "peakResidentBytes": 1098010624,
+          "phase": "textures-11%"
+        },
+        {
+          "peakResidentBytes": 1406767104,
+          "phase": "textures-21%"
+        },
+        {
+          "peakResidentBytes": 1951178752,
+          "phase": "textures-42%"
+        },
+        {
+          "peakResidentBytes": 1976365056,
+          "phase": "textures-57%"
+        },
+        {
+          "peakResidentBytes": 2009387008,
+          "phase": "textures-71%"
+        },
+        {
+          "peakResidentBytes": 2045304832,
+          "phase": "textures-85%"
+        },
+        {
+          "peakResidentBytes": 2226188288,
+          "phase": "textures-90%"
+        },
+        {
+          "peakResidentBytes": 2529128448,
+          "phase": "textures-100%"
+        },
+        {
+          "peakResidentBytes": 2999959552,
+          "phase": "textures-complete"
+        },
+        {
+          "peakResidentBytes": 3001384960,
+          "phase": "verified-12-outputs"
+        }
+      ],
+      "textureSHA256Matches": 7
+    },
+    "fixed": {
+      "exitCode": 0,
+      "complete": true,
+      "label": "fixed",
+      "modelSHA256Matches": 5,
+      "peakResidentBytes": 33239040,
+      "physicalCrashCauseConfirmed": false,
+      "samples": [
+        {
+          "peakResidentBytes": 2707456,
+          "phase": "begin"
+        },
+        {
+          "peakResidentBytes": 33239040,
+          "phase": "models-complete"
+        },
+        {
+          "peakResidentBytes": 33239040,
+          "phase": "textures-0%"
+        },
+        {
+          "peakResidentBytes": 33239040,
+          "phase": "textures-11%"
+        },
+        {
+          "peakResidentBytes": 33239040,
+          "phase": "textures-21%"
+        },
+        {
+          "peakResidentBytes": 33239040,
+          "phase": "textures-42%"
+        },
+        {
+          "peakResidentBytes": 33239040,
+          "phase": "textures-57%"
+        },
+        {
+          "peakResidentBytes": 33239040,
+          "phase": "textures-71%"
+        },
+        {
+          "peakResidentBytes": 33239040,
+          "phase": "textures-85%"
+        },
+        {
+          "peakResidentBytes": 33239040,
+          "phase": "textures-90%"
+        },
+        {
+          "peakResidentBytes": 33239040,
+          "phase": "textures-100%"
+        },
+        {
+          "peakResidentBytes": 33239040,
+          "phase": "textures-complete"
+        },
+        {
+          "peakResidentBytes": 33239040,
+          "phase": "verified-12-outputs"
+        }
+      ],
+      "textureSHA256Matches": 7
+    }
+  },
+  "physicalCrashCauseConfirmed": false,
+  "peakReductionFraction": 0.9889254326109503,
+  "macMemoryAccumulationReproduced": true,
+  "sourceRun": "https://github.com/kup3r/barvikha-live/actions/runs/48880013773",
+  "sourceCommit": "a0d59b1",
+  "platform": "macOS Intel standalone Swift, full verified original cache",
+  "baselineCommit": "481abd5"
+}

@@ -1,0 +1,24 @@
+{
+  "descriptorInputSHA256": "6df3be8a2b2991ceb05c3ec771f9a2bc15457a605f560df283f6c7a2fb9fb11e",
+  "descriptorDecodedSHA256": "c2f5942c81d57ff3b6033d1a899ab70e132e210454715e4b04fea8504643b801",
+  "sprites": [
+    {
+      "name": "global_wallet_icon",
+      "source": "texdb/gui/gui.dxt.dat",
+      "offset": 13142858,
+      "payloadSHA256": "864e4e013d94e4f633a1269df5b0a8ef8d1a51827877597cc70be15a02dbd135"
+    },
+    {
+      "name": "s_turn_left",
+      "source": "texdb/gui/gui.dxt.dat",
+      "offset": 92736,
+      "payloadSHA256": "6da0e05e7953201fc73802ed4917124c8a7892ff801c1b057273939534f0b3f9"
+    },
+    {
+      "name": "s_turn_right",
+      "source": "texdb/gui/gui.dxt.dat",
+      "offset": 98240,
+      "payloadSHA256": "ae9aebba56a0a975a4215b9e61cff05447d6554a31dc069f65ce397dc9d03fc9"
+    }
+  ]
+}

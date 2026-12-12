@@ -1,0 +1,11 @@
+{
+  "reportedVersion": "0.9.2",
+  "build": 12,
+  "userConfirmedVehicleControls": true,
+  "screenshotShowsWorldGeometry": true,
+  "userReportsMissingTextures": true,
+  "physicalGameWorldFullyRestored": false,
+  "newCarRequest": "Bugatti Divo",
+  "newSkinRequest": "Barvikha skin instead of CJ",
+  "newHUDRequest": true
+}

@@ -37,12 +37,21 @@ import Darwin
             do {
                 let root = try await Task.detached(priority: .utility) {
                     try autoreleasepool {
-                    try PreparedGameFiles.prepare(receipt, source: source, work: work) { value, message in
+                    let prepared = try PreparedGameFiles.prepare(receipt, source: source, work: work) { value, message in
                         Task { @MainActor in
-                            model.resourceProgress = value; model.resourceStatus = message
-                            NativeDiagnostics.record(root: model.resourceRoot, progress: value, message: message)
+                            model.resourceProgress = value * 0.8; model.resourceStatus = message
+                            NativeDiagnostics.record(root: model.resourceRoot, progress: value * 0.8, message: message)
                         }
                     }
+                    guard let plan = Bundle.main.url(forResource: "world-textures", withExtension: "json") else { throw ResourceError.unsafePath }
+                    try WorldTextureDictionaries.prepare(root: prepared, planData: Data(contentsOf: plan)) { value, message in
+                        Task { @MainActor in
+                            model.resourceProgress = 0.8 + value * 0.2; model.resourceStatus = message
+                            NativeDiagnostics.record(root: model.resourceRoot, progress: 0.8 + value * 0.2, message: message)
+                        }
+                    }
+                    try OfflineTestContent.install(root: prepared)
+                    return prepared
                     }
                 }.value
                 let result = NativeGameBridge.startOffline(atRoot: root.path, nickname: name)

@@ -460,3 +460,65 @@ Fixedbudget256MiB; гипотеза накопленияподтверждает
 canonicalнеизменён,stagecleanupпроверяетRUNNER_TEMP/точноепредопределённоеимя.
 Нужныcommit/push,manualmemory-probe иembeddedrunverify_models=false.
 Не выдавать IPA0.9.2 доPASSmemoryprobe+11unit+device+проверкибинарников.
+
+НОВЫЕ RUN:memory48880013773, embedded48880013977, codecommita0d59b1.
+ОбаIntelстартовали; на21:31UTCmemoryещёCompileoriginal/fixed, embeddedunit.
+Неизменность12выходныхфайлов проверяетmemoryprobe, поэтомуembedded
+verify_models=false. Дождатьсяобоих. RootIPA всёещё0.9.1(11).
+Послеmemory SUCCESS скачатьpreparation-memory-comparison, проверить
+summary.json old/fixedpeakи12SHA, не придумыватьпричинуiOSбезаналитики.
+Послеembedded SUCCESS скачатьIPAвwork/embedded-ios-device-6, проверить
+--version0.9.2 --build12 --run48880013977. Finalizehelperдля0.9.2ещёнет.
+
+MEMORY PROBE SUCCESS48880013773. Измерено наMac Intel:
+старыйпик3001384960bytes (~3.0GB), новый33239040bytes (~33.2MB),
+снижение98.89%. Все12SHA (5IMG+7RSC) совпалисPython иуoldиуfixed,
+оба процесса exit0. Накопление временныхFoundationобъектов воспроизведено.
+Это подтверждает дефектпамятинаMac, неOSпричинуiOSбезJetsam/ips.
+Rawdownload work/preparation-memory-comparison-1, структурныйрезультат
+research/preparation-memory-comparison.json. DeviceCI48880013977ещёunit.
+ДоPASSdeviceневыдавать0.9.2. КонкретныйApple source оnestedpools:
+https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/MemoryMgmt/Articles/mmAutoreleasePools.html
+
+
+ПРОВЕРЕННАЯ iOS0.9.2(12): память подготовки
+Отчёт пользователя0.9.1:54пути разрешены, модели преобразованы, остановка
+на «Текстуры7/7:txd35%», нет итоговогоTextureReport/Prepared/EngineReport.
+Накопление памяти воспроизведено в отдельном Mac-процессе на полном кэше:
+baseline481abd5: 3001384960bytes, fixeda0d59b1: 33239040bytes.
+Локальныеautoreleasepool освобождают буферы на каждой модели и1МБчтении,
+SHA и копировании. Форматы не менялись:5IMG+7RSC1 совпали с12Python SHA.
+Memory CI https://github.com/kup3r/barvikha-live/actions/runs/48880013773 — SUCCESS.
+Device CI https://github.com/kup3r/barvikha-live/actions/runs/48880013977 — SUCCESS,11unit/0failures.
+Пакет arm64/min iOS16/18cacheparts/ZIP CRC проверен.3framework идентичны
+официальным. IPA 23254042bytes, SHA256:
+aa4ce2b9d6674e13180f6eb902341c566e497fa55a2c69d26b4e4cc3489718fc
+Файл Barvikha-0.9.2-embedded-unsigned.ipa, generic IPA тоже обновлена.
+В диагностику телефона добавлены resident/physicalFootprint/peakRSS.
+Причина завершения именно на iOS НЕ подтверждена Jetsam/ips; не обещать
+исправленный физический запуск до нового результата. Это offline-прототип,
+карта/персонаж/управление/online/HUD пока не считаются готовыми.
+
+
+ТЕКУЩАЯ РАБОТА 0.10.0(13), ещё не проверена сборкой
+Телефон пользователя: IPA0.9.2, управление машиной работает, геометрия
+города появилась, здания без текстур. Не считать мир полностью восстановленным.
+WorldTextureDictionaries:1104 именованных RSC1 по IDE-слотам,8959 записей,
+476737161bytes, пиксели из исходных DAT, JSON-plan содержит offsets/header.
+Есть840 неизвестных имён материалов по статической проверке; их не подменяем.
+В этом прототипе ещё нет подтверждения текстур на iPhone. Изменение рассчитано
+на native textures/<dictionary>.bin; оригинальные7банков и конвертеры не менялись.
+Divo15145 bugattidivo.dff есть вgta_int.img. В offline-тесте411IDE заменён
+точной записью15145 сID411, чтобы стандартный спавн машины показал Divo.
+Пед8 заменён реальной строкой SAMP/peds.ide:1chel_v_kepke/BMOTR1.
+LuaALLoader скрипт меняет модель игрока8 и проверяет/создаёт машину411.
+HUD ALLoader:HP/armor/clock/money/weapon из API, FPS из onD3DPresent+socket.gettime,
+PING прочерк offline, голод прочерк (серверное состояние неизвестно).
+Native radar/touchcontrols пока сохранены, квадратный радар и все новые
+контекстные кнопки ещё не перенесены. Чат offline не имитируется сообщениями.
+Меню HUD содержит реальные действия повторного спавна и смены скина.
+Lua5.1 mocktest PASS (lupa2.8), не замена проверке ALLoader на телефоне.
+Новый workflow world-textures-probe сверяет1104SwiftSHA с независимымPython,
+память<256MiB и повторное использование. Основнойdevice workflow ждёт14unit.
+Нужно commit/push,запустить обаworkflow,послеSUCCESSскачатьиverify0.10.0build13.
+Подготовленный0.9.2IPA проверен, находитсявoutputs/Barvikha-0.9.2-embedded-unsigned.ipa.

@@ -1,0 +1,22 @@
+{
+  "version": "0.9.2",
+  "build": 12,
+  "status": "success",
+  "sourceRun": "https://github.com/kup3r/barvikha-live/actions/runs/48880013977",
+  "sourceCommit": "a0d59b1",
+  "unitTestsPassed": 11,
+  "failures": 0,
+  "memoryValidationRun": "https://github.com/kup3r/barvikha-live/actions/runs/48880013773",
+  "baselinePeakResidentBytesOnMac": 3001384960,
+  "fixedPeakResidentBytesOnMac": 33239040,
+  "realModelSHA256Matches": 5,
+  "realTextureSHA256Matches": 7,
+  "originalDeviceFrameworksVerified": true,
+  "deviceArtifactBytes": 23254042,
+  "deviceArtifactSHA256": "aa4ce2b9d6674e13180f6eb902341c566e497fa55a2c69d26b4e4cc3489718fc",
+  "physicalCrashCauseConfirmed": false,
+  "physicalDeviceTested": false,
+  "gameplayConfirmed": false,
+  "onlineConnectionImplemented": false,
+  "barvikhaHUDConnected": false
+}

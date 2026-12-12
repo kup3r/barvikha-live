@@ -1,0 +1,29 @@
+name: Verify named world texture dictionaries
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  world-textures:
+    runs-on: macos-15-intel
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify HUD Lua 5.1 data and touch logic
+        run: |
+          python3 -m pip install --user lupa==2.8
+          python3 experiments/embedded-launcher/verify-world-textures/test_hud.py
+      - name: Compile Swift dictionary builder
+        run: swiftc -O experiments/embedded-launcher/Sources/LegacyTextureAdapter.swift experiments/embedded-launcher/Sources/WorldTextureDictionaries.swift experiments/embedded-launcher/verify-world-textures/main.swift -o "$RUNNER_TEMP/world-textures"
+      - name: Download the verified complete original cache
+        run: python3 experiments/ios-engine-probe/prepare_game_data.py --root "$RUNNER_TEMP/world-cache" --mode full
+      - name: Calculate independent Python container hashes
+        run: python3 experiments/embedded-launcher/verify-world-textures/reference.py "$RUNNER_TEMP/world-cache" experiments/embedded-launcher/Resources/world-textures.json "$RUNNER_TEMP/dictionary-reference.json"
+      - name: Verify all Swift dictionary bytes and bounded memory
+        run: '"$RUNNER_TEMP/world-textures" "$RUNNER_TEMP/world-cache" experiments/embedded-launcher/Resources/world-textures.json "$RUNNER_TEMP/dictionary-reference.json" "$RUNNER_TEMP/dictionary-validation.json"'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-texture-dictionaries-validation
+          path: |
+            ${{ runner.temp }}/dictionary-reference.json
+            ${{ runner.temp }}/dictionary-validation.json
