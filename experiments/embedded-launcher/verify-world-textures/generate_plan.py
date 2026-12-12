@@ -76,4 +76,3 @@ out=Path(__file__).resolve().parents[1]/'Resources/world-textures.json';out.pare
 report={'definitions':definitions,'dictionaries':len(plan['dictionaries']),'textureRecords':sum(map(len,plan['dictionaries'].values())),'payloadBytes':sum(r['bytes']for v in plan['dictionaries'].values()for r in v),'missingNames':len(set().union(*missing.values())),'missingReferences':sum(map(len,missing.values())),'planSHA256':hashlib.sha256(out.read_bytes()).hexdigest(),'runtimeConfirmed':False}
 (Path(__file__).resolve().parents[3]/'research/world-textures-plan.json').write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
 for f in handles:f.close()
-

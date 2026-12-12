@@ -10,8 +10,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify HUD Lua 5.1 data and touch logic
         run: |
-          python3 -m pip install --user lupa==2.8
-          python3 experiments/embedded-launcher/verify-world-textures/test_hud.py
+          python3 -m venv "$RUNNER_TEMP/hud-env"
+          "$RUNNER_TEMP/hud-env/bin/python" -m pip install lupa==2.8
+          "$RUNNER_TEMP/hud-env/bin/python" experiments/embedded-launcher/verify-world-textures/test_hud.py
       - name: Compile Swift dictionary builder
         run: swiftc -O experiments/embedded-launcher/Sources/LegacyTextureAdapter.swift experiments/embedded-launcher/Sources/WorldTextureDictionaries.swift experiments/embedded-launcher/verify-world-textures/main.swift -o "$RUNNER_TEMP/world-textures"
       - name: Download the verified complete original cache
