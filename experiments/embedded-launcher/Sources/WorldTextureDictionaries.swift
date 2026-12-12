@@ -11,6 +11,7 @@ enum WorldTextureDictionaries {
         let bytes: Int
         let header: String
         let name: String
+        var attributes: String? = nil
     }
     struct Plan: Codable { let version: Int; let dictionaries: [String: [Record]]; let missing: [String: [String]] }
     private struct Receipt: Codable { let planSHA256: String; let files: [String: UInt64] }
@@ -82,7 +83,10 @@ enum WorldTextureDictionaries {
             }
             let width = word(header, 4) & 0xffff, height = word(header, 4) >> 16 & 0x7fff
             guard width > 0, height > 0 else { throw ResourceError.unsafePath }
-            text += "\"\(record.name)\" width=\(width) height=\(height)\n"
+            let attributes = record.attributes ?? ""
+            guard attributes.utf8.allSatisfy({ $0 >= 32 && $0 < 127 && $0 != 34 && $0 != 92 }),
+                  !attributes.contains("affiliate=") else { throw ResourceError.unsafePath }
+            text += "\"\(record.name)\" width=\(width) height=\(height) \(attributes)\n"
             offsets.append(UInt32(total)); total += UInt64(record.bytes); headers.append(header)
             guard total < 1_500_000_000 else { throw ResourceError.unsafePath }
         }

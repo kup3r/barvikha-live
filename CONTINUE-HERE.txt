@@ -522,3 +522,16 @@ Lua5.1 mocktest PASS (lupa2.8), не замена проверке ALLoader на
 память<256MiB и повторное использование. Основнойdevice workflow ждёт14unit.
 Нужно commit/push,запустить обаworkflow,послеSUCCESSскачатьиverify0.10.0build13.
 Подготовленный0.9.2IPA проверен, находитсявoutputs/Barvikha-0.9.2-embedded-unsigned.ipa.
+
+
+0.10.0 ПРОВЕРКА СЛОВАРЕЙ УЖЕ SUCCESS
+https://github.com/kup3r/barvikha-live/actions/runs/48961131958 source1147f8b.
+Все1104 SHA совпали,476737161bytes; независимыйPython результат также
+совпаллокальнонаWindows. PeakRSS18935808bytes (~18.9MB), повторная подготовкаPASS.
+Lua5.1logic PASS. Это проверкабайтов/логики, непроверкаотрисовкинаiPhone.
+research/world-texture-dictionaries-validation.json сохранён.
+ФинальныйdeviceCI48961520299,source dda9cfc, macos-15-intel,14unitожидаются.
+Предыдущийdevice48961134054 отменёнпосле новой invalidationpreparedversion4.
+Этоубираеткэши материалов предыдущегозапуска и позволяетоткатк0.9.2пересоздать
+отдельнуюрабочуюпапку. Каноническийкэшсохранён. Новыйfreebudget3.4GB.
+ФинальногоIPA0.10ещёнет; outputsgenericиversionedготовы0.9.2(12).

@@ -10,7 +10,7 @@ try:
         text=b'cat=0 name=Default onfoot=5 slow=5 fast=5 defaultformat=2 defaultstream=0\n';toc=[];size=0
         for entry in entries:
             h=bytes.fromhex(entry['header']);w,height=struct.unpack_from('<HH',h,4);height&=32767
-            text+=f'"{entry["name"]}" width={w} height={height}\n'.encode();toc.append(size);size+=entry['bytes']
+            text+=f'"{entry["name"]}" width={w} height={height} {entry.get("attributes", "")}\n'.encode();toc.append(size);size+=entry['bytes']
         toc=struct.pack('<'+'I'*(len(toc)+1),size,*toc);dat=64+len(text)+len(toc);end=dat+size
         header=struct.pack('<16I',0x31435352,1,64,end,len(entries),2,64,len(text),zlib.crc32(text),64+len(text),len(toc),zlib.crc32(toc),dat,size,end,0)
         sha=hashlib.sha256(header+text+toc)

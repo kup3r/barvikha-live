@@ -22,13 +22,24 @@ for name,folder,variant in [(n,'texdb/'+n,'pvr'if n=='player'else'dxt')for n in 
             assert codec in [0x83f0,0x83f1,0x83f2,0x83f3,0x1401,0x8363,0x8033,0x8034]
             bank.append((tex,line,{'source':prefix.relative_to(cache).as_posix().replace('Textures/','textures/')+'.'+variant+'.dat','offset':offset,'bytes':12+size,'header':head.hex()}))
     byname={t:(line,record)for t,line,record in bank}
+    defaults=dict(re.findall(r'(\w+)=([^\s\"]+)',txt.decode().splitlines()[0]))
+    def attributes(tex,seen=None):
+        seen=set()if seen is None else seen
+        if tex in seen:raise ValueError('affiliate cycle')
+        seen.add(tex);line,record=byname[tex]
+        own=dict(re.findall(r'(\w+)=([^\s\"]+)',line))
+        target=own.pop('affiliate',None)
+        attrs=attributes(target,seen) if target else {'format':defaults.get('defaultformat','4'),'stream':defaults.get('defaultstream','1')}
+        attrs.update(own)
+        for key in ['width','height']:attrs.pop(key,None)
+        return attrs
     def resolve(key,seen=None):
         seen=set()if seen is None else seen
         if key in seen:raise ValueError('affiliate cycle')
         seen.add(key);line,record=byname[key]
         if record is not None:return record
         target=re.search(r'affiliate=([^"\s]+)',line)[1];return resolve(target,seen)
-    banks[name]={t.lower():dict(resolve(t),name=t)for t,_,_ in bank}
+    banks[name]={t.lower():dict(resolve(t),name=t,attributes=' '.join(k+'='+v for k,v in sorted(attributes(t).items())))for t,_,_ in bank}
     all_records.update(banks[name])
 def texrefs(data):
     for m in re.finditer(b'\x06\0\0\0',data):
