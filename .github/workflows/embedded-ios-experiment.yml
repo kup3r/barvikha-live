@@ -29,6 +29,13 @@ jobs:
       - name: Generate experimental project
         working-directory: experiments/embedded-launcher
         run: xcodegen generate
+      - name: Verify Lua HUD native snapshots, touch capture and online separation
+        run: |
+          python3 -m venv "$RUNNER_TEMP/hud-env"
+          "$RUNNER_TEMP/hud-env/bin/python" -m pip install lupa==2.8
+          "$RUNNER_TEMP/hud-env/bin/python" experiments/embedded-launcher/verify-world-textures/test_hud.py
+          "$RUNNER_TEMP/hud-env/bin/python" experiments/embedded-launcher/verify-world-textures/test_hud.py --native
+          "$RUNNER_TEMP/hud-env/bin/python" experiments/embedded-launcher/verify-world-textures/test_hud.py --native --online
       - name: Verify Swift model conversion against independent complete-cache checksums
         if: inputs.verify_models != false
         run: |

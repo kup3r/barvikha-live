@@ -19,12 +19,20 @@ static_assert(sizeof(NativeHostArguments)==80,"Wrong host ABI");
 static_assert(offsetof(NativeHostArguments,offline)==60,"Wrong offline offset");
 static void *engine=nullptr;
 static int(*stopHost)(void)=nullptr;
-static NSString *retainedRoot,*retainedNickname;
+static NSString *retainedRoot,*retainedNickname,*retainedHost;
 
 @implementation NativeGameBridge
 + (NSDictionary<NSString *,id> *)startOfflineAtRoot:(NSString *)root nickname:(NSString *)nickname {
+    return [self startAtRoot:root nickname:nickname host:nil port:0 offline:YES];
+}
++ (NSDictionary<NSString *,id> *)startOnlineAtRoot:(NSString *)root nickname:(NSString *)nickname host:(NSString *)host port:(NSInteger)port {
+    if(host.length==0||host.length>253||port<1||port>65535||[host rangeOfCharacterFromSet:[[NSCharacterSet characterSetWithCharactersInString:@"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-"] invertedSet]].location!=NSNotFound)return @{@"started":@NO,@"error":@"Некорректный адрес сервера",@"offlineOnly":@NO};
+    return [self startAtRoot:root nickname:nickname host:host port:port offline:NO];
+}
++ (NSDictionary<NSString *,id> *)startAtRoot:(NSString *)root nickname:(NSString *)nickname host:(NSString *)host port:(NSInteger)port offline:(BOOL)offline {
     NSAssert(NSThread.isMainThread,@"Native launch requires the main thread");
-    NSMutableDictionary *result=[@{@"started":@NO,@"gameWorldConfirmed":@NO,@"offlineOnly":@YES} mutableCopy];
+    NSMutableDictionary *result=[@{@"started":@NO,@"gameWorldConfirmed":@NO,@"connectionConfirmed":@NO,@"offlineOnly":@(offline)} mutableCopy];
+    if(!offline)result[@"endpoint"]=[NSString stringWithFormat:@"%@:%ld",host,(long)port];
     if(![root.lastPathComponent isEqualToString:@"Documents"]){result[@"error"]=@"Неверное имя корня ресурсов";return result;}
     NSString *frameworks=[NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"Frameworks"];
     if(!engine){
@@ -70,16 +78,22 @@ static NSString *retainedRoot,*retainedNickname;
         for(NSString *line in [text componentsSeparatedByString:@"\n"]){if([line containsString:@"preflight"]&&[line containsString:@"error="])diagnostic=line;}
         result[@"error"]=diagnostic?[diagnostic stringByReplacingOccurrencesOfString:root withString:@"<файлы игры>"]:@"Движок ещё не принимает этот формат кэша.";
     }else{
-        retainedRoot=[root copy];retainedNickname=[nickname copy];
-        NativeHostArguments arguments={};arguments.size=sizeof(arguments);arguments.root=retainedRoot.UTF8String;arguments.nickname=retainedNickname.UTF8String;arguments.offline=1;
+        retainedRoot=[root copy];retainedNickname=[nickname copy];retainedHost=[host copy];
+        NativeHostArguments arguments={};arguments.size=sizeof(arguments);arguments.root=retainedRoot.UTF8String;arguments.nickname=retainedNickname.UTF8String;arguments.offline=offline?1:0;arguments.host=offline?nullptr:retainedHost.UTF8String;arguments.port=offline?0:(uint32_t)port;
+        // No invented launcher session, launch proof or account token is sent.
+        // The unmodified engine decides whether this online launch is allowed.
         int code=start(&arguments);result[@"startResult"]=@(code);result[@"started"]=@(code==0);
-        if(code!=0)result[@"error"]=[NSString stringWithFormat:@"Движок отклонил offline-запуск: %d",code];
+        if(code!=0)result[@"error"]=[NSString stringWithFormat:@"Движок отклонил %@-запуск: %d",offline?@"автономный":@"сетевой",code];
     }
     NSData *json=[NSJSONSerialization dataWithJSONObject:result options:NSJSONWritingPrettyPrinted error:nil];
     [json writeToFile:[root stringByAppendingPathComponent:@"barvikha-engine-report.json"] atomically:YES];
     return result;
 }
-+ (void)requestStop {if(stopHost)stopHost();}
++ (void)showLoading:(double)progress message:(NSString *)message {[BarvikhaNativeOverlay showLoading:progress message:message];}
++ (void)hideLoading {[BarvikhaNativeOverlay hideLoading];}
++ (void)endPresentation {[BarvikhaNativeOverlay hideAll];}
++ (NSDictionary<NSString *,id> *)hudStatus {return [BarvikhaNativeOverlay status];}
++ (void)requestStop {[BarvikhaNativeOverlay hideAll];if(stopHost)stopHost();}
 + (NSDictionary<NSString *,id> *)memoryStatus {
     NSMutableDictionary *result=[NSMutableDictionary dictionary];
     struct rusage usage={};

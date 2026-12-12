@@ -57,9 +57,16 @@ enum OfflineTestContent {
         try updatedVehicles.write(to: vehicles, atomically: true, encoding: .utf8)
         try updatedPeds.write(to: peds, atomically: true, encoding: .utf8)
     }
-    static func install(root: URL) throws {
+    static func restoreOnlineDefinitions(root: URL, baseline: URL) throws {
+        let tables = try ["data/peds.ide", "data/vehicles.ide"].map { path in (path,try Data(contentsOf: baseline.appendingPathComponent(path))) }
+        for (path,data) in tables { try data.write(to: root.appendingPathComponent(path), options: .atomic) }
+    }
+    static func install(root: URL, offlineOnly: Bool = true, baseline: URL? = nil) throws {
         let fm = FileManager.default
-        try installModelDefinitions(root: root)
+        if offlineOnly { try installModelDefinitions(root: root) }
+        else if let baseline { try restoreOnlineDefinitions(root: root, baseline: baseline) }
+        else { throw ResourceError.unsafePath }
+        try JSONSerialization.data(withJSONObject: ["offlineOnly":offlineOnly], options: [.sortedKeys]).write(to: root.appendingPathComponent("barvikha-session.json"), options: .atomic)
         let scripts = root.appendingPathComponent("mods/AL Loader/scripts")
         let assets = root.appendingPathComponent("mods/AL Loader/barvikha-hud")
         try fm.createDirectory(at: scripts, withIntermediateDirectories: true)
@@ -80,7 +87,7 @@ enum OfflineTestContent {
             try Data(contentsOf: root.appendingPathComponent("SAMP/fonts/\(source)")).write(to: fonts.appendingPathComponent(target), options: .atomic)
         }
         let report: [String: Any] = ["car":"bugattidivo", "originalCarID":15145, "offlineSlot":411, "skin":"1chel_v_kepke", "skinID":8,
-                                   "HUD":"AL Loader script", "runtimeConfirmed":false]
+                                   "HUD":"AL Loader script and native UIKit adapter", "offlineOnly":offlineOnly, "testModelOverridesInstalled":offlineOnly, "runtimeConfirmed":false]
         try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted,.sortedKeys]).write(to: root.appendingPathComponent("offline-test-content.json"), options: .atomic)
     }
 }

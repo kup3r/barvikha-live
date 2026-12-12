@@ -2,18 +2,19 @@
 from pathlib import Path
 import json,argparse
 from lupa.lua51 import LuaRuntime
-p=argparse.ArgumentParser();p.add_argument('--preview',type=Path);a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--preview',type=Path);p.add_argument('--native',action='store_true');p.add_argument('--online',action='store_true');p.add_argument('--native-snapshot',type=Path);a=p.parse_args()
 base=Path(__file__).resolve().parents[1]
 manifest=(base/'Resources/HUD/assets.json').read_text()
 lua=LuaRuntime(unpack_returned_tuples=True)
 lua.globals().asset_manifest=manifest
+lua.globals().online_mode=a.online
 lua.execute(r"""
 texts={};reports={};commands={};keys={};deleted={};skin=nil;currentCar=411;inCar=true;time=0;paused=false;playerExists=true
 PLAYER_PED=1;PLAYER_HANDLE=0;AL_DPI_SCALE=3
 function script_name() end;function script_author() end;function script_version() end;function print() end
 io.open=function(path,mode)
  if mode=='w' then return {write=function(self,s) reports[#reports+1]=s end,close=function() end} end
- return {read=function() if path:find('assets.json',1,true) then return asset_manifest else return '{"batteryLevel":0.8,"safeLeft":0.055,"safeRight":0.035,"safeBottom":0.025}' end end,close=function() end}
+ return {read=function() if path:find('barvikha-session.json',1,true) then return online_mode and '{"offlineOnly":false}' or '{"offlineOnly":true}' elseif path:find('assets.json',1,true) then return asset_manifest else return '{"batteryLevel":0.8,"safeLeft":0.055,"safeRight":0.035,"safeBottom":0.025}' end end,close=function() end}
 end
 function getGameDirectory() return '/test/Documents' end
 function getScreenResolution() return 3840,1773 end
@@ -29,6 +30,8 @@ function getTimeOfDay() return 10,7 end;function storeWantedLevel() return 2 end
 function getCharHealth() return 100 end;function getCharArmour() return 80 end
 function getCurrentCharWeapon() return 24 end;function getAmmoInCharWeapon() return 97 end
 function getPlayerMoney() return 1234567 end
+function isSampAvailable() return true end;function sampGetPlayerIdByCharHandle() return true,17 end;function sampGetPlayerPing() return 51 end
+function sampIsDialogActive() return dialogActive or false end
 function isGamePaused() return paused end;function isPauseMenuActive() return paused end
 function setGameKeyState(key,value) keys[key]=value end
 function deleteWidget(id) deleted[id]=true end
@@ -53,8 +56,27 @@ m.OnInitialize=function(f) initialize=f end
 m.OnFrame=function(condition,draw) frameCondition=condition;drawFrame=draw;return {} end
 package.preload['mimgui']=function() return m end
 """)
+snapshots=[]
+if a.native:
+ def submit(value,length):
+  assert len(value.encode('utf-8'))==length
+  snapshots.append(json.loads(value));return 1
+ lua.globals().native_submit=submit
+ lua.execute("package.preload['ffi']=function() return {cdef=function() end,C={BarvikhaHUDSubmit=native_submit}} end")
 lua.execute((base/'Resources/barvikha_hud.lua').read_text(encoding='utf-8'))
 lua.execute('co=coroutine.create(main);assert(coroutine.resume(co));assert(coroutine.resume(co));assert(coroutine.resume(co));initialize()')
+if a.online:
+ assert lua.globals().skin is None and lua.globals().created is None
+ for n in range(65):
+  lua.globals().time=n/60;lua.eval('onD3DPresent')();lua.eval('drawFrame')()
+ assert any('PING: 51' in v for v in lua.globals().texts.values())
+ lua.globals().dialogActive=True;lua.eval('onD3DPresent')();assert not lua.eval('frameCondition')()
+ if a.native:assert snapshots[-1].get('suspended') is True
+ lua.globals().dialogActive=False;lua.eval('onD3DPresent')();assert lua.eval('frameCondition')()
+ assert lua.globals().skin is None and lua.globals().created is None
+ lua.eval('onExitScript')()
+ print('PASS online Lua: no offline model/spawn changes, real player ping, native server dialogs retain touch access')
+ raise SystemExit(0)
 assert lua.globals().skin==8
 for frame in range(125):
  lua.globals().time=frame/60;lua.eval('onD3DPresent')();lua.eval('drawFrame')()
@@ -92,6 +114,26 @@ lua.globals().paused=True;lua.eval('onD3DPresent')();assert lua.globals()['keys'
 assert not lua.eval('frameCondition')();lua.globals().paused=False
 lua.globals().playerExists=False;assert not lua.eval('frameCondition')();tick();lua.globals().playerExists=True
 lua.globals().inCar=False;tick();lua.globals().commands=lua.table();lua.eval('drawFrame')()
+# Map opens by a down/up pair, keeps ownership over ticks, pans and closes.
+lua.eval('drawFrame')();touch(2,32,130,100);tick();touch(1,32,130,100);lua.globals().time=11;lua.eval('drawFrame')()
+assert 'КАРТА БАРВИХИ' in list(lua.globals().texts.values())
+if a.native:
+ assert snapshots[-1]['modal'] and snapshots[-1]['images'][0]['name']=='radar_atlas'
+ before=snapshots[-1]['images'][0]
+ # Zoom by the real + button before panning.
+ touch(2,33,910,116);tick();touch(1,33,910,116);lua.globals().time=11.1;lua.eval('drawFrame')()
+ assert snapshots[-1]['images'][0]['u2']-snapshots[-1]['images'][0]['u'] < before['u2']-before['u']
+ beforePan=snapshots[-1]['images'][0]['u']
+ touch(2,34,620,210);tick();touch(3,34,680,210);tick();touch(1,34,680,210);lua.globals().time=11.2;lua.eval('drawFrame')()
+ assert snapshots[-1]['images'][0]['u'] < beforePan
+ touch(2,35,1150,40);tick();touch(1,35,1150,40);lua.globals().time=11.3;lua.eval('drawFrame')()
+ assert not snapshots[-1]['modal']
+ active=snapshots[-1]
+ assert len(active['images'])>=10 and active['touchWidth']==3840 and active['width']==1280
+ assert any(d['name']=='radar_atlas' for d in active['images'])
+ assert any(d['name']=='hud_weapon_desert_eagle' for d in active['images'])
+ assert any(r['x']<130<r['x']+r['w'] and r['y']<100<r['y']+r['h'] for r in active['regions'])
+ if a.native_snapshot:a.native_snapshot.write_text(json.dumps(active,indent=2),encoding='utf-8')
 reports=[json.loads(s)for s in lua.globals().reports.values()]
 assert any(r['skinApplied'] and r['divoSeen'] for r in reports)
 assert any(r['frameCallbackObserved']for r in reports)
@@ -106,4 +148,5 @@ if a.preview:
   return v
  a.preview.write_text(json.dumps(plain(lua.globals().commands),ensure_ascii=False),encoding='utf-8')
 lua.eval('onExitScript')();assert lua.globals().hudVisible is True
+if a.native:assert snapshots[-1]=={'active':False}
 print('PASS Lua 5.1: real state + FPS, font, square radar, old HUD hidden, Retina multi-touch, gas/brake/joystick, releases, camera passthrough and model actions')

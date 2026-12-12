@@ -14,6 +14,7 @@ enum NativeDiagnostics {
         text += "Версия: \(info["CFBundleShortVersionString"] ?? "?") (\(info["CFBundleVersion"] ?? "?"))\n"
         text += "Система: \(ProcessInfo.processInfo.operatingSystemVersionString)\n"
         text += "Память при экспорте: \(NativeGameBridge.memoryStatus())\n"
+        if let data = try? JSONSerialization.data(withJSONObject: NativeGameBridge.hudStatus(), options: [.sortedKeys]), let status = String(data: data, encoding: .utf8) { text += "HUD: \(status)\n" }
         if let data = try? JSONSerialization.data(withJSONObject: NativeGameBridge.hostStatus(), options: [.sortedKeys]), let status = String(data: data, encoding: .utf8) {
             text += "Host: \(status)\n"
         }
@@ -44,12 +45,19 @@ enum NativeDiagnostics {
 
 struct NativeDiagnosticsView: View {
     let root: URL
+    var server: Server? = nil
+    var onlineLaunch: (() -> Void)? = nil
     @State private var report: URL?
     @State private var status = "Сбор отчёта…"
     var body: some View {
         VStack(spacing: 22) {
             Text("Диагностика клиента").font(.title2.bold())
             Text(status).multilineTextAlignment(.center)
+            if let server, let onlineLaunch {
+                Text("Сетевой тест · \(server.name)\n\(server.address)").multilineTextAlignment(.center)
+                Text("Проверка входа настоящим клиентом. Совместимость с этим CRMP-сервером и успешное подключение ещё не подтверждены.").font(.caption).multilineTextAlignment(.center)
+                Button("Проверить подключение к серверу", action: onlineLaunch).buttonStyle(.borderedProminent)
+            }
             if let report { ShareLink("Сохранить отчёт", item: report).buttonStyle(.borderedProminent) }
             Button("Завершить встроенный клиент") { NativeGameBridge.requestStop(); status = "Запрос завершения отправлен. Обнови отчёт после выхода." }.buttonStyle(.bordered)
             Button("Обновить отчёт") { collect() }

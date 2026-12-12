@@ -8,7 +8,12 @@ import Darwin
     var body: some Scene {
         WindowGroup {
             LauncherView(model: model, nativePlay: { client.launch(model) }, nativeDiagnostics: { showDiagnostics = true }).preferredColorScheme(.dark)
-                .sheet(isPresented: $showDiagnostics) { NativeDiagnosticsView(root: model.resourceRoot) }
+                .sheet(isPresented: $showDiagnostics) {
+                    NativeDiagnosticsView(root: model.resourceRoot, server: model.selected, onlineLaunch: {
+                        showDiagnostics = false
+                        _ = client.launch(model, online: true)
+                    })
+                }
         }
     }
 }
@@ -17,8 +22,13 @@ import Darwin
     private var preparing = false
     private var started = false
     private var monitor: Task<Void, Never>?
-    func launch(_ model: LauncherModel) -> Bool {
+    func launch(_ model: LauncherModel, online: Bool = false) -> Bool {
         guard let receipt = model.installedResources, receipt.complete else { return false }
+        guard !online || (model.selected != nil && LauncherValidation.validNickname(model.nickname)) else {
+            model.alert = "Выбери сервер и укажи корректный никнейм для сетевого теста."
+            return true
+        }
+        let server = online ? model.selected : nil
         let current = NativeGameBridge.hostStatus()
         if current["active"] as? Bool == true || current["starting"] as? Bool == true {
             model.resourceStatus = "Встроенный клиент ещё работает"
@@ -28,6 +38,7 @@ import Darwin
         preparing = true; model.resourceBusy = true
         model.resourceProgress = 0
         model.resourceStatus = "Подготовка файлов встроенного движка…"
+        NativeGameBridge.showLoading(progress: 0, message: "Подготовка файлов…")
         NativeDiagnostics.record(root: model.resourceRoot, progress: 0, message: model.resourceStatus)
         let source = model.resourceRoot.appendingPathComponent(receipt.directory)
         let work = model.resourceRoot.appendingPathComponent("NativeExperiment")
@@ -40,6 +51,7 @@ import Darwin
                     let prepared = try PreparedGameFiles.prepare(receipt, source: source, work: work) { value, message in
                         Task { @MainActor in
                             model.resourceProgress = value * 0.8; model.resourceStatus = message
+                            NativeGameBridge.showLoading(progress: value * 0.8, message: message)
                             NativeDiagnostics.record(root: model.resourceRoot, progress: value * 0.8, message: message)
                         }
                     }
@@ -47,31 +59,38 @@ import Darwin
                     try WorldTextureDictionaries.prepare(root: prepared, planData: Data(contentsOf: plan)) { value, message in
                         Task { @MainActor in
                             model.resourceProgress = 0.8 + value * 0.2; model.resourceStatus = message
+                            NativeGameBridge.showLoading(progress: 0.8 + value * 0.2, message: message)
                             NativeDiagnostics.record(root: model.resourceRoot, progress: 0.8 + value * 0.2, message: message)
                         }
                     }
-                    try OfflineTestContent.install(root: prepared)
+                    try OfflineTestContent.install(root: prepared, offlineOnly: !online, baseline: source)
                     return prepared
                     }
                 }.value
-                let result = NativeGameBridge.startOffline(atRoot: root.path, nickname: name)
+                NativeGameBridge.showLoading(progress: -1, message: "Запуск движка…")
+                await Task.yield()
+                let result: [String: Any]
+                if let server { result = NativeGameBridge.startOnline(atRoot: root.path, nickname: name, host: server.host, port: server.port) }
+                else { result = NativeGameBridge.startOffline(atRoot: root.path, nickname: name) }
                 NativeDiagnostics.record(root: model.resourceRoot, progress: 1, message: "Результат запуска: \(result)")
                 if result["started"] as? Bool == true {
                     started = true
                     model.resourceStatus = "Запуск игры…"
-                    observeExit(model)
+                    observeExit(model, online: online)
                 } else {
+                    NativeGameBridge.hideLoading()
                     model.resourceStatus = "Встроенный движок загружен, но кэш ещё требует адаптации."
-                    model.alert = "Экспериментальный клиент пока не запустил игру.\n\(result["error"] ?? "Неизвестный результат")\n\nОнлайн-подключение в этой сборке не выполняется."
+                    model.alert = "\(online ? "Сетевой тест не запущен" : "Игра не запущена").\n\(result["error"] ?? "Неизвестный результат")\n\nПодробности сохранены в диагностике клиента."
                 }
             } catch {
+                NativeGameBridge.hideLoading()
                 model.resourceStatus = error.localizedDescription; model.alert = error.localizedDescription
                 NativeDiagnostics.record(root: model.resourceRoot, progress: model.resourceProgress, message: error.localizedDescription)
             }
         }
         return true
     }
-    private func observeExit(_ model: LauncherModel) {
+    private func observeExit(_ model: LauncherModel, online: Bool) {
         monitor?.cancel()
         monitor = Task { [weak self, weak model] in
             while !Task.isCancelled {
@@ -84,6 +103,7 @@ import Darwin
                 let active = status["active"] as? Bool == true
                 let starting = status["starting"] as? Bool == true
                 if !active && !starting {
+                    NativeGameBridge.endPresentation()
                     self.started = false
                     self.monitor = nil
                     model.resourceStatus = "Клиент завершён. Можно запустить игру снова."
@@ -92,7 +112,12 @@ import Darwin
                     }
                     return
                 }
-                if active && !starting { model.resourceStatus = "Встроенный клиент работает" }
+                if active && !starting {
+                    model.resourceStatus = online ? "Запущен сетевой тест. Подключение проверяет игровой клиент." : "Встроенный клиент работает"
+                    // Online login/dialog UI belongs to the engine and must be
+                    // reachable before a playable character / custom HUD exists.
+                    if online { NativeGameBridge.hideLoading() }
+                }
             }
         }
     }

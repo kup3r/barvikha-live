@@ -1,0 +1,21 @@
+{
+  "version": "0.11.0 (15)",
+  "device": "iPhone 13, iOS 26.3",
+  "userConfirmedVisibleWorldTextures": true,
+  "userConfirmedControlsRespond": true,
+  "missingBitmapHUDImagesOnScreenshot": true,
+  "mapDidNotOpen": true,
+  "cameraGestureLeak": true,
+  "loaderScriptLoadedWithoutRuntimeError": true,
+  "nativeTouchOwnersObserved": [
+    175
+  ],
+  "rawDiagnosticPublished": false,
+  "nextChanges": [
+    "UIKit image rendering",
+    "UIKit gesture ownership with pinned AL_Touch export",
+    "interactive full map",
+    "engine loading presentation",
+    "separate experimental online launch"
+  ]
+}

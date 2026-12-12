@@ -1,6 +1,6 @@
 script_name('Barvikha HUD and offline test')
 script_author('barvikha-live')
-script_version('0.11.0')
+script_version('0.12.0')
 
 local imgui = require('mimgui')
 local socket = require('socket')
@@ -8,10 +8,19 @@ local ready, menu, firstDraw, drawFailed = false, false, false, false
 local skinApplied, divoSeen = false, false
 local root, action, font, dl, viewW, viewH, scale = nil, nil, nil, nil, 1280, 591, 1
 local textures, buttons, fingers, previousKeys = {}, {}, {}, {}
+local nativeImages, nativeSubmit, lastSubmit = {}, nil, -1
+local mapOpen, mapZoom, mapU, mapV, mapRect = false, 1, 0.5, 0.5, nil
+local okFFI, ffi = pcall(require, 'ffi')
+if okFFI then
+    ffi.cdef('int BarvikhaHUDSubmit(const char *json, size_t length);')
+    local ok, fn = pcall(function() return ffi.C.BarvikhaHUDSubmit end)
+    if ok then nativeSubmit=fn end
+end
 local fps, frames, sampleAt, lastFrame = nil, 0, nil, nil
 local now = socket.gettime
 local device, notice, noticeUntil = {}, nil, 0
 local controlsInstalled, frameCount, lastCar = false, 0, nil
+local offlineOnly, suspended = true, false
 imgui.DisableInput = true -- consume only our own hit regions, retain camera swipes
 
 local function ped()
@@ -29,8 +38,8 @@ local function report(stage, message)
     if not root then return end
     local f = io.open(root .. '/barvikha-hud-runtime.json', 'w')
     if f then
-        f:write(string.format('{"stage":%q,"message":%q,"skinApplied":%s,"divoSeen":%s,"frameCallbackObserved":%s,"nativeHudHidden":%s,"squareRadar":%s,"offlineOnly":true}',
-            stage, tostring(message or ''), tostring(skinApplied), tostring(divoSeen), tostring(firstDraw), tostring(controlsInstalled), tostring(firstDraw)))
+        f:write(string.format('{"stage":%q,"message":%q,"skinApplied":%s,"divoSeen":%s,"frameCallbackObserved":%s,"nativeHudHidden":%s,"squareRadar":%s,"offlineOnly":%s}',
+            stage, tostring(message or ''), tostring(skinApplied), tostring(divoSeen), tostring(firstDraw), tostring(controlsInstalled), tostring(firstDraw), tostring(offlineOnly)))
         f:close()
     end
 end
@@ -89,7 +98,25 @@ end
 local function text(value,x,y,size,c)
     dl:AddTextFontPtr(font,(size or 14)*scale,point(x,y),c or white,tostring(value))
 end
+local function nativeImage(name,x,y,w,h,c,extra)
+    local entry=extra or {};entry.name=name;entry.x=x;entry.y=y;entry.w=w;entry.h=h
+    entry.alpha=math.floor((c or white)/16777216)%256/255
+    nativeImages[#nativeImages+1]=entry
+end
+local function submitNative(force)
+    if not nativeSubmit or (not force and now()-lastSubmit<0.04) then return end
+    lastSubmit=now()
+    local sprites,regions={},{}
+    for _,d in ipairs(nativeImages) do
+        sprites[#sprites+1]=string.format('{"name":%q,"x":%.3f,"y":%.3f,"w":%.3f,"h":%.3f,"u":%.6f,"v":%.6f,"u2":%.6f,"v2":%.6f,"alpha":%.4f,"radius":%.3f,"radar":%s,"north":%s,"playerU":%.6f,"playerV":%.6f,"heading":%.3f}',d.name,d.x,d.y,d.w,d.h,d.u or 0,d.v or 0,d.u2 or 1,d.v2 or 1,d.alpha,d.radius or 0,tostring(d.radar or false),tostring(d.north or false),d.playerU or 0.5,d.playerV or 0.5,d.heading or 0)
+    end
+    for _,b in ipairs(buttons) do regions[#regions+1]=string.format('{"x":%.3f,"y":%.3f,"w":%.3f,"h":%.3f}',b.x,b.y,b.w,b.h) end
+    local sw,sh=getScreenResolution()
+    local json=string.format('{"active":true,"width":%.3f,"height":%.3f,"touchWidth":%.3f,"touchHeight":%.3f,"modal":%s,"images":[%s],"regions":[%s]}',viewW,viewH,sw,sh,tostring(menu or mapOpen),table.concat(sprites,','),table.concat(regions,','))
+    nativeSubmit(json,#json)
+end
 local function icon(name,x,y,w,h,c)
+    if nativeSubmit then nativeImage(name,x,y,w,h,c);return end
     local texture=textures[name]
     if texture then dl:AddImage(texture,point(x,y),point(x+w,y+h),point(0,0),point(1,1),c or white) end
 end
@@ -102,7 +129,7 @@ local function rectButton(id,label,x,y,w,h)
     box(x,y,w,h,panelColor,8);text(label,x+12*scale,y+9*scale,14);hit(id,x,y,w,h)
 end
 local function control(id,key,x,y,r,symbol,enabled)
-    circle(x,y,r,enabled==false and color(35,45,55,100) or panelColor)
+    circle(x,y,r,enabled==false and color(35,45,55,165) or color(35,45,55,230))
     local c=enabled==false and color(245,247,250,85) or white
     if symbol=='gas' then
         box(x-13*scale,y-24*scale,26*scale,47*scale,c,5)
@@ -150,7 +177,12 @@ local function radar(left,top)
     local span=720/6000
     local u=math.max(span/2,math.min(1-span/2,(x+3000)/6000))
     local v=math.max(span/2,math.min(1-span/2,(3000-y)/6000))
-    dl:AddImageRounded(textures.radar_atlas,point(left,top),point(left+size,top+size),point(u-span/2,v-span/2),point(u+span/2,v+span/2),white,14*scale)
+    if nativeSubmit then
+        nativeImage('radar_atlas',left,top,size,size,white,{u=u-span/2,v=v-span/2,u2=u+span/2,v2=v+span/2,radius=14*scale,radar=true,north=true,playerU=math.max(0.05,math.min(0.95,0.5+((x+3000)/6000-u)/span)),playerV=math.max(0.05,math.min(0.95,0.5+((3000-y)/6000-v)/span)),heading=getCharHeading(ped())})
+    else
+        dl:AddImageRounded(textures.radar_atlas,point(left,top),point(left+size,top+size),point(u-span/2,v-span/2),point(u+span/2,v+span/2),white,14*scale)
+    end
+    hit('map',left,top,size,size)
     dl:AddRect(point(left,top),point(left+size,top+size),color(242,246,250,205),14*scale,nil,1.5*scale)
     local cx=left+size/2+((x+3000)/6000-u)/span*size
     local cy=top+size/2+((3000-y)/6000-v)/span*size
@@ -169,7 +201,7 @@ local function draw()
     local io=imgui.GetIO();viewW,viewH=io.DisplaySize.x,io.DisplaySize.y
     if viewW<=0 or viewH<=0 then return end
     scale=viewH/591
-    dl=imgui.GetBackgroundDrawList();buttons={}
+    dl=imgui.GetBackgroundDrawList();buttons={};nativeImages={}
     local left=math.max(18*scale,viewW*(device.safeLeft or 0.055))
     local right=math.max(18*scale,viewW*(device.safeRight or 0.035))
     local top=math.max(0,viewH*(device.safeTop or 0))
@@ -177,7 +209,12 @@ local function draw()
     box(left+19*scale,top+14*scale,25*scale,9*scale,color(220,231,235,180),3)
     if device.batteryLevel and device.batteryLevel>=0 then box(left+21*scale,top+16*scale,21*scale*device.batteryLevel,5*scale,color(106,241,79),1) end
     box(left+44*scale,top+17*scale,2*scale,4*scale,color(220,231,235,180),1)
-    text('PING: -   FPS: '..(fps and string.format('%.0f',fps) or '-'),left+54*scale,top+11*scale,11)
+    local ping='-'
+    if not offlineOnly and type(isSampAvailable)=='function' and isSampAvailable() then
+        local ok,id=sampGetPlayerIdByCharHandle(ped())
+        if ok then ping=tostring(sampGetPlayerPing(id)) end
+    end
+    text('PING: '..ping..'   FPS: '..(fps and string.format('%.0f',fps) or '-'),left+54*scale,top+11*scale,11)
     radar(left,top+33*scale)
     box(left,top+220*scale,39*scale,38*scale,panelColor,8)
     icon('global_settings',left+8*scale,top+227*scale,23*scale,23*scale);hit('menu',left,top+220*scale,39*scale,45*scale)
@@ -228,7 +265,7 @@ local function draw()
     local chatX=left+190*scale;local chatW=x-chatX-24*scale
     if chatW>160*scale then
         box(chatX,top+21*scale,chatW,42*scale,panelColor,12)
-        text(notice and now()<noticeUntil and notice or 'Автономный режим. Сервер не подключён.',chatX+12*scale,top+31*scale,13,color(219,228,236))
+        text(notice and now()<noticeUntil and notice or (offlineOnly and 'Автономный режим. Сервер не подключён.' or ((type(isSampAvailable)=='function' and isSampAvailable()) and 'Сервер подключён.' or 'Ожидание подключения к серверу...')),chatX+12*scale,top+31*scale,13,color(219,228,236))
     end
     local cx=left+96*scale;local cy=viewH-bottom-99*scale
     circle(cx,cy,68*scale,color(23,32,40,100));dl:AddCircle(point(cx,cy),68*scale,color(221,229,235,100),64,scale)
@@ -255,32 +292,61 @@ local function draw()
         control('run',16,rx,base,43*scale,'run')
     end
     if menu then
+        nativeImages={}
         box(0,0,viewW,viewH,color(0,0,0,150),0)
         local mx,my=viewW/2-175*scale,viewH/2-120*scale
         box(mx,my,350*scale,240*scale,color(34,43,51,248),15)
         text('БАРВИХА РП',mx+22*scale,my+16*scale,22)
-        rectButton('divo','BUGATTI DIVO',mx+22*scale,my+59*scale,306*scale,38*scale)
-        rectButton('skin','СКИН БАРВИХИ',mx+22*scale,my+108*scale,306*scale,38*scale)
+        if offlineOnly then
+            rectButton('divo','BUGATTI DIVO',mx+22*scale,my+59*scale,306*scale,38*scale)
+            rectButton('skin','СКИН БАРВИХИ',mx+22*scale,my+108*scale,306*scale,38*scale)
+        else text('Сетевой режим',mx+22*scale,my+70*scale,15) end
         rectButton('close','ЗАКРЫТЬ',mx+22*scale,my+169*scale,306*scale,38*scale)
     end
-    if not firstDraw then firstDraw=true;report('hud-drawing','ImGui, cache font and original Barvikha sprites; native HUD replacement ready') end
+    if mapOpen then
+        nativeImages={};buttons={}
+        box(0,0,viewW,viewH,color(12,18,24,245),0)
+        local side=math.min(viewH-110*scale,viewW-230*scale)
+        mapRect={x=viewW/2-side/2,y=70*scale,w=side,h=side}
+        local span=1/mapZoom
+        mapU=math.max(span/2,math.min(1-span/2,mapU));mapV=math.max(span/2,math.min(1-span/2,mapV))
+        local px,py=getCharCoordinates(ped());local pu=0.5+((px+3000)/6000-mapU)/span;local pv=0.5+((3000-py)/6000-mapV)/span
+        if nativeSubmit then
+            nativeImage('radar_atlas',mapRect.x,mapRect.y,side,side,white,{u=mapU-span/2,v=mapV-span/2,u2=mapU+span/2,v2=mapV+span/2,radius=12*scale,radar=pu>=0 and pu<=1 and pv>=0 and pv<=1,playerU=pu,playerV=pv,heading=getCharHeading(ped())})
+        else dl:AddImageRounded(textures.radar_atlas,point(mapRect.x,mapRect.y),point(mapRect.x+side,mapRect.y+side),point(mapU-span/2,mapV-span/2),point(mapU+span/2,mapV+span/2),white,12*scale) end
+        text('КАРТА БАРВИХИ',mapRect.x,23*scale,23)
+        text('Перетаскивай карту пальцем',mapRect.x,viewH-28*scale,12)
+        hit('map-pan',mapRect.x,mapRect.y,side,side)
+        rectButton('map-close','ЗАКРЫТЬ',viewW-right-125*scale,23*scale,125*scale,37*scale)
+        rectButton('map-plus','+',mapRect.x+side+15*scale,100*scale,48*scale,42*scale)
+        rectButton('map-minus','-',mapRect.x+side+15*scale,152*scale,48*scale,42*scale)
+        rectButton('map-center','Я',mapRect.x+side+15*scale,204*scale,48*scale,42*scale)
+    end
+    submitNative(false)
+    if not firstDraw then firstDraw=true;report('hud-drawing' ,'ImGui, cache font and original Barvikha sprites; native HUD replacement ready') end
 end
 
-local function releaseInputs()
-    fingers={}
+local function releaseKeys()
     for key in pairs(previousKeys) do setGameKeyState(key,0) end
     previousKeys={}
 end
+local function releaseInputs() fingers={};releaseKeys() end
 local function inside(b,x,y) return x>=b.x and x<=b.x+b.w and y>=b.y and y<=b.y+b.h end
 local function touchAction(id)
     if id=='menu' then menu=not menu;releaseInputs()
+    elseif id=='map' then
+        mapOpen=true;menu=false;releaseInputs();local x,y=getCharCoordinates(ped());mapU,mapV=(x+3000)/6000,(3000-y)/6000
+    elseif id=='map-close' then mapOpen=false;releaseInputs()
+    elseif id=='map-plus' then mapZoom=math.min(12,mapZoom*1.5)
+    elseif id=='map-minus' then mapZoom=math.max(1,mapZoom/1.5)
+    elseif id=='map-center' then local x,y=getCharCoordinates(ped());mapU,mapV=(x+3000)/6000,(3000-y)/6000
     elseif id=='close' then menu=false
-    elseif id=='divo' or id=='skin' then action=id;menu=false
+    elseif (id=='divo' or id=='skin') and offlineOnly then action=id;menu=false
     elseif id=='tasks' then message('Задания появятся после подключения игрового мода.')
     elseif id=='messages' then message('Сообщения сервера недоступны в автономном режиме.')
     elseif id=='project' then message('Барвиха РП · автономная проверка клиента')
     elseif id=='trailer' then message('В этой версии нет подключения прицепа к HUD.')
-    elseif id=='signal-left' or id=='signal-right' then message('API поворотников пока не подключён.') end
+    elseif id=='signal-left' or id=='signal-right' then message('Поворотники пока недоступны.') end
 end
 function onTouch(kind,id,x,y)
     if not ready or drawFailed or not firstDraw then return end
@@ -295,7 +361,11 @@ function onTouch(kind,id,x,y)
             return false
         end
     elseif finger then
-        if finger.id=='joystick' then
+        if finger.id=='map-pan' then
+            mapU=mapU-(x-(finger.x or x))/mapRect.w/mapZoom
+            mapV=mapV-(y-(finger.y or y))/mapRect.h/mapZoom
+            finger.x,finger.y=x,y
+        elseif finger.id=='joystick' then
             local b=finger.bounds;local dx=(x-b.x-b.w/2)/(b.w*0.35);local dy=(y-b.y-b.h/2)/(b.h*0.35)
             local length=math.max(1,math.sqrt(dx*dx+dy*dy));finger.dx,finger.dy=dx/length,dy/length
         elseif finger.key then finger.inside=inside(finger.bounds,x,y) end
@@ -304,14 +374,15 @@ function onTouch(kind,id,x,y)
         for i=#buttons,1,-1 do
             local b=buttons[i]
             if inside(b,x,y) and (not menu or b.id=='divo' or b.id=='skin' or b.id=='close') then
-                fingers[id]={id=b.id,key=b.key,bounds=b,inside=true,dx=0,dy=0};return false
+                fingers[id]={id=b.id,key=b.key,bounds=b,inside=true,dx=0,dy=0,x=x,y=y};return false
             end
         end
     end
-    if menu then return false end
+    if menu or mapOpen then return false end
 end
 local function tickInputs()
-    if isGamePaused() or isPauseMenuActive() or menu then releaseInputs();return end
+    if isGamePaused() or isPauseMenuActive() then releaseInputs();return end
+    if menu or mapOpen then releaseKeys();return end
     local keys={}
     for _,finger in pairs(fingers) do
         if finger.id=='joystick' then
@@ -335,13 +406,16 @@ imgui.OnInitialize(function()
     assert(font~=nil,'Barvikha Cyrillic font did not load')
     local file=assert(io.open(folder..'assets.json','r'));local manifest=file:read('*a');file:close()
     for name in manifest:gmatch('"name"%s*:%s*"([%w_%-]+)"') do
-        if not name:match('^radar%d+$') then textures[name]=imgui.CreateTextureFromFile(folder..name..'.png') end
+        if not nativeSubmit and not name:match('^radar%d+$') then textures[name]=imgui.CreateTextureFromFile(folder..name..'.png') end
     end
-    textures.radar_atlas=imgui.CreateTextureFromFile(folder..'radar_atlas.png')
-    assert(textures.radar_atlas and textures.hud_weapon_unarmed and textures.hud1_icon_health,'Required Barvikha HUD texture did not load')
+    if not nativeSubmit then
+        textures.radar_atlas=imgui.CreateTextureFromFile(folder..'radar_atlas.png')
+        assert(textures.radar_atlas and textures.hud_weapon_unarmed and textures.hud1_icon_health,'Required Barvikha HUD texture did not load')
+    end
+    report('image-backend',nativeSubmit and 'UIKit images and native finger capture' or 'Fallback mimgui images; native adapter unavailable')
 end)
 local subscription=imgui.OnFrame(function()
-    return ready and not drawFailed and not isPauseMenuActive() and hasPlayer()
+    return ready and not drawFailed and not suspended and not isPauseMenuActive() and hasPlayer()
 end,function()
     local ok,err=pcall(draw)
     if not ok then
@@ -351,6 +425,11 @@ end)
 subscription.HideCursor=true;subscription.LockPlayer=false
 function onD3DPresent()
     local time=now()
+    local dialog=not offlineOnly and type(sampIsDialogActive)=='function' and sampIsDialogActive()
+    if dialog and not suspended then
+        suspended=true;releaseInputs()
+        if nativeSubmit then local json='{"active":true,"suspended":true}';nativeSubmit(json,#json) end
+    elseif not dialog then suspended=false end
     if (lastFrame and time-lastFrame>0.5) or isGamePaused() or isPauseMenuActive() or (ready and not hasPlayer()) then releaseInputs() end
     lastFrame=time
     if not sampleAt or time<sampleAt or time-sampleAt>5 then sampleAt=time;frames=0;fps=nil end
@@ -359,18 +438,23 @@ function onD3DPresent()
 end
 function main()
     root=getGameDirectory()
+    local session=io.open(root..'/barvikha-session.json','r')
+    if session then local body=session:read('*a');session:close();offlineOnly=not body:match('"offlineOnly"%s*:%s*false') end
     local f=io.open(root..'/barvikha-device.json','r')
     if f then local json=f:read('*a');f:close();for k,v in json:gmatch('"([%w]+)"%s*:%s*([%d%.%-]+)') do device[k]=tonumber(v) end end
     report('script-loaded','Waiting for real player')
     while not isPlayerPlaying(player()) or not ped() or not doesCharExist(ped()) do wait(0) end
     ready=true
-    wait(1500)
-    local ok,err=pcall(applySkin);if not ok then report('skin-error',err) end
-    wait(250)
-    ok,err=pcall(spawnDivo);if not ok then report('car-error',err) end
+    local ok,err
+    if offlineOnly then
+        wait(1500)
+        ok,err=pcall(applySkin);if not ok then report('skin-error',err) end
+        wait(250)
+        ok,err=pcall(spawnDivo);if not ok then report('car-error',err) end
+    end
     while true do
         wait(0);frameCount=frameCount+1
-        if firstDraw and not drawFailed and hasPlayer() then
+        if firstDraw and not drawFailed and not suspended and hasPlayer() then
             if not controlsInstalled or frameCount%30==0 then installControls() end
             local car=playerInCar();if lastCar~=nil and lastCar~=car then releaseInputs() end;lastCar=car
             tickInputs()
@@ -378,9 +462,10 @@ function main()
             releaseInputs()
         end
         local pending=action;action=nil
-        if pending then ok,err=pcall(pending=='divo' and spawnDivo or applySkin);if not ok then report('action-error',err) end end
+        if pending and offlineOnly then ok,err=pcall(pending=='divo' and spawnDivo or applySkin);if not ok then report('action-error',err) end end
     end
 end
 function onExitScript()
     releaseInputs();displayHud(true);displayRadar(true)
+    if nativeSubmit then local json='{"active":false}';nativeSubmit(json,#json) end
 end

@@ -1,0 +1,7 @@
+{
+  "tool": "image_gen built-in",
+  "input": "user-supplied loading reference",
+  "prompt": "Edit this exact supplied game loading background. Remove only the bottom user interface: the white text 'Загрузка движка...', the number '72%', and the entire gold loading bar and its gray rounded track. Reconstruct the dark car/body, street and background behind those removed UI areas naturally. Preserve the complete rest of the original image, the same wide landscape framing and proportions, gold corner accents, dark Russian apartment buildings, trees, black sedan, lighting, black/gold mood, and especially the existing gold Б logo and the exact original Russian text 'Барвиха РП' and 'Криминальная Россия' unchanged. Do not add any new text or loading UI. This is a project background over which actual live loading UI will be rendered in code.",
+  "output": "experiments/embedded-launcher/Resources/engine_loading.png",
+  "sha256": "63f95e40b0a840de87272ca84857ca93a6f52f01e90759154b68f3a26cbe3e99"
+}
