@@ -535,3 +535,44 @@ research/world-texture-dictionaries-validation.json сохранён.
 Этоубираеткэши материалов предыдущегозапуска и позволяетоткатк0.9.2пересоздать
 отдельнуюрабочуюпапку. Каноническийкэшсохранён. Новыйfreebudget3.4GB.
 ФинальногоIPA0.10ещёнет; outputsgenericиversionedготовы0.9.2(12).
+
+
+АКТУАЛЬНО: FINAL CODE ec52d7c, version0.10.0(13)
+Финальнаяпроверкасловарей48962219635SUCCESS. Плантеперьсохраняет
+alphamode/camnorm/format/streamиостальныематериальныеатрибуты,включая
+унаследованныепараметрыaffiliate. SHAплана23c7a1077b1daf1a88b0a7b1260e9c69e39b1f7010f3fc096327e4b6cc652689.
+Swift1104SHAсовпалисPythonнаMacинаWindows. ПикRSS19177472bytes.
+Итоговые477086247bytes,нетрогают7исходныхглобальныхRSCбанков.
+Данные work/world-texture-dictionaries-2; research/world-texture-dictionaries-validation.json обновлён.
+Текущийdevice48962222043,на10:25UTCещёunit. Неотменятьбезреальнойновойошибки.
+Предыдущие48961134054и48961520299отмененыдофинальныхулучшений;недоставлятьихIPA.
+Следующиешаги:дождатьсяSUCCESS14unit+device,скачатьартефактв
+work/embedded-ios-device-7,логвwork/ios-010-final.log.
+python work/verify_embedded_ipa.py --directory work/embedded-ios-device-7 --version0.10.0 --build13 --run48962222043
+(вCLIмеждуфлагомизначениемнужныпробелы).
+Затемpython work/finalize_010.py:проверяет14unit,1104SHAактуальногоплана,
+ресурсыLua4PNGJSONвIPA,4официальныеALбиблиотеки,сохраняетversionedIPA.
+Нельзядавать0.10доэтогопроцесса. GenericrootIPAпока0.9.2,версионная0.9.2готова.
+Послеfinalizeсинхронизироватьsource->checkout,commit/pushдокументы[skipci],
+python work/package_outputs.py,ZIPCRC/exclusions,gitstatusclean.
+Пользовательподтвердил0.9.2управлениеработаетигородпоявился;новыетекстуры,
+Divo,скиниHUDещёненапровереныфизически. НовыйHUDтолькопервыйслойстатов,
+оригинальныйрадарикнопкисохранены,онлайннеподключён,голодPINGпрочерки.
+Неписать«всетекстурывернул»или«полныйHUDготов»безфизическогорезультата.
+TEST-ON-PHONE.txt переписанчеловеческимиинструкциями0.10,следоватьему.
+
+
+ПРОВЕРЕН ПАКЕТ iOS0.10.0(13), физический результат ещё нужен
+https://github.com/kup3r/barvikha-live/actions/runs/48962222043 SUCCESS,14unit/0failures, deviceReleaseSUCCESS.
+ИсточникиsourceCommitec52d7c. Встроенные3frameworkпобайтовоофициальные,
+socket/widgets/game.keys/alloader.lua тоже побайтовоофициальные.
+ВIPA провереныHUD Lua,4PNG,JSONplan1104словаря,17текстурDivo,
+4elik_saскина8. 18частейкэша,arm64,min iOS16,ZIP CRC проверены.
+23495314bytes,SHA256837ae2b4ef05abb3881ed36b9108d5483c977b1bb39253c2f5bdf07bcec71081
+outputs/Barvikha-0.10.0-embedded-unsigned.ipa, genericтакже0.10.0.
+Словари1104SHA провереныотдельнов48962219635,пикRSS19177472bytes.
+НовыйHUDпокаожидаетпроверкиALLoaderнаiPhone;нативныйрадарикнопкисохранены.
+Полныетекстурыфизическинеподтверждены,есть840статическихmissingnames.
+Автономныйтест,онлайнневыполняется. Необъявлятьполныйпереносготовым.
+Устанавливатьповерх0.9.2спрежнейподписью,кэшнеудалять.
+Первый«Играть»пересоздаёттолькорабочуюпапку(v4),нужно3.4GBсвободно.

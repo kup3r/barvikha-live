@@ -1,13 +1,14 @@
 {
   "dictionariesSHA256Matched": 1104,
   "idempotenceChecked": true,
-  "peakResidentBytes": 18935808,
+  "peakResidentBytes": 19177472,
   "physicalTexturesConfirmed": false,
-  "sourceRun": "https://github.com/kup3r/barvikha-live/actions/runs/48961131958",
-  "sourceCommit": "1147f8b",
-  "planSHA256": "011f102bdb96161d9271ce562bfd5648550cfa4bd8768c97f0290ae7e45f59d4",
+  "sourceRun": "https://github.com/kup3r/barvikha-live/actions/runs/48962219635",
+  "sourceCommit": "ec52d7c",
+  "planSHA256": "23c7a1077b1daf1a88b0a7b1260e9c69e39b1f7010f3fc096327e4b6cc652689",
   "independentReferenceAlsoMatchedOnWindows": true,
-  "payloadAndContainerBytes": 476737161,
+  "payloadAndContainerBytes": 477086247,
   "lua51LogicTestPassed": true,
-  "originalSevenBanksChanged": false
+  "originalSevenBanksChanged": false,
+  "sourceMaterialAttributesPreserved": true
 }
