@@ -1,6 +1,32 @@
 import Foundation
 
 enum OfflineTestContent {
+    static func installPedDefinition(in data: String, id: Int, replacement: String) throws -> String {
+        guard replacement.rangeOfCharacter(from: .newlines) == nil,
+              replacement.split(separator: ",", omittingEmptySubsequences: false).count >= 3,
+              let replacementID = replacement.split(separator: ",", omittingEmptySubsequences: false).first,
+              Int(replacementID.trimmingCharacters(in: .whitespaces)) == id else { throw ResourceError.unsafePath }
+        var lines = data.components(separatedBy: .newlines)
+        var sectionStart: Int?, sectionEnd: Int?
+        var matches: [Int] = []
+        var inside = false
+        for (index, line) in lines.enumerated() {
+            let content = (line.split(separator: "#", maxSplits: 1, omittingEmptySubsequences: false).first ?? "").trimmingCharacters(in: .whitespaces)
+            if content.lowercased() == "peds" {
+                guard sectionStart == nil else { throw LegacyTextureAdapter.Failure(message: "В файле моделей несколько секций peds") }
+                sectionStart = index; inside = true; continue
+            }
+            if inside && content.lowercased() == "end" { sectionEnd = index; inside = false; continue }
+            if inside, let first = content.split(separator: ",", omittingEmptySubsequences: false).first,
+               Int(first.trimmingCharacters(in: .whitespaces)) == id { matches.append(index) }
+        }
+        guard sectionStart != nil, let end = sectionEnd, matches.count <= 1 else {
+            throw LegacyTextureAdapter.Failure(message: "Некорректная секция peds для модели \(id): найдено записей \(matches.count)")
+        }
+        if let index = matches.first { lines[index] = replacement }
+        else { lines.insert(replacement, at: end) }
+        return lines.joined(separator: "\n")
+    }
     static func replaceDefinition(in data: String, id: Int, replacement: String) throws -> String {
         var replaced = 0
         let lines = data.components(separatedBy: .newlines).map { line -> String in
@@ -15,8 +41,7 @@ enum OfflineTestContent {
         guard matches.count == 1, let comma = matches[0].firstIndex(of: ",") else { throw ResourceError.unsafePath }
         return String(newID)+String(matches[0][comma...])
     }
-    static func install(root: URL) throws {
-        let fm = FileManager.default
+    static func installModelDefinitions(root: URL) throws {
         let vehicles = root.appendingPathComponent("data/vehicles.ide"), peds = root.appendingPathComponent("data/peds.ide")
         let vehicleSource = try String(contentsOf: root.appendingPathComponent("SAMP/vehicles.ide"), encoding: .utf8)
         let pedSource = try String(contentsOf: root.appendingPathComponent("SAMP/peds.ide"), encoding: .utf8)
@@ -24,8 +49,17 @@ enum OfflineTestContent {
         guard divo.contains("bugattidivo") else { throw ResourceError.unsafePath }
         let skin = try definition(pedSource, id: 8, newID: 8)
         guard skin.contains("1chel_v_kepke") else { throw ResourceError.unsafePath }
-        try replaceDefinition(in: String(contentsOf: vehicles, encoding: .utf8), id: 411, replacement: divo).write(to: vehicles, atomically: true, encoding: .utf8)
-        try replaceDefinition(in: String(contentsOf: peds, encoding: .utf8), id: 8, replacement: skin).write(to: peds, atomically: true, encoding: .utf8)
+        // Model 8 is absent from the stock ped table. Add it inside the peds
+        // section, or replace its single existing row on a later launch.
+        // Validate both tables before changing either working file.
+        let updatedVehicles = try replaceDefinition(in: String(contentsOf: vehicles, encoding: .utf8), id: 411, replacement: divo)
+        let updatedPeds = try installPedDefinition(in: String(contentsOf: peds, encoding: .utf8), id: 8, replacement: skin)
+        try updatedVehicles.write(to: vehicles, atomically: true, encoding: .utf8)
+        try updatedPeds.write(to: peds, atomically: true, encoding: .utf8)
+    }
+    static func install(root: URL) throws {
+        let fm = FileManager.default
+        try installModelDefinitions(root: root)
         let scripts = root.appendingPathComponent("mods/AL Loader/scripts")
         let assets = root.appendingPathComponent("mods/AL Loader/barvikha-hud")
         try fm.createDirectory(at: scripts, withIntermediateDirectories: true)

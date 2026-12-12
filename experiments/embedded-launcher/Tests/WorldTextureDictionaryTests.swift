@@ -1,4 +1,5 @@
 import XCTest
+import CryptoKit
 @testable import BarvikhaEmbedded
 
 final class WorldTextureDictionaryTests: XCTestCase {
@@ -51,5 +52,47 @@ final class WorldTextureDictionaryTests: XCTestCase {
         XCTAssertTrue(result.contains("412, voodoo, voodoo, car"))
         XCTAssertEqual(try OfflineTestContent.replaceDefinition(in: result, id: 411, replacement: divo), result)
         XCTAssertThrowsError(try OfflineTestContent.replaceDefinition(in: "cars\nend", id: 411, replacement: divo))
+    }
+    func testActualCacheAddsMissingPed8AndPreservesOtherDefinitions() throws {
+        let bundle = Bundle(for: WorldTextureDictionaryTests.self)
+        let fixtureURL = try XCTUnwrap(bundle.url(forResource: "offline-models", withExtension: "json"))
+        let fixture = try JSONDecoder().decode([String: String].self, from: Data(contentsOf: fixtureURL))
+        let originalPeds = try XCTUnwrap(fixture["originalPeds"])
+        let originalVehicles = try XCTUnwrap(fixture["originalVehicles"])
+        XCTAssertEqual(SHA256.hash(data: Data(originalPeds.utf8)).map { String(format: "%02x", $0) }.joined(), fixture["sourcePedsSHA256"])
+        XCTAssertEqual(SHA256.hash(data: Data(originalVehicles.utf8)).map { String(format: "%02x", $0) }.joined(), fixture["sourceVehiclesSHA256"])
+        let skin = try XCTUnwrap(fixture["skinDefinition"])
+        // Reproduce the exact 0.10.0 failure on the actual base table.
+        XCTAssertThrowsError(try OfflineTestContent.replaceDefinition(in: originalPeds, id: 8, replacement: skin))
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? fm.removeItem(at: root) }
+        for directory in ["data", "SAMP"] { try fm.createDirectory(at: root.appendingPathComponent(directory), withIntermediateDirectories: true) }
+        try originalPeds.write(to: root.appendingPathComponent("data/peds.ide"), atomically: true, encoding: .utf8)
+        try originalVehicles.write(to: root.appendingPathComponent("data/vehicles.ide"), atomically: true, encoding: .utf8)
+        try "peds\n\(skin)\nend\n".write(to: root.appendingPathComponent("SAMP/peds.ide"), atomically: true, encoding: .utf8)
+        try "cars\n\(fixture["divoDefinition"]!)\nend\n".write(to: root.appendingPathComponent("SAMP/vehicles.ide"), atomically: true, encoding: .utf8)
+        try OfflineTestContent.installModelDefinitions(root: root)
+        let installed = try String(contentsOf: root.appendingPathComponent("data/peds.ide"), encoding: .utf8)
+        XCTAssertEqual(installed.components(separatedBy: .newlines).filter { $0.split(separator: ",").first?.trimmingCharacters(in: .whitespaces) == "8" }, [skin])
+        let originalLines = originalPeds.components(separatedBy: .newlines)
+        let withoutSkin = installed.components(separatedBy: .newlines).filter { $0 != skin }
+        XCTAssertEqual(withoutSkin, originalLines)
+        let vehicles = try String(contentsOf: root.appendingPathComponent("data/vehicles.ide"), encoding: .utf8)
+        XCTAssertTrue(vehicles.contains("411,   bugattidivo"))
+        try OfflineTestContent.installModelDefinitions(root: root)
+        XCTAssertEqual(try String(contentsOf: root.appendingPathComponent("data/peds.ide"), encoding: .utf8), installed)
+        XCTAssertEqual(try String(contentsOf: root.appendingPathComponent("data/vehicles.ide"), encoding: .utf8), vehicles)
+    }
+    func testPedSectionRejectsAmbiguousOrUnterminatedTables() throws {
+        let skin = "8, 1chel_v_kepke, BMOTR1, CIVMALE"
+        for table in ["cars\n7, other, other\nend\n", "peds\n7, other, other\n", "peds\n8, old, old\n008, duplicate, duplicate\nend\n", "peds\nend\npeds\nend\n"] {
+            XCTAssertThrowsError(try OfflineTestContent.installPedDefinition(in: table, id: 8, replacement: skin))
+        }
+        let table = "# 8, comment, ignored\ncars\n8, vehicle, vehicle\nend\n PEDS \n7, male01, male01\nEND\n"
+        let installed = try OfflineTestContent.installPedDefinition(in: table, id: 8, replacement: skin)
+        XCTAssertTrue(installed.contains("7, male01, male01\n\(skin)\nEND"))
+        XCTAssertTrue(installed.contains("cars\n8, vehicle, vehicle\nend"))
+        XCTAssertThrowsError(try OfflineTestContent.installPedDefinition(in: table, id: 8, replacement: "9, wrong, wrong"))
     }
 }

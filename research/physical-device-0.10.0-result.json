@@ -1,0 +1,15 @@
+{
+  "version": "0.10.0",
+  "build": 13,
+  "preparationError": "\u041d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u0430 \u0435\u0434\u0438\u043d\u0441\u0442\u0432\u0435\u043d\u043d\u0430\u044f \u0437\u0430\u043f\u0438\u0441\u044c \u043c\u043e\u0434\u0435\u043b\u0438 8",
+  "phase": "offline skin definition installation before native engine launch",
+  "modelConversionComplete": true,
+  "textureBanksComplete": true,
+  "namedTextureDictionariesPrepared": 1104,
+  "sourceBasePed8Rows": 0,
+  "sourceBarvikhaPed8Rows": 1,
+  "causeConfirmedAgainstActualCache": true,
+  "nativeEngineStarted": false,
+  "texturesVisuallyTested": false,
+  "newHUDVisuallyTested": false
+}

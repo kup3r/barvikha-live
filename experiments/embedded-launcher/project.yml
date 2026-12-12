@@ -37,8 +37,8 @@ targets:
       path: Info.plist
       properties:
         CFBundleDisplayName: 'Барвиха · Engine test'
-        CFBundleShortVersionString: '0.10.0'
-        CFBundleVersion: '13'
+        CFBundleShortVersionString: '0.10.1'
+        CFBundleVersion: '14'
         UILaunchScreen: {}
         UIRequiresFullScreen: true
         UIUserInterfaceStyle: Dark
@@ -51,7 +51,11 @@ targets:
   NativeProjectionTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [Tests]
+    sources:
+      - path: Tests
+        excludes: [Fixtures]
+      - path: Tests/Fixtures
+        buildPhase: resources
     dependencies:
       - target: BarvikhaEmbedded
     settings:

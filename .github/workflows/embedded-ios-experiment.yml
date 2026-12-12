@@ -39,6 +39,10 @@ jobs:
         run: |
           swiftc experiments/embedded-launcher/Sources/ResourcePathIndex.swift experiments/embedded-launcher/verify-world-paths/main.swift -o "$RUNNER_TEMP/verify-world-paths"
           "$RUNNER_TEMP/verify-world-paths" research/world-path-fixture.json
+      - name: Verify missing ped installation against actual cache definitions
+        run: |
+          swiftc experiments/embedded-launcher/Sources/OfflineTestContent.swift experiments/embedded-launcher/verify-offline-models/main.swift -o "$RUNNER_TEMP/verify-offline-models"
+          "$RUNNER_TEMP/verify-offline-models" experiments/embedded-launcher/Tests/Fixtures/offline-models.json "$RUNNER_TEMP/offline-model-validation.json"
       - name: Verify canonical-cache isolation on iOS Simulator
         working-directory: experiments/embedded-launcher
         run: |
@@ -64,6 +68,11 @@ jobs:
         with:
           name: barvikha-ios-embedded-experimental
           path: experiments/embedded-launcher/Barvikha-embedded-experimental-unsigned.ipa
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-model-definitions-validation
+          path: ${{ runner.temp }}/offline-model-validation.json
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
