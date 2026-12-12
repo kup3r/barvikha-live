@@ -75,7 +75,7 @@ function M.poll()
         if M.spawned then M.phase='spawned' elseif M.dialogActive then M.phase='server-dialog' end
     end
     if clock()-lastWrite<1 then return end;lastWrite=clock()
-    local data={offlineOnly=M.offline,endpoint=M.session.host and (M.session.host..':'..tostring(M.session.port)),phase=M.phase,
+    local data={offlineOnly=M.offline,launchID=M.session.launchID,version=M.session.version,endpoint=M.session.host and (M.session.host..':'..tostring(M.session.port)),phase=M.phase,
         eventAPI=M.eventAPI,transportAccepted=M.transportAccepted,initGameObserved=M.initialized,sampAvailable=M.available,
         localPlayerSpawned=M.spawned,dialogActive=M.dialogActive,dialogCount=M.dialogCount,textdrawCount=M.textdrawCount,
         lastDialogID=M.lastDialogID,lastDialogStyle=M.lastDialogStyle,lastResponseDialogID=M.lastResponseDialogID,

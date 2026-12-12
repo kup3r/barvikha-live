@@ -25,6 +25,9 @@ import Darwin
     private var started = false
     private var monitor: Task<Void, Never>?
     func launch(_ model: LauncherModel, online: Bool = true, serverOverride: Server? = nil) -> Bool {
+        let launchID=UUID().uuidString
+        let requested=online ? (serverOverride ?? model.selected) : nil
+        NativeDiagnostics.launchIntent(root:model.resourceRoot,id:launchID,online:online,server:requested)
         guard let receipt = model.installedResources, receipt.complete else {
             if online { model.alert = "Сначала установи файлы игры в лаунчере."; return true }
             return false
@@ -37,6 +40,7 @@ import Darwin
         let current = NativeGameBridge.hostStatus()
         if current["active"] as? Bool == true || current["starting"] as? Bool == true {
             model.resourceStatus = "Встроенный клиент ещё работает"
+            model.alert="Клиент уже работает. Сначала выйди через меню паузы или заверши его в диагностике, затем выбери нужный сервер."
             return true
         }
         guard !preparing, !started else { return true }
@@ -69,7 +73,7 @@ import Darwin
                         }
                     }
                     try OfflineTestContent.install(root: prepared, offlineOnly: !online, baseline: source, ownServer:serverOverride != nil)
-                    var session:[String:Any]=["offlineOnly":!online,"nickname":name,"contentProfile":serverOverride != nil ? "barvikha-foundation-v1" : "standard"]
+                    var session:[String:Any]=["offlineOnly":!online,"nickname":name,"launchID":launchID,"version":"0.13.0","contentProfile":serverOverride != nil ? "barvikha-foundation-v1" : "standard"]
                     if let server {session["host"]=server.host;session["port"]=server.port}
                     try JSONSerialization.data(withJSONObject:session,options:[.sortedKeys]).write(to:prepared.appendingPathComponent("barvikha-session.json"),options:.atomic)
                     return prepared

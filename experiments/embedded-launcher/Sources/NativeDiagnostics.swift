@@ -1,6 +1,12 @@
 import SwiftUI
 
 enum NativeDiagnostics {
+    static func launchIntent(root:URL,id:String,online:Bool,server:Server?) {
+        var intent:[String:Any]=["launchID":id,"time":ISO8601DateFormatter().string(from:Date()),"requestedMode":online ? "online" : "offline"]
+        if let server {intent["endpoint"]=server.address}
+        try? FileManager.default.createDirectory(at:root,withIntermediateDirectories:true)
+        if let data=try? JSONSerialization.data(withJSONObject:intent,options:[.sortedKeys]) {try? data.write(to:root.appendingPathComponent("launch-intent.json"),options:.atomic)}
+    }
     static func record(root: URL, progress: Double, message: String) {
         let value: [String: Any] = ["time":ISO8601DateFormatter().string(from: Date()),"progress":progress,"message":message,"memory":NativeGameBridge.memoryStatus()]
         if let data = try? JSONSerialization.data(withJSONObject: value, options: [.prettyPrinted,.sortedKeys]) {
@@ -19,6 +25,7 @@ enum NativeDiagnostics {
             text += "Host: \(status)\n"
         }
         var candidates: [(relative: String, file: URL)] = [("native-preparation.json",root.appendingPathComponent("native-preparation.json"))]
+        candidates.append(("launch-intent.json",root.appendingPathComponent("launch-intent.json")))
         let work = root.appendingPathComponent("NativeExperiment")
         for relative in (try? ResourcePathIndex.files(in: work)) ?? [] {
             let file = work.appendingPathComponent(relative)
