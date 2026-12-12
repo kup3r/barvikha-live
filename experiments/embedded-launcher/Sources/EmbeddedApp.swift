@@ -7,11 +7,13 @@ import Darwin
     @State private var showDiagnostics = false
     var body: some Scene {
         WindowGroup {
-            LauncherView(model: model, nativePlay: { client.launch(model) }, nativeDiagnostics: { showDiagnostics = true }).preferredColorScheme(.dark)
+            LauncherView(model: model, nativePlay: { client.launch(model,online:true) }, nativeDiagnostics: { showDiagnostics = true }).preferredColorScheme(.dark)
                 .sheet(isPresented: $showDiagnostics) {
                     NativeDiagnosticsView(root: model.resourceRoot, server: model.selected, onlineLaunch: {
                         showDiagnostics = false
                         _ = client.launch(model, online: true)
+                    }, offlineLaunch: {showDiagnostics=false;_ = client.launch(model,online:false)}, customLaunch: {server in
+                        showDiagnostics=false;_ = client.launch(model,online:true,serverOverride:server)
                     })
                 }
         }
@@ -22,16 +24,16 @@ import Darwin
     private var preparing = false
     private var started = false
     private var monitor: Task<Void, Never>?
-    func launch(_ model: LauncherModel, online: Bool = false) -> Bool {
+    func launch(_ model: LauncherModel, online: Bool = true, serverOverride: Server? = nil) -> Bool {
         guard let receipt = model.installedResources, receipt.complete else {
             if online { model.alert = "Сначала установи файлы игры в лаунчере."; return true }
             return false
         }
-        guard !online || (model.selected != nil && LauncherValidation.validNickname(model.nickname)) else {
+        guard !online || ((serverOverride ?? model.selected) != nil && LauncherValidation.validNickname(model.nickname)) else {
             model.alert = "Выбери сервер и укажи корректный никнейм для сетевого теста."
             return true
         }
-        let server = online ? model.selected : nil
+        let server = online ? (serverOverride ?? model.selected) : nil
         let current = NativeGameBridge.hostStatus()
         if current["active"] as? Bool == true || current["starting"] as? Bool == true {
             model.resourceStatus = "Встроенный клиент ещё работает"
@@ -66,7 +68,10 @@ import Darwin
                             NativeDiagnostics.record(root: model.resourceRoot, progress: 0.8 + value * 0.2, message: message)
                         }
                     }
-                    try OfflineTestContent.install(root: prepared, offlineOnly: !online, baseline: source)
+                    try OfflineTestContent.install(root: prepared, offlineOnly: !online, baseline: source, ownServer:serverOverride != nil)
+                    var session:[String:Any]=["offlineOnly":!online,"nickname":name,"contentProfile":serverOverride != nil ? "barvikha-foundation-v1" : "standard"]
+                    if let server {session["host"]=server.host;session["port"]=server.port}
+                    try JSONSerialization.data(withJSONObject:session,options:[.sortedKeys]).write(to:prepared.appendingPathComponent("barvikha-session.json"),options:.atomic)
                     return prepared
                     }
                 }.value

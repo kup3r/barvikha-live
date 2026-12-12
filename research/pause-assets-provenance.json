@@ -1,0 +1,16 @@
+{
+  "tool": "image_gen built-in",
+  "input": "user-provided pause-menu reference",
+  "assets": [
+    {
+      "output": "experiments/embedded-launcher/Resources/HUD/pause_background.png",
+      "prompt": "Edit this exact user-provided game pause-menu reference into a clean background asset. Preserve the original landscape 1672x941 proportions, night Russian apartment buildings, wet reflective pavement, warm street lights, black sports sedan at the lower right, gold diagonal border accents, and the gold Р‘ / Р‘Р°СЂРІРёС…Р° Р Рџ / РљСЂРёРјРёРЅР°Р»СЊРЅР°СЏ Р РѕСЃСЃРёСЏ logo in the upper left unchanged. Remove ALL other interface elements: the entire six-button left menu including outlines/icons/text/highlight, the entire right profile card including frame, portrait character, nickname, ID, levels, money, progress bar and icons, and the top-right РџР°СѓР·Р° label/pause icon. Naturally reconstruct the dark street/buildings behind all removed elements. Do not add characters, menus, cards, buttons, new text, borders or progress bars. The result must be only the atmospheric background with the existing upper-left logo, for a live native iOS pause menu.",
+      "sha256": "b1447b58f1061d416091cfecb4c9168ae67e69d013ae49b47fb5cdca1dd08494"
+    },
+    {
+      "output": "experiments/embedded-launcher/Resources/HUD/pause_portrait.png",
+      "prompt": "Extract only the single stylized young male game character from the right profile card in this supplied pause-menu image, as a clean transparent-background cutout for this user's game menu. Preserve his exact face, black bucket hat with red band, black shirt with the white lightning emblem, chain necklace, pose and illustrated game-render style. Include the complete visible upper-body silhouette down to the original waist crop; no card, no text, no icons, no car, no scenery, no glow, no new details. Center the character alone on a transparent canvas, leave a small transparent margin around the silhouette, preserve hair, hat and clothing edges cleanly.",
+      "sha256": "ea9de63d80943eecb41cfff61195faf117f954965e20ee2df03ad259828f90cb"
+    }
+  ]
+}

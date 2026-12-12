@@ -61,9 +61,9 @@ enum OfflineTestContent {
         let tables = try ["data/peds.ide", "data/vehicles.ide"].map { path in (path,try Data(contentsOf: baseline.appendingPathComponent(path))) }
         for (path,data) in tables { try data.write(to: root.appendingPathComponent(path), options: .atomic) }
     }
-    static func install(root: URL, offlineOnly: Bool = true, baseline: URL? = nil) throws {
+    static func install(root: URL, offlineOnly: Bool = true, baseline: URL? = nil, ownServer: Bool = false) throws {
         let fm = FileManager.default
-        if offlineOnly { try installModelDefinitions(root: root) }
+        if offlineOnly || ownServer { try installModelDefinitions(root: root) }
         else if let baseline { try restoreOnlineDefinitions(root: root, baseline: baseline) }
         else { throw ResourceError.unsafePath }
         try JSONSerialization.data(withJSONObject: ["offlineOnly":offlineOnly], options: [.sortedKeys]).write(to: root.appendingPathComponent("barvikha-session.json"), options: .atomic)
@@ -73,6 +73,10 @@ enum OfflineTestContent {
         try fm.createDirectory(at: assets, withIntermediateDirectories: true)
         guard let script = Bundle.main.url(forResource: "barvikha_hud", withExtension: "lua") else { throw ResourceError.unsafePath }
         try Data(contentsOf: script).write(to: scripts.appendingPathComponent("barvikha_hud.lua"), options: .atomic)
+        let libraries=root.appendingPathComponent("mods/AL Loader/lib")
+        try fm.createDirectory(at:libraries,withIntermediateDirectories:true)
+        guard let network=Bundle.main.url(forResource:"barvikha_network",withExtension:"lua") else {throw ResourceError.unsafePath}
+        try Data(contentsOf:network).write(to:libraries.appendingPathComponent("barvikha_network.lua"),options:.atomic)
         guard let bundledAssets = Bundle.main.resourceURL?.appendingPathComponent("HUD"),
               fm.fileExists(atPath: bundledAssets.appendingPathComponent("radar_atlas.png").path) else { throw ResourceError.unsafePath }
         for input in try fm.contentsOfDirectory(at: bundledAssets, includingPropertiesForKeys: [.isRegularFileKey]) {
@@ -87,7 +91,7 @@ enum OfflineTestContent {
             try Data(contentsOf: root.appendingPathComponent("SAMP/fonts/\(source)")).write(to: fonts.appendingPathComponent(target), options: .atomic)
         }
         let report: [String: Any] = ["car":"bugattidivo", "originalCarID":15145, "offlineSlot":411, "skin":"1chel_v_kepke", "skinID":8,
-                                   "HUD":"AL Loader script and native UIKit adapter", "offlineOnly":offlineOnly, "testModelOverridesInstalled":offlineOnly, "runtimeConfirmed":false]
+                                   "HUD":"AL Loader script and native UIKit adapter", "offlineOnly":offlineOnly, "testModelOverridesInstalled":offlineOnly || ownServer, "contentProfile":ownServer ? "barvikha-foundation-v1" : "standard", "runtimeConfirmed":false]
         try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted,.sortedKeys]).write(to: root.appendingPathComponent("offline-test-content.json"), options: .atomic)
     }
 }

@@ -42,8 +42,8 @@ targets:
       path: Info.plist
       properties:
         CFBundleDisplayName: 'Барвиха · Engine test'
-        CFBundleShortVersionString: '0.12.0'
-        CFBundleVersion: '16'
+        CFBundleShortVersionString: '0.13.0'
+        CFBundleVersion: '17'
         UILaunchScreen: {}
         UIRequiresFullScreen: true
         UIUserInterfaceStyle: Dark
@@ -52,6 +52,7 @@ targets:
         NSMicrophoneUsageDescription: 'Экспериментальный игровой движок поддерживает звук и голос. Онлайн-голос в этом тесте не используется.'
         NSMotionUsageDescription: 'Игровой движок может использовать гироскоп для управления.'
         NSBluetoothAlwaysUsageDescription: 'Подключение игрового контроллера.'
+        NSLocalNetworkUsageDescription: 'Подключение к вашему тестовому игровому серверу в локальной сети.'
         UISupportedInterfaceOrientations: [UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
   NativeProjectionTests:
     type: bundle.unit-test

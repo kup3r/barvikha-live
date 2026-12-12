@@ -1,9 +1,10 @@
 script_name('Barvikha HUD and offline test')
 script_author('barvikha-live')
-script_version('0.12.0')
+script_version('0.13.0')
 
 local imgui = require('mimgui')
 local socket = require('socket')
+local network = require('barvikha_network')
 local ready, menu, firstDraw, drawFailed = false, false, false, false
 local skinApplied, divoSeen = false, false
 local root, action, font, dl, viewW, viewH, scale = nil, nil, nil, nil, 1280, 591, 1
@@ -21,6 +22,8 @@ local now = socket.gettime
 local device, notice, noticeUntil = {}, nil, 0
 local controlsInstalled, frameCount, lastCar = false, 0, nil
 local offlineOnly, suspended = true, false
+local pausePage, pauseState, showMetrics, showChat = 'main', nil, true, true
+local offlineFrozen = false
 imgui.DisableInput = true -- consume only our own hit regions, retain camera swipes
 
 local function ped()
@@ -113,6 +116,7 @@ local function submitNative(force)
     for _,b in ipairs(buttons) do regions[#regions+1]=string.format('{"x":%.3f,"y":%.3f,"w":%.3f,"h":%.3f}',b.x,b.y,b.w,b.h) end
     local sw,sh=getScreenResolution()
     local json=string.format('{"active":true,"width":%.3f,"height":%.3f,"touchWidth":%.3f,"touchHeight":%.3f,"modal":%s,"images":[%s],"regions":[%s]}',viewW,viewH,sw,sh,tostring(menu or mapOpen),table.concat(sprites,','),table.concat(regions,','))
+    if pauseState then json=json:sub(1,-2)..',"pause":'..encodeJson(pauseState,true)..'}' end
     nativeSubmit(json,#json)
 end
 local function icon(name,x,y,w,h,c)
@@ -209,12 +213,32 @@ local function draw()
     box(left+19*scale,top+14*scale,25*scale,9*scale,color(220,231,235,180),3)
     if device.batteryLevel and device.batteryLevel>=0 then box(left+21*scale,top+16*scale,21*scale*device.batteryLevel,5*scale,color(106,241,79),1) end
     box(left+44*scale,top+17*scale,2*scale,4*scale,color(220,231,235,180),1)
+    if menu then
+        pauseState=network.profile(ped(),player());pauseState.page=pausePage;pauseState.showMetrics=showMetrics;pauseState.showChat=showChat
+        local ps=viewH/720;local ox=(viewW-1280*ps)/2
+        local function region(id,x,y,w,h) hit(id,ox+x*ps,y*ps,w*ps,h*ps) end
+        for i,id in ipairs({'pause-resume','pause-map','pause-settings','pause-stats','pause-help','pause-exit'}) do region(id,128,153+(i-1)*75,400,63) end
+        if pausePage=='settings' then
+            region('pause-metrics',602,247,523,58);region('pause-chat',602,321,523,58)
+            if offlineOnly then region('divo',602,410,250,52);region('skin',866,410,259,52) end
+        elseif pausePage=='exit' then region('pause-exit-confirm',602,388,250,59);region('pause-cancel',875,388,250,59) end
+        -- All pause pixels (including text) are drawn in one UIKit layer.
+        -- A full-screen PNG above ImGui would otherwise cover its labels.
+        if not nativeSubmit then
+            box(0,0,viewW,viewH,color(12,12,12,248),0)
+            text('ПАУЗА · '..pauseState.nickname,ox+575*ps,164*ps,26)
+            local labels={'Продолжить','Карта','Настройки','Статистика','Справка','Выход из игры'}
+            for i,v in ipairs(labels) do box(ox+128*ps,(153+(i-1)*75)*ps,400*ps,63*ps,panelColor,15);text(v,ox+160*ps,(170+(i-1)*75)*ps,22) end
+        end
+        submitNative(false);return
+    end
+    pauseState=nil
     local ping='-'
     if not offlineOnly and type(isSampAvailable)=='function' and isSampAvailable() then
         local ok,id=sampGetPlayerIdByCharHandle(ped())
         if ok then ping=tostring(sampGetPlayerPing(id)) end
     end
-    text('PING: '..ping..'   FPS: '..(fps and string.format('%.0f',fps) or '-'),left+54*scale,top+11*scale,11)
+    if showMetrics then text('PING: '..ping..'   FPS: '..(fps and string.format('%.0f',fps) or '-'),left+54*scale,top+11*scale,11) end
     radar(left,top+33*scale)
     box(left,top+220*scale,39*scale,38*scale,panelColor,8)
     icon('global_settings',left+8*scale,top+227*scale,23*scale,23*scale);hit('menu',left,top+220*scale,39*scale,45*scale)
@@ -263,9 +287,9 @@ local function draw()
     icon('global_wallet_icon',x+83*scale,top+179*scale,27*scale,20*scale)
     text(money(getPlayerMoney(player())),x+137*scale,top+174*scale,24)
     local chatX=left+190*scale;local chatW=x-chatX-24*scale
-    if chatW>160*scale then
+    if chatW>160*scale and showChat then
         box(chatX,top+21*scale,chatW,42*scale,panelColor,12)
-        text(notice and now()<noticeUntil and notice or (offlineOnly and 'Автономный режим. Сервер не подключён.' or ((type(isSampAvailable)=='function' and isSampAvailable()) and 'Сервер подключён.' or 'Ожидание подключения к серверу...')),chatX+12*scale,top+31*scale,13,color(219,228,236))
+        text(notice and now()<noticeUntil and notice or network.status(),chatX+12*scale,top+31*scale,13,color(219,228,236))
     end
     local cx=left+96*scale;local cy=viewH-bottom-99*scale
     circle(cx,cy,68*scale,color(23,32,40,100));dl:AddCircle(point(cx,cy),68*scale,color(221,229,235,100),64,scale)
@@ -290,18 +314,6 @@ local function draw()
         control('fire',17,rx,top+365*scale,36*scale,'fire')
         control('jump',14,rx-95*scale,base,32*scale,'jump')
         control('run',16,rx,base,43*scale,'run')
-    end
-    if menu then
-        nativeImages={}
-        box(0,0,viewW,viewH,color(0,0,0,150),0)
-        local mx,my=viewW/2-175*scale,viewH/2-120*scale
-        box(mx,my,350*scale,240*scale,color(34,43,51,248),15)
-        text('БАРВИХА РП',mx+22*scale,my+16*scale,22)
-        if offlineOnly then
-            rectButton('divo','BUGATTI DIVO',mx+22*scale,my+59*scale,306*scale,38*scale)
-            rectButton('skin','СКИН БАРВИХИ',mx+22*scale,my+108*scale,306*scale,38*scale)
-        else text('Сетевой режим',mx+22*scale,my+70*scale,15) end
-        rectButton('close','ЗАКРЫТЬ',mx+22*scale,my+169*scale,306*scale,38*scale)
     end
     if mapOpen then
         nativeImages={};buttons={}
@@ -333,10 +345,21 @@ end
 local function releaseInputs() fingers={};releaseKeys() end
 local function inside(b,x,y) return x>=b.x and x<=b.x+b.w and y>=b.y and y<=b.y+b.h end
 local function touchAction(id)
-    if id=='menu' then menu=not menu;releaseInputs()
-    elseif id=='map' then
+    if id=='menu' or id=='map' then menu=true;pausePage='main';releaseInputs()
+    elseif id=='pause-resume' then menu=false;mapOpen=false;pauseState=nil;releaseInputs()
+    elseif id=='pause-map' then
         mapOpen=true;menu=false;releaseInputs();local x,y=getCharCoordinates(ped());mapU,mapV=(x+3000)/6000,(3000-y)/6000
-    elseif id=='map-close' then mapOpen=false;releaseInputs()
+    elseif id=='map-close' then mapOpen=false;menu=true;pausePage='main';releaseInputs()
+    elseif id=='pause-settings' then pausePage='settings'
+    elseif id=='pause-stats' then pausePage='stats'
+    elseif id=='pause-help' then pausePage='help'
+    elseif id=='pause-exit' then pausePage='exit'
+    elseif id=='pause-cancel' then pausePage='main'
+    elseif id=='pause-exit-confirm' then
+        if nativeSubmit then local json='{"command":"exit"}';nativeSubmit(json,#json) end
+    elseif id=='pause-metrics' or id=='pause-chat' then
+        if id=='pause-metrics' then showMetrics=not showMetrics else showChat=not showChat end
+        local f=io.open(root..'/barvikha-hud-settings.json','w');if f then f:write(encodeJson({showMetrics=showMetrics,showChat=showChat},true));f:close() end
     elseif id=='map-plus' then mapZoom=math.min(12,mapZoom*1.5)
     elseif id=='map-minus' then mapZoom=math.max(1,mapZoom/1.5)
     elseif id=='map-center' then local x,y=getCharCoordinates(ped());mapU,mapV=(x+3000)/6000,(3000-y)/6000
@@ -373,7 +396,7 @@ function onTouch(kind,id,x,y)
     elseif kind==2 then
         for i=#buttons,1,-1 do
             local b=buttons[i]
-            if inside(b,x,y) and (not menu or b.id=='divo' or b.id=='skin' or b.id=='close') then
+            if inside(b,x,y) then
                 fingers[id]={id=b.id,key=b.key,bounds=b,inside=true,dx=0,dy=0,x=x,y=y};return false
             end
         end
@@ -427,7 +450,7 @@ function onD3DPresent()
     local time=now()
     local dialog=not offlineOnly and type(sampIsDialogActive)=='function' and sampIsDialogActive()
     if dialog and not suspended then
-        suspended=true;releaseInputs()
+        suspended=true;menu=false;mapOpen=false;pauseState=nil;releaseInputs()
         if nativeSubmit then local json='{"active":true,"suspended":true}';nativeSubmit(json,#json) end
     elseif not dialog then suspended=false end
     if (lastFrame and time-lastFrame>0.5) or isGamePaused() or isPauseMenuActive() or (ready and not hasPlayer()) then releaseInputs() end
@@ -438,12 +461,15 @@ function onD3DPresent()
 end
 function main()
     root=getGameDirectory()
+    network.init(root)
+    local prefs=io.open(root..'/barvikha-hud-settings.json','r')
+    if prefs then local body=prefs:read('*a');prefs:close();local ok,value=pcall(decodeJson,body);if ok and type(value)=='table' then showMetrics=value.showMetrics~=false;showChat=value.showChat~=false end end
     local session=io.open(root..'/barvikha-session.json','r')
     if session then local body=session:read('*a');session:close();offlineOnly=not body:match('"offlineOnly"%s*:%s*false') end
     local f=io.open(root..'/barvikha-device.json','r')
     if f then local json=f:read('*a');f:close();for k,v in json:gmatch('"([%w]+)"%s*:%s*([%d%.%-]+)') do device[k]=tonumber(v) end end
     report('script-loaded','Waiting for real player')
-    while not isPlayerPlaying(player()) or not ped() or not doesCharExist(ped()) do wait(0) end
+    while not isPlayerPlaying(player()) or not ped() or not doesCharExist(ped()) do network.poll();wait(0) end
     ready=true
     local ok,err
     if offlineOnly then
@@ -453,7 +479,9 @@ function main()
         ok,err=pcall(spawnDivo);if not ok then report('car-error',err) end
     end
     while true do
-        wait(0);frameCount=frameCount+1
+        wait(0);frameCount=frameCount+1;network.poll()
+        local freeze=offlineOnly and (menu or mapOpen) and not suspended
+        if freeze~=offlineFrozen then if type(setTimeScale)=='function' then setTimeScale(freeze and 0 or 1) end;offlineFrozen=freeze end
         if firstDraw and not drawFailed and not suspended and hasPlayer() then
             if not controlsInstalled or frameCount%30==0 then installControls() end
             local car=playerInCar();if lastCar~=nil and lastCar~=car then releaseInputs() end;lastCar=car
@@ -466,6 +494,7 @@ function main()
     end
 end
 function onExitScript()
+    if offlineFrozen and type(setTimeScale)=='function' then setTimeScale(1) end
     releaseInputs();displayHud(true);displayRadar(true)
     if nativeSubmit then local json='{"active":false}';nativeSubmit(json,#json) end
 end

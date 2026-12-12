@@ -64,6 +64,30 @@ import Darwin
     func testOwnLuaBridgeSymbolIsVisibleToFFI() {
         XCTAssertNotNil(dlsym(UnsafeMutableRawPointer(bitPattern:-2),"BarvikhaHUDSubmit"))
     }
+    func testPauseMenuDrawsAllPagesAtPhone13AspectRatio() throws {
+        for name in ["pause_background","pause_portrait"] {
+            let path=try XCTUnwrap(Bundle.main.url(forResource:name,withExtension:"png",subdirectory:"HUD"))
+            XCTAssertNotNil(UIImage(contentsOfFile:path.path)?.cgImage)
+        }
+        let view=BarvikhaHUDOverlayView(frame:CGRect(x:0,y:0,width:844,height:390))
+        for page in ["main","settings","stats","help","exit"] {
+            var data=snapshot(modal:true)
+            data["pause"]=["page":page,"nickname":"Kuper_Test","id":17,"score":7,"money":1234567,"health":100,"armour":80,"offline":true,"showChat":true,"showMetrics":true,"server":"Test server","status":"Ожидание входа или спавна."]
+            XCTAssertTrue(view.apply(snapshot:data));XCTAssertTrue(view.captures(point:CGPoint(x:400,y:300)))
+            let format=UIGraphicsImageRendererFormat();format.scale=2
+            let image=UIGraphicsImageRenderer(size:view.bounds.size,format:format).image {_ in view.draw(view.bounds)}
+            let png=try XCTUnwrap(image.pngData());XCTAssertGreaterThan(png.count,100_000)
+            try png.write(to:FileManager.default.temporaryDirectory.appendingPathComponent("barvikha-pause-\(page).png"))
+        }
+    }
+    func testCustomEndpointRequiresAHostAndARealUDPPort() {
+        XCTAssertEqual(CustomServerEndpoint.parse(host:" 80.66.71.10 ",port:"5125")?.address,"80.66.71.10:5125")
+        XCTAssertNotNil(CustomServerEndpoint.parse(host:"game.example.com",port:"7777"))
+        for host in ["https://example.com","user:pass@example.com","a..b","-a.example","999.1.2.3",""] {
+            XCTAssertNil(CustomServerEndpoint.parse(host:host,port:"5125"))
+        }
+        for port in ["0","65536","-1","5125x"] {XCTAssertNil(CustomServerEndpoint.parse(host:"127.0.0.1",port:port))}
+    }
     func testOnlinePreparationRestoresBaseTablesWithoutChangingCanonicalCache() throws {
         let fm=FileManager.default
         let folder=fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)

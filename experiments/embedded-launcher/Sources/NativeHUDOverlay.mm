@@ -1,4 +1,6 @@
 #import "NativeHUDOverlay.h"
+#import "NativePauseRenderer.h"
+#import "NativeGameBridge.h"
 #include <dlfcn.h>
 #include <cmath>
 #include <atomic>
@@ -76,6 +78,7 @@ static BOOL FiniteRect(CGRect r) { return std::isfinite(r.origin.x)&&std::isfini
 - (void)drawRect:(CGRect)rect {
     if(!_snapshot)return;
     CGContextRef ctx=UIGraphicsGetCurrentContext();
+    if([_snapshot[@"pause"] isKindOfClass:NSDictionary.class]){BarvikhaDrawPause(ctx,self.bounds,_snapshot[@"pause"]);return;}
     CGContextSaveGState(ctx);
     CGContextScaleCTM(ctx,self.bounds.size.width/[_snapshot[@"width"] doubleValue],self.bounds.size.height/[_snapshot[@"height"] doubleValue]);
     for(NSDictionary *d in _snapshot[@"images"]){
@@ -183,6 +186,7 @@ extern "C" __attribute__((used,visibility("default"))) int BarvikhaHUDSubmit(con
     if(![snapshot isKindOfClass:NSDictionary.class])return 0;
     dispatch_async(dispatch_get_main_queue(),^{
         EnsureOverlay();if(!overlay)return;
+        if([snapshot[@"command"] isEqual:@"exit"]){[BarvikhaNativeOverlay hideAll];[NativeGameBridge requestStop];return;}
         if([snapshot[@"active"] isEqual:@NO]){[BarvikhaNativeOverlay hideAll];return;}
         if(!acceptsHUD.load())return;
         if([snapshot[@"suspended"] boolValue]){overlay.hud.hidden=YES;overlay.loading.hidden=YES;overlay.hidden=YES;return;}

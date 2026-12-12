@@ -47,6 +47,10 @@ struct NativeDiagnosticsView: View {
     let root: URL
     var server: Server? = nil
     var onlineLaunch: (() -> Void)? = nil
+    var offlineLaunch: (() -> Void)? = nil
+    var customLaunch: ((Server) -> Void)? = nil
+    @AppStorage("customServerHost") private var customHost=""
+    @AppStorage("customServerPort") private var customPort="5125"
     @State private var report: URL?
     @State private var status = "Сбор отчёта…"
     var body: some View {
@@ -59,6 +63,18 @@ struct NativeDiagnosticsView: View {
                 Text("Проверка входа настоящим клиентом. Совместимость с этим CRMP-сервером и успешное подключение ещё не подтверждены.").font(.caption).multilineTextAlignment(.center)
                 Button("Проверить подключение к серверу", action: onlineLaunch).buttonStyle(.borderedProminent)
             }
+            if let customLaunch {
+                Divider()
+                Text("Наш сервер · Maze Host").font(.headline)
+                TextField("IP или домен из панели хостинга",text:$customHost).textInputAutocapitalization(.never).autocorrectionDisabled().textFieldStyle(.roundedBorder)
+                TextField("UDP-порт",text:$customPort).keyboardType(.numberPad).textFieldStyle(.roundedBorder)
+                Text("Для своего сервера включается профиль моделей Барвихи: скин 8 и Bugatti Divo в слоте 411.").font(.caption)
+                Button("Играть на нашем сервере") {
+                    if let server=CustomServerEndpoint.parse(host:customHost,port:customPort) {customLaunch(server)}
+                    else {status="Укажи IP/домен и порт от 1 до 65535."}
+                }.buttonStyle(.borderedProminent)
+            }
+            if let offlineLaunch { Button("Автономная проверка карты и управления",action:offlineLaunch).buttonStyle(.bordered) }
             if let report { ShareLink("Сохранить отчёт", item: report).buttonStyle(.borderedProminent) }
             Button("Завершить встроенный клиент") { NativeGameBridge.requestStop(); status = "Запрос завершения отправлен. Обнови отчёт после выхода." }.buttonStyle(.bordered)
             Button("Обновить отчёт") { collect() }
@@ -68,5 +84,19 @@ struct NativeDiagnosticsView: View {
     private func collect() {
         do { report = try NativeDiagnostics.export(root: root); status = "Отчёт содержит этап подготовки, пути карты и журналы движка. Он сохраняется на устройстве; отправка выбирается вручную." }
         catch { status = error.localizedDescription }
+    }
+}
+
+enum CustomServerEndpoint {
+    static func parse(host:String,port:String)->Server? {
+        let name=host.trimmingCharacters(in:.whitespacesAndNewlines)
+        guard !name.isEmpty,name.count<=253,name.range(of:#"\A[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?\z"#,options:.regularExpression) != nil,
+              !name.contains(".."),let number=Int(port.trimmingCharacters(in:.whitespacesAndNewlines)),(1...65535).contains(number) else {return nil}
+        let labels=name.split(separator:".",omittingEmptySubsequences:false)
+        guard labels.allSatisfy({ !$0.isEmpty && $0.count<=63 && $0.first != "-" && $0.last != "-" }) else {return nil}
+        if name.allSatisfy({$0.isNumber || $0=="."}) {
+            guard labels.count==4,labels.allSatisfy({Int($0).map{(0...255).contains($0)} ?? false}) else {return nil}
+        }
+        return Server(id:100,name:"Наш сервер",host:name,port:number)
     }
 }

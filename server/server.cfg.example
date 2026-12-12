@@ -1,0 +1,12 @@
+echo Barvikha Live foundation
+lanmode 0
+hostname Barvikha Live | Foundation
+gamemode0 barvikha 1
+maxplayers 50
+port 5125
+announce 0
+query 1
+language Russian
+weburl github.com/kup3r/barvikha-live
+rcon 0
+# Keep the port/RCON password supplied by the hosting panel.
