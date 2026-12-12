@@ -142,7 +142,8 @@ local function control(id,key,x,y,r,symbol,enabled)
     end
     hit(id,x-r,y-r,r*2,r*2,enabled~=false and key or nil)
 end
-local function playerInCar() return ped() and isCharInAnyCar(ped()) end
+local function hasPlayer() return ped() and doesCharExist(ped()) and isPlayerPlaying(player()) end
+local function playerInCar() return hasPlayer() and isCharInAnyCar(ped()) end
 local function radar(left,top)
     local size=174*scale
     local x,y=getCharCoordinates(ped())
@@ -340,7 +341,7 @@ imgui.OnInitialize(function()
     assert(textures.radar_atlas and textures.hud_weapon_unarmed and textures.hud1_icon_health,'Required Barvikha HUD texture did not load')
 end)
 local subscription=imgui.OnFrame(function()
-    return ready and not drawFailed and not isPauseMenuActive() and ped() and doesCharExist(ped()) and isPlayerPlaying(player())
+    return ready and not drawFailed and not isPauseMenuActive() and hasPlayer()
 end,function()
     local ok,err=pcall(draw)
     if not ok then
@@ -350,7 +351,7 @@ end)
 subscription.HideCursor=true;subscription.LockPlayer=false
 function onD3DPresent()
     local time=now()
-    if (lastFrame and time-lastFrame>0.5) or isGamePaused() or isPauseMenuActive() or (ready and not doesCharExist(ped())) then releaseInputs() end
+    if (lastFrame and time-lastFrame>0.5) or isGamePaused() or isPauseMenuActive() or (ready and not hasPlayer()) then releaseInputs() end
     lastFrame=time
     if not sampleAt or time<sampleAt or time-sampleAt>5 then sampleAt=time;frames=0;fps=nil end
     frames=frames+1
@@ -369,10 +370,12 @@ function main()
     ok,err=pcall(spawnDivo);if not ok then report('car-error',err) end
     while true do
         wait(0);frameCount=frameCount+1
-        if firstDraw and not drawFailed then
+        if firstDraw and not drawFailed and hasPlayer() then
             if not controlsInstalled or frameCount%30==0 then installControls() end
             local car=playerInCar();if lastCar~=nil and lastCar~=car then releaseInputs() end;lastCar=car
             tickInputs()
+        else
+            releaseInputs()
         end
         local pending=action;action=nil
         if pending then ok,err=pcall(pending=='divo' and spawnDivo or applySkin);if not ok then report('action-error',err) end end

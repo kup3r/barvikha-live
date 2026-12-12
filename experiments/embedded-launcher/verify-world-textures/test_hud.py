@@ -90,7 +90,7 @@ lua.globals().time=10;lua.eval('onD3DPresent')();assert lua.globals()['keys'][16
 touch(1,6,1191,505);touch(2,7,1191,505);tick();assert lua.globals()['keys'][16]==255
 lua.globals().paused=True;lua.eval('onD3DPresent')();assert lua.globals()['keys'][16]==0
 assert not lua.eval('frameCondition')();lua.globals().paused=False
-lua.globals().playerExists=False;assert not lua.eval('frameCondition')();lua.globals().playerExists=True
+lua.globals().playerExists=False;assert not lua.eval('frameCondition')();tick();lua.globals().playerExists=True
 lua.globals().inCar=False;tick();lua.globals().commands=lua.table();lua.eval('drawFrame')()
 reports=[json.loads(s)for s in lua.globals().reports.values()]
 assert any(r['skinApplied'] and r['divoSeen'] for r in reports)
