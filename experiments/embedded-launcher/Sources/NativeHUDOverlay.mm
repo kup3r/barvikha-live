@@ -4,7 +4,7 @@
 #include <atomic>
 static std::atomic_bool acceptsHUD{false};
 
-static CGRect Rect(NSDictionary *d) { return CGRectMake([d[@"x"] doubleValue],[d[@"y"] doubleValue],[d[@"w"] doubleValue],[d[@"h"] doubleValue]); }
+static CGRect HUDRectFromDictionary(NSDictionary *d) { return CGRectMake([d[@"x"] doubleValue],[d[@"y"] doubleValue],[d[@"w"] doubleValue],[d[@"h"] doubleValue]); }
 static BOOL FiniteRect(CGRect r) { return std::isfinite(r.origin.x)&&std::isfinite(r.origin.y)&&std::isfinite(r.size.width)&&std::isfinite(r.size.height)&&r.size.width>0&&r.size.height>0&&r.size.width<=8192&&r.size.height<=8192; }
 
 @implementation BarvikhaHUDOverlayView {
@@ -29,9 +29,9 @@ static BOOL FiniteRect(CGRect r) { return std::isfinite(r.origin.x)&&std::isfini
     double w=[snapshot[@"width"] doubleValue],h=[snapshot[@"height"] doubleValue];
     NSArray *images=snapshot[@"images"],*regions=snapshot[@"regions"];
     if(!std::isfinite(w)||!std::isfinite(h)||w<=0||h<=0||w>8192||h>8192||![images isKindOfClass:NSArray.class]||![regions isKindOfClass:NSArray.class]||images.count>80||regions.count>64)return NO;
-    for(NSDictionary *d in regions)if(![d isKindOfClass:NSDictionary.class]||!FiniteRect(Rect(d)))return NO;
+    for(NSDictionary *d in regions)if(![d isKindOfClass:NSDictionary.class]||!FiniteRect(HUDRectFromDictionary(d)))return NO;
     for(NSDictionary *d in images){
-        if(![d isKindOfClass:NSDictionary.class]||!FiniteRect(Rect(d)))return NO;
+        if(![d isKindOfClass:NSDictionary.class]||!FiniteRect(HUDRectFromDictionary(d)))return NO;
         NSString *name=d[@"name"];
         if(![name isKindOfClass:NSString.class]||name.length>64||[name rangeOfCharacterFromSet:[[NSCharacterSet characterSetWithCharactersInString:@"abcdefghijklmnopqrstuvwxyz0123456789_-"] invertedSet]].location!=NSNotFound)return NO;
         for(NSString *key in @[@"u",@"v",@"u2",@"v2",@"alpha",@"heading"]){if(d[key]&&!std::isfinite([d[key] doubleValue]))return NO;}
@@ -42,7 +42,7 @@ static BOOL FiniteRect(CGRect r) { return std::isfinite(r.origin.x)&&std::isfini
     if(!_snapshot||self.hidden||self.bounds.size.width<=0||self.bounds.size.height<=0)return NO;
     if(self.modal)return YES;
     CGPoint q=CGPointMake(p.x*[_snapshot[@"width"] doubleValue]/self.bounds.size.width,p.y*[_snapshot[@"height"] doubleValue]/self.bounds.size.height);
-    for(NSDictionary *d in _snapshot[@"regions"])if(CGRectContainsPoint(Rect(d),q))return YES;
+    for(NSDictionary *d in _snapshot[@"regions"])if(CGRectContainsPoint(HUDRectFromDictionary(d),q))return YES;
     return NO;
 }
 - (BOOL)pointInside:(CGPoint)point withEvent:(UIEvent *)event { return [self capturesPoint:point]; }
@@ -80,7 +80,7 @@ static BOOL FiniteRect(CGRect r) { return std::isfinite(r.origin.x)&&std::isfini
     CGContextScaleCTM(ctx,self.bounds.size.width/[_snapshot[@"width"] doubleValue],self.bounds.size.height/[_snapshot[@"height"] doubleValue]);
     for(NSDictionary *d in _snapshot[@"images"]){
         UIImage *image=[self image:d[@"name"]];if(!image)continue;
-        CGRect r=Rect(d);double u=[d[@"u"] doubleValue],v=[d[@"v"] doubleValue];
+        CGRect r=HUDRectFromDictionary(d);double u=[d[@"u"] doubleValue],v=[d[@"v"] doubleValue];
         double u2=d[@"u2"]?[d[@"u2"] doubleValue]:1,v2=d[@"v2"]?[d[@"v2"] doubleValue]:1;
         if(u2<=u||v2<=v)continue;
         CGContextSaveGState(ctx);
@@ -148,7 +148,7 @@ static void EnsureOverlay(void){
     loadingBar=[UIProgressView new];loadingBar.progressTintColor=[UIColor colorWithRed:0.94 green:0.72 blue:0.24 alpha:1];loadingBar.trackTintColor=[UIColor colorWithWhite:1 alpha:0.16];loadingBar.layer.cornerRadius=5;loadingBar.clipsToBounds=YES;loadingBar.translatesAutoresizingMaskIntoConstraints=NO;
     loadingSpinner=[[UIActivityIndicatorView alloc]initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleMedium];loadingSpinner.color=UIColor.whiteColor;loadingSpinner.translatesAutoresizingMaskIntoConstraints=NO;
     for(UIView *v in @[loadingTitle,loadingPercent,loadingBar,loadingSpinner])[overlay.loading addSubview:v];
-    [NSLayoutConstraint activateConstraints:@[[loadingBar.centerXAnchor constraintEqualToAnchor:overlay.loading.centerXAnchor],[loadingBar.widthAnchor constraintEqualToAnchor:overlay.loading.widthAnchor multiplier:0.48],[loadingBar.centerYAnchor constraintEqualToAnchor:overlay.loading.centerYAnchor multiplier:1.43],[loadingBar.heightAnchor constraintEqualToConstant:10],[loadingTitle.leadingAnchor constraintEqualToAnchor:loadingBar.leadingAnchor],[loadingTitle.bottomAnchor constraintEqualToAnchor:loadingBar.topAnchor constant:-10],[loadingPercent.trailingAnchor constraintEqualToAnchor:loadingBar.trailingAnchor],[loadingPercent.centerYAnchor constraintEqualToAnchor:loadingTitle.centerYAnchor],[loadingSpinner.trailingAnchor constraintEqualToAnchor:loadingBar.trailingAnchor],[loadingSpinner.centerYAnchor constraintEqualToAnchor:loadingTitle.centerYAnchor]]];
+    [NSLayoutConstraint activateConstraints:@[[loadingBar.centerXAnchor constraintEqualToAnchor:overlay.loading.centerXAnchor],[loadingBar.widthAnchor constraintEqualToAnchor:overlay.loading.widthAnchor multiplier:0.48],[NSLayoutConstraint constraintWithItem:loadingBar attribute:NSLayoutAttributeCenterY relatedBy:NSLayoutRelationEqual toItem:overlay.loading attribute:NSLayoutAttributeBottom multiplier:0.715 constant:0],[loadingBar.heightAnchor constraintEqualToConstant:10],[loadingTitle.leadingAnchor constraintEqualToAnchor:loadingBar.leadingAnchor],[loadingTitle.bottomAnchor constraintEqualToAnchor:loadingBar.topAnchor constant:-10],[loadingPercent.trailingAnchor constraintEqualToAnchor:loadingBar.trailingAnchor],[loadingPercent.centerYAnchor constraintEqualToAnchor:loadingTitle.centerYAnchor],[loadingSpinner.trailingAnchor constraintEqualToAnchor:loadingBar.trailingAnchor],[loadingSpinner.centerYAnchor constraintEqualToAnchor:loadingTitle.centerYAnchor]]];
     [NSLayoutConstraint activateConstraints:@[[loadingTitle.trailingAnchor constraintLessThanOrEqualToAnchor:loadingBar.trailingAnchor constant:-62]]];
     [controller.view addSubview:overlay.loading];overlay.loading.hidden=YES;
     [[NSNotificationCenter defaultCenter]addObserverForName:UIApplicationDidEnterBackgroundNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *note){overlay.hidden=YES;}];
