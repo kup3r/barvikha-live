@@ -22,6 +22,8 @@ jobs:
       HOMEBREW_NO_INSTALL_CLEANUP: '1'
     steps:
       - uses: actions/checkout@v4
+      - name: Check native interop before the full application build
+        run: python3 experiments/embedded-launcher/check_native_interop.py
       - name: Prepare isolated experimental sources and verified device frameworks
         run: python3 experiments/embedded-launcher/prepare_host.py
       - name: Install XcodeGen
