@@ -89,6 +89,7 @@ if a.online:
  for n in range(65):
   lua.globals().time=n/60;lua.eval('onD3DPresent')();lua.eval('drawFrame')();lua.execute('assert(coroutine.resume(co))')
  assert network.phase=='connecting' and not network.spawned
+ assert lua.globals().hudVisible is None and not list(lua.globals().deleted.items())
  assert not any(v=='Сервер подключён.' for v in lua.globals().texts.values())
  lua.execute("mockEvents.onConnectionRequestAccepted();mockEvents.onInitGame(17,'Test Server');handlers.onReceiveRpc(93,123)")
  assert network.phase=='awaiting-spawn' and network.initialized and network.rpc['93']==1
@@ -100,6 +101,7 @@ if a.online:
  lua.globals().dialogActive=False;lua.globals().localSpawned=True;lua.globals().time=3
  lua.eval('onD3DPresent')();lua.execute('assert(coroutine.resume(co))');assert lua.eval('frameCondition')()
  assert network.spawned and network.phase=='spawned'
+ assert lua.globals().hudVisible is False and lua.globals().deleted[0]
  encoded=''.join(lua.globals().reports.values());assert 'not-logged-password' not in encoded and 'Private body' not in encoded
  assert lua.globals().skin is None and lua.globals().created is None
  lua.eval('onExitScript')()

@@ -233,8 +233,19 @@ local function draw()
         submitNative(false);return
     end
     pauseState=nil
+    if not offlineOnly and not network.spawned then
+        -- Preserve original class-selection, textdraw and login controls until
+        -- an observed InitGame plus the native spawned state confirm gameplay.
+        box(left,viewH-bottom-29*scale,math.min(660*scale,viewW-left-right),28*scale,panelColor,8)
+        text(network.status(),left+10*scale,viewH-bottom-24*scale,12)
+        icon('global_settings',viewW-right-35*scale,top+12*scale,27*scale,27*scale)
+        hit('menu',viewW-right-44*scale,top+5*scale,44*scale,44*scale)
+        submitNative(false)
+        if not firstDraw then firstDraw=true;report('waiting-server','Native authentication and class controls preserved') end
+        return
+    end
     local ping='-'
-    if not offlineOnly and type(isSampAvailable)=='function' and isSampAvailable() then
+    if not offlineOnly and network.initialized and type(isSampAvailable)=='function' and isSampAvailable() then
         local ok,id=sampGetPlayerIdByCharHandle(ped())
         if ok then ping=tostring(sampGetPlayerPing(id)) end
     end
@@ -482,7 +493,7 @@ function main()
         wait(0);frameCount=frameCount+1;network.poll()
         local freeze=offlineOnly and (menu or mapOpen) and not suspended
         if freeze~=offlineFrozen then if type(setTimeScale)=='function' then setTimeScale(freeze and 0 or 1) end;offlineFrozen=freeze end
-        if firstDraw and not drawFailed and not suspended and hasPlayer() then
+        if firstDraw and not drawFailed and not suspended and hasPlayer() and (offlineOnly or network.spawned) then
             if not controlsInstalled or frameCount%30==0 then installControls() end
             local car=playerInCar();if lastCar~=nil and lastCar~=car then releaseInputs() end;lastCar=car
             tickInputs()

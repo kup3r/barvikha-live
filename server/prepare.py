@@ -4,27 +4,37 @@ python server/prepare.py --runtime C:/path/to/private-runtime
 Compile on Windows; export the AMX with make_package.py for a game host.
 """
 from pathlib import Path
-import argparse,hashlib,urllib.request,zipfile,shutil,subprocess,json,secrets
+import argparse,hashlib,urllib.request,zipfile,tarfile,shutil,subprocess,json,secrets,os
 
 VERSION='v1.6.7.3218'
-ASSET='open.mp-win-x86.zip'
-SHA256='db44b6cedc78e79fa4c7470ec81186ad9e880ad34529ae78fddfea70ec603223'
+ASSETS={'windows':('open.mp-win-x86.zip','db44b6cedc78e79fa4c7470ec81186ad9e880ad34529ae78fddfea70ec603223'),
+        'linux':('open.mp-linux-x86.tar.gz','0f7bfe70bb68ea780fe24a910b69412046e53d10feb65a9d4a9de8ff1f7f1329')}
 
-def prepare(root:Path,port:int):
+def prepare(root:Path,port:int,platform=None):
+    platform=platform or ('windows' if os.name=='nt' else 'linux')
+    asset,digest=ASSETS[platform]
     source=Path(__file__).resolve().parent
     root=root.resolve();root.mkdir(parents=True,exist_ok=True)
-    archive=root.parent/ASSET
-    if not archive.exists() or hashlib.sha256(archive.read_bytes()).hexdigest()!=SHA256:
-        req=urllib.request.Request(f'https://github.com/openmultiplayer/open.mp/releases/download/{VERSION}/{ASSET}',headers={'User-Agent':'BarvikhaServerFoundation/0.1'})
+    archive=root.parent/asset
+    if not archive.exists() or hashlib.sha256(archive.read_bytes()).hexdigest()!=digest:
+        req=urllib.request.Request(f'https://github.com/openmultiplayer/open.mp/releases/download/{VERSION}/{asset}',headers={'User-Agent':'BarvikhaServerFoundation/0.1'})
         with urllib.request.urlopen(req,timeout=90) as stream,archive.open('wb') as out:shutil.copyfileobj(stream,out)
-    assert hashlib.sha256(archive.read_bytes()).hexdigest()==SHA256
-    with zipfile.ZipFile(archive) as z:
-        for item in z.infolist():
-            target=(root/item.filename).resolve()
-            if not target.is_relative_to(root):raise ValueError('Unsafe runtime archive path')
-        z.extractall(root)
-    root=next(root.rglob('omp-server.exe')).parent
-    compiler=next(root.rglob('pawncc.exe'))
+    assert hashlib.sha256(archive.read_bytes()).hexdigest()==digest
+    if platform=='windows':
+        with zipfile.ZipFile(archive) as z:
+            for item in z.infolist():
+                if not (root/item.filename).resolve().is_relative_to(root):raise ValueError('Unsafe runtime archive path')
+            z.extractall(root)
+    else:
+        with tarfile.open(archive) as z:
+            for item in z.getmembers():
+                target=(root/item.name).resolve()
+                if not target.is_relative_to(root):raise ValueError('Unsafe runtime archive path')
+                if item.issym() and not (target.parent/item.linkname).resolve().is_relative_to(root):raise ValueError('Unsafe archive symlink')
+                if item.islnk() and not (root/item.linkname).resolve().is_relative_to(root):raise ValueError('Unsafe archive link')
+            z.extractall(root)
+    root=next(root.rglob('omp-server.exe' if platform=='windows' else 'omp-server')).parent
+    compiler=next(root.rglob('pawncc.exe' if platform=='windows' else 'pawncc'))
     includes=compiler.parent/'include'
     (root/'gamemodes').mkdir(exist_ok=True)
     pawn=root/'gamemodes/barvikha.pwn';shutil.copy2(source/'gamemodes/barvikha.pwn',pawn)
@@ -40,5 +50,6 @@ def prepare(root:Path,port:int):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--runtime',type=Path,required=True);p.add_argument('--port',type=int,default=5125)
+    p.add_argument('--platform',choices=['windows','linux'])
     a=p.parse_args();assert 1<=a.port<=65535
-    print('Prepared',prepare(a.runtime,a.port))
+    print('Prepared',prepare(a.runtime,a.port,a.platform))

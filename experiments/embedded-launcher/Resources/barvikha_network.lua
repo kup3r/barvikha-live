@@ -65,7 +65,7 @@ function M.poll()
     if not root then return end
     if not M.offline then
         M.available=safe(isSampAvailable)==true
-        M.spawned=M.available and safe(sampIsLocalPlayerSpawned)==true
+        M.spawned=M.initialized and M.available and safe(sampIsLocalPlayerSpawned)==true
         M.dialogActive=safe(sampIsDialogActive)==true
         if not M.dialogActive and M.phase=='server-dialog' then M.phase='awaiting-spawn' end
         if M.available then
@@ -93,7 +93,7 @@ function M.status()
     return labels[M.phase] or 'Ожидание сервера…'
 end
 function M.profile(ped,player)
-    local id=M.playerID
+    local id=M.initialized and M.playerID or nil
     local name=not M.offline and id and safe(sampGetPlayerNickname,id) or M.session.nickname
     return {nickname=name and utf8(name) or 'Игрок',id=not M.offline and id or -1,score=not M.offline and id and safe(sampGetPlayerScore,id) or -1,
         money=safe(getPlayerMoney,player) or 0,health=safe(getCharHealth,ped) or 0,armour=safe(getCharArmour,ped) or 0,

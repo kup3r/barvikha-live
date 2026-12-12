@@ -1,0 +1,33 @@
+name: Verify server foundation on Windows and Linux
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  server:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Linux 32-bit runtime
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y lib32stdc++6 lib32gcc-s1
+      - name: Compile the real Pawn mode with the pinned official runtime
+        run: python server/prepare.py --runtime runtime
+      - name: Boot the mode and verify its real UDP query
+        run: python server/smoke_test.py --runtime runtime --report server-foundation-result.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server-foundation-${{ runner.os }}
+          path: |
+            server-foundation-result.json
+            runtime/Server/gamemodes/barvikha.amx
+          if-no-files-found: error
