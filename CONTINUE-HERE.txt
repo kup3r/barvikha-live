@@ -598,3 +598,40 @@ Preparedreceiptостаётсяv4:пересоздаватьвсюрабочую
 Конвертеры,1104словаря,LuaHUDибиблиотекидвижканеизменялись.
 Исходныйтелефонныйотчётприватноwork/phone-reports/0.10.0-missing-ped-8.txt,
 непубликоватьraw. Структурныйresearch/physical-device-0.10.0-result.json.
+
+
+HOTFIX CI АКТИВЕН:48965337141,codecf5079f,0.10.1(14).
+На11:00UTCбыстраяSwiftпроверканастоящихтаблицужеSUCCESS,
+идут16unitвсимуляторе;посленихdeviceRelease. Неотменятьбезновогофейла.
+Все1104словаряготовыимоделив0.10.0наустройствепрошлиподготовку:
+отчётподтвердил5791modelentries,1104files,planSHA23c7a107...preparedversion4.
+СтараяошибкадоEngineStart. Вhotfixэтотpreparedv4используетсяповторно.
+ПослеCI SUCCESS:скачатьbarvikha-ios-embedded-experimentalвwork/embedded-ios-device-8,
+иoffline-model-definitions-validationвwork/offline-model-definitions-1.
+Сохранитьлогwork/ios-0101-final.log,нужны16tests0failures/TESTEXECUTESUCCEEDED/BUILDSUCCEEDED.
+Проверитьpython work/verify_embedded_ipa.py --directory work/embedded-ios-device-8 --version 0.10.1 --build 14 --run 48965337141.
+Затемpython work/finalize_0101.py:проверяетновуюрегрессиюизJSON,16unit,
+LuaJSONbytes,4PNGпикселиCgBI,4официальныелибы,копируетверсионныйIPA0.10.1.
+Helperсоздан,невыполнялся. GenericIPAпока0.10.0(13),новуюнедаватьдопроверки.
+ПослепроверкиобновитьREADME/TEST-ON-PHONEпростымтекстомоhotfix,
+sync_repo.py,commit/pushdocs[skipci],package_outputs.py+ZIPchecks.
+Необещатьвизуальныйрезультат10.1напокаещёненапроверенномiPhone;
+фиксустраняетподтверждённуюошибкувставкиотсутствующей8. Онлайнневключён.
+
+
+ПРОВЕРЕН ПАКЕТ iOS0.10.1(14), физический результат ещё нужен
+https://github.com/kup3r/barvikha-live/actions/runs/48965337141 SUCCESS,16unit/0failures, deviceReleaseSUCCESS.
+ИсточникиsourceCommitcf5079f. Встроенные3frameworkпобайтовоофициальные,
+socket/widgets/game.keys/alloader.lua тоже побайтовоофициальные.
+ВIPA провереныHUD Lua,4PNG,JSONplan1104словаря,17текстурDivo,
+4elik_saскина8. 18частейкэша,arm64,min iOS16,ZIP CRC проверены.
+23498109bytes,SHA256b254260d0e3fa7af87911190af7f2ca56a4b712c14429bd5937175fb7ff7dbca
+outputs/Barvikha-0.10.1-embedded-unsigned.ipa, genericтакже0.10.1.
+Словари1104SHA провереныотдельнов48962219635,пикRSS19177472bytes.
+НовыйHUDпокаожидаетпроверкиALLoaderнаiPhone;нативныйрадарикнопкисохранены.
+Полныетекстурыфизическинеподтверждены,есть840статическихmissingnames.
+Автономныйтест,онлайнневыполняется. Необъявлятьполныйпереносготовым.
+Устанавливатьповерх0.9.2спрежнейподписью,кэшнеудалять.
+Приобновлениис0.10.0готовыебанкиисловариповторноиспользуются(v4).
+Исправленадобавкаотсутствующейзаписискина8всекциюpeds;дубликатыотклоняются.
+Регрессиянаполнoйбазовойтаблицеподтвердиластаруюошибкуивставкуровноодной8.

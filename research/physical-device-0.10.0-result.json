@@ -11,5 +11,8 @@
   "causeConfirmedAgainstActualCache": true,
   "nativeEngineStarted": false,
   "texturesVisuallyTested": false,
-  "newHUDVisuallyTested": false
+  "newHUDVisuallyTested": false,
+  "preparedReceiptVersion": 4,
+  "worldTexturePlanSHA256": "23c7a1077b1daf1a88b0a7b1260e9c69e39b1f7010f3fc096327e4b6cc652689",
+  "modelEntriesConverted": 5791
 }
