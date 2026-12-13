@@ -1,0 +1,50 @@
+name: Validate independent ZGTA iOS candidate
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: macos-15-intel
+    timeout-minutes: 75
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_INSTALL_CLEANUP: '1'
+      ZGTA_BUILD_JOBS: '3'
+      ZGTA_SWIFT_THREADS: '3'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: launcher
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: zemabinks/ZGTA-SA
+          ref: 033fd7e8a4ea8bf475858100cb67d63718fa9406
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: candidate/native-samp/go.mod
+          cache: false
+      - name: Install XcodeGen and the Apple Metal compiler
+        run: |
+          python3 launcher/scripts/install_xcodegen.py
+          xcrun --sdk iphoneos metal -v || xcodebuild -downloadComponent MetalToolchain
+      - name: Prepare the candidate's isolated Rust toolchain
+        working-directory: candidate
+        run: zsh native-physics/setup.sh
+      - name: Test the independent SA-MP transport and Apple C ABI
+        working-directory: candidate
+        run: python3 build_samp_transport.py --test
+      - name: Build the source-only native iPhone client
+        working-directory: candidate
+        run: zsh build_native.sh device
+      - name: Verify and package the unmodified research candidate
+        run: |
+          python3 launcher/experiments/alternative-ios/package_candidate.py candidate candidate-artifact
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zgtasa-ios-research-candidate
+          path: candidate-artifact/
+          if-no-files-found: error
