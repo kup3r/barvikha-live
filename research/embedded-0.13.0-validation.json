@@ -22,7 +22,7 @@
   "globalTextureCount": 5613,
   "basePreparedReceiptVersion": 4,
   "previousPhysicalDeviceWorldTexturesVisible": true,
-  "currentPhysicalDeviceTested": false,
+  "currentPhysicalDeviceTested": true,
   "currentInputCaptureConfirmedOnDevice": false,
   "onlineLaunchAdapterPrepared": true,
   "mainPlayLaunchesSelectedServer": true,
@@ -86,5 +86,8 @@
   ],
   "nativePausePagesVisuallyInspected": true,
   "previewSource": "Actual UIKit renderer in iOS Simulator XCTest; synthetic profile fixture, not physical phone",
-  "ownServerFoundationValidation": "research/server-foundation-0.1-validation.json"
+  "ownServerFoundationValidation": "research/server-foundation-0.1-validation.json",
+  "physicalOnlineTested": true,
+  "physicalResult": "research/physical-device-0.13.0-result.json",
+  "knownOnlineBlocker": "Original ReSA engine refuses missing launcher session and launch proof; integration does not support online entry."
 }

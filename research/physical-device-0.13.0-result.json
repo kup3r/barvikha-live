@@ -1,0 +1,29 @@
+{
+  "version": "0.13.0 (17)",
+  "device": "iPhone 13 / iOS 26.3",
+  "onlineIntentAndEngineReportAgree": true,
+  "offlineOnly": false,
+  "nativeHostStartAccepted": true,
+  "transportAccepted": false,
+  "initGameObserved": false,
+  "dialogCount": 0,
+  "localPlayerSpawned": false,
+  "engineMessages": [
+    "ClientSecurity: launcher supplied no session",
+    "LaunchProof: missing (proof=0 nonce=0)",
+    "ClientSecurity: session renewal refused"
+  ],
+  "userServerRespondedToReadOnlyUDPQuery": true,
+  "reportedGamemode": "Barvikha Foundation 0.1",
+  "reportedMaximumPlayers": 100,
+  "reportedPlayers": 0,
+  "reportedServerPasswordRequired": false,
+  "phoneUDPPathIndependentlyVerified": false,
+  "diagnosis": "The embedded original engine has no valid launcher session/launch proof; online entry is blocked before the server registration flow.",
+  "officialSource": "https://resa-mp.com/news/resa-multiplayer-1-2-2-is-out-resa-ad-free-auto-aim-and-stronger-protection",
+  "officialBrandedAppProgramRetired": true,
+  "originalEngineChecksModified": false,
+  "realPhoneLoginConfirmed": false,
+  "rawReportPublished": false,
+  "ownServerEndpointPublished": false
+}

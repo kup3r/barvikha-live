@@ -63,8 +63,10 @@
     "CreateVehicle",
     "PutPlayerInVehicle"
   ],
-  "uploadPackageBytes": 6886,
-  "uploadPackageSHA256": "8b96a1becff6504263e95da5b2de18451c80871fcba379da55a9dca8793a8a55",
+  "uploadPackageBytes": 7070,
+  "uploadPackageSHA256": "8b3e6587e484d60ef5a2ca0daa8355154b4ba8a4c66ac5e2c8d5114a300ed96b",
   "hostingInstructionsSource": "https://wiki.maze-host.ru/SA:MP_/_CR:MP",
-  "actualMazeHostRuntimeUnconfirmed": true
+  "actualMazeHostRuntimeUnconfirmed": true,
+  "userHostedModeQueryConfirmed": true,
+  "clientEngineOnlineBlocker": "research/physical-device-0.13.0-result.json"
 }
