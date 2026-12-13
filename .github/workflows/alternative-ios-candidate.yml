@@ -23,6 +23,22 @@ jobs:
           ref: 033fd7e8a4ea8bf475858100cb67d63718fa9406
           path: candidate
           persist-credentials: false
+      - name: Select the newest installed Xcode
+        run: |
+          python3 - <<'PY'
+          import glob, plistlib, re, subprocess
+          choices=[]
+          for file in glob.glob('/Applications/Xcode*.app/Contents/Info.plist'):
+              with open(file,'rb') as stream:
+                  version=plistlib.load(stream)['CFBundleShortVersionString']
+              print(file, version)
+              choices.append((tuple(map(int,re.findall(r'\d+',version))),file))
+          version,file=max(choices)
+          if version[0]<26:
+              raise SystemExit('This candidate needs Xcode 26+; Xcode 16.4 crashes in its Swift optimizer.')
+          subprocess.run(['sudo','xcode-select','-s',file.removesuffix('/Info.plist')+'/Developer'],check=True)
+          subprocess.run(['xcodebuild','-version'],check=True)
+          PY
       - uses: actions/setup-go@v5
         with:
           go-version-file: candidate/native-samp/go.mod
@@ -39,7 +55,7 @@ jobs:
         run: python3 build_samp_transport.py --test
       - name: Build the source-only native iPhone client
         working-directory: candidate
-        run: zsh build_native.sh device
+        run: zsh build_native.sh device 2>&1 | tee ../candidate-native-build.log
       - name: Verify and package the unmodified research candidate
         run: |
           python3 launcher/experiments/alternative-ios/package_candidate.py candidate candidate-artifact
@@ -48,3 +64,12 @@ jobs:
           name: zgtasa-ios-research-candidate
           path: candidate-artifact/
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zgtasa-candidate-build-evidence
+          path: |
+            candidate/local-only/native-samp/build-report.json
+            candidate/local-only/native-samp/go-tests.log
+            candidate-native-build.log
+          if-no-files-found: warn
