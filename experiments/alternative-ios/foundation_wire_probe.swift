@@ -26,7 +26,7 @@ client.onRawRPC={rpc in
     }catch{unexpectedDialog=true}
 }
 client.onSpawn={info in
-    spawnSkin=info.skin
+    spawnSkin=Int(info.skin)
     position=[info.position.x,info.position.y,info.position.z]
     spawned=true
 }
