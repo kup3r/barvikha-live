@@ -1,0 +1,75 @@
+name: Check native SA-MP wire against owner Foundation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wire:
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: launcher
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: zemabinks/ZGTA-SA
+          ref: 033fd7e8a4ea8bf475858100cb67d63718fa9406
+          path: candidate
+          persist-credentials: false
+      - run: sudo xcode-select -s /Applications/Xcode_26.3.app/Contents/Developer
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: candidate/native-samp/go.mod
+          cache: false
+      - name: Build and test the host transport
+        working-directory: candidate
+        run: python3 build_samp_transport.py --platform host --test
+      - name: Compile the native client without game assets
+        shell: bash
+        run: |
+          sources=()
+          for name in NativeSAMPProtocol NativeSAMPGameplayCommands NativeSAMPCombatSync \
+            NativeSAMPClient ServerAddress NativeConnectionRecovery NativeInventoryPrediction \
+            NativeOriginalWorldArsenal NativeWeaponState NativeSAMPTextCodec; do
+            sources+=("candidate/ios/App/$name.swift")
+          done
+          cp launcher/experiments/alternative-ios/foundation_wire_probe.swift main.swift
+          xcrun swiftc -Onone -j 1 -whole-module-optimization -num-threads 1 \
+            -I candidate/native-samp/include "${sources[@]}" main.swift \
+            candidate/local-only/native-samp/macos-x86_64/libzgtasa_samp.a \
+            -lresolv -framework CoreFoundation -framework Security -o foundation-wire
+      - name: Check the owner server's mode before the single test join
+        env:
+          SAMP_TARGET: ${{ secrets.BARVIKHA_TEST_ENDPOINT }}
+        run: |
+          python3 - <<'PY'
+          import os,socket,struct
+          target=os.environ['SAMP_TARGET']
+          host,port=target.rsplit(':',1);port=int(port)
+          ip=socket.gethostbyname(host)
+          request=b'SAMP'+socket.inet_aton(ip)+struct.pack('<H',port)+b'i'
+          with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as s:
+              s.settimeout(4);s.sendto(request,(ip,port));data,_=s.recvfrom(8192)
+          assert data[:11]==request
+          offset=16;strings=[]
+          for _ in range(3):
+              length=struct.unpack_from('<I',data,offset)[0];offset+=4
+              assert length<=len(data)-offset
+              strings.append(data[offset:offset+length].decode('cp1251'));offset+=length
+          assert strings[1]=='Barvikha Foundation 0.1','This probe only answers the owned Foundation test dialog'
+          print('PASS: owner Foundation mode responds; no game assets used')
+          PY
+      - name: Observe InitGame, test dialog response and actual server spawn
+        env:
+          SAMP_TARGET: ${{ secrets.BARVIKHA_TEST_ENDPOINT }}
+        run: ./foundation-wire
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-foundation-wire-evidence
+          path: |
+            foundation-wire-result.json
+            candidate/local-only/native-samp/build-report.json
+          if-no-files-found: warn
