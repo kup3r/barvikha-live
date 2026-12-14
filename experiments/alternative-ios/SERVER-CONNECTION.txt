@@ -1,0 +1,34 @@
+Сообщение SERVER UNAVAILABLE в исходной тестовой IPA ZGTA
+
+Проверено 14 декабря 2026 по исходникам 033fd7e8a4ea8bf475858100cb67d63718fa9406.
+
+Точная строка создаётся NativeMenuProfileClient.Failure.offline.
+Этот класс обращается к HTTP api/local/status и api/auth/me независимой
+веб-службы ZGTA. Он не является NativeSAMPClient и не проверяет UDP-вход
+на SA-MP-сервер. Ошибка не доказывает отказ SA-MP, регистрации или launch proof.
+
+На экране MULTIPLAYER кнопка PLAY ON THIS SERVER подключает именно
+самостоятельную веб-службу ZGTA. Поле рядом с ней не является адресом
+SA-MP-сервера. Установленный на Maze Host мод не предоставляет этот HTTP API.
+
+Правильный путь для исходной исследовательской IPA:
+MULTIPLAYER -> JOIN SA-MP / OPEN.MP -> установить/выбрать совместимые ресурсы
+-> отдельная форма адреса игрового сервера, ника и необязательного пароля.
+Для нашей Foundation использовать профиль 0.3.7 / OPEN.MP.
+RCON-пароль в поле игрового пароля не вводить.
+
+Доступность собственного сервера проверена повторным read-only UDP info query:
+сервер отвечает, hostname Barvikha Live | Foundation, gamemode Barvikha
+Foundation 0.1, 0/100 игроков, игровой пароль не требуется.
+Это проверка доступности из сети ПК; не проверка UDP на iPhone и не реальный
+игровой вход. Адрес пользователя в публичные материалы не включён.
+
+Ресурсное ограничение остаётся: у исходного кандидата нет импортированного
+кэша Барвихи. Вход в верную форму не заменяет подготовку ресурсов и не
+означает, что карта/игра уже готовы. Тестовая IPA пока не встроена в лаунчер.
+
+Связанный код upstream:
+ios/App/HomeViewController.swift
+ios/App/NativeMenuProfileClient.swift
+ios/App/NativeSAMPConnectViewController.swift
+docs/MULTIPLAYER.md, раздел Option 2 — Try SA-MP / open.mp
