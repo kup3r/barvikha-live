@@ -5,7 +5,7 @@ permissions:
   contents: read
 jobs:
   wire:
-    runs-on: macos-15-intel
+    runs-on: macos-15
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -38,7 +38,7 @@ jobs:
           cp launcher/experiments/alternative-ios/foundation_wire_probe.swift main.swift
           xcrun swiftc -Onone -j 1 -whole-module-optimization -num-threads 1 \
             -I candidate/native-samp/include "${sources[@]}" main.swift \
-            candidate/local-only/native-samp/macos-x86_64/libzgtasa_samp.a \
+            candidate/local-only/native-samp/macos-$(uname -m)/libzgtasa_samp.a \
             -lresolv -framework CoreFoundation -framework Security -o foundation-wire
       - name: Check the owner server's mode before the single test join
         env:
