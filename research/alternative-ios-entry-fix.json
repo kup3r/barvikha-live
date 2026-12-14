@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-14",
+  "upstreamCommit": "033fd7e8a4ea8bf475858100cb67d63718fa9406",
+  "reportedMessage": "ENTER YOUR MAC'S GAME FILES SERVER ABOVE FIRST.",
+  "cause": "No installed resource package/ISO receipt; ordinary legacy entry falls back to a development HTTP asset origin. The empty origin is rejected before creation of NativeSAMPClient.",
+  "change": "Normal entry chooses local original/prepared installation or opens Game Files; independent ZGTA HTTP lobby labelled separately.",
+  "sourcePatch": "experiments/alternative-ios/apply_entry_fix.py",
+  "resourceVerificationBypassed": false,
+  "gameFilesIncluded": false,
+  "barvikhaCacheAdapted": false,
+  "actualServerJoinVerified": false,
+  "localPatchApplication": "PASS on pinned normalized upstream source",
+  "build": {
+    "url": "https://github.com/kup3r/barvikha-live/actions/runs/49373656545",
+    "status": "in_progress",
+    "routeChecks": "PASS: four local resource states in Swift on macOS",
+    "deviceBuild": "pending",
+    "sourceCommit": "ba062cb"
+  },
+  "oldCandidateIPAContainsFix": false
+}

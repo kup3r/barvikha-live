@@ -1,3 +1,11 @@
+Уточнение входа SA-MP: исходная тестовая IPA при отсутствии ресурсов
+просит Mac asset server. Это путь разработки, не ошибка Maze Host.
+Подготовлена адаптация local-files-entry: открывать установку файлов.
+Swift-проверки четырёх состояний прошли; полная новая IPA ещё собирается:
+https://github.com/kup3r/barvikha-live/actions/runs/49373656545
+Подробности: research/alternative-ios-entry-fix.json и
+experiments/alternative-ios/SERVER-CONNECTION.txt. Кэш ещё не адаптирован.
+
 НАЙДЕН И СОБРАН НЕЗАВИСИМЫЙ iOS-КЛИЕНТ — проверено 14 декабря 2026
 
 Найден независимый исходный iOS-клиент zemabinks/ZGTA-SA (Swift/Metal,
