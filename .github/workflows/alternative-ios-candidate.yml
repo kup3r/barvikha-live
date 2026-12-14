@@ -1,6 +1,11 @@
 name: Validate independent ZGTA iOS candidate
 on:
   workflow_dispatch:
+    inputs:
+      local_files_entry:
+        description: Build the explicit SA-MP entry and local game-files gate
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -50,13 +55,20 @@ jobs:
       - name: Prepare the candidate's isolated Rust toolchain
         working-directory: candidate
         run: zsh native-physics/setup.sh
+      - name: Apply and test explicit local-files SA-MP entry
+        if: inputs.local_files_entry
+        run: |
+          python3 launcher/experiments/alternative-ios/apply_entry_fix.py candidate
+          xcrun swiftc launcher/experiments/alternative-ios/NativeLegacyEntryRoute.swift \
+            launcher/experiments/alternative-ios/entry_route_checks.swift -o entry-route-checks
+          ./entry-route-checks
       - name: Test the independent SA-MP transport and Apple C ABI
         working-directory: candidate
         run: python3 build_samp_transport.py --test
       - name: Build the source-only native iPhone client
         working-directory: candidate
         run: zsh build_native.sh device 2>&1 | tee ../candidate-native-build.log
-      - name: Verify and package the unmodified research candidate
+      - name: Verify and package the research candidate
         run: |
           python3 launcher/experiments/alternative-ios/package_candidate.py candidate candidate-artifact
       - uses: actions/upload-artifact@v4
