@@ -22,6 +22,7 @@ with zipfile.ZipFile(ipa,'w',compression=zipfile.ZIP_DEFLATED) as z:
     for p in paths:z.write(p,'Payload/ZGTASA.app/'+p.relative_to(app).as_posix())
 with zipfile.ZipFile(ipa) as z:assert z.testzip() is None
 report={'upstream':'https://github.com/zemabinks/ZGTA-SA','commit':commit,'bundleID':info['CFBundleIdentifier'],
+        'minimumOS':info['MinimumOSVersion'],
         'candidateOnly':True,'integratedWithBarvikhaLauncher':False,'barvikhaCacheAdapted':False,
         'physicalIPhoneTestedByUs':False,'actualServerJoinVerifiedByUs':False,
         'gameFilesIncluded':False,'ReSAFrameworksIncluded':False,
@@ -29,5 +30,13 @@ report={'upstream':'https://github.com/zemabinks/ZGTA-SA','commit':commit,'bundl
 (out/'candidate-validation.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
 for name in ['LICENSE','NOTICE.md']:
     (out/name).write_bytes((source/name).read_bytes())
+for name in ['native-samp/LICENSE','native-samp/LICENSE-GO.md','native-samp/NOTICE.md',
+             'native-samp/PROVENANCE.md','native-installer/NOTICE.md',
+             'native-installer/vendor/unshield/LICENSE','native-audio/THIRD_PARTY_NOTICES.md',
+             'native-audio/vendor/libogg-1.3.6/COPYING','native-audio/vendor/libvorbis-1.3.7/COPYING',
+             'native-physics/Cargo.toml','native-physics/Cargo.lock']:
+    target=out/'notices'/name
+    target.parent.mkdir(parents=True,exist_ok=True)
+    target.write_bytes((source/name).read_bytes())
 (out/'SOURCE.txt').write_text(f'Unmodified ZGTA:SA source: https://github.com/zemabinks/ZGTA-SA/tree/{commit}\nAGPL-3.0. Research candidate only; not a finished Barvikha client.\nNo game assets included. See upstream third-party notices.\n',encoding='utf-8')
 print(json.dumps(report,indent=2))

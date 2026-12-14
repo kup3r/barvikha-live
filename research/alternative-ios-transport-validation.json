@@ -1,0 +1,148 @@
+{
+  "status": "PASS",
+  "at": "2026-12-13T20:58:15.523953+00:00",
+  "sourceUnchanged": true,
+  "sourceHashes": {
+    "native-samp/LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "native-samp/LICENSE-GO.md": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+    "native-samp/NOTICE.md": "475f11b0a1418ce835cc9504bbb0f7089fddbf93ce7f08a68fa2b89f0fd1bf80",
+    "native-samp/PROVENANCE.md": "c67009b8d6603af27b77bc8a391cfeadfc1b9f54405edbf0e073bd397ae392d9",
+    "native-samp/README.md": "f3a3b24963e90a66ca31de80fd1d2f0e928534b60437cef197c8ec346a95af21",
+    "native-samp/bridge.go": "b743b6575515d8e8422da6c1db8c949a27c3a3439bf7e5c7aaf4907621a4018d",
+    "native-samp/bridge_test.go": "1078f0e59984ee59ce36e4c475deaa312e7ea940ea26ccc0c0fb4b084b739f25",
+    "native-samp/go.mod": "df2ec00dee14d94a79b79cba39d2c9e6007409ecd8ee1fb7152465c15d0a8e8e",
+    "native-samp/include/module.modulemap": "52ac42743d25794144b78a771f0e0dd893295f9990c790c90186de9a60885ef8",
+    "native-samp/include/zgtasa_samp.h": "3e16aacbd97edebaa556b65fbdd45fb3f418c369f2eb6bdabbce7fcfba62588d",
+    "native-samp/internal/raknet/bitstream.go": "716fe3566688635e5a16b12c06efb14f10137e1f47084132aa7ed7d21010d282",
+    "native-samp/internal/raknet/bitstream_test.go": "f55c7e7670ace48e2430c9b4a4530373460a480c5382c1c5d1614f2b2c2af822",
+    "native-samp/internal/raknet/conn.go": "567f336bc7cff8d4845cc510cbc6196bdc083dac61db32860d0bd6b535152f2a",
+    "native-samp/internal/raknet/conn_test.go": "ec2c338ea42a5302ec8f2deefb22b9e2042aef308213129eee2bb4e248a9d28f",
+    "native-samp/internal/raknet/frame.go": "d733a0f66327d56c43939f28d3ac0c2c879b73ca79f8a0af00bdb4e5b9b2e994",
+    "native-samp/internal/raknet/frame_test.go": "b945348908c0a4cf004706f5e43e583ff218b278491101dab86f6fe647ae4982",
+    "native-samp/internal/raknet/native_latency_test.go": "5e27de4a47eee195a9d13548eca172817b4d80a540bdba86e736620bbb93e40f",
+    "native-samp/internal/raknet/offline_rejection_test.go": "44d38ca649b6d725edae873000e839f5ae88cd1dbed1cd4e93c3846341104726",
+    "native-samp/internal/raknet/rpc.go": "0fa9f008f0f6f0ed4c78876dd83b28298deb89f08ecdd4ba33a67714c2027a0e",
+    "native-samp/internal/raknet/samp_cipher.go": "92b63c881422dd6c4807c8143cc5fba31e2733c255e756fa8d832c0ec89c6379",
+    "native-samp/internal/raknet/samp_cipher_test.go": "a8f67bd74ef2c6e0cd92137dfc8858fc1595195114e3257e6657b21ee807eb6d",
+    "native-samp/internal/raknet/send_latency_test.go": "808a5d5d61f062e775910786c07881df93dab2d89ced08f9f07d51b24ba687c4",
+    "native-samp/internal/raknet/terminal_reason_test.go": "8b752f217691fcf20807cf85a520a47cedc58032360d1b0f9c08ed0b3f98cc68",
+    "native-samp/main.go": "72715f8cd34792db3398b4931b26411e355c5a97d20d638fc6d078e85f6c56c0",
+    "native-samp/tests/abi.c": "14fb30d508ef68d50b0b5dbbdd1617b303a2b4ad921ff6dfc7327ee0ca5aa49a",
+    "build_samp_transport.py": "ddef2b694985c26fd8672ebe2f90f0ff973e7f3deeb31dcf653b20b60b46b796"
+  },
+  "results": [
+    {
+      "stage": "host-race-tests",
+      "returncode": 0,
+      "seconds": 46.132,
+      "log": "local-only/native-samp/go-tests.log"
+    },
+    {
+      "stage": "archive",
+      "platform": "host",
+      "architecture": "x86_64",
+      "target": "x86_64-apple-macos13.0",
+      "returncode": 0,
+      "seconds": 27.745,
+      "log": "local-only/native-samp/macos-x86_64/build.log",
+      "archive": "local-only/native-samp/macos-x86_64/libzgtasa_samp.a",
+      "sha256": "c2c2bb6b0d460c5434db4dfaa0c5f920bdcaaa6e2bc89ee036333454a7eb5745",
+      "bytes": 6140776,
+      "SDKLink": {
+        "returncode": 0,
+        "seconds": 0.467,
+        "log": "local-only/native-samp/macos-x86_64/link.log"
+      },
+      "hostABI": {
+        "returncode": 0,
+        "seconds": 0.133,
+        "log": "local-only/native-samp/macos-x86_64/abi.log"
+      }
+    },
+    {
+      "stage": "archive",
+      "platform": "device",
+      "architecture": "arm64",
+      "target": "arm64-apple-ios16.0",
+      "returncode": 0,
+      "seconds": 13.425,
+      "log": "local-only/native-samp/ios-device/build.log",
+      "archive": "local-only/native-samp/ios-device/libzgtasa_samp.a",
+      "sha256": "b5d450ff46423f41f8498d62a1c298456b8c965b98f3f9d6923a46e5f2a3fe5f",
+      "bytes": 6331944,
+      "SDKLink": {
+        "returncode": 0,
+        "seconds": 0.187,
+        "log": "local-only/native-samp/ios-device/link.log"
+      }
+    },
+    {
+      "stage": "archive",
+      "platform": "simulator",
+      "architecture": "x86_64",
+      "target": "x86_64-apple-ios16.0-simulator",
+      "returncode": 0,
+      "seconds": 12.52,
+      "log": "local-only/native-samp/ios-simulator-x86_64/build.log",
+      "archive": "local-only/native-samp/ios-simulator-x86_64/libzgtasa_samp.a",
+      "sha256": "383bea2b27cb8824fcf28b72d3a8180f83d703eaea830df802b3d4b96a8a42a5",
+      "bytes": 6075376,
+      "SDKLink": {
+        "returncode": 0,
+        "seconds": 0.19,
+        "log": "local-only/native-samp/ios-simulator-x86_64/link.log"
+      }
+    },
+    {
+      "stage": "archive",
+      "platform": "simulator",
+      "architecture": "arm64",
+      "target": "arm64-apple-ios16.0-simulator",
+      "returncode": 0,
+      "seconds": 2.789,
+      "log": "local-only/native-samp/ios-simulator-arm64/build.log",
+      "archive": "local-only/native-samp/ios-simulator-arm64/libzgtasa_samp.a",
+      "sha256": "d803bdeb157f65637286d2befe74dad15aaf5699dd0d1729d916780b542bd885",
+      "bytes": 6332464,
+      "SDKLink": {
+        "returncode": 0,
+        "seconds": 0.189,
+        "log": "local-only/native-samp/ios-simulator-arm64/link.log"
+      }
+    },
+    {
+      "stage": "universal-simulator",
+      "platform": "simulator",
+      "returncode": 0,
+      "seconds": 1.631,
+      "log": "local-only/native-samp/ios-simulator/lipo.log",
+      "architectures": [
+        "x86_64",
+        "arm64"
+      ],
+      "SDKLinks": [
+        {
+          "architecture": "x86_64",
+          "returncode": 0,
+          "seconds": 0.148,
+          "log": "local-only/native-samp/ios-simulator/link-x86_64.log"
+        },
+        {
+          "architecture": "arm64",
+          "returncode": 0,
+          "seconds": 0.167,
+          "log": "local-only/native-samp/ios-simulator/link-arm64.log"
+        }
+      ],
+      "archive": "local-only/native-samp/ios-simulator/libzgtasa_samp.a",
+      "sha256": "458c7aadcbf07331ca06ab8f02f5820b5c0feff2e9667e533043cdb51ae09441",
+      "bytes": 12407888
+    }
+  ],
+  "hostTestsRequested": true,
+  "limits": [
+    "Apple SDK compilation and standalone links are not app installation or gameplay acceptance",
+    "Raw RakNet transport; native auth, RPC world implementation and game synchronization remain application responsibilities",
+    "Upstream source supports inbound split assembly; outbound payloads are bounded8191bytes and not fragmented here"
+  ]
+}

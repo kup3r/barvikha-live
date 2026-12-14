@@ -1,0 +1,192 @@
+{
+  "date": "2026-12-13",
+  "request": "Find an independent native iOS SA-MP/CRMP client foundation",
+  "selectedCandidate": {
+    "repository": "zemabinks/ZGTA-SA",
+    "commit": "033fd7e8a4ea8bf475858100cb67d63718fa9406",
+    "license": "AGPL-3.0",
+    "sourceURL": "https://github.com/zemabinks/ZGTA-SA/tree/033fd7e8a4ea8bf475858100cb67d63718fa9406",
+    "iOSMinimum": "16.0",
+    "rendering": "Swift/Metal",
+    "network": "Go legacy RakNet transport + Swift SA-MP game protocol",
+    "physics": "Rust",
+    "sourceFilesAudited": [
+      "ios/project.yml",
+      "ios/App/NativeSAMPClient.swift",
+      "ios/App/NativeSAMPConnectViewController.swift",
+      "ios/App/NativeSAMPProtocol.swift",
+      "native-samp/README.md",
+      "native-samp/PROVENANCE.md",
+      "docs/GAME-FILES.md",
+      "docs/development/MOD_COMPATIBILITY.md",
+      "docs/development/SERVER_COMPATIBILITY.md",
+      "build_native.sh"
+    ],
+    "candidateBuild": {
+      "run": "https://github.com/kup3r/barvikha-live/actions/runs/49162440417",
+      "status": "success",
+      "transportTests": "PASS",
+      "appBuild": "PASS",
+      "initialAttempt": {
+        "run": "https://github.com/kup3r/barvikha-live/actions/runs/49161309852",
+        "result": "Swift 16.4 compiler SIL verification crash during optimized app compilation; transport and ABI passed"
+      },
+      "sourceModified": false,
+      "Xcode": "26.3 (17C529)",
+      "minimumOS": "16.0",
+      "arm64": true,
+      "artifact": "ZGTA-source-candidate-unsigned.ipa",
+      "bytes": 9778974,
+      "sha256": "53b01d8ddeb8339b5d106a906446e85fc782b25d1afed7d2e9072d0d3fa9113b"
+    },
+    "verifiedByUs": {
+      "sourceCheckout": true,
+      "nativeTransportRaceAndABIStage": true,
+      "physicalIPhone": false,
+      "actualGameServerJoin": false,
+      "barvikhaMapAndCache": false,
+      "launcherIntegration": false,
+      "nativeIPhoneSourceBuild": true,
+      "IPAArchiveAndMachOInspection": true
+    },
+    "upstreamClaimsNotOurAcceptance": {
+      "device": "iPhone 12 Pro",
+      "scope": "Selected rendered open.mp driving/passenger/combat/movement cases; arbitrary public servers remain unqualified"
+    },
+    "resourceRequirements": {
+      "buildWithoutGameData": true,
+      "supportedBase": "Classic PC GTA SA 1.0 US resources or verified prepared ZGTA resource package",
+      "PS2ISORequired": false,
+      "existingBarvikhaAndroidCacheDropIn": false,
+      "conversionRequired": [
+        "world placements and model ID bindings",
+        "mobile textures",
+        "models/collision/animations",
+        "native HUD and launcher bridge"
+      ]
+    },
+    "sources": {
+      "gameFiles": "https://github.com/zemabinks/ZGTA-SA/blob/033fd7e8a4ea8bf475858100cb67d63718fa9406/docs/GAME-FILES.md",
+      "serverCompatibility": "https://github.com/zemabinks/ZGTA-SA/blob/033fd7e8a4ea8bf475858100cb67d63718fa9406/docs/development/SERVER_COMPATIBILITY.md"
+    },
+    "sampleResourceProbe": "alternative-ios-dff-samples.json"
+  },
+  "otherLocalCheck": {
+    "repository": "Avatarchik/opensa",
+    "commit": "d30f4e8ad2d41a9c7965c1416d7e857b5ef5f7e6",
+    "type": "TypeScript/WebGL source build only",
+    "command": "npm run build",
+    "result": "PASS",
+    "iPhoneTested": false,
+    "SA_MPLayerFound": false
+  },
+  "searchedRepositories": [
+    {
+      "repository": "zemabinks/ZGTA-SA",
+      "url": "https://github.com/zemabinks/ZGTA-SA",
+      "defaultBranch": "main",
+      "pushedAt": "2026-12-11T07:40:52Z",
+      "license": "AGPL-3.0"
+    },
+    {
+      "repository": "batinium/gta-sa-ps2-recompiled",
+      "url": "https://github.com/batinium/gta-sa-ps2-recompiled",
+      "defaultBranch": "main",
+      "pushedAt": "2026-12-13T11:46:39Z",
+      "license": "GPL-3.0"
+    },
+    {
+      "repository": "in0finite/SanAndreasUnity",
+      "url": "https://github.com/in0finite/SanAndreasUnity",
+      "defaultBranch": "dev",
+      "pushedAt": "2023-06-16T14:51:41Z",
+      "license": "MIT"
+    },
+    {
+      "repository": "Avatarchik/opensa",
+      "url": "https://github.com/Avatarchik/opensa",
+      "defaultBranch": "main",
+      "pushedAt": "2026-06-25T19:11:39Z",
+      "license": "AGPL-3.0"
+    },
+    {
+      "repository": "slavpoznyakow486-sketch/samp-ios-project",
+      "url": "https://github.com/slavpoznyakow486-sketch/samp-ios-project",
+      "defaultBranch": "main",
+      "pushedAt": "2026-05-14T18:26:34Z",
+      "license": "MIT"
+    },
+    {
+      "repository": "jackonest28/jgrp-ios-client",
+      "url": "https://github.com/jackonest28/jgrp-ios-client",
+      "defaultBranch": "main",
+      "pushedAt": "2026-12-02T08:47:58Z",
+      "license": null
+    },
+    {
+      "repository": "KroSA-D1ONNE/KroSA-IOS",
+      "url": "https://github.com/KroSA-D1ONNE/KroSA-IOS",
+      "defaultBranch": "main",
+      "pushedAt": "2026-11-03T21:46:13Z",
+      "license": null
+    },
+    {
+      "repository": "RipeStore/SA-MP_Mobile",
+      "url": "https://github.com/RipeStore/SA-MP_Mobile"
+    },
+    {
+      "repository": "aah74848-del/ios-app",
+      "url": "https://github.com/aah74848-del/ios-app",
+      "defaultBranch": "main",
+      "pushedAt": "2026-10-10T10:59:38Z",
+      "license": null
+    },
+    {
+      "repository": "LakoMoor/openSA",
+      "url": "https://github.com/LakoMoor/openSA",
+      "defaultBranch": "main",
+      "pushedAt": "2026-10-31T22:27:22Z",
+      "license": "MIT"
+    },
+    {
+      "repository": "dpteam/reSA",
+      "url": "https://github.com/dpteam/reSA",
+      "defaultBranch": "master",
+      "pushedAt": "2026-10-16T09:14:36Z",
+      "license": null
+    },
+    {
+      "repository": "tanmayisdumb/macSA",
+      "url": "https://github.com/tanmayisdumb/macSA",
+      "defaultBranch": "main",
+      "pushedAt": "2026-11-08T16:09:29Z",
+      "license": null
+    },
+    {
+      "repository": "bssth/opensamp",
+      "url": "https://github.com/bssth/opensamp",
+      "defaultBranch": "main",
+      "pushedAt": "2026-08-22T22:37:55Z",
+      "license": "GPL-3.0"
+    },
+    {
+      "repository": "Eeykal46/malaycity-ios",
+      "url": "https://github.com/Eeykal46/malaycity-ios",
+      "defaultBranch": "main",
+      "pushedAt": "2026-11-03T04:06:52Z",
+      "license": null
+    }
+  ],
+  "existingMainClient": {
+    "version": "0.13.0 (17)",
+    "modifiedByThisResearch": false,
+    "sha256": "3c995f2937eb2a4fdb0576509907022402d9303aa57dfb5df122e3ab7af78bf2",
+    "onlineGate": "ReSA launch proof/session required; see NETWORK-BLOCKER.txt"
+  },
+  "privacy": {
+    "rawPhoneReportsIncluded": false,
+    "privateServerEndpointIncluded": false,
+    "gameResourcesIncluded": false
+  },
+  "verifiedAt": "2026-12-14"
+}

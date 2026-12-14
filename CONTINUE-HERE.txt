@@ -1,3 +1,13 @@
+НАЙДЕН И СОБРАН НЕЗАВИСИМЫЙ iOS-КЛИЕНТ — проверено 14 декабря 2026
+
+Найден независимый исходный iOS-клиент zemabinks/ZGTA-SA (Swift/Metal,
+SA-MP/open.mp). Отдельная arm64 IPA успешно собрана через GitHub Actions
+с Xcode 26.3. Штатные сетевые тесты и проверки Apple C ABI прошли.
+Файл: ../ZGTA-iOS-research-033fd7e/ZGTA-source-candidate-unsigned.ipa.
+Перенос кэша Барвихи, физический тест и реальный вход ещё не выполнены.
+Подробности: experiments/alternative-ios/FINDINGS.txt и
+research/ios-client-alternatives-2026-12-13.json. Основная IPA не заменена.
+
 ПОДТВЕРЖДЁННОЕ ОГРАНИЧЕНИЕ ОНЛАЙНА 0.13.0
 
 Отчёт iPhone (6): движок отказывает в сетевом запуске из-за отсутствия

@@ -1,0 +1,77 @@
+{
+  "upstreamCommit": "033fd7e8a4ea8bf475858100cb67d63718fa9406",
+  "scope": "Read-only sample of three DFFs using the upstream Python geometry reader, not the iOS renderer",
+  "samples": [
+    {
+      "archive": "gta3.img",
+      "model": "infernus.dff",
+      "sourceKind": "originalMobileCache",
+      "allocatedBytes": 215040,
+      "sha256": "7973329ea5e040bcf83d93899dc5faf800787a9f85ceffb14a816e73ba50b47b",
+      "result": "PASS",
+      "frames": 36,
+      "geometries": 15,
+      "vertices": 3573,
+      "triangles": 3072
+    },
+    {
+      "archive": "gta3.img",
+      "model": "infernus.dff",
+      "sourceKind": "previouslyConvertedForReSA",
+      "allocatedBytes": 215040,
+      "sha256": "7973329ea5e040bcf83d93899dc5faf800787a9f85ceffb14a816e73ba50b47b",
+      "result": "PASS",
+      "frames": 36,
+      "geometries": 15,
+      "vertices": 3573,
+      "triangles": 3072
+    },
+    {
+      "archive": "gta3.img",
+      "model": "bmori.dff",
+      "sourceKind": "originalMobileCache",
+      "allocatedBytes": 71680,
+      "sha256": "cb5d948a4137329b41911fe43316315b641d85bb07a3f25683bc2e0f04f70e39",
+      "result": "PASS",
+      "frames": 33,
+      "geometries": 1,
+      "vertices": 822,
+      "triangles": 1048
+    },
+    {
+      "archive": "gta3.img",
+      "model": "bmori.dff",
+      "sourceKind": "previouslyConvertedForReSA",
+      "allocatedBytes": 71680,
+      "sha256": "cb5d948a4137329b41911fe43316315b641d85bb07a3f25683bc2e0f04f70e39",
+      "result": "PASS",
+      "frames": 33,
+      "geometries": 1,
+      "vertices": 822,
+      "triangles": 1048
+    },
+    {
+      "archive": "samp.img",
+      "model": "lf_bikerRd1.dff",
+      "sourceKind": "originalMobileCache",
+      "allocatedBytes": 6144,
+      "sha256": "779d3a8ee40f38250041c6b0279eb97f24edd1adf7f3eac09c4dc5e7e1e7d4ab",
+      "result": "FAIL",
+      "error": "ValueError: Not a RenderWare DFF clump"
+    },
+    {
+      "archive": "samp.img",
+      "model": "lf_bikerRd1.dff",
+      "sourceKind": "previouslyConvertedForReSA",
+      "allocatedBytes": 6144,
+      "sha256": "779d3a8ee40f38250041c6b0279eb97f24edd1adf7f3eac09c4dc5e7e1e7d4ab",
+      "result": "FAIL",
+      "error": "ValueError: Not a RenderWare DFF clump"
+    }
+  ],
+  "limits": [
+    "No GPU render, texture decode/binding, collision or animation tested",
+    "Passing three samples does not qualify the cache or a prepared resource package",
+    "Previous conversion belongs to our ReSA preparation and is not directly installable in ZGTA"
+  ]
+}
