@@ -43,6 +43,8 @@ def main():
             texture_names.update(name for rgba,name in models.materials(data,materials) if name)
         missing=texture_names-texture_rows.keys()
         if missing:raise ValueError("Actor textures unavailable: "+name+" / "+", ".join(sorted(missing)))
+        if name in vehicles.values() and 'vehiclelightson128' in texture_rows:
+            texture_names.add('vehiclelightson128')
         dictionary=pc_dictionary(bank,[texture_rows[n] for n in sorted(texture_names)])
         (game/(name+".txd")).write_bytes(dictionary)
         vertices,triangles=models.convert(game/(name+".dff"),out/(name+".bin"),pedestrian=name in peds.values())

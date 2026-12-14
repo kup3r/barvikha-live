@@ -22,6 +22,7 @@ enum NativeBarvikhaVehicleExport {
         try JSONSerialization.data(withJSONObject: result, options: [.sortedKeys]).write(to: url, options: .atomic)
     }
     static func export(game: URL, inputs: URL) throws {
+        try FileManager.default.createDirectory(at:game.appendingPathComponent("native/models"),withIntermediateDirectories:true)
         let rows = try JSONSerialization.jsonObject(with: Data(contentsOf: inputs.appendingPathComponent("vehicles.json"))) as! [[String:Any]]
         var physics = [String:Any](), riders = [String:Any](), seating = [String:Any]()
         for row in rows {

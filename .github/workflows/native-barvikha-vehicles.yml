@@ -1,0 +1,73 @@
+name: Convert owner cache vehicles with native CPU decoders
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: launcher
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: zemabinks/ZGTA-SA
+          ref: 033fd7e8a4ea8bf475858100cb67d63718fa9406
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'numpy<2' pillow cryptography
+      - name: Verify official cache parts into an isolated temporary directory
+        run: python launcher/experiments/ios-engine-probe/prepare_game_data.py --root cache --mode full
+      - name: Decode resource wrappers without modifying executable or session code
+        run: python launcher/experiments/ios-engine-probe/model_reference.py --source cache --destination decoded
+      - name: Resolve source textures and convert bounded actor inputs
+        run: |
+          python launcher/experiments/alternative-ios/index_mobile_textures.py --cache cache --probe launcher/experiments/ios-engine-probe --base launcher/experiments/embedded-launcher/Resources/world-global-textures.json --out texture-plan.json
+          python launcher/experiments/alternative-ios/prepare_barvikha_actors.py --cache cache --decoded decoded --zgta candidate --texture-plan texture-plan.json --out stage
+          python launcher/experiments/alternative-ios/prepare_vehicle_inputs.py --cache cache --out stage/inputs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: temporary-owner-vehicle-inputs
+          retention-days: 1
+          path: |
+            stage/inputs/
+            stage/game/bugattidivo.dff
+            stage/game/bugattidivo.txd
+            stage/game/taxi.dff
+            stage/game/taxi.txd
+          if-no-files-found: error
+  convert:
+    needs: sources
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: launcher
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: zemabinks/ZGTA-SA
+          ref: 033fd7e8a4ea8bf475858100cb67d63718fa9406
+          path: candidate
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: temporary-owner-vehicle-inputs
+          path: stage
+      - name: Compile actual CPU DFF, TXD, vehicle assembly and physics readers
+        run: python3 launcher/experiments/alternative-ios/build_vehicle_converter.py candidate converter
+      - name: Convert authored Divo and taxi, including wheel and door joints
+        run: converter/barvikha-vehicle-converter stage/game stage/inputs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: owner-native-vehicle-families
+          retention-days: 3
+          path: stage/game/native/
+          if-no-files-found: error
