@@ -40,7 +40,7 @@ def rotation(instance):
 
 def write_mesh(path,parts,names,cell_size,textures,root):
     count=sum(len(p[0]) for p in parts);index_count=sum(len(p[2]) for p in parts)
-    if not 0<count<1_000_000 or not 0<index_count<3_000_000:raise ValueError("Native world geometry bound")
+    if not 0<count<3_000_000 or not 0<index_count<3_000_000:raise ValueError(f"Native world geometry bound: {count} vertices / {index_count} indices")
     if len(names)>2048:raise ValueError("Native atlas verification bound")
     points=[];uvs=[];indices=[];tints=[];layers=[];offset=0
     for p,uv,idx,tint,texture in parts:
@@ -51,6 +51,14 @@ def write_mesh(path,parts,names,cell_size,textures,root):
     points=np.concatenate(points).astype("<f4");uvs=np.concatenate(uvs).astype("<f4")
     indices=np.concatenate(indices).astype("<u4");tints=np.concatenate(tints).astype("u1")
     layer=np.concatenate(layers).astype("<u2")
+    if count>=1_000_000:
+        # Exact attribute identity only: no geometric tolerance/welding or decimation.
+        records=np.concatenate([points.view('u1').reshape(count,12),uvs.view('u1').reshape(count,8),
+            tints,layer.view('u1').reshape(count,2)],axis=1)
+        _,keep,remap=np.unique(records.view('V26').reshape(-1),return_index=True,return_inverse=True)
+        points=points[keep];uvs=uvs[keep];tints=tints[keep];layer=layer[keep]
+        indices=remap[indices].astype('<u4');count=len(points)
+        if count>=1_000_000:raise ValueError(f"Native cell remains oversized after exact attribute indexing: {count}")
     if not np.isfinite(points).all() or not np.isfinite(uvs).all():raise ValueError("Non-finite world geometry")
     payload=struct.pack("<4sIII",b"WRL2",count,index_count,len(names))
     payload+=points.tobytes()+uvs.tobytes()+indices.tobytes()+tints.tobytes()+layer.tobytes()
@@ -80,9 +88,10 @@ def main():
     spec=importlib.util.spec_from_file_location("zgta_models",a.zgta/"tools/assets/prepare_native_models.py")
     m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
     m.materials=lambda data,chunk:original_materials(m,data,chunk)
-    definitions,instances=world(a.cache);archives=archive_index(a.decoded)
+    placement_issues=[]
+    definitions,instances=world(a.cache,placement_issues);archives=archive_index(a.decoded)
     texture_report=json.loads((a.textures/"textures.json").read_text());textures=texture_report["textures"]
-    alpha={};model_errors={};missing_textures=set()
+    alpha={};model_errors={};missing_textures=set();repaired_uv={}
     def invisible(name):
         if not name:return False
         if name not in textures:missing_textures.add(name);raise ValueError("Missing texture: "+name)
@@ -106,6 +115,13 @@ def main():
                     if not flags&4:continue
                     pts,faces,materials,prelit,uv=geometries[geometry]
                     points=np.array([m.transform(point,frames,frame) for point in pts],dtype=np.float64)
+                    if not np.isfinite(points).all():raise ValueError("Non-finite source model positions")
+                    uv=np.array(uv,dtype='<f4')
+                    invalid=~np.isfinite(uv)
+                    if invalid.any():
+                        repaired_uv[str(ident)]={'name':definition['name'],'components':int(invalid.sum()),
+                            'policy':'undefined UV components set to zero, matching the native WRL2 decoder; not recovered source UVs'}
+                        uv=np.nan_to_num(uv,nan=0.0,posinf=0.0,neginf=0.0)
                     for material in sorted(set(face[3] for face in faces)):
                         rgba,texture=materials[material] if material<len(materials) else (bytes([255]*4),"")
                         if rgba[3]==0 or invisible(texture):continue
@@ -113,7 +129,7 @@ def main():
                         vertices,remap=np.unique(selected,return_inverse=True)
                         tint=np.tile(np.frombuffer(rgba,dtype="u1"),(len(vertices),1)).astype("<u2")
                         if prelit is not None:tint=(tint*np.frombuffer(prelit,dtype="u1").reshape(-1,4)[vertices])//255
-                        parts.append((points[vertices],np.array(uv,dtype="<f4")[vertices],remap.astype("<u4"),tint.astype("u1"),texture))
+                        parts.append((points[vertices],uv[vertices],remap.astype("<u4"),tint.astype("u1"),texture))
                 model_errors.pop(str(ident),None)
                 return parts
             except (ValueError,IndexError,struct.error,TypeError) as error:model_errors[str(ident)]={"name":definition["name"],"reason":str(error)}
@@ -175,5 +191,6 @@ def main():
     report={"scope":"Actual source visual/collision cells; actor/vehicle runtime stages not yet included",
         "placementsRead":len(instances),"visibleSourcePlacements":valid,"invisibleOrUnsupportedPlacements":transparent,
         "modelIssues":model_errors,"missingTextures":sorted(missing_textures),"cells":output}
+    report['invalidPlacementRows']=placement_issues;report['undefinedSourceUVs']=repaired_uv
     (a.out/"conversion-report.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
 if __name__=="__main__":main()

@@ -1,0 +1,98 @@
+"""Compose our launcher with the pinned source engine, without ReSA binaries.
+
+The Barvikha profile has detailed cells and no fabricated far LOD. Its actual
+bootstrap cell, images, COL, indexed actors and bind poses still get verified.
+"""
+from pathlib import Path
+import argparse,hashlib,json,os,plistlib,shutil,subprocess
+
+PIN='033fd7e8a4ea8bf475858100cb67d63718fa9406'
+def replace(path,before,after):
+    text=path.read_text(encoding='utf-8')
+    if text.count(before)!=1:raise ValueError('Pinned patch anchor mismatch: '+str(path)+' / '+before[:70])
+    path.write_text(text.replace(before,after),encoding='utf-8')
+
+def apply(candidate):
+    here=Path(__file__).resolve().parent;launcher=here.parents[1];app=candidate/'ios/App'
+    head=subprocess.check_output(['git','-C',str(candidate),'rev-parse','HEAD'],text=True).strip()
+    if head!=PIN:raise ValueError('Unexpected engine source revision')
+    target=app/'BarvikhaLauncher';target.mkdir(exist_ok=True)
+    for name in ['LauncherModel.swift','GameResourceInstaller.swift','ExternalClient.swift','BarvikhaLauncherApp.swift']:
+        shutil.copy2(launcher/'ios/Sources'/name,target/name)
+    ui=target/'BarvikhaLauncherApp.swift'
+    replace(ui,'@main struct BarvikhaLauncherApp: App','struct OriginalLauncherApp: App')
+    replace(ui,'    @ObservedObject var model: LauncherModel','    @ObservedObject var model: LauncherModel\n    var nativePlay:(()->Bool)? = nil\n    var nativeDiagnostics:(()->Void)? = nil')
+    replace(ui,'{ showFiles = true }.disabled(model.resourceBusy)','{ if nativePlay?() != true { showFiles = true } }.disabled(model.resourceBusy)')
+    replace(ui,'            if !graphicsTab {','''            if let nativeDiagnostics {
+                Button("СЕРВЕР И КЭШ",action:nativeDiagnostics).buttonStyle(.plain).canvasFont("TTNorms-Bold",size:13).foregroundStyle(.yellow).canvasFrame(width:270,height:27).canvasPosition(x:x+470,y:433)
+            }
+            if !graphicsTab {''')
+    text=ui.read_text(encoding='utf-8').replace('Полный кэш ещё не установлен · встроенный клиент не подключён','Встроенный клиент · кэш и свой сервер доступны в настройках')
+    text=text.replace('Встроенный игровой движок пока не подключён. Файлы карты и кэш устанавливаются отдельно от него.','Для нового движка используй «Сервер и кэш» в настройках.')
+    ui.write_text(text,encoding='utf-8')
+    shutil.copy2(here/'NativeBarvikhaHost.swift',target/'NativeBarvikhaHost.swift')
+    resources=app/'BarvikhaResources';resources.mkdir(exist_ok=True)
+    for name in ['LauncherAssets.xcassets','Fonts']:
+        if (launcher/'ios/Resources'/name).exists():shutil.copytree(launcher/'ios/Resources'/name,resources/name,dirs_exist_ok=True)
+    shutil.copy2(launcher/'config/launcher.json',resources/'launcher.json')
+    for file in (launcher/'ios/Resources').glob('*.png'):shutil.copy2(file,resources/file.name)
+    seed={}
+    if os.environ.get('BARVIKHA_CACHE_ORIGIN'):seed['barvikha.nativeCacheOrigin']=os.environ['BARVIKHA_CACHE_ORIGIN']
+    endpoint=os.environ.get('BARVIKHA_TEST_ENDPOINT','')
+    if endpoint:
+        host,port=endpoint.rsplit(':',1);assert 0<int(port)<65536
+        seed.update(customServerHost=host,customServerPort=port)
+    (resources/'native-bootstrap.json').write_text(json.dumps(seed),encoding='utf-8')
+    replace(app/'App.swift','window.rootViewController = MainMenuViewController()','window.rootViewController = NativeBarvikhaLauncherController()')
+    verifier=app/'NativePreparedRuntimeVerifier.swift'
+    replace(verifier,'static let identity = "zgta-prepared-v1-runtime-v1"','static let identity = "barvikha-prepared-runtime-v1"')
+    replace(verifier,'            let path = "game/world/index.json"','''            let path = "game/world/index.json"
+            let barvikha = index["sourceProfile"] as? String == "barvikha-mobile-v16"
+            let bootstrap = barvikha ? "c136" : "c59"
+            if barvikha {
+                guard index["farPolicy"] as? String == "detail-only",
+                      integer(index["bootstrapCell"]) == 136 else { throw Failure.invalid(path,"invalid Barvikha world profile") }
+                _ = try object("game/world/source-report.json")
+            }''')
+    replace(verifier,'(1...64).contains(tiles.count)','(barvikha ? (0...64):(1...64)).contains(tiles.count)')
+    replace(verifier,'if key == "t2" || key == "c59" {','if (!barvikha && key == "t2") || key == bootstrap {')
+    replace(verifier,'guard seen.contains("t2"), seen.contains("c59") else','guard (barvikha || seen.contains("t2")), seen.contains(bootstrap) else')
+    renderer=app/'NativeWorldRenderer.swift'
+    replace(renderer,'    private var insideCells: Set<Int> = []','''    private var insideCells: Set<Int> = []
+    private var preparedExteriorCells:Set<Int>?
+    private var preparedFarTiles:Set<String>?''')
+    replace(renderer,'if !indoors || insideCells.contains(number) { detailNames.insert("\\(prefix)\\(number)") }','if indoors ? insideCells.contains(number):(preparedExteriorCells?.contains(number) ?? true) { detailNames.insert("\\(prefix)\\(number)") }')
+    replace(renderer,'if !indoors || insideCells.contains(number){physicalNames.insert("\\(prefix)\\(number)")}','if indoors ? insideCells.contains(number):(preparedExteriorCells?.contains(number) ?? true){physicalNames.insert("\\(prefix)\\(number)")}')
+    replace(renderer,'        if indoors { far = [] }','        if let available = preparedFarTiles { far.formIntersection(available) }\n        if indoors { far = [] }')
+    replace(renderer,'                self.worldLOD=lod','''                self.worldLOD=lod
+                if document["sourceProfile"] as? String == "barvikha-mobile-v16" {
+                    let detail = (document["detail"] as? [String:Any])?["cells"] as? [[String:Any]] ?? []
+                    self.preparedExteriorCells = Set(detail.compactMap{$0["cell"] as? Int})
+                    self.preparedFarTiles = Set((document["tiles"] as? [[String:Any]] ?? []).compactMap{$0["name"] as? String})
+                } else { self.preparedExteriorCells=nil;self.preparedFarTiles=nil }''')
+    project=candidate/'ios/project.yml'
+    replace(project,'\ntargets:\n','''
+packages:
+  ZIPFoundation:
+    url: https://github.com/weichsel/ZIPFoundation.git
+    revision: 22787ffb59de99e5dc1fbfe80b19c97a904ad48d
+targets:
+''')
+    replace(project,'PRODUCT_BUNDLE_IDENTIFIER: com.zema.zgtasa','PRODUCT_BUNDLE_IDENTIFIER: com.barvikha.revival.ios')
+    replace(project,'    dependencies:\n','    dependencies:\n      - package: ZIPFoundation\n')
+    info=app/'Info.plist';p=plistlib.loads(info.read_bytes())
+    p.update(CFBundleDisplayName='Барвиха Live',CFBundleShortVersionString='0.14.0',CFBundleVersion='18',
+        NSLocalNetworkUsageDescription='Установка подготовленного кэша Барвихи с вашего компьютера по Wi-Fi.',
+        UIAppFonts=['ttnorms_bold.ttf','ttnorms_extralight.ttf','ttnorms_bolditalic.ttf','ttnorms_blackitalic.ttf'])
+    info.write_bytes(plistlib.dumps(p))
+    # Raw file hashes include private bootstrap endpoints. Do not print its contents.
+    changed=subprocess.check_output(['git','-C',str(candidate),'diff','--name-only'],text=True).splitlines()
+    report={'engineCommit':PIN,'version':'0.14.0','build':18,'bundleID':p['CFBundleIdentifier'],
+        'launcherIntegrated':True,'resourceProfile':'barvikha-mobile-v16','firstInstall':'owner Windows cache source over LAN',
+        'sourceFiles':{name:hashlib.sha256((candidate/name).read_bytes()).hexdigest() for name in changed},
+        'deviceGameplayValidated':False}
+    (candidate/'barvikha-native-patch.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
+    print('Integrated our launcher, verified prepared-resource route and direct SA-MP entry')
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser();p.add_argument('candidate',type=Path);a=p.parse_args();apply(a.candidate)

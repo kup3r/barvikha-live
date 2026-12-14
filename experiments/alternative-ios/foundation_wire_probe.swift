@@ -4,7 +4,7 @@ import Foundation
 
 guard let target=ProcessInfo.processInfo.environment["SAMP_TARGET"], !target.isEmpty else { exit(64) }
 let nickname="BarvikhaQA_"+String(UUID().uuidString.replacingOccurrences(of:"-",with:"").prefix(6))
-let identity=try NativeSAMPProtocol.installationID(source:Data(UUID().uuidString.prefix(20).utf8))
+let identity=try NativeSAMPProtocol.installationID(source:Data(UUID().uuidString.replacingOccurrences(of:"-",with:"").prefix(20).utf8))
 let client=NativeSAMPClient(address:target,nickname:nickname,version:.v037,installationID:identity)
 var accepted=false,dialogSeen=false,dialogAnswered=false,spawned=false,unexpectedDialog=false
 var spawnSkin:Int?,position:[Float]?
