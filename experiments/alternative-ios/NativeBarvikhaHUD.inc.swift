@@ -7,11 +7,17 @@
     private let barvikhaStars=UILabel()
     private let barvikhaNorth=BarvikhaArt.label("N",size:10,bold:true)
     private var barvikhaIcons=[UIImageView]()
+    private var barvikhaTracks=[UIView]()
     private var barvikhaReady=false
     func configureBarvikhaHUD() {
         guard !barvikhaReady else{return};barvikhaReady=true
         for panel in [barvikhaClockCard,barvikhaVitalsCard,barvikhaCashCard] {
             panel.backgroundColor=BarvikhaArt.panel;panel.layer.cornerRadius=10;stats.insertSubview(panel,at:0)
+        }
+        // Empty armour / unavailable food retain a visible neutral track.
+        for _ in 0..<3 {
+            let track=UIView();track.backgroundColor=UIColor.black.withAlphaComponent(0.55);track.layer.cornerRadius=3
+            stats.insertSubview(track,aboveSubview:barvikhaVitalsCard);barvikhaTracks.append(track)
         }
         for label in [clock,cash,weapon,vehicle,cashChange] {
             label.useBarvikhaFont=true;label.outline=0;label.textColor = .white
@@ -24,7 +30,7 @@
         addSubview(barvikhaMetrics)
         addSubview(barvikhaNorth);barvikhaNorth.textAlignment = .center
         barvikhaNorth.backgroundColor=BarvikhaArt.panel;barvikhaNorth.layer.cornerRadius=8;barvikhaNorth.clipsToBounds=true
-        for name in ["hud1_icon_health","hud1_icon_armour","hud1_icon_satiety","global_wallet_icon"] {
+        for name in ["hud1_icon_health","hud2_icon_armour","hud2_icon_satiety","global_wallet_icon"] {
             let icon=UIImageView(image:BarvikhaArt.image(name));icon.contentMode = .scaleAspectFit
             stats.addSubview(icon);barvikhaIcons.append(icon)
         }
@@ -51,6 +57,7 @@
         barvikhaDate.frame=CGRect(x:132,y:2,width:80,height:10)
         barvikhaStars.frame=CGRect(x:132,y:13,width:80,height:10)
         for (index,bar) in [health,armour,breath].enumerated() {bar.frame=CGRect(x:27,y:45+CGFloat(index)*15,width:101,height:6)}
+        for (index,track) in barvikhaTracks.enumerated() {track.frame=CGRect(x:27,y:45+CGFloat(index)*15,width:101,height:6)}
         for (index,label) in [barvikhaHealth,barvikhaArmour,barvikhaFood].enumerated(){label.frame=CGRect(x:135,y:40+CGFloat(index)*15,width:34,height:16)}
         if barvikhaIcons.count==4 {
             for index in 0..<3 {barvikhaIcons[index].frame=CGRect(x:9,y:41+CGFloat(index)*15,width:12,height:12)}

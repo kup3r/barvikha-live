@@ -188,14 +188,22 @@ final class BarvikhaEngineLoadingView:UIView {
     let back=BarvikhaArt.button("В лаунчер",symbol:"chevron.left")
     private let status=BarvikhaArt.label("Загрузка движка…",size:19,bold:true)
     private let percent=BarvikhaArt.label("0%",size:19,bold:true)
-    private let meter=UIProgressView(progressViewStyle:.bar)
+    private let meter=UIView(),meterFill=UIView()
+    private let meterGradient=CAGradientLayer()
+    private var progress:CGFloat=0
     override init(frame:CGRect) {
         super.init(frame:frame);backgroundColor = .black
         let artwork=UIImageView(image:BarvikhaArt.image("engine_loading"))
         artwork.contentMode = .scaleToFill;artwork.frame=bounds;artwork.autoresizingMask=[.flexibleWidth,.flexibleHeight];addSubview(artwork)
         addSubview(status);addSubview(percent);addSubview(meter);addSubview(back)
-        meter.progressTintColor=BarvikhaArt.gold;meter.trackTintColor=UIColor.white.withAlphaComponent(0.18)
+        meter.backgroundColor=UIColor.white.withAlphaComponent(0.10)
+        meter.layer.borderColor=UIColor.white.withAlphaComponent(0.22).cgColor;meter.layer.borderWidth=1
         meter.layer.cornerRadius=7;meter.clipsToBounds=true
+        meterFill.layer.cornerRadius=7;meterFill.clipsToBounds=true;meter.addSubview(meterFill)
+        meterGradient.colors=[UIColor(red:0.65,green:0.45,blue:0.10,alpha:1).cgColor,
+            UIColor(red:1,green:0.88,blue:0.55,alpha:1).cgColor,BarvikhaArt.gold.cgColor]
+        meterGradient.startPoint=CGPoint(x:0,y:0.5);meterGradient.endPoint=CGPoint(x:1,y:0.5)
+        meterFill.layer.addSublayer(meterGradient)
         percent.textAlignment = .right;isUserInteractionEnabled=true
     }
     required init?(coder:NSCoder){fatalError("Programmatic loading")}
@@ -203,13 +211,15 @@ final class BarvikhaEngineLoadingView:UIView {
         super.layoutSubviews();let safe=bounds.inset(by:safeAreaInsets)
         status.frame=CGRect(x:safe.minX+safe.width*0.25,y:safe.minY+safe.height*0.68,width:safe.width*0.47,height:28)
         percent.frame=CGRect(x:safe.minX+safe.width*0.70,y:status.frame.minY,width:safe.width*0.08,height:28)
-        meter.frame=CGRect(x:safe.minX+safe.width*0.25,y:status.frame.maxY+10,width:safe.width*0.53,height:12)
-        back.frame=CGRect(x:safe.maxX-150,y:safe.maxY-49,width:140,height:38)
+        meter.frame=CGRect(x:safe.minX+safe.width*0.25,y:status.frame.maxY+10,width:safe.width*0.53,height:14)
+        meterFill.frame=CGRect(x:0,y:0,width:meter.bounds.width*progress,height:meter.bounds.height)
+        meterGradient.frame=meterFill.bounds
+        back.frame=CGRect(x:safe.maxX-200,y:safe.maxY-49,width:190,height:38)
     }
     func update(completed:Int,total:Int,connected:Bool,failure:String?) {
         if let failure {status.text=failure;status.font=BarvikhaArt.font(13,bold:true);percent.text="";return}
         let all=max(1,total+1),done=completed+(connected ? 1:0)
-        meter.progress=Float(done)/Float(all);percent.text="\(Int(meter.progress*100))%"
+        progress=CGFloat(done)/CGFloat(all);percent.text="\(Int(progress*100))%";setNeedsLayout()
         status.text=completed==total && !connected ? "Подключение к серверу…":"Загрузка движка…"
     }
 }
