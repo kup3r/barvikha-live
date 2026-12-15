@@ -1,0 +1,104 @@
+{
+  "cacheBytes": 1230504806,
+  "cacheContentID": "070740e371e3671c7e3c42578527e02d7f33e01344ff6b63eb7ff7227ecf57ce",
+  "cacheFiles": 1055,
+  "engine": "ZGTA source-native",
+  "events": [
+    {
+      "event": "launch",
+      "time": "2026-12-15T20:35:45Z"
+    },
+    {
+      "event": "state:connecting",
+      "time": "2026-12-15T20:35:45Z"
+    },
+    {
+      "event": "state:accepted",
+      "time": "2026-12-15T20:35:46Z"
+    },
+    {
+      "event": "server-dialog",
+      "time": "2026-12-15T20:35:46Z"
+    },
+    {
+      "event": "state:selecting",
+      "time": "2026-12-15T20:35:46Z"
+    },
+    {
+      "event": "state:spawned",
+      "time": "2026-12-15T20:35:47Z"
+    },
+    {
+      "event": "server-spawn",
+      "time": "2026-12-15T20:35:48Z"
+    },
+    {
+      "event": "server-spawn",
+      "time": "2026-12-15T20:35:48Z"
+    },
+    {
+      "event": "runtime-snapshot",
+      "time": "2026-12-15T20:35:53Z"
+    },
+    {
+      "event": "runtime-snapshot",
+      "time": "2026-12-15T20:36:10Z"
+    },
+    {
+      "event": "state:stopped",
+      "time": "2026-12-15T20:37:08Z"
+    }
+  ],
+  "gameplay": {
+    "activeCell": "c136",
+    "cameraHeading": -1.570796251296997,
+    "characterActive": true,
+    "characterMovementAvailable": false,
+    "driving": false,
+    "feet": [
+      7,
+      20,
+      7
+    ],
+    "heading": -1.570796251296997,
+    "nativeCamera": true,
+    "nativeFootAnimation": false,
+    "nativePoseMaximum": [
+      0.2957102656364441,
+      0.21981917321681976,
+      1.8701937198638916
+    ],
+    "nativePoseMinimum": [
+      -0.28942936658859253,
+      -0.13165457546710968,
+      -0.00324193574488163
+    ],
+    "preparedBarvikha": true,
+    "readySteps": [
+      true,
+      true,
+      false,
+      true,
+      true,
+      false
+    ],
+    "skin": 8
+  },
+  "InitGameRPC139": false,
+  "iOS": "26.3",
+  "lastDialogID": 1300,
+  "lastFailure": null,
+  "nativeCacheVerified": true,
+  "receivedRPCs": [],
+  "ReSAFrameworks": false,
+  "serverSpawnObserved": true,
+  "spawnPosition": [
+    7,
+    20,
+    8
+  ],
+  "spawnSkin": 8,
+  "state": "stopped",
+  "version": "0.15.1",
+  "analysis": "c136 visual scene and upright skin8 ready; materialClasses absent from vehicles.physics.json, preventing native cell admission and therefore foot animation."
+}

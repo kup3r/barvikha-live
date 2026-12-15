@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "contentID": "070740e371e3671c7e3c42578527e02d7f33e01344ff6b63eb7ff7227ecf57ce",
-  "bytes": 361999046,
-  "sha256": "c704e6b693dc654f1542ec8eafafe2cd38df88d8648aded0c0d3d62d9a73b936",
+  "contentID": "58906818a3ccaea81ee26ce8b23b229a5c51960e59115c1c0ad767d8e487c5e8",
+  "bytes": 361999268,
+  "sha256": "093a266828f8709a2aadf6bbed126fcafbcef96f95dedb40fec134365f7f3d1f",
   "resources": 1055,
-  "expandedBytes": 1230504806,
-  "url": "https://github.com/kup3r/barvikha-live/releases/download/native-cache-v16-070740e3/Barvikha-native-cache.zip"
+  "expandedBytes": 1230503524,
+  "url": "https://github.com/kup3r/barvikha-live/releases/download/native-cache-v16-58906818/Barvikha-native-cache.zip"
 }

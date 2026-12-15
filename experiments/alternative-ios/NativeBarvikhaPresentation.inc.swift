@@ -46,7 +46,8 @@
         if !barvikhaLoadComplete {
             let flags=renderer.barvikhaReadySteps
             barvikhaLoading.update(completed:flags.filter{$0}.count,total:flags.count,
-                connected:sessionPlayable,failure:(network.legacy as? NativeSAMPWorldConnection)?.client.lastFailure)
+                connected:sessionPlayable,failure:(network.legacy as? NativeSAMPWorldConnection)?.client.lastFailure,
+                step:renderer.barvikhaLoadingStep)
             if sessionPlayable,flags.allSatisfy({$0}) {
                 barvikhaLoadComplete=true;barvikhaLoading.removeFromSuperview()
             }

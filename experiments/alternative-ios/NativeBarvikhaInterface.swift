@@ -216,10 +216,10 @@ final class BarvikhaEngineLoadingView:UIView {
         meterGradient.frame=meterFill.bounds
         back.frame=CGRect(x:safe.maxX-200,y:safe.maxY-49,width:190,height:38)
     }
-    func update(completed:Int,total:Int,connected:Bool,failure:String?) {
+    func update(completed:Int,total:Int,connected:Bool,failure:String?,step:String?=nil) {
         if let failure {status.text=failure;status.font=BarvikhaArt.font(13,bold:true);percent.text="";return}
         let all=max(1,total+1),done=completed+(connected ? 1:0)
         progress=CGFloat(done)/CGFloat(all);percent.text="\(Int(progress*100))%";setNeedsLayout()
-        status.text=completed==total && !connected ? "Подключение к серверу…":"Загрузка движка…"
+        status.text=completed==total && !connected ? "Подключение к серверу…":step.map{"Подготовка: "+$0} ?? "Загрузка движка…"
     }
 }

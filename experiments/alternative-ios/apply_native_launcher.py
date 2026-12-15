@@ -66,7 +66,12 @@ def apply(candidate):
         chatFeed.numberOfLines = max(8,min(16,UserDefaults.standard.integer(forKey:"chatLines")))
         chatFeed.heavy = UserDefaults.standard.bool(forKey:"boldGameFont")''')
     verifier=app/'NativePreparedRuntimeVerifier.swift'
-    replace(verifier,'static let identity = "zgta-prepared-v1-runtime-v1"','static let identity = "barvikha-prepared-runtime-v1"')
+    replace(verifier,'static let identity = "zgta-prepared-v1-runtime-v1"','static let identity = "barvikha-prepared-runtime-v2"')
+    replace(verifier,'            let physics = try object("game/native/vehicles.physics.json")','''            let physics = try object("game/native/vehicles.physics.json")
+            guard let classes=physics["materialClasses"] as? [Int],classes.count==256,
+                  classes.allSatisfy({(-1...255).contains($0)}) else {
+                throw Failure.invalid("vehicles.physics.json","missing physical cell material classes")
+            }''')
     replace(verifier,'            let path = "game/world/index.json"','''            let path = "game/world/index.json"
             let barvikha = index["sourceProfile"] as? String == "barvikha-mobile-v16"
             let bootstrap = barvikha ? "c136" : "c59"
@@ -105,13 +110,13 @@ targets:
     replace(project,'PRODUCT_BUNDLE_IDENTIFIER: com.zema.zgtasa','PRODUCT_BUNDLE_IDENTIFIER: com.barvikha.revival.ios')
     replace(project,'    dependencies:\n','    dependencies:\n      - package: ZIPFoundation\n')
     info=app/'Info.plist';p=plistlib.loads(info.read_bytes())
-    p.update(CFBundleDisplayName='Барвиха Live',CFBundleShortVersionString='0.15.1',CFBundleVersion='21',
+    p.update(CFBundleDisplayName='Барвиха Live',CFBundleShortVersionString='0.15.2',CFBundleVersion='22',
         NSLocalNetworkUsageDescription='Подключение к локальному тестовому серверу, если его адрес задан в настройках.',
         UIAppFonts=['ttnorms_bold.ttf','ttnorms_extralight.ttf','ttnorms_bolditalic.ttf','ttnorms_blackitalic.ttf'])
     info.write_bytes(plistlib.dumps(p))
     # Raw file hashes include private bootstrap endpoints. Do not print its contents.
     changed=subprocess.check_output(['git','-C',str(candidate),'diff','--name-only'],text=True).splitlines()
-    report={'engineCommit':PIN,'version':'0.15.1','build':21,'bundleID':p['CFBundleIdentifier'],
+    report={'engineCommit':PIN,'version':'0.15.2','build':22,'bundleID':p['CFBundleIdentifier'],
         'launcherIntegrated':True,'resourceProfile':'barvikha-mobile-v16','firstInstall':'public HTTPS full source cache, then verified prepared runtime',
         'sourceFiles':{name:hashlib.sha256((candidate/name).read_bytes()).hexdigest() for name in changed},
         'deviceGameplayValidated':False}

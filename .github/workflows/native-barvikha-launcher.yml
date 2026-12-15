@@ -65,6 +65,11 @@ jobs:
         run: python3 build_samp_transport.py --test
       - name: Check real Barvikha skeletal poses and independent touch camera
         run: python3 launcher/experiments/alternative-ios/check_mobile_core.py candidate mobile-core-evidence
+      - name: Build native CPU physics for the real cache regression
+        working-directory: candidate
+        run: zsh native-physics/build.sh host
+      - name: Reproduce missing material configuration and admit the real Barvikha floor
+        run: python3 launcher/experiments/alternative-ios/check_barvikha_physics.py candidate physical-cell-evidence
       - name: Build the integrated native iPhone client
         shell: bash
         working-directory: candidate
@@ -86,4 +91,5 @@ jobs:
             candidate/local-only/native-samp/go-tests.log
             candidate-native-build.log
             mobile-core-evidence/mobile-core-validation.json
+            physical-cell-evidence/physical-cell-validation.json
           if-no-files-found: warn

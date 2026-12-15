@@ -97,7 +97,12 @@ import UIKit
         guard !busy else { return true }
         guard LauncherValidation.validNickname(model.nickname) else { model.alert = LauncherError.badNickname.localizedDescription;return true }
         if panel { panel=false;DispatchQueue.main.asyncAfter(deadline:.now()+0.5){ [weak self] in _ = self?.play() };return true }
-        if model.installedResources?.complete != true || !NativeResourceStore.shared.snapshot.hasPlayableInstallation { install { [weak self] in _ = self?.play() };return true }
+        let expected=Bundle.main.url(forResource:"public-cache",withExtension:"json").flatMap{try? Data(contentsOf:$0)}
+            .flatMap{try? JSONDecoder().decode(BarvikhaPublishedCache.self,from:$0)}?.contentID
+        if model.installedResources?.complete != true || !NativeResourceStore.shared.snapshot.hasPlayableInstallation ||
+            NativeResourceStore.shared.snapshot.installedContentID != expected {
+            install { [weak self] in _ = self?.play() };return true
+        }
         do {
             try NativeResourceStore.shared.setMode(.installed)
             let own = (defaults.string(forKey:"customServerHost") ?? "").trimmingCharacters(in:.whitespacesAndNewlines)
@@ -172,8 +177,9 @@ import UIKit
         events.append(["time":ISO8601DateFormatter().string(from:Date()),"event":event])
         if events.count>32 { events.removeFirst(events.count-32) }
         evidence["events"] = events;evidence["state"] = client.state.rawValue
-        evidence["InitGameRPC139"] = client.receivedRPCs.contains(139)
-        evidence["receivedRPCs"] = client.receivedRPCs.sorted().map(Int.init)
+        let observed=Set((evidence["receivedRPCs"] as? [Int] ?? [])+client.receivedRPCs.map(Int.init))
+        evidence["InitGameRPC139"] = observed.contains(139)
+        evidence["receivedRPCs"] = observed.sorted()
         evidence["lastFailure"] = client.lastFailure.map{$0 as Any} ?? NSNull()
         evidence["cacheContentID"] = cache.installedContentID.map{$0 as Any} ?? NSNull()
         evidence["cacheFiles"] = cache.installedFiles;evidence["cacheBytes"] = cache.installedBytes

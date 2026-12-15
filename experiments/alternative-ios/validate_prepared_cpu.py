@@ -98,6 +98,11 @@ def validate(root,zgta):
     spec=importlib.util.spec_from_file_location('upstream_package',zgta/'tools/assets/prepare_native_resource_package.py')
     upstream=importlib.util.module_from_spec(spec);spec.loader.exec_module(upstream)
     game=root/'game';world=json.loads((game/'world/index.json').read_text());report=dict(worldCells=0,worldTriangles=0,collisionTriangles=0,pedestrianBindErrors={},vehicleRestErrors={},scope='CPU formats, actual images, skeleton bind association and vehicle rest geometry; no Metal upload or iPhone input test')
+    physics=json.loads((game/'native/vehicles.physics.json').read_text(encoding='utf-8'))
+    classes=physics.get('materialClasses')
+    if not isinstance(classes,list) or len(classes)!=256 or any(type(x)!=int or not -1<=x<=255 for x in classes):
+        raise ValueError('Missing native physical-cell material configuration')
+    report['physicalCellMaterialClasses']=len(classes)
     if world['sourceProfile']!='barvikha-mobile-v16' or world['bootstrapCell']!=136:raise ValueError('Wrong world profile')
     for prefix,rows in [('c',world['detail']['cells']),('i',world['inside']['cells'])]:
         for row in rows:

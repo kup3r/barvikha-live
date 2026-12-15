@@ -1,0 +1,39 @@
+{
+  "worldCells": 336,
+  "worldTriangles": 11625999,
+  "collisionTriangles": 6695172,
+  "pedestrianBindErrors": {
+    "male01": 6.067470434037397e-08,
+    "1chel_v_kepke": 5.7414531288258727e-08
+  },
+  "vehicleRestErrors": {
+    "bugattidivo": 1.519626234052415e-07,
+    "taxi": 1.8189185285171422e-07
+  },
+  "scope": "CPU formats, actual images, skeleton bind association and vehicle rest geometry; no Metal upload or iPhone input test",
+  "physicalCellMaterialClasses": 256,
+  "animationNames": 1949,
+  "spawnAlignment": {
+    "x": 7,
+    "y": 20,
+    "visualFloor": 3.6053972244262695,
+    "collisionFloor": 3.6031641960144043,
+    "difference": 0.0022330284118652344,
+    "coordinateSystem": "GTA X/Y/Z, Z-up"
+  },
+  "status": "PASS",
+  "sourceModelIssues": 44,
+  "missingSourceTextures": [
+    "2_chu",
+    "amng_tex_12",
+    "brvx_avtos_bl01",
+    "fl3a",
+    "laundryshelf_01_tch_dif",
+    "poplar_tree_01_shadow_d",
+    "prop_chrome_dirty_02"
+  ],
+  "farLOD": false,
+  "verifiedContentID": "58906818a3ccaea81ee26ce8b23b229a5c51960e59115c1c0ad767d8e487c5e8",
+  "requiredFiles": 1055,
+  "requiredBytes": 1230503524
+}
