@@ -53,7 +53,7 @@ def patch(app:Path):
     file='NativeGameViewController.swift'
     edit(file,'chatFeed.topAnchor.constraint(equalTo: objective.bottomAnchor, constant: 5)',
          'chatFeed.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 10)')
-    edit(file,'chatFeed.widthAnchor.constraint(equalToConstant: 390)',
+    edit(file,'chatFeed.widthAnchor.constraint(lessThanOrEqualToConstant: 390)',
          'chatFeed.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -248)')
     edit(file,'        chatFeed.heavy = UserDefaults.standard.bool(forKey:"boldGameFont")',
          '        chatFeed.heavy = UserDefaults.standard.bool(forKey:"boldGameFont");chatFeed.font=BarvikhaArt.font(11,bold:chatFeed.heavy)')
@@ -110,8 +110,6 @@ def patch(app:Path):
          'gameHUD.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 5)')
     edit(file,'status.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 12)',
          'status.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 148)')
-    edit(file,'            chatFeed.widthAnchor.constraint(lessThanOrEqualToConstant: 390)',
-         '            chatFeed.widthAnchor.constraint(equalToConstant: 390)')
 
     file='NativeWorldRenderer.swift'
     edit(file,'    func draw(in view: MTKView) {','    private(set) var barvikhaDrawCount=0\n    func draw(in view: MTKView) {\n        barvikhaDrawCount &+= 1')
