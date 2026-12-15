@@ -16,6 +16,7 @@ def patch(app:Path):
         path.write_text(text[:start]+new+text[end:],encoding='utf-8')
     target=app/'BarvikhaLauncher'
     shutil.copy2(here/'NativeBarvikhaInterface.swift',target/'NativeBarvikhaInterface.swift')
+    shutil.copy2(here/'NativeBarvikhaLatency.swift',target/'NativeBarvikhaLatency.swift')
     art=here.parent/'embedded-launcher/Resources'
     dest=app/'BarvikhaResources/BarvikhaArt';shutil.copytree(art/'HUD',dest,dirs_exist_ok=True)
     shutil.copy2(art/'engine_loading.png',dest/'engine_loading.png')
@@ -82,6 +83,7 @@ def patch(app:Path):
     private var barvikhaLoadComplete=false
     private var barvikhaFPSStart:Double=0
     private var barvikhaDrawStart=0''')
+    edit(file,'    private var barvikhaDrawStart=0','    private var barvikhaDrawStart=0\n    private let barvikhaLatency=BarvikhaServerLatency()')
     edit(file,'        configureMobileControls()','''        configureMobileControls()
         configureBarvikhaPresentation(menu:menu,missions:missions,chat:chat)''')
     edit(file,'    @objc private func tick(_ link: CADisplayLink) {',

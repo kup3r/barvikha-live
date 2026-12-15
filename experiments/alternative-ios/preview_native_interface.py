@@ -3,28 +3,80 @@
 The profile is a labeled UI fixture, not evidence of real server gameplay.
 """
 from pathlib import Path
-import argparse,json,plistlib,shutil,subprocess,time
+import argparse,json,os,plistlib,re,shutil,subprocess,time
 
 def run(engine,output):
     output=output.resolve();output.mkdir(parents=True,exist_ok=True)
     source=output/'App';source.mkdir(exist_ok=True);here=Path(__file__).resolve().parent
+    from apply_native_launcher import apply
+    apply(engine)
     shutil.copy2(here/'NativeBarvikhaInterface.swift',source/'NativeBarvikhaInterface.swift')
+    shutil.copy2(here/'NativeBarvikhaLatency.swift',source/'NativeBarvikhaLatency.swift')
     shutil.copy2(engine/'ios/App/NativeAppSettings.swift',source/'NativeAppSettings.swift')
+    for name in ['NativeGameHUD','NativeHUDAssetOwner','ServerAddress','NativeRadarTileGrid']:
+        shutil.copy2(engine/'ios/App'/(name+'.swift'),source/(name+'.swift'))
+    aim=(engine/'ios/App/NativeLocalShots.swift').read_text().split('/// Event-time bullet geometry.',1)[0]
+    (source/'NativeAimProjection.swift').write_text(aim)
+    (source/'FixtureResourceBinding.swift').write_text('''import Foundation
+import CoreGraphics
+// Only the resource binding/context is inert; HUD layout/drawing is the actual app class.
+final class NativeResourceStore {
+ enum Mode:String {case installed}
+ struct RuntimeBinding:Equatable {
+  var generation=UUID(),mode=Mode.installed
+  var contentID:String?="fixture",developmentOrigin:String?=nil
+  var playable=true
+ }
+ static let shared=NativeResourceStore()
+ let runtimeBinding=RuntimeBinding()
+}
+enum NativeWorldEnvironment {static func gameHour()->Float {12}}
+enum NativeOriginalGameplayHUD {
+ struct Metrics {let widths:[Int],fixed:Int,space:Int}
+ struct Assets {let font1:CGImage,font2:CGImage,metrics1:Metrics,metrics2:Metrics,sprites:[String:CGImage]}
+}
+''')
     art=source/'BarvikhaArt';shutil.copytree(here.parent/'embedded-launcher/Resources/HUD',art,dirs_exist_ok=True)
     shutil.copy2(here.parent/'embedded-launcher/Resources/engine_loading.png',art/'engine_loading.png')
     shutil.copytree(here.parents[1]/'ios/Resources/Fonts',source/'Fonts',dirs_exist_ok=True)
     (source/'App.swift').write_text('''import UIKit
+import simd
+final class HUDPreview:UIViewController {
+ let hud=NativeGameHUD()
+ override var supportedInterfaceOrientations:UIInterfaceOrientationMask {.landscape}
+ override var prefersStatusBarHidden:Bool {true}
+ override func viewDidLoad() {
+  super.viewDidLoad();view.backgroundColor=UIColor(white:0.23,alpha:1);view.addSubview(hud)
+  hud.radar.circular=false;hud.radar.position=SIMD2(7,20);hud.radar.mapImage=BarvikhaArt.image("radar_atlas")
+  hud.updateVitals(health:100,armour:0);hud.updateCash(0);hud.updateClock(hour:12)
+  hud.loadWeaponIcon(server:.installedResources,weapon:0)
+  let label=BarvikhaArt.label("Предпросмотр HUD · игровой мир не запущен",size:12)
+  label.tag=50;view.addSubview(label)
+ }
+ override func viewDidLayoutSubviews() {
+  super.viewDidLayoutSubviews();let safe=view.bounds.inset(by:view.safeAreaInsets)
+  hud.frame=CGRect(x:safe.minX+12,y:safe.minY+5,width:safe.width-24,height:safe.height-5)
+  view.viewWithTag(50)?.frame=CGRect(x:safe.minX+20,y:safe.maxY-35,width:safe.width-40,height:25)
+ }
+}
+final class LoadingPreview:UIViewController {
+ override var supportedInterfaceOrientations:UIInterfaceOrientationMask {.landscape}
+ override var prefersStatusBarHidden:Bool {true}
+ override func viewDidLoad() {
+  super.viewDidLoad();let loading=BarvikhaEngineLoadingView(frame:view.bounds)
+  loading.autoresizingMask=[.flexibleWidth,.flexibleHeight];view.addSubview(loading)
+  loading.update(completed:4,total:6,connected:true,failure:nil)
+ }
+}
 @main final class PreviewDelegate:UIResponder,UIApplicationDelegate {
  var window:UIWindow?
  func application(_ application:UIApplication,didFinishLaunchingWithOptions options:[UIApplication.LaunchOptionsKey:Any]?)->Bool {
   let screen=CommandLine.arguments.first(where:{$0.hasPrefix("--screen=")})?.split(separator:"=").last.map(String.init) ?? "pause"
   let controller:UIViewController
   if screen=="settings" {controller=NativeBarvikhaOptionsController(settings:.shared)}
-  else if screen=="loading" {
-   controller=UIViewController();controller.loadViewIfNeeded()
-   let loading=BarvikhaEngineLoadingView(frame:controller.view.bounds);loading.autoresizingMask=[.flexibleWidth,.flexibleHeight]
-   controller.view.addSubview(loading);loading.update(completed:4,total:6,connected:true,failure:nil)
-  } else {controller=NativeBarvikhaPauseController(profile:.init(nickname:"Kuper_Test",id:"0",cash:"0",health:100,armour:0))}
+  else if screen=="hud" {controller=HUDPreview()}
+  else if screen=="loading" {controller=LoadingPreview()}
+  else {controller=NativeBarvikhaPauseController(profile:.init(nickname:"Kuper_Test",id:"0",cash:"0",health:100,armour:0))}
   let window=UIWindow(frame:UIScreen.main.bounds);window.rootViewController=controller;window.makeKeyAndVisible();self.window=window;return true
  }
 }
@@ -62,12 +114,19 @@ targets:
     device=subprocess.check_output(['xcrun','simctl','create','Barvikha interface review','com.apple.CoreSimulator.SimDeviceType.iPhone-13',runtime['identifier']],text=True).strip()
     subprocess.run(['xcrun','simctl','boot',device],check=True);subprocess.run(['xcrun','simctl','bootstatus',device,'-b'],check=True)
     subprocess.run(['xcrun','simctl','install',device,str(output/'build/Build/Products/Debug-iphonesimulator/BarvikhaPreview.app')],check=True)
-    for screen in ['pause','settings','loading']:
-        subprocess.run(['xcrun','simctl','launch',device,'com.barvikha.interface.preview','--screen='+screen],check=True)
-        time.sleep(3)
-        subprocess.run(['xcrun','simctl','io',device,'screenshot',str(output/(screen+'.png'))],check=True)
-        subprocess.run(['xcrun','simctl','terminate',device,'com.barvikha.interface.preview'],check=True)
-    (output/'scope.json').write_text(json.dumps(dict(scope='Actual UIKit interface on iPhone simulator; fixture profile; no engine or device gameplay',screens=['pause','settings','loading']),indent=2))
+    try:
+        for screen in ['pause','settings','loading','hud']:
+            launch=subprocess.check_output(['xcrun','simctl','launch',device,'com.barvikha.interface.preview','--screen='+screen],text=True)
+            pid=int(re.search(r':\s*(\d+)',launch)[1]);time.sleep(8)
+            os.kill(pid,0) # Launch success alone does not prove the screen survived.
+            subprocess.run(['xcrun','simctl','io',device,'screenshot',str(output/(screen+'.png'))],check=True)
+            subprocess.run(['xcrun','simctl','terminate',device,'com.barvikha.interface.preview'],check=True)
+    finally:
+        for path in (Path.home()/'Library/Logs/DiagnosticReports').glob('BarvikhaPreview*'):
+            if path.is_file():shutil.copy2(path,output/path.name)
+        with (output/'runtime.log').open('w') as log:
+            subprocess.run(['xcrun','simctl','spawn',device,'log','show','--last','2m','--style','compact','--predicate','process == "BarvikhaPreview"'],stdout=log,stderr=subprocess.STDOUT)
+    (output/'scope.json').write_text(json.dumps(dict(scope='Actual UIKit interface on iPhone simulator; fixture profile; inert resource identity; no engine, input or device gameplay',screens=['pause','settings','loading','hud']),indent=2))
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('engine',type=Path);p.add_argument('output',type=Path);a=p.parse_args();run(a.engine,a.output)

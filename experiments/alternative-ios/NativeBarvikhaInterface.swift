@@ -85,7 +85,9 @@ final class NativeBarvikhaPauseController:UIViewController {
         case 0:dismiss(animated:false)
         case 1:leavePanel(onMap)
         case 2:leavePanel(onOptions)
-        case 3:showProfile();line("Здоровье: \(profile.health)%");line("Броня: \(profile.armour)%")
+        case 3:
+            clearInfo();line("Статистика",21,true);line(profile.nickname,18,true);line("ID: "+profile.id)
+            line("Здоровье: \(profile.health)%");line("Броня: \(profile.armour)%");line("₽ "+profile.cash,18,true)
         case 4:
             clearInfo();line("Управление",21,true)
             line("Стик слева — движение.\nСвайп справа — камера.\nУдерживай бег для спринта.\nВ машине: стрелки — руль, справа — педали.")
@@ -132,8 +134,8 @@ final class NativeBarvikhaOptionsController:UIViewController {
     }
     override func viewDidLayoutSubviews(){
         super.viewDidLayoutSubviews();let safe=view.bounds.inset(by:view.safeAreaInsets)
-        header.frame=CGRect(x:safe.minX+22,y:safe.minY+12,width:230,height:34)
-        back.frame=CGRect(x:safe.maxX-130,y:safe.minY+10,width:112,height:38)
+        header.frame=CGRect(x:safe.minX+safe.width*0.40,y:safe.minY+12,width:230,height:34)
+        back.frame=CGRect(x:safe.maxX-170,y:safe.minY+10,width:150,height:38)
         tabs.frame=CGRect(x:safe.minX+safe.width*0.20,y:safe.minY+57,width:safe.width*0.60,height:36)
         scroll.frame=CGRect(x:safe.minX+safe.width*0.12,y:safe.minY+106,width:safe.width*0.76,height:safe.height-120)
     }

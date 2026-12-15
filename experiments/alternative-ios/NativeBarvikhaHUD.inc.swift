@@ -5,6 +5,7 @@
     private let barvikhaDate=BarvikhaArt.label("",size:8,bold:true)
     private let barvikhaMetrics=BarvikhaArt.label("PING: —  FPS: —",size:8,bold:true)
     private let barvikhaStars=UILabel()
+    private let barvikhaNorth=BarvikhaArt.label("N",size:10,bold:true)
     private var barvikhaIcons=[UIImageView]()
     private var barvikhaReady=false
     func configureBarvikhaHUD() {
@@ -21,6 +22,8 @@
         for label in [barvikhaHealth,barvikhaArmour,barvikhaFood,barvikhaDate,barvikhaStars] {stats.addSubview(label)}
         barvikhaStars.font=BarvikhaArt.font(10,bold:true);barvikhaDate.textAlignment = .right
         addSubview(barvikhaMetrics)
+        addSubview(barvikhaNorth);barvikhaNorth.textAlignment = .center
+        barvikhaNorth.backgroundColor=BarvikhaArt.panel;barvikhaNorth.layer.cornerRadius=8;barvikhaNorth.clipsToBounds=true
         for name in ["hud1_icon_health","hud1_icon_armour","hud1_icon_satiety","global_wallet_icon"] {
             let icon=UIImageView(image:BarvikhaArt.image(name));icon.contentMode = .scaleAspectFit
             stats.addSubview(icon);barvikhaIcons.append(icon)
@@ -33,10 +36,10 @@
         let date=DateFormatter();date.dateFormat="dd.MM.yyyy";barvikhaDate.text=date.string(from:Date())
         updateBarvikhaMetrics(fps:nil)
     }
-    func updateBarvikhaMetrics(fps:Int?) {
+    func updateBarvikhaMetrics(fps:Int?,ping:Int?=nil) {
         let battery=UIDevice.current.batteryLevel
         let percent=battery<0 ? "—":String(Int((battery*100).rounded()))+"%"
-        barvikhaMetrics.text="▰ \(percent)  PING: —  FPS: \(fps.map(String.init) ?? "—")"
+        barvikhaMetrics.text="▰ \(percent)  PING: \(ping.map(String.init) ?? "—")  FPS: \(fps.map(String.init) ?? "—")"
     }
     func layoutBarvikhaHUD() {
         configureBarvikhaHUD()
@@ -61,7 +64,13 @@
         wanted.isHidden=true
         barvikhaMetrics.frame=CGRect(x:0,y:0,width:190,height:13)
         radar.frame=CGRect(x:0,y:16,width:118,height:118)
+        updateBarvikhaNorth()
         aim.frame=bounds
+    }
+    func updateBarvikhaNorth() {
+        let x = -sin(radar.bearing),y = -cos(radar.bearing),edge=radar.bounds.width/2/max(0.001,max(abs(x),abs(y)))
+        barvikhaNorth.frame=CGRect(x:radar.frame.midX+x*edge-8,y:radar.frame.midY+y*edge-8,width:16,height:16)
+        barvikhaNorth.isHidden=radar.isHidden
     }
     private static func barvikhaMoney(_ amount:Int)->String {
         let format=NumberFormatter();format.numberStyle = .decimal;format.groupingSeparator=".";format.maximumFractionDigits=0

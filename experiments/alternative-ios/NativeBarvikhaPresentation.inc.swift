@@ -39,6 +39,10 @@
     }
     private func updateBarvikhaPresentation(_ link:CADisplayLink) {
         guard let renderer else{return}
+        gameHUD.updateBarvikhaNorth()
+        if sessionPlayable,let client=(network.legacy as? NativeSAMPWorldConnection)?.client {
+            barvikhaLatency.poll(endpoint:client.address,now:ProcessInfo.processInfo.systemUptime)
+        }
         if !barvikhaLoadComplete {
             let flags=renderer.barvikhaReadySteps
             barvikhaLoading.update(completed:flags.filter{$0}.count,total:flags.count,
@@ -52,7 +56,7 @@
         let elapsed=link.timestamp-barvikhaFPSStart
         if elapsed>=1 {
             let frames=max(0,renderer.barvikhaDrawCount-barvikhaDrawStart)
-            gameHUD.updateBarvikhaMetrics(fps:Int((Double(frames)/elapsed).rounded()))
+            gameHUD.updateBarvikhaMetrics(fps:Int((Double(frames)/elapsed).rounded()),ping:barvikhaLatency.milliseconds)
             barvikhaDrawStart=renderer.barvikhaDrawCount;barvikhaFPSStart=link.timestamp
         }
     }
