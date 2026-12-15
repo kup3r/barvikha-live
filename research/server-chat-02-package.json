@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "version": "Foundation 0.2",
+  "bytes": 12578,
+  "zipSHA256": "8ece4ad57f90895176d1e5f08fa2ec70596c8e69e42316700931a65443f4ec8c",
+  "AMXMatchesWindowsAndLinuxCI": true,
+  "channels": [
+    "ordinary",
+    "nrp",
+    "family",
+    "vip",
+    "admin",
+    "work"
+  ],
+  "persistentAccounts": false,
+  "deviceChatTested": false
+}

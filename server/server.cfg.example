@@ -2,6 +2,7 @@ echo Barvikha Live foundation
 lanmode 0
 hostname Barvikha Live | Foundation
 gamemode0 barvikha 1
+filterscripts bv_console
 maxplayers 50
 port 5125
 announce 0

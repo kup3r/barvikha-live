@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "run": "https://github.com/kup3r/barvikha-live/actions/runs/49652184720",
+  "scope": "Pinned open.mp on Windows and Linux; real Pawn VM channel routing with deterministic player/position/transport fixtures and actual console callback; not a live multiplayer chat test",
+  "results": [
+    {
+      "platform": "server-foundation-Linux",
+      "chatChecks": 26,
+      "failures": 0,
+      "amxSHA256": "9c3880e91523daf091dc7bb2d7ee94176535354688bff150ae898589cfd63374",
+      "bridgeSHA256": "de8dd538b0f05faed961c89890f95706ed499ce0702a0ba5c04f35ac8849cc8e"
+    },
+    {
+      "platform": "server-foundation-Windows",
+      "chatChecks": 26,
+      "failures": 0,
+      "amxSHA256": "9c3880e91523daf091dc7bb2d7ee94176535354688bff150ae898589cfd63374",
+      "bridgeSHA256": "de8dd538b0f05faed961c89890f95706ed499ce0702a0ba5c04f35ac8849cc8e"
+    }
+  ]
+}
