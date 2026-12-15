@@ -1,114 +1,82 @@
-АКТИВНАЯ ИСПРАВЛЯЕМАЯ ОШИБКА: 0.15.1 зависает на 71% после серверного спавна.
-Пользователь проверил на iPhone13/iOS26.3 и дал новый отчёт:
-C:/Users/kuper/Downloads/Telegram Desktop/barvikha-native-report.txt
-Не выдавать 0.15.1 как исправленную. Сборка 0.15.2 (22) готовится:
-https://github.com/kup3r/barvikha-live/actions/runs/49645081099
-UI preview: https://github.com/kup3r/barvikha-live/actions/runs/49645086236
-Коммит приложения 4c8f4096e2f6ce77eb86ebbafab0f350524eb721.
+ТЕКУЩАЯ РАБОТА: нативный чат iPhone 0.16.0 (23), шесть каналов.
+Авторская папка outputs/barvikha-launcher; Git checkout work/barvikha-live.
+Последняя подтверждённая на iPhone 13 / iOS 26.3 версия — 0.15.1-cachefix.
+Пользователь: «вот теперь работает все». НЕ спрашивать снова про 71%.
 
-Причина подтверждена: в vehicles.physics.json отсутствовал materialClasses[256].
-NativeGroundVehicle.CellConfiguration.ready=false не допускал ни одной SCL2
-ячейки. Геометрия c136, библиотека, skin8 и оригинальная вертикальная поза готовы;
-readySteps=[true,true,false,true,true,false], feet=[7,20,7]. FootMotion не
-выполнялся, так как character geometryReady=false. Это не проблема авторизации.
+Новая IPA ещё собирается:
+https://github.com/kup3r/barvikha-live/actions/runs/49651207211
+UIKit preview: https://github.com/kup3r/barvikha-live/actions/runs/49651201114
+Коммит приложения bae9cf2. Не выдавать старую IPA как новую с чатом.
+Проверить реальные результаты wire tests, UIKit keyboard, полный iPhone build.
 
-Исправления: prepare_surface_classes.py читает реальные surfaud/surfinfo,
-179 авторских материалов + неизвестные -1 до 256; raw COL ID/геометрия не меняются.
-Профиль work/engine-candidates/barvikha-prepared-v2 прошёл CPU-проверку 336 ячеек.
-Новый CID 58906818a3ccaea81ee26ce8b23b229a5c51960e59115c1c0ad767d8e487c5e8.
-Зеркало https://github.com/kup3r/barvikha-live/releases/tag/native-cache-v16-58906818
-ZIP 361999268, SHA093a266828f8709a2aadf6bbed126fcafbcef96f95dedb40fec134365f7f3d1f,
-1055 ресурсов / 1230503524 байта. Полный raw5.55ГБ повторно не скачивается.
-App.play теперь сверяет bundled CID; verifier v2 требует physical material table.
-На экране загрузки добавлено название отсутствующего этапа; диагностика сохраняет
-наблюдённые RPC после stop и добавляет physicalCellMaterialsReady.
+Изменения чата:
+- NativeBarvikhaChatPanel.swift заменяет NativeChatPanel.swift движка.
+- NativeBarvikhaChatRouting.swift: обычный, NRP /b, семья /fam, VIP /vip,
+  админы /a, работа /work. Введённые /команды не получают префикс.
+- apply_native_chat.py добавляет нажатие на feed, убирает конверт-кнопку,
+  поднимает feed над камерой и вызывает resetControls перед клавиатурой.
+- Системный UITextField, клавиатура iPhone, UIMenu выбора канала.
+- SA-MP строки Windows-1251, без ошибочной попытки UTF-8 перед CP1251.
+- Лимит тела 100 байт; ошибки кодировки/эмодзи/служебных символов видимы.
+- История только по подтверждённым сервером сообщениям.
 
-КРИТИЧЕСКАЯ проверка перед устройственной сборкой: check_barvikha_physics.py/.swift
-с настоящим NativeGroundVehicle и host Rust/Rapier. Воспроизводит отказ старого
-metadata; затем готовит/регистрирует реальный c136 и raycast на spawn floor3.603.
-Нельзя просто скрыть загрузку или ослабить готовность. Проверить результат Actions,
-исправить harness при ошибках и только после PASS выдавать новую IPA.
-Подробные предыдущие сведения ниже.
-==================================================
+Серверная основа Foundation 0.2:
+server/include/bv_chat.inc — настоящий модуль маршрутизации/прав.
+Обычный/NRP 20м в том же interior/world, группы только совпадающим участникам.
+VIP/admin никому автоматически не выдаются; права только на сервере.
+stock BVChat_SetVIP / SetAdminLevel / SetFamily / SetWork для будущего мода.
+В консоли хостинга chatrole ID vip|admin|family|work VALUE (0 снимает).
+Права только на сеанс, reset при выходе. RCON remote остаётся выключенным.
+SA-MP 0.3.7 требует filterscripts/bv_console.amx, filterscripts bv_console,
+для forwarding OnRconCommand в gamemode. Не заменять server.cfg целиком.
+Desktop/барвиха-ios/Barvikha-server-0.2-chat.zip готов, AMX + bridge + исходники.
+Локальный runtime work/barvikha-server-dev/Server. 26 проверок реального Pawn
+модуля с фикстурами игроков/транспорта прошли, также boot + реальный UDP query.
+Первый CI bae9cf2 Windows/Linux прошёл 25 checks до bridge; обновлённый запуск
+будет записан после проверки bridge. Это не live-тест двух iPhone.
+Полный мод/аккаунты/ZIP функций пользователя — после завершения клиента.
 
-Продолжать с 0.15.1 (21), не выдавать 0.14.1 как новую сборку.
-Авторский проект outputs/barvikha-launcher; Git checkout work/barvikha-live.
-Desktop/барвиха-ios/Barvikha-native-0.15.1 содержит IPA, лицензии, изменения и инструкцию.
-Перед следующими правками получить результат физической проверки на iPhone.
-Не называть CPU/симуляторный preview тестом физического управления/игрового мира.
-
-Дополнительные результаты подготовки полного каталога:
-+- Первый полный CPU прогон 49571523121: 182 семейства; повтор 49580378173: 244.
-+- Прогон с каноническим пустым COL3 shadow: Actions 49637973539.
-+  После завершения скачать итог и обновить full-source-content-catalog.json.
-+- Оставшиеся wheel_rf_dummy / unbound pivots часто означают, что exporter
-+  ещё вызывает общий car rig. Для bikes/train/aircraft воспроизвести реальные
-+  ветки NativeInstalledRoadCar.swift: Bicycle / train / aircraft / helicopter.
-+  Boats используют static mesh, trailers и RC могут не иметь сидений.
-+  Не создавать вымышленные колёса или сиденья для прохождения проверки.
-+- 12 invalidRow связаны с исходным тюнингом: gears=5.5 у ряда мотоциклов,
-+  FLASH damping=s.15. См. research/full-vehicle-authored-handling-issues.json.
-+  Эти значения не исправлялись неявно; выбор новых чисел — отдельная настройка мода.
-+
-+Полный нативный каталог: work/engine-candidates/barvikha-full-actors и
-work/engine-candidates/full-native-vehicle-families (последний результат конвертации).
-build_content_catalog.py отделяет источник / CPU / runtime admission.
-Ограничения следующего расширения:
-- skin0=null требует сборки CJ, это не отсутствующий произвольный DFF;
-- chr_chucky не прошёл проверку порядка головы и таза в исходной idle-позе;
-- native verifier связывает default7 с male01, источник skin7=1bomjj2;
-  нужен явно версионированный профиль с реальной проверкой, не отключение guard;
-- NativeSAMPVehicleCoordinates принимает wire400..611. Custom15000+ держать
-  в собственном каталоге и согласовать отображение с будущим модом;
-- не подменять рабочий prepared-профиль каталогом до CPU/runtime admission;
-- в полном конвертере mobile ABS false/true переводится только в 0/1;
-  для bike/boat/aircraft передаются реальные исходные class parameters;
-- unused material без треугольников не требует изображения; используемое
-  неизвестное имя всё ещё ошибка. Исходные DFF и пиксели не переписываются.
-
-НАТИВНЫЙ КЛИЕНТ iOS 0.15.1 (21) — 15 декабря 2026
-
-IPA собрана через GitHub Actions и подготовлена для подписания на iPhone.
-Сборка: https://github.com/kup3r/barvikha-live/actions/runs/49586513847
-Коммит интеграции: dd14b39f958d2005138d40a44747297ccbe24578
-SHA-256 IPA: b78237bb6d17bef3731b95a0f19870949f1ec8a8e599a9de21993a95e5cad176
-BundleID com.barvikha.revival.ios, arm64 iPhoneOS, минимум iOS 16.
-Пакет после CI не менялся. Инструкция: TEST-ON-PHONE.txt.
-
-Интерфейс перенесён в выбранный исходный движок: собственный фон загрузки,
-пауза по мини-карте, русские настройки, HUD и кнопки с настоящими APK-ассетами.
-Слева стик пешком / стрелки руля в машине; справа свайп камеры и отдельные
-газ, тормоз, ручник. Бег при удержании. Движение камеры отделено от руля.
-Исправлен маршрут оригинальных поз и профиль камеры/гравитации для prepared-кэша.
-CPU-проверки настоящих Swift idle/walk/run и независимости камеры прошли.
-UIKit-пауза, настройки, загрузка и HUD проверены отдельно в симуляторе.
-Это не тест игрового мира или управления на физическом iPhone.
-
-ПК для установки кэша больше не нужен. Публичные HTTPS-пакеты:
+Кэш / исправленная физика:
+Полный raw: 545 файлов / 5553412498 байт, 18 ZIP / 2403629372 байт загрузки.
 https://github.com/kup3r/barvikha-live/releases/tag/barvikha-full-cache-v16
-https://github.com/kup3r/barvikha-live/releases/tag/native-cache-v16-070740e3
-Полный исходный кэш: 18 частей, 2 403 629 372 байта загрузки,
-5 553 412 498 байт / 545 файлов после распаковки. Все 18 хешей и размеры
-проверены на опубликованном зеркале. Исходники машин, скинов и карты сохраняются.
-Подготовленный runtime: ZIP 361 999 046 байт, 1 230 504 806 байт / 1055 ресурсов.
-Суммарно около 6,78 ГБ; для свежей установки желательно около 9 ГБ свободного места.
-Существующий полный исходный кэш и тот же проверенный native CID используются повторно.
+Новый prepared CID 58906818a3ccaea81ee26ce8b23b229a5c51960e59115c1c0ad767d8e487c5e8
+https://github.com/kup3r/barvikha-live/releases/tag/native-cache-v16-58906818
+ZIP361999268, SHA093a266828f8709a2aadf6bbed126fcafbcef96f95dedb40fec134365f7f3d1f,
+1055 ресурсов /1230503524 байта. Суммарно ~6.78ГБ, новая установка ~9ГБ free.
+ПК не нужен. Full raw и тот же native CID используются повторно.
+Root71%: отсутствовала materialClasses[256] в vehicles.physics.json.
+prepare_surface_classes.py восстанавливает авторскую таблицу surfaud/surfinfo,
+179 значений +77 неизвестных -1, ID/геометрия COL не меняются.
+В 0.16 есть verifier v2 + проверка expected bundled CID перед Play.
+Реальная CPU физика Rust/Rapier + NativeGroundVehicle проверены в 0.15.2 run
+49647218441 до device build: c136 admitted, raycast floor ~3.603.
+check_barvikha_physics.swift обёрнут функцией, чтобы local floor не скрывал
+Foundation.floor в исходном движке (исправлено в 870373d).
 
-Предел текущего игрового профиля: скины 7/8, Divo в слоте 411, taxi 420,
-336 ячеек карты, исходные текстуры/коллизии и 1888 анимаций + 61 алиас.
-Полный исходный каталог и runtime не равны: 405 моделей транспорта,
-302 слота скинов в источниках; подготовлено 301 skin mesh/SKN,
-проверено 300 вертикальных idle-поз и 244 нативных семейств машин.
-Полный каталог ещё не допущен в установленный профиль. См. research/full-source-content-catalog.json.
-Оригинальные имена и данные сохраняются; отсутствующие ресурсы не заменяются выдуманными.
-Стандартный SA-MP требует отдельного согласования отображения custom vehicle ID 15000+.
+Каталог:
+Установленный профиль: скины7/8, Divo в411, taxi420, карта336cells,
+1888 анимаций +61alias. Не выдавать полный raw за полностью нативный runtime.
+В источнике405vehicles/302skin slots. Подготовлено301SKN/300idleposes,
+316CPU vehicle families в run49637973539, 74conversion +15inputissues.
+research/full-source-content-catalog.json отделяет staging от admission.
+work/engine-candidates/barvikha-full-actors — подготовленные inputs.
+12sourcehandlingissues (gears5.5, FLASH damping s.15) не исправлять выдуманными.
+Оставшиеся wheel_rf_dummy / pivot ошибки требуют правильных ветвей rig для
+bike/train/boat/aircraft в NativeInstalledRoadCar.swift, без фиктивных колёс.
+Custom vehicle ID15000+ требует согласованного отображения будущего мода;
+NativeSAMPVehicleCoordinates пока wire400..611. Skin0=null — сборка CJ,
+chr_chucky не прошёл upright тест; default skin7 runtime male01 пока отличается
+от authored1bomjj2, нужен версионированный admission перед полной заменой.
 
-Неизвестные уровень/опыт/банк/премиум показаны прочерком. Пинг HUD — UDP query echo
-сервера, FPS измеряется по кадрам renderer. Это не поддельные фиксированные значения.
-Собственный Foundation сервер использует обычные SA-MP диалоги и серверный спавн;
-регистрации и сохранённых аккаунтов пока нет. ReSA и Mac game-files backend не нужны.
-Проверка исходного Swift/Go клиента на Foundation: research/native-foundation-wire-pass.json.
-Доказательства новой поставки: research/native-0151-delivery-validation.json,
-research/native-0151-interface-review.json и research/native-0151-mobile-core-validation.json.
-Следующий обязательный тест — установка 0.15.1 на iPhone 13 / iOS 26.3 и управление.
-Диагностика через 8/25 секунд фиксирует реальные feet/позу/ячейку/спавн без текста диалогов.
+Сборка/поставка:
+Движок zemabinks/ZGTA-SA 033fd7e8a4ea8bf475858100cb67d63718fa9406 (AGPL3).
+apply_native_launcher.py требует свежие pinned tracked файлы. При повторе
+локально restore только изменённые интеграцией файлы, включая NativeSAMP*,
+NativeChatPanel.swift; не трогать чужие правки. Затем применить composer.
+python work/sync_repo.py, git add/commit/push через gh credential helper.
+CI macos-15-intel, Xcode26+, Go1.26.4/Rust isolated, workers3.
+Не считать UIKit preview тестом Metal мира/мультитач на реальном телефоне.
+При поставке проверить IPA SHA, Info.plist0.16.0(23), arm64 iPhoneOS,
+art/fonts/licenses/public manifests, source patch/changes и точный app commit.
+Приватный endpoint только в bundle secret seed; не печатать его в публичных
+отчётах. Не перезаписывать старые Desktop версии; новая отдельная папка.

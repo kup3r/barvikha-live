@@ -1,13 +1,14 @@
 """Run actual chat routing/permissions in Pawn VM with player transport fixtures."""
 from pathlib import Path
-import argparse,json,os,re,subprocess,time
+import argparse,json,os,re,secrets,subprocess,time
 
 def run(runtime:Path):
     root=next(runtime.rglob('omp-server.exe' if os.name=='nt' else 'omp-server')).parent.resolve()
     compiler=next(root.rglob('pawncc.exe' if os.name=='nt' else 'pawncc'))
     source=Path(__file__).resolve().parent
     pawn=root/'gamemodes/chat_test.pwn'
-    pawn.write_bytes((source/'tests/chat_test.pwn').read_text(encoding='utf-8').encode('cp1251'))
+    marker='CHAT_TEST_RESULT_'+secrets.token_hex(8)
+    pawn.write_bytes((source/'tests/chat_test.pwn').read_text(encoding='utf-8').replace('CHAT_TEST_RESULT',marker).encode('cp1251'))
     subprocess.run([str(compiler),str(pawn),'-i'+str(compiler.parent/'include'),'-i'+str(root/'barvikha-includes'),'-o'+str(pawn.with_suffix('.amx')),'-d0'],cwd=compiler.parent,check=True)
     config_file=root/'config.json';original=config_file.read_bytes();config=json.loads(original)
     assert config['network']['bind']=='127.0.0.1'
@@ -20,7 +21,7 @@ def run(runtime:Path):
         while time.monotonic()<deadline:
             time.sleep(.2)
             log=(root/'log.txt').read_text(encoding='cp1251',errors='replace') if (root/'log.txt').exists() else ''
-            matches=re.findall(r'CHAT_TEST_RESULT checks=(\d+) failures=(\d+)',log)
+            matches=re.findall(re.escape(marker)+r' checks=(\d+) failures=(\d+)',log)
             if matches:
                 checks,failures=map(int,matches[-1]);assert checks>=24 and failures==0,log
                 result=dict(scope='Real Pawn chat module in pinned open.mp VM; deterministic player/position/transport fixtures, not a live multiplayer test',checks=checks,failures=failures)

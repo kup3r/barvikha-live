@@ -1,5 +1,5 @@
 {
   "scope": "Real Pawn chat module in pinned open.mp VM; deterministic player/position/transport fixtures, not a live multiplayer test",
-  "checks": 25,
+  "checks": 26,
   "failures": 0
 }

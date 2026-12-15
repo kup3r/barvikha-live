@@ -7,6 +7,10 @@ assert struct.unpack_from('<H',data,4)[0]==0xF1E0,'Invalid AMX magic'
 a.output.parent.mkdir(parents=True,exist_ok=True)
 with zipfile.ZipFile(a.output,'w',compression=zipfile.ZIP_DEFLATED) as z:
  z.writestr('gamemodes/barvikha.amx',data)
+ bridge=a.amx.resolve().parents[1]/'filterscripts/bv_console.amx'
+ assert struct.unpack_from('<H',bridge.read_bytes(),4)[0]==0xF1E0
+ z.write(bridge,'filterscripts/bv_console.amx')
+ z.write(source/'filterscripts/bv_console.pwn','filterscripts/bv_console.pwn')
  for name in ['README.txt','config.openmp.example.json','server.cfg.example','gamemodes/barvikha.pwn']:
   z.write(source/name,name)
  for inc in (source/'include').glob('*.inc'):z.write(inc,'include/'+inc.name)

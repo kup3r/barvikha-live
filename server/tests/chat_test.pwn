@@ -5,6 +5,7 @@
 new bool:gEntered[MAX_PLAYERS];
 new tInterior[6],tWorld[6],Float:tDistance[6],tMessages[6],tErrors,tChecks;
 new tLast[145],tTick=2000;
+new bool:tConsoleCalled;
 stock TestMessage(id,color,const text[]) {
     #pragma unused color
     if(id>=0 && id<6)tMessages[id]++;
@@ -45,6 +46,11 @@ stock Check(bool:value,const label[]) {
 stock ClearMessages() {for(new i=0;i<6;i++)tMessages[i]=0;tLast[0]=0;tTick+=2000;}
 main() {}
 public OnGameModeInit() {
+    SetTimer("RunChatTests",250,false);return 1;
+}
+public OnRconCommand(cmd[]) {tConsoleCalled=true;return BVChat_Console(cmd);}
+forward RunChatTests();
+public RunChatTests() {
     for(new i=0;i<6;i++){gEntered[i]=true;BVChat_Reset(i);}
     Check(!BVChat_Authorized(BV_CHAT_ADMIN,0,0,0,0),"no default admin");
     Check(!BVChat_Authorized(BV_CHAT_VIP,0,0,0,0),"no default VIP");
@@ -84,6 +90,7 @@ public OnGameModeInit() {
     BVChat_Console("chatrole 1 admin 2");Check(gChatAdmin[1]==2,"hosting console grants session role");
     BVChat_Console("chatrole 1 admin 0");Check(gChatAdmin[1]==0,"hosting console revokes role");
     BVChat_Console("chatrole 1 admin 999999999999999999999");Check(gChatAdmin[1]==0,"numeric overflow rejected");
+    SendRconCommand("chatrole 1 admin 3");Check(tConsoleCalled && gChatAdmin[1]==3,"console callback reaches actual role handler");
     BVChat_Reset(0);Check(gChatAdmin[0]==0 && gChatVIP[0]==0 && gChatFamily[0]==0 && gChatWork[0]==0,"roles reset on disconnect");
     printf("CHAT_TEST_RESULT checks=%d failures=%d",tChecks,tErrors);
     return 1;

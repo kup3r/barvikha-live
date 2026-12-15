@@ -34,4 +34,5 @@ jobs:
             server-foundation-result.json
             server-chat-result.json
             runtime/Server/gamemodes/barvikha.amx
+            runtime/Server/filterscripts/bv_console.amx
           if-no-files-found: error

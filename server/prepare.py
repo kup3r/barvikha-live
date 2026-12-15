@@ -44,9 +44,13 @@ def prepare(root:Path,port:int,platform=None):
         (chat_includes/inc.name).write_bytes(inc.read_text(encoding='utf-8').encode('cp1251'))
     # A source path with no private machine names is used in compiler debug data.
     subprocess.run([str(compiler),str(pawn),'-i'+str(includes),'-i'+str(chat_includes),'-o'+str(pawn.with_suffix('.amx')),'-d0'],cwd=compiler.parent,check=True)
+    (root/'filterscripts').mkdir(exist_ok=True)
+    bridge=root/'filterscripts/bv_console.pwn'
+    bridge.write_bytes((source/'filterscripts/bv_console.pwn').read_text(encoding='utf-8').encode('cp1251'))
+    subprocess.run([str(compiler),str(bridge),'-i'+str(includes),'-o'+str(bridge.with_suffix('.amx')),'-d0'],cwd=compiler.parent,check=True)
     config=json.loads((root/'config.json').read_text())
     config.update(name='Barvikha Live | Foundation',language='Russian',max_players=50,announce=False)
-    config['pawn']['main_scripts']=['barvikha 1'];config['pawn']['side_scripts']=[];config['pawn']['legacy_plugins']=[]
+    config['pawn']['main_scripts']=['barvikha 1'];config['pawn']['side_scripts']=['bv_console'];config['pawn']['legacy_plugins']=[]
     config['network']['port']=port;config['network']['bind']='127.0.0.1'
     config['rcon']['enable']=False;config['rcon']['password']=secrets.token_urlsafe(30)
     (root/'config.json').write_text(json.dumps(config,indent=2),encoding='utf-8')
