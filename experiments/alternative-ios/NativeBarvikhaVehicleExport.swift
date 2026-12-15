@@ -141,7 +141,17 @@ enum NativeBarvikhaVehicleExport {
         object["version"] = 2;object["binaryEncoding"] = "VPC2"
         object["paint"] = try JSONSerialization.jsonObject(with:JSONEncoder().encode(paint.metadata))
         object["binarySHA256"] = digest(binary);object["atlasSHA256"] = digest(atlas);object["normalsSHA256"] = digest(normalData)
-        try json(object,to:URL(fileURLWithPath:base.path+".rig.json"))
+        let rigURL=URL(fileURLWithPath:base.path+".rig.json")
+        try json(object,to:rigURL)
+        guard let decoded=NativeVehicleRig(data:try Data(contentsOf:rigURL)),
+              decoded.document.id==joint.rig.document.id,
+              decoded.validatesAssetFamily(binary:binary,atlas:atlas),
+              decoded.meshData(binary)?.prefix(4)==Data("WRL2".utf8),
+              decoded.document.joints.wheels.count==4,
+              decoded.document.draws.allSatisfy({$0.start+$0.count<=indices.count}) else {
+            throw Invalid.input("native vehicle family did not round-trip through its actual runtime decoder")
+        }
+        print("PASS native VPC2 rig/paint/atlas decoder",name,"draws",decoded.document.draws.count)
     }
     private static func atlasPNG(_ textures:[NativeRenderWareTXD.Texture]) throws -> Data {
         let width=1024,height=((textures.count+1+7)/8)*128
