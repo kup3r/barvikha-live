@@ -1834,8 +1834,7 @@
       "id": 402,
       "model": "buffalo",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 403,
@@ -1847,8 +1846,7 @@
       "id": 404,
       "model": "peren",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 405,
@@ -1884,8 +1882,7 @@
       "id": 410,
       "model": "manana",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 411,
@@ -1927,8 +1924,7 @@
       "id": 417,
       "model": "leviathn",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "nativeCPUConverted": true
     },
     {
       "id": 418,
@@ -1976,8 +1972,7 @@
       "id": 425,
       "model": "hunter",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "nativeCPUConverted": true
     },
     {
       "id": 426,
@@ -2008,7 +2003,7 @@
       "model": "predator",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: original vehicle pivot wheel_rf_dummy"
     },
     {
       "id": 431,
@@ -2102,29 +2097,28 @@
       "id": 445,
       "model": "admiral",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 446,
       "model": "squalo",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: original vehicle pivot wheel_rf_dummy"
     },
     {
       "id": 447,
       "model": "seaspar",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: unbound original draw pivots wheel_lb_dummy, wheel_lf_dummy, wheel_rb_dummy, wheel_rf_dummy"
     },
     {
       "id": 448,
       "model": "pizzaboy",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: original vehicle pivot wheel_rf_dummy"
     },
     {
       "id": 449,
@@ -2151,21 +2145,21 @@
       "model": "speeder",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: original vehicle pivot wheel_rf_dummy"
     },
     {
       "id": 453,
       "model": "reefer",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: original vehicle pivot wheel_rf_dummy"
     },
     {
       "id": 454,
       "model": "tropic",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: original vehicle pivot wheel_rf_dummy"
     },
     {
       "id": 455,
@@ -2177,8 +2171,7 @@
       "id": 456,
       "model": "yankee",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 457,
@@ -2203,7 +2196,7 @@
       "model": "skimmer",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: unbound original draw pivots wheel_lb_dummy, wheel_lf_dummy, wheel_rb_dummy, wheel_rf_dummy"
     },
     {
       "id": 461,
@@ -2217,28 +2210,28 @@
       "model": "faggio",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: original vehicle pivot wheel_rf_dummy"
     },
     {
       "id": 463,
       "model": "freeway",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: original vehicle pivot wheel_rf_dummy"
     },
     {
       "id": 464,
       "model": "rcbaron",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: unbound original draw pivots wheel_lb_dummy, wheel_lf_dummy, wheel_rb_dummy, wheel_rf_dummy"
     },
     {
       "id": 465,
       "model": "rcraider",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: unbound original draw pivots wheel_lb_dummy, wheel_lf_dummy, wheel_rb_dummy, wheel_rf_dummy"
     },
     {
       "id": 466,
@@ -2250,22 +2243,21 @@
       "id": 467,
       "model": "oceanic",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 468,
       "model": "sanchez",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: original vehicle pivot wheel_rf_dummy"
     },
     {
       "id": 469,
       "model": "sparrow",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: unbound original draw pivots wheel_lb_dummy, wheel_lf_dummy, wheel_rb_dummy, wheel_rf_dummy"
     },
     {
       "id": 470,
@@ -2285,14 +2277,14 @@
       "model": "coastg",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: original vehicle pivot wheel_rf_dummy"
     },
     {
       "id": 473,
       "model": "dinghy",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: original vehicle pivot wheel_rf_dummy"
     },
     {
       "id": 474,
@@ -2310,43 +2302,38 @@
       "id": 476,
       "model": "rustler",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "nativeCPUConverted": true
     },
     {
       "id": 477,
       "model": "zr350",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 478,
       "model": "walton",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 479,
       "model": "regina",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 480,
       "model": "comet",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 481,
       "model": "bmx",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: original vehicle pivot wheel_rf_dummy"
     },
     {
       "id": 482,
@@ -2365,7 +2352,7 @@
       "model": "marquis",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: original vehicle pivot wheel_rf_dummy"
     },
     {
       "id": 485,
@@ -2384,14 +2371,14 @@
       "model": "maverick",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: unbound original draw pivots wheel_lb_dummy, wheel_lf_dummy, wheel_rb_dummy, wheel_rf_dummy"
     },
     {
       "id": 488,
       "model": "vcnmav",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: unbound original draw pivots wheel_lb_dummy, wheel_lf_dummy, wheel_rb_dummy, wheel_rf_dummy"
     },
     {
       "id": 489,
@@ -2409,22 +2396,20 @@
       "id": 491,
       "model": "virgo",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 492,
       "model": "greenwoo",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 493,
       "model": "jetmax",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: original vehicle pivot wheel_rf_dummy"
     },
     {
       "id": 494,
@@ -2436,8 +2421,7 @@
       "id": 495,
       "model": "sandking",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 496,
@@ -2450,7 +2434,7 @@
       "model": "polmav",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: unbound original draw pivots wheel_lb_dummy, wheel_lf_dummy, wheel_rb_dummy, wheel_rf_dummy"
     },
     {
       "id": 498,
@@ -2462,8 +2446,7 @@
       "id": 499,
       "model": "benson",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 500,
@@ -2476,7 +2459,7 @@
       "model": "rcgoblin",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: unbound original draw pivots wheel_lb_dummy, wheel_lf_dummy, wheel_rb_dummy, wheel_rf_dummy"
     },
     {
       "id": 502,
@@ -2494,8 +2477,7 @@
       "id": 504,
       "model": "bloodra",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 505,
@@ -2513,8 +2495,7 @@
       "id": 507,
       "model": "elegant",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 508,
@@ -2527,35 +2508,32 @@
       "model": "bike",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: original vehicle pivot wheel_rf_dummy"
     },
     {
       "id": 510,
       "model": "mtbike",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: original vehicle pivot wheel_rf_dummy"
     },
     {
       "id": 511,
       "model": "beagle",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "nativeCPUConverted": true
     },
     {
       "id": 512,
       "model": "cropdust",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "nativeCPUConverted": true
     },
     {
       "id": 513,
       "model": "stunt",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "nativeCPUConverted": true
     },
     {
       "id": 514,
@@ -2598,8 +2576,7 @@
       "id": 520,
       "model": "hydra",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "nativeCPUConverted": true
     },
     {
       "id": 521,
@@ -2620,7 +2597,7 @@
       "model": "copbike",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: original vehicle pivot wheel_rf_dummy"
     },
     {
       "id": 524,
@@ -2645,8 +2622,7 @@
       "id": 527,
       "model": "cadrona",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 528,
@@ -2721,14 +2697,13 @@
       "model": "vortex",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: unbound original draw pivots wheel_lb_dummy, wheel_lf_dummy, wheel_rb_dummy, wheel_rf_dummy"
     },
     {
       "id": 540,
       "model": "vincent",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 541,
@@ -2758,8 +2733,7 @@
       "id": 545,
       "model": "hustler",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 546,
@@ -2777,15 +2751,13 @@
       "id": 548,
       "model": "cargobob",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "nativeCPUConverted": true
     },
     {
       "id": 549,
       "model": "tampa",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 550,
@@ -2809,8 +2781,7 @@
       "id": 553,
       "model": "nevada",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "nativeCPUConverted": true
     },
     {
       "id": 554,
@@ -2864,15 +2835,13 @@
       "id": 562,
       "model": "elegy",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 563,
       "model": "raindanc",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "nativeCPUConverted": true
     },
     {
       "id": 564,
@@ -2943,8 +2912,7 @@
       "id": 574,
       "model": "sweeper",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 575,
@@ -2962,8 +2930,7 @@
       "id": 577,
       "model": "at400",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "nativeCPUConverted": true
     },
     {
       "id": 578,
@@ -2981,8 +2948,7 @@
       "id": 580,
       "model": "stafford",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 581,
@@ -3021,7 +2987,7 @@
       "model": "wayfarer",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: original vehicle pivot wheel_rf_dummy"
     },
     {
       "id": 587,
@@ -3059,15 +3025,13 @@
       "id": 592,
       "model": "androm",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "nativeCPUConverted": true
     },
     {
       "id": 593,
       "model": "dodo",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "nativeCPUConverted": true
     },
     {
       "id": 594,
@@ -3081,7 +3045,7 @@
       "model": "launch",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: original vehicle pivot wheel_rf_dummy"
     },
     {
       "id": 596,
@@ -3258,7 +3222,7 @@
       "model": "shelby500",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
     },
     {
       "id": 15012,
@@ -3277,22 +3241,21 @@
       "id": 15014,
       "model": "phantom",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 15015,
       "model": "e63w212",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
     },
     {
       "id": 15016,
       "model": "g63",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
     },
     {
       "id": 15017,
@@ -3304,8 +3267,7 @@
       "id": 15018,
       "model": "c63w205",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 15019,
@@ -3317,8 +3279,7 @@
       "id": 15020,
       "model": "w140",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 15021,
@@ -3332,28 +3293,28 @@
       "model": "m4",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
     },
     {
       "id": 15023,
       "model": "z4",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
     },
     {
       "id": 15024,
       "model": "m5e39",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
     },
     {
       "id": 15025,
       "model": "m2",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
     },
     {
       "id": 15026,
@@ -3366,8 +3327,7 @@
       "id": 15027,
       "model": "m3e92",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 15028,
@@ -3405,7 +3365,7 @@
       "model": "titan",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
     },
     {
       "id": 15034,
@@ -3431,22 +3391,19 @@
       "id": 15037,
       "model": "r33",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 15038,
       "model": "gaz13newmodel",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 15039,
       "model": "silvia",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 15040,
@@ -3459,8 +3416,7 @@
       "id": 15041,
       "model": "gtr",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 15042,
@@ -3493,8 +3449,7 @@
       "id": 15046,
       "model": "370z",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 15047,
@@ -3513,7 +3468,7 @@
       "id": 15049,
       "model": "marusia",
       "sourceResolved": true,
-      "nativeCPUConverted": false
+      "nativeCPUConverted": true
     },
     {
       "id": 15050,
@@ -3534,7 +3489,7 @@
       "model": "skyline34",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
     },
     {
       "id": 15053,
@@ -3552,8 +3507,7 @@
       "id": 15055,
       "model": "vaz2101",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 15056,
@@ -3567,7 +3521,7 @@
       "model": "vaz2107",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
     },
     {
       "id": 15058,
@@ -3602,14 +3556,14 @@
       "model": "niva",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
     },
     {
       "id": 15063,
       "model": "ivalidka",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
     },
     {
       "id": 15064,
@@ -3669,7 +3623,7 @@
       "model": "moped-pizza",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
     },
     {
       "id": 15073,
@@ -3683,21 +3637,21 @@
       "model": "moped",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: original vehicle pivot wheel_rf_dummy"
     },
     {
       "id": 15075,
       "model": "mot-choper",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: original vehicle pivot wheel_rf_dummy"
     },
     {
       "id": 15076,
       "model": "mot-cros",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
     },
     {
       "id": 15077,
@@ -3725,7 +3679,7 @@
       "model": "izh",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
     },
     {
       "id": 15081,
@@ -3744,22 +3698,21 @@
       "id": 15083,
       "model": "newmodelx6m",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 15084,
       "model": "2106",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
     },
     {
       "id": 15085,
       "model": "c63amg",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
     },
     {
       "id": 15086,
@@ -3780,7 +3733,7 @@
       "model": "gaz24",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
     },
     {
       "id": 15089,
@@ -3801,7 +3754,7 @@
       "model": "oka",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
     },
     {
       "id": 15092,
@@ -3841,8 +3794,7 @@
       "id": 15097,
       "model": "cadillac_lim",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 15098,
@@ -3855,7 +3807,7 @@
       "model": "chaser",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
     },
     {
       "id": 15100,
@@ -3876,14 +3828,14 @@
       "model": "maybach",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
     },
     {
       "id": 15103,
       "model": "mustang18",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
     },
     {
       "id": 15104,
@@ -3917,7 +3869,7 @@
       "model": "charger_hal",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
     },
     {
       "id": 15109,
@@ -3950,8 +3902,7 @@
       "id": 15113,
       "model": "rcf",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 15114,
@@ -3965,14 +3916,13 @@
       "model": "urus",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
     },
     {
       "id": 15116,
       "model": "x5m2019",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 15117,
@@ -4005,8 +3955,7 @@
       "id": 15121,
       "model": "urus66bh",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 15122,
@@ -4025,14 +3974,13 @@
       "model": "uazp",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
     },
     {
       "id": 15125,
       "model": "vaznewmodel",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 15126,
@@ -4045,15 +3993,13 @@
       "id": 15127,
       "model": "gle",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 15128,
       "model": "w223",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 15129,
@@ -4067,7 +4013,7 @@
       "model": "g65_6x6",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
     },
     {
       "id": 15131,
@@ -4080,8 +4026,7 @@
       "id": 15132,
       "model": "tlc200",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 15133,
@@ -4094,7 +4039,7 @@
       "model": "faggios",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
     },
     {
       "id": 15135,
@@ -4130,22 +4075,19 @@
       "id": 15140,
       "model": "cullinan",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 15141,
       "model": "rsxtrtsrt",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 15142,
       "model": "rsq8",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 15143,
@@ -4266,7 +4208,7 @@
       "id": 15162,
       "model": "vatrysha",
       "sourceResolved": true,
-      "nativeCPUConverted": false
+      "nativeCPUConverted": true
     },
     {
       "id": 15163,
@@ -4304,8 +4246,7 @@
       "id": 15168,
       "model": "mb_gstandart",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 15169,
@@ -4324,8 +4265,7 @@
       "id": 15171,
       "model": "mb_gelectro",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "nativeCPUConverted": true
     },
     {
       "id": 15172,
@@ -4446,7 +4386,7 @@
       "model": "mercvisionavtr_20",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: invalidRow"
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
     },
     {
       "id": 15190,
@@ -4476,6 +4416,6 @@
     "uprightIdlePoses": 300,
     "sourceVehicles": 405,
     "stagedVehicleInputs": 390,
-    "nativeCPUVehicles": 182
+    "nativeCPUVehicles": 244
   }
 }

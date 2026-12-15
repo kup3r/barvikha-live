@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "run": "https://github.com/kup3r/barvikha-live/actions/runs/49586521332",
+  "launcherCommit": "dd14b39f958d2005138d40a44747297ccbe24578",
+  "scope": "Actual UIKit views on iPhone 13 simulator; visual review; fixture profile; no game world/input/physical device test",
+  "screens": {
+    "pause": {
+      "width": 844,
+      "height": 390,
+      "sha256": "002fafa4000dc7a8a2a324c69b39035a0eb3fd4da9ad8bdec29076bfe6af2e0e"
+    },
+    "settings": {
+      "width": 844,
+      "height": 390,
+      "sha256": "aa64c7e95f2cbd8465e7ceba2c3b9907bd9fff2c72fc001f7a5fd42416271042"
+    },
+    "loading": {
+      "width": 844,
+      "height": 390,
+      "sha256": "bcfb3bf0889fc297057229ef35892519fab3540395286ebb18b2f81e1bd30b21"
+    },
+    "hud": {
+      "width": 844,
+      "height": 390,
+      "sha256": "beb88ded1aac1005fdc09de7ff2226ad4786a445ab9c364a1f848fb35ee907cc"
+    }
+  },
+  "review": [
+    "loading backdrop and real progress component",
+    "single-line launcher return button",
+    "pause actions and profile fit landscape safe area",
+    "settings title/back button and scroll controls",
+    "radar, weapon icon, real-value HUD labels and neutral empty tracks"
+  ],
+  "fullGameplayHUDCompositionTested": false
+}

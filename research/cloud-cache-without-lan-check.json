@@ -1,0 +1,102 @@
+{
+  "status": "PASS",
+  "ownedLANHelperStopped": true,
+  "checks": [
+    {
+      "kind": "public-cache.json",
+      "bytes": 361999046,
+      "status": 200
+    },
+    {
+      "kind": "public-full-cache.json",
+      "bytes": 156388965,
+      "status": 200
+    },
+    {
+      "kind": "public-full-cache.json",
+      "bytes": 4350704,
+      "status": 200
+    },
+    {
+      "kind": "public-full-cache.json",
+      "bytes": 20510,
+      "status": 200
+    },
+    {
+      "kind": "public-full-cache.json",
+      "bytes": 14135139,
+      "status": 200
+    },
+    {
+      "kind": "public-full-cache.json",
+      "bytes": 53574056,
+      "status": 200
+    },
+    {
+      "kind": "public-full-cache.json",
+      "bytes": 228459974,
+      "status": 200
+    },
+    {
+      "kind": "public-full-cache.json",
+      "bytes": 152836522,
+      "status": 200
+    },
+    {
+      "kind": "public-full-cache.json",
+      "bytes": 490372040,
+      "status": 200
+    },
+    {
+      "kind": "public-full-cache.json",
+      "bytes": 510315839,
+      "status": 200
+    },
+    {
+      "kind": "public-full-cache.json",
+      "bytes": 121265874,
+      "status": 200
+    },
+    {
+      "kind": "public-full-cache.json",
+      "bytes": 21462748,
+      "status": 200
+    },
+    {
+      "kind": "public-full-cache.json",
+      "bytes": 28737886,
+      "status": 200
+    },
+    {
+      "kind": "public-full-cache.json",
+      "bytes": 26039660,
+      "status": 200
+    },
+    {
+      "kind": "public-full-cache.json",
+      "bytes": 84025654,
+      "status": 200
+    },
+    {
+      "kind": "public-full-cache.json",
+      "bytes": 19656300,
+      "status": 200
+    },
+    {
+      "kind": "public-full-cache.json",
+      "bytes": 491967886,
+      "status": 200
+    },
+    {
+      "kind": "public-full-cache.json",
+      "bytes": 19270,
+      "status": 200
+    },
+    {
+      "kind": "public-full-cache.json",
+      "bytes": 345,
+      "status": 200
+    }
+  ],
+  "scope": "Anonymous HTTP HEAD size checks for all 18 source parts plus native archive; native archive SHA also checked in CI"
+}
