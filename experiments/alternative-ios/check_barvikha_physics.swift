@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import Foundation
 import simd
+func runBarvikhaPhysicalCellCheck() throws {
 let root=URL(fileURLWithPath:CommandLine.arguments[1])
 let metadata=try Data(contentsOf:root.appendingPathComponent("game/native/vehicles.physics.json"))
 let data=try Data(contentsOf:root.appendingPathComponent("game/world/c136.col.bin"))
@@ -30,3 +31,5 @@ let result:[String:Any]=["status":"PASS","oldMissingMaterialClassesRejected":tru
     "scope":"Actual native GroundVehicle preparation, Rapier cell installation and raycast using authored c136; no UIKit or physical iPhone test"]
 try JSONSerialization.data(withJSONObject:result,options:[.prettyPrinted,.sortedKeys]).write(to:URL(fileURLWithPath:CommandLine.arguments[2]))
 print("PASS actual Barvikha physical cell admission; native spawn floor",floor)
+}
+try runBarvikhaPhysicalCellCheck()

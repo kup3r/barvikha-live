@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "scope": "Interim asset-only cache catalogue update of verified 0.15.1; manually install new cache",
+  "version": "0.15.1",
+  "build": 21,
+  "changedBundleEntries": [
+    "Payload/ZGTASA.app/public-cache.json"
+  ],
+  "executableUnchanged": true,
+  "originalIPASHA256": "b78237bb6d17bef3731b95a0f19870949f1ec8a8e599a9de21993a95e5cad176",
+  "ipaSHA256": "6bb60d28247c19678912a5f6c7e6486f21f2d05072291f7c2c1ababee3079582",
+  "newCacheContentID": "58906818a3ccaea81ee26ce8b23b229a5c51960e59115c1c0ad767d8e487c5e8",
+  "physicalIPhoneUserReport": {
+    "device": "iPhone 13",
+    "iOS": "26.3",
+    "loadingPassed": true,
+    "userReportedWorking": true,
+    "scope": "User confirmed everything works after installing the catalogue-only IPA and manually updating the cache; not independent performance measurement"
+  }
+}
