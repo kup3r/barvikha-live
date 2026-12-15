@@ -18,6 +18,32 @@ def inventory(cache,kind):
             if len(fields)>3 and fields[0].isdigit():rows[int(fields[0])]=fields
     return rows
 
+def referenced_textures(reader,data,geometry):
+    """Require pixels for actual faces, preserving unused material declarations.
+
+    Some authored DFFs retain unrelated materials without a triangle using them.
+    The real native reader also skips empty material buckets. No DFF or pixel is
+    rewritten here; used missing names still fail below and in native admission.
+    """
+    required=set();declared=set()
+    for child in reader.children(data,geometry):
+        if child[0]!=15:continue
+        parts=reader.children(data,child);info=reader.first(parts,1)
+        if info is None or info[2]-info[1]<16:raise ValueError('Missing geometry struct')
+        flags,tex,native,triangles,vertices,morphs=struct.unpack_from('<HBBIII',data,info[1])
+        if native or triangles>2_000_000 or vertices>2_000_000:raise ValueError('Unsupported geometry for texture references')
+        palette=reader.materials(data,reader.first(parts,8))
+        declared.update(name for _,name in palette if name)
+        tex=tex or (1 if flags&4 else 2 if flags&0x80 else 0)
+        at=info[1]+16+vertices*(4 if flags&8 else 0)+vertices*8*tex
+        if at+triangles*8>info[2]:raise ValueError('Truncated source triangle table')
+        for i in range(triangles):
+            a,b,material,c=struct.unpack_from('<4H',data,at+i*8)
+            if max(a,b,c)>=vertices or material>=len(palette):raise ValueError('Invalid source triangle/material reference')
+            name=palette[material][1]
+            if name:required.add(name)
+    return required,declared-required
+
 def prepare(cache,decoded,engine,plan,out,base,retry=False,vehicles_only=False):
     sys.path.insert(0,str(engine.resolve()))
     from tools.assets import prepare_native_models as models,prepare_native_skeletons as skeletons
@@ -50,10 +76,8 @@ def prepare(cache,decoded,engine,plan,out,base,retry=False,vehicles_only=False):
                 if chunk!=16 or size>len(data)-12:raise ValueError('Unsupported DFF wrapper')
                 data=data[:size+12];(game/(name+'.dff')).write_bytes(data)
                 clump=models.first(list(models.chunks(data,0,len(data))),16)
-                geometry=models.first(models.children(data,clump),26);used=set()
-                for child in models.children(data,geometry):
-                    if child[0]==15:
-                        used.update(texture for _,texture in models.materials(data,models.first(models.children(data,child),8)) if texture)
+                geometry=models.first(models.children(data,clump),26)
+                used,unused=referenced_textures(models,data,geometry)
                 selected={}
                 for texture in used:
                     source=texture if texture in textures else texture[:-4] if texture.endswith('.png') and texture[:-4] in textures else None
@@ -62,7 +86,7 @@ def prepare(cache,decoded,engine,plan,out,base,retry=False,vehicles_only=False):
                 if missing:raise ValueError('Missing actual textures: '+','.join(sorted(missing)))
                 if kind=='vehicles' and 'vehiclelightson128' in textures:selected['vehiclelightson128']=textures['vehiclelightson128']
                 (game/(name+'.txd')).write_bytes(pc_dictionary(bank,[selected[n] for n in sorted(selected)]))
-                record=dict(id=identifier,model=name,sourceSHA256=hashlib.sha256(data).hexdigest(),textures=len(used),
+                record=dict(id=identifier,model=name,sourceSHA256=hashlib.sha256(data).hexdigest(),textures=len(used),unusedDeclaredTextures=sorted(unused),
                     textureAliases={name:name[:-4] for name in selected if name.endswith('.png') and name not in textures})
                 if kind=='peds':
                     vertices,triangles=models.convert(game/(name+'.dff'),target/(name+'.bin'),pedestrian=True)
