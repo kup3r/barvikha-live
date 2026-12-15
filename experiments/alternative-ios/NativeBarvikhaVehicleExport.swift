@@ -34,9 +34,14 @@ enum NativeBarvikhaVehicleExport {
             let decoded = try NativeRenderWareDFF.decode(dff)
             let dictionary = try NativeRenderWareTXD.decode(Data(contentsOf: game.appendingPathComponent(name+".txd")))
             let ide = try Data(contentsOf: inputs.appendingPathComponent("vehicles.ide"))
-            let handling = try NativeOriginalVehicleHandling(table: Data(contentsOf: inputs.appendingPathComponent("handling.cfg")), identifier: identifier)
+            let handlingTable=try Data(contentsOf:inputs.appendingPathComponent("handling.cfg"))
+            let handling = try NativeOriginalVehicleHandling(table:handlingTable, identifier: identifier)
+            let sourceClass=row["type"] as? String ?? "car"
+            let bicycle = ["bike","bmx"].contains(sourceClass) ? try NativeOriginalVehicleHandling.bicycleParameters(table:handlingTable,identifier:identifier):nil
+            let boat = sourceClass=="boat" ? try NativeOriginalVehicleHandling.boatParameters(table:handlingTable,identifier:identifier):nil
+            let flight = ["plane","heli"].contains(sourceClass) ? try NativeOriginalVehicleHandling.flightParameters(table:handlingTable,identifier:identifier):nil
             let body = try NativeOriginalCarPhysics.make(ide: ide, dff: dff, handling: handling, decodedModel: decoded,
-                                                        modelID: id, modelOrigin: .personalReplacement)
+                                                        modelID: id,bicycleParameters:bicycle,boatParameters:boat,flightParameters:flight, modelOrigin: .personalReplacement)
             let plan = try NativeRenderWareVehicle.prepare(model: decoded, own: dictionary, shared: dictionary,
                 wheelHandlingFlags: handling.values["modelFlags"] as? Int, modelID: id)
             for diagnostic in plan.diagnostics {

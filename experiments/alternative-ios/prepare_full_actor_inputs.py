@@ -44,6 +44,19 @@ def referenced_textures(reader,data,geometry):
             if name:required.add(name)
     return required,declared-required
 
+def canonical_handling(source,destination):
+    """Translate only the mobile ABS boolean spelling to the PC 0/1 spelling."""
+    raw=source.read_bytes();text=raw.decode('ascii');rows=[];changes=[]
+    for line in text.splitlines():
+        content,separator,comment=line.partition(';');fields=content.split()
+        if len(fields)==36 and fields[0][0] not in '!%$^' and fields[19].lower() in ['true','false']:
+            before=fields[19];fields[19]='1' if before.lower()=='true' else '0'
+            changes.append(dict(identifier=fields[0],column=19,source=before,canonical=fields[19]))
+            line=' '.join(fields)+(separator+comment if separator else '')
+        rows.append(line)
+    data=('\n'.join(rows)+'\n').encode('ascii');destination.write_bytes(data)
+    destination.with_suffix('.adaptation.json').write_text(json.dumps(dict(sourceSHA256=hashlib.sha256(raw).hexdigest(),canonicalSHA256=hashlib.sha256(data).hexdigest(),changes=changes),indent=2)+'\n')
+
 def prepare(cache,decoded,engine,plan,out,base,retry=False,vehicles_only=False):
     sys.path.insert(0,str(engine.resolve()))
     from tools.assets import prepare_native_models as models,prepare_native_skeletons as skeletons
@@ -107,7 +120,7 @@ def prepare(cache,decoded,engine,plan,out,base,retry=False,vehicles_only=False):
     vehicles=[dict(id=r['id'],sourceID=r['id'],model=r['model'],handling=r['handling'],type=r['type'],animation=r['ide'][6]) for r in report['vehicles']]
     (inputs/'vehicles.json').write_text(json.dumps(vehicles,indent=2))
     (inputs/'vehicles.ide').write_text('cars\n'+'\n'.join(', '.join(r['ide']) for r in report['vehicles'])+'\nend\n')
-    shutil.copy2(cache/'SAMP/handling.cfg',inputs/'handling.cfg');shutil.copy2(cache/'data/carcols.dat',inputs/'carcols.dat')
+    canonical_handling(cache/'SAMP/handling.cfg',inputs/'handling.cfg');shutil.copy2(cache/'data/carcols.dat',inputs/'carcols.dat')
     (out/'full-actor-report.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps({k:len(v) if isinstance(v,list) else v for k,v in report.items()},indent=2))
 

@@ -1,8 +1,14 @@
 name: Convert full Barvikha vehicle catalogue with native decoders
 on:
   workflow_dispatch:
+    inputs:
+      resume_run:
+        description: 'Optional previous successful catalogue run to reuse admitted families'
+        required: false
+        type: string
 permissions:
   contents: read
+  actions: read
 jobs:
   sources:
     runs-on: ubuntu-latest
@@ -53,10 +59,22 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with: {name: full-owner-vehicle-inputs, path: stage}
+      - uses: actions/download-artifact@v4
+        if: inputs.resume_run != ''
+        with:
+          name: full-native-vehicle-families
+          path: previous
+          run-id: ${{ inputs.resume_run }}
+          github-token: ${{ github.token }}
       - name: Compile actual native CPU readers
         run: python3 launcher/experiments/alternative-ios/build_vehicle_converter.py candidate converter
       - name: Convert each authored model with explicit failure report
-        run: python3 launcher/experiments/alternative-ios/convert_full_vehicle_catalog.py --converter converter/barvikha-vehicle-converter --game stage/game --inputs stage/inputs --out full-vehicle-evidence
+        env:
+          RESUME_RUN: ${{ inputs.resume_run }}
+        run: |
+          args=()
+          if [[ -n "$RESUME_RUN" ]]; then args+=(--resume previous); fi
+          python3 launcher/experiments/alternative-ios/convert_full_vehicle_catalog.py --converter converter/barvikha-vehicle-converter --game stage/game --inputs stage/inputs --out full-vehicle-evidence "${args[@]}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
