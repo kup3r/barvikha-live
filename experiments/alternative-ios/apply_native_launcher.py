@@ -74,8 +74,7 @@ def apply(candidate):
     replace(project,'\ntargets:\n','''
 packages:
   ZIPFoundation:
-    url: https://github.com/weichsel/ZIPFoundation.git
-    revision: 22787ffb59de99e5dc1fbfe80b19c97a904ad48d
+    path: ../../zipfoundation
 targets:
 ''')
     replace(project,'PRODUCT_BUNDLE_IDENTIFIER: com.zema.zgtasa','PRODUCT_BUNDLE_IDENTIFIER: com.barvikha.revival.ios')

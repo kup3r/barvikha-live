@@ -23,6 +23,12 @@ jobs:
           ref: 033fd7e8a4ea8bf475858100cb67d63718fa9406
           path: candidate
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: weichsel/ZIPFoundation
+          ref: 22787ffb59de99e5dc1fbfe80b19c97a904ad48d
+          path: zipfoundation
+          persist-credentials: false
       - name: Select the newest installed Xcode
         run: |
           python3 - <<'PY'
@@ -58,7 +64,8 @@ jobs:
       - name: Test the independent SA-MP transport and Apple C ABI
         working-directory: candidate
         run: python3 build_samp_transport.py --test
-      - name: Build the source-only native iPhone client
+      - name: Build the integrated native iPhone client
+        shell: bash
         working-directory: candidate
         run: zsh build_native.sh device 2>&1 | tee ../candidate-native-build.log
       - name: Verify and package the integrated launcher

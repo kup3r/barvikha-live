@@ -53,8 +53,8 @@ def write_mesh(path,parts,names,cell_size,textures,root):
     layer=np.concatenate(layers).astype("<u2")
     if count>=1_000_000:
         # Exact attribute identity only: no geometric tolerance/welding or decimation.
-        records=np.concatenate([points.view('u1').reshape(count,12),uvs.view('u1').reshape(count,8),
-            tints,layer.view('u1').reshape(count,2)],axis=1)
+        records=np.ascontiguousarray(np.concatenate([np.ascontiguousarray(points).view('u1').reshape(count,12),
+            np.ascontiguousarray(uvs).view('u1').reshape(count,8),tints,layer.view('u1').reshape(count,2)],axis=1))
         _,keep,remap=np.unique(records.view('V26').reshape(-1),return_index=True,return_inverse=True)
         points=points[keep];uvs=uvs[keep];tints=tints[keep];layer=layer[keep]
         indices=remap[indices].astype('<u4');count=len(points)
