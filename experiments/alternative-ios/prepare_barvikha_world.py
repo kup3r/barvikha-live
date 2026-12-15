@@ -140,7 +140,7 @@ def main():
         record=collisions.get(name) or collisions.get(name[:22])
         if record is None:return None
         with np.load(a.collisions/record["file"]) as data:
-            return data["points"],data["faces"],data["surfaces"]
+            return data["points"],data["faces"],data["surfaces"],data["materials"]
     def cells_for(points,instance):
         low,high=points.min(axis=0),points.max(axis=0)
         xmin,ymin=np.clip(np.floor((low[:2]+3000)/375).astype(int),0,15)
@@ -171,18 +171,19 @@ def main():
         try:
             metadata=write_mesh(a.out/(key+".bin"),parts,names,128,textures,a.textures)
             if a.collisions:
-                points=[];faces=[];surfaces=[];count=0
+                points=[];faces=[];surfaces=[];materials=[];count=0
                 for instance in physical[key]:
                     col=collider(definitions[instance["id"]]["name"])
-                    p,f,s=col
+                    p,f,s,material=col
                     points.append(p@rotation(instance).T+np.array(instance["position"]))
-                    faces.append(f+count);surfaces.append(s);count+=len(p)
+                    faces.append(f+count);surfaces.append(s);materials.append(material);count+=len(p)
                 pts=np.concatenate(points).astype("<f4") if points else np.empty((0,3),dtype="<f4")
                 idx=np.concatenate(faces).astype("<u4") if faces else np.empty((0,3),dtype="<u4")
                 surf=np.concatenate(surfaces).astype("u1") if surfaces else np.empty(0,dtype="u1")
+                material=np.concatenate(materials).astype("u1") if materials else np.empty(0,dtype="u1")
                 if len(pts)>=1_000_000 or len(idx)>=1_000_000:raise ValueError("Collision cell exceeds runtime bounds")
                 blob=struct.pack("<4sIII",b"SCL2",len(pts),len(idx),1)+pts.tobytes()+idx.tobytes()+surf.tobytes()
-                blob+=bytes((-len(surf))%4)+surf.tobytes()
+                blob+=bytes((-len(surf))%4)+material.tobytes()
                 (a.out/(key+".col.bin")).write_bytes(blob)
                 metadata["collisionTriangles"]=len(idx)
             output[key]=dict(metadata,cell=int(key[1:]),placements=len(rows))

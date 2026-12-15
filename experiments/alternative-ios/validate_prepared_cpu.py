@@ -4,7 +4,7 @@ This does not replace the application's Metal/runtime verifier or device play.
 All source geometry, atlas layouts and matching skeletal bind vertices are read.
 """
 from pathlib import Path
-import argparse,importlib.util,json,math,struct,sys
+import argparse,hashlib,importlib.util,json,math,struct,sys
 import numpy as np
 from PIL import Image
 from finish_barvikha_package import durations
@@ -63,6 +63,10 @@ def bind_pose(path,expected):
 def rig(path,base_points):
     doc=json.loads(path.read_text());nodes=doc['nodes'];globals=[]
     if doc['version'] not in [1,2]:raise ValueError('Unexpected generated vehicle rig encoding')
+    base=path.with_suffix('')
+    for key,suffix in [('binarySHA256','.bin'),('atlasSHA256','.png'),('normalsSHA256','.normals.bin')]:
+        actual=hashlib.sha256(Path(str(base)+suffix).read_bytes()).hexdigest()
+        if doc.get(key)!=actual:raise ValueError('Vehicle family hash mismatch: '+key)
     for k,node in enumerate(nodes):
         if not -1<=node['parent']<k:raise ValueError('Rig hierarchy')
         local=np.array(node['matrix']).reshape(4,4).T
@@ -111,6 +115,10 @@ def validate(root,zgta):
         if 'group' not in row:raise ValueError('No boarding association')
     source=json.loads((game/'world/source-report.json').read_text())
     report.update(status='PASS',sourceModelIssues=len(source['modelIssues']),missingSourceTextures=source['missingTextures'],farLOD=False)
+    from serve_prepared_cache import catalog
+    manifest,_,_=catalog(root)
+    report['verifiedContentID']=manifest['contentID'];report['requiredFiles']=len(manifest['resources'])
+    report['requiredBytes']=sum(r['bytes'] for r in manifest['resources'])
     write=root/'cpu-validation.json';write.write_text(json.dumps(report,indent=2)+'\n')
     return report
 

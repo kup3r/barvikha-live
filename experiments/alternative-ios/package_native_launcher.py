@@ -7,7 +7,7 @@ report=json.loads((root/'barvikha-native-patch.json').read_text())
 app=root/'local-only/native-build/Build/Products/Release-iphoneos/ZGTASA.app'
 info=plistlib.loads((app/'Info.plist').read_bytes())
 assert info['CFBundleIdentifier']=='com.barvikha.revival.ios'
-assert info['CFBundleShortVersionString']=='0.14.0' and info['CFBundleVersion']=='18'
+assert info['CFBundleShortVersionString']==report['version'] and int(info['CFBundleVersion'])==report['build']
 assert info['CFBundleSupportedPlatforms']==['iPhoneOS']
 assert subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip()==report['engineCommit']
 files=[p for p in app.rglob('*') if p.is_file()]
@@ -15,7 +15,7 @@ assert not any(p.suffix.lower() in {'.iso','.img','.dff','.txd','.ipa'} for p in
 assert not any('resa' in p.name.lower() or 'alloader' in p.name.lower() for p in files)
 executable=(app/info['CFBundleExecutable']).read_bytes()
 assert executable[:4]==bytes.fromhex('cffaedfe') and int.from_bytes(executable[4:8],'little')==0x100000c
-ipa=out/'Barvikha-0.14.0-native-unsigned.ipa'
+ipa=out/('Barvikha-'+report['version']+'-native-unsigned.ipa')
 with zipfile.ZipFile(ipa,'w',compression=zipfile.ZIP_DEFLATED) as z:
     for file in files:z.write(file,'Payload/ZGTASA.app/'+file.relative_to(app).as_posix())
 with zipfile.ZipFile(ipa) as z:assert z.testzip() is None

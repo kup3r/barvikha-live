@@ -5,7 +5,7 @@ to Divo, unarmed and pistol. Missing source models are reported, never fabricate
 """
 from pathlib import Path
 import argparse,hashlib,json,math,os,re,shutil,struct
-from PIL import Image
+from PIL import Image,ImageOps
 
 def write(path,value):
     path.parent.mkdir(parents=True,exist_ok=True)
@@ -134,12 +134,17 @@ def hud(cache,root,textures):
         source=Image.open(textures/textures_index[name]['png']).convert('RGBA')
         white=Image.new('RGBA',source.size,(255,255,255,255));white.putalpha(source.getchannel('A'));white.save(out/(name+'-white.png'))
     names=sorted(n for n,r in textures_index.items() if (n.startswith('radar_') or r['source'].lower().startswith('texdb/hud')) and n not in ['font1','font2'])
-    atlas=Image.new('RGBA',(1024,math.ceil(len(names)/16)*64));rectangles={}
+    if 'radar_rim' not in names and 'radardisc' in names:names.append('radar_rim')
+    atlas=Image.new('RGBA',(2048,math.ceil(len(names)/16)*128));rectangles={}
     for n,name in enumerate(names):
-        source=Image.open(textures/textures_index[name]['png']).convert('RGBA');source.thumbnail((64,64),Image.Resampling.LANCZOS)
-        x,y=(n%16)*64,(n//16)*64;atlas.paste(source,(x,y));rectangles[name]=[x,y,source.width,source.height]
-    # An existing alpha ring is preserved; no black disc is pasted over the map.
-    if 'radar_rim' not in rectangles and 'radardisc' in rectangles:rectangles['radar_rim']=rectangles['radardisc']
+        if name=='radar_rim' and name not in textures_index:
+            # The source stores a quadrant, not a complete circular rim.
+            quarter=Image.open(textures/textures_index['radardisc']['png']).convert('RGBA');side=quarter.width
+            source=Image.new('RGBA',(side*2,side*2));source.paste(quarter,(0,0));source.paste(ImageOps.mirror(quarter),(side,0))
+            source.paste(ImageOps.flip(quarter),(0,side));source.paste(ImageOps.flip(ImageOps.mirror(quarter)),(side,side))
+        else:source=Image.open(textures/textures_index[name]['png']).convert('RGBA')
+        source.thumbnail((128,128),Image.Resampling.LANCZOS)
+        x,y=(n%16)*128,(n//16)*128;atlas.paste(source,(x,y));rectangles[name]=[x,y,source.width,source.height]
     atlas.save(out/'sprites.png');write(out/'sprites.json',dict(rectangles=rectangles));write(out/'places.json',dict(places=[]))
     missing=[];map_image=Image.new('RGBA',(3072,3072))
     for i in range(144):

@@ -27,8 +27,22 @@ def apply(candidate):
                 Button("СЕРВЕР И КЭШ",action:nativeDiagnostics).buttonStyle(.plain).canvasFont("TTNorms-Bold",size:13).foregroundStyle(.yellow).canvasFrame(width:270,height:27).canvasPosition(x:x+470,y:433)
             }
             if !graphicsTab {''')
-    text=ui.read_text(encoding='utf-8').replace('Полный кэш ещё не установлен · встроенный клиент не подключён','Встроенный клиент · кэш и свой сервер доступны в настройках')
-    text=text.replace('Встроенный игровой движок пока не подключён. Файлы карты и кэш устанавливаются отдельно от него.','Для нового движка используй «Сервер и кэш» в настройках.')
+    text=ui.read_text(encoding='utf-8')
+    text=text.replace('Text(model.installedResources == nil ? "Полный кэш ещё не установлен · встроенный клиент не подключён" : model.resourceStatus)','Text(model.resourceStatus)')
+    text=text.replace('{ showSettings = false; showFiles = true }','{ showSettings = false; nativeDiagnostics?() }')
+    text=text.replace('Параметры игры сохраняются. Встроенный движок пока не подключён.','Параметры применяются к встроенному движку при запуске игры.')
+    text=text.replace('            if model.needsReSAInstall { Button("Официальный сайт ReSA") { model.openReSADownload() } }\n','')
+    start=text.index('    private func files(_ g: LauncherGeometry) -> some View {')
+    end=text.index('    private func serverPicker(',start)
+    text=text[:start]+'''    private func files(_ g: LauncherGeometry) -> some View {
+        ZStack {
+            dim(g) { showFiles=false }
+            Button("Открыть сервер и кэш") { showFiles=false;nativeDiagnostics?() }.buttonStyle(.borderedProminent)
+        }
+    }
+
+'''+text[end:]
+    assert 'ReSA' not in text and 'model.installResources()' not in text
     ui.write_text(text,encoding='utf-8')
     shutil.copy2(here/'NativeBarvikhaHost.swift',target/'NativeBarvikhaHost.swift')
     resources=app/'BarvikhaResources';resources.mkdir(exist_ok=True)
@@ -37,13 +51,21 @@ def apply(candidate):
     shutil.copy2(launcher/'config/launcher.json',resources/'launcher.json')
     for file in (launcher/'ios/Resources').glob('*.png'):shutil.copy2(file,resources/file.name)
     seed={}
-    if os.environ.get('BARVIKHA_CACHE_ORIGIN'):seed['barvikha.nativeCacheOrigin']=os.environ['BARVIKHA_CACHE_ORIGIN']
-    endpoint=os.environ.get('BARVIKHA_TEST_ENDPOINT','')
+    if os.environ.get('BARVIKHA_CACHE_ORIGIN'):seed['barvikha.nativeCacheOrigin']=os.environ['BARVIKHA_CACHE_ORIGIN'].strip()
+    endpoint=os.environ.get('BARVIKHA_TEST_ENDPOINT','').strip()
     if endpoint:
         host,port=endpoint.rsplit(':',1);assert 0<int(port)<65536
         seed.update(customServerHost=host,customServerPort=port)
+        config=json.loads((resources/'launcher.json').read_text(encoding='utf-8'))
+        config['servers']=[dict(id=1,name='Live',host=host,port=int(port))]
+        (resources/'launcher.json').write_text(json.dumps(config,ensure_ascii=False),encoding='utf-8')
     (resources/'native-bootstrap.json').write_text(json.dumps(seed),encoding='utf-8')
     replace(app/'App.swift','window.rootViewController = MainMenuViewController()','window.rootViewController = NativeBarvikhaLauncherController()')
+    gameplay=app/'NativeGameViewController.swift'
+    replace(gameplay,'lines.suffix(3).joined','lines.suffix(max(8,min(16,UserDefaults.standard.integer(forKey:"chatLines")))).joined')
+    replace(gameplay,'        let snapshot = appSettings.snapshot','''        let snapshot = appSettings.snapshot
+        chatFeed.numberOfLines = max(8,min(16,UserDefaults.standard.integer(forKey:"chatLines")))
+        chatFeed.heavy = UserDefaults.standard.bool(forKey:"boldGameFont")''')
     verifier=app/'NativePreparedRuntimeVerifier.swift'
     replace(verifier,'static let identity = "zgta-prepared-v1-runtime-v1"','static let identity = "barvikha-prepared-runtime-v1"')
     replace(verifier,'            let path = "game/world/index.json"','''            let path = "game/world/index.json"
@@ -80,13 +102,13 @@ targets:
     replace(project,'PRODUCT_BUNDLE_IDENTIFIER: com.zema.zgtasa','PRODUCT_BUNDLE_IDENTIFIER: com.barvikha.revival.ios')
     replace(project,'    dependencies:\n','    dependencies:\n      - package: ZIPFoundation\n')
     info=app/'Info.plist';p=plistlib.loads(info.read_bytes())
-    p.update(CFBundleDisplayName='Барвиха Live',CFBundleShortVersionString='0.14.0',CFBundleVersion='18',
+    p.update(CFBundleDisplayName='Барвиха Live',CFBundleShortVersionString='0.14.1',CFBundleVersion='19',
         NSLocalNetworkUsageDescription='Установка подготовленного кэша Барвихи с вашего компьютера по Wi-Fi.',
         UIAppFonts=['ttnorms_bold.ttf','ttnorms_extralight.ttf','ttnorms_bolditalic.ttf','ttnorms_blackitalic.ttf'])
     info.write_bytes(plistlib.dumps(p))
     # Raw file hashes include private bootstrap endpoints. Do not print its contents.
     changed=subprocess.check_output(['git','-C',str(candidate),'diff','--name-only'],text=True).splitlines()
-    report={'engineCommit':PIN,'version':'0.14.0','build':18,'bundleID':p['CFBundleIdentifier'],
+    report={'engineCommit':PIN,'version':'0.14.1','build':19,'bundleID':p['CFBundleIdentifier'],
         'launcherIntegrated':True,'resourceProfile':'barvikha-mobile-v16','firstInstall':'owner Windows cache source over LAN',
         'sourceFiles':{name:hashlib.sha256((candidate/name).read_bytes()).hexdigest() for name in changed},
         'deviceGameplayValidated':False}

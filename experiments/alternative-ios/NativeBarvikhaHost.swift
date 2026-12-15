@@ -10,6 +10,9 @@ import UIKit
     @Published var progress = 0.0
     @Published var panel = false
     private var operation: NativeResourceStore.Operation?
+    private let idleOwner = UUID()
+    private var evidence = [String:Any]()
+    private var events = [[String:Any]]()
     private let defaults = UserDefaults.standard
     init(model: LauncherModel) {
         self.model = model
@@ -18,18 +21,20 @@ import UIKit
             for (key,value) in seed where defaults.string(forKey:key)?.isEmpty != false && !value.isEmpty { defaults.set(value,forKey:key) }
         }
         message = NativeResourceStore.shared.snapshot.hasPlayableInstallation ? "Кэш нового движка установлен":"Нужна установка кэша нового движка"
+        model.resourceStatus = message
     }
     func openPanel() { panel = true }
     func cancel() { operation?.cancel() }
     func install(then continuation:(()->Void)? = nil) {
         guard !busy else { return }
-        let text = defaults.string(forKey:"barvikha.nativeCacheOrigin") ?? ""
+        let text = (defaults.string(forKey:"barvikha.nativeCacheOrigin") ?? "").trimmingCharacters(in:.whitespacesAndNewlines)
         guard let url = URL(string:text), let origin = NativeResourceStore.origin(url),
               origin == url || origin.absoluteString+"/" == url.absoluteString else {
             message = "Укажи адрес подготовленного кэша в разделе «Сервер и кэш». Это HTTP-адрес файлов, отдельно от IP игрового сервера."
             panel = true;return
         }
         busy = true;progress = 0;message = "Установка адаптированного кэша…"
+        NativeGameplayIdleTimer.shared.setResourceActive(idleOwner,true)
         model.resourceBusy = true;model.resourceProgress = 0;model.resourceStatus = message
         operation = NativeResourceStore.shared.cacheDevelopment(origin:origin,progress:{ [weak self] state in
             DispatchQueue.main.async {
@@ -43,6 +48,7 @@ import UIKit
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.busy = false;self.operation = nil;self.model.resourceBusy = false
+                NativeGameplayIdleTimer.shared.setResourceActive(self.idleOwner,false)
                 do {
                     _ = try result.get();try NativeResourceStore.shared.setMode(.installed)
                     guard NativeResourceStore.shared.snapshot.hasPlayableInstallation else { throw CocoaError(.fileReadCorruptFile) }
@@ -59,7 +65,7 @@ import UIKit
         if !NativeResourceStore.shared.snapshot.hasPlayableInstallation { install { [weak self] in _ = self?.play() };return true }
         do {
             try NativeResourceStore.shared.setMode(.installed)
-            let own = defaults.string(forKey:"customServerHost") ?? ""
+            let own = (defaults.string(forKey:"customServerHost") ?? "").trimmingCharacters(in:.whitespacesAndNewlines)
             let port = Int(defaults.string(forKey:"customServerPort") ?? "")
             let endpoint: String
             if !own.isEmpty, let port, (1...65535).contains(port) { endpoint = "\(own):\(port)" }
@@ -76,12 +82,72 @@ import UIKit
             let installation = try NativeSAMPProtocol.installationID(source:Data(identity.utf8))
             let client = NativeSAMPClient(address:endpoint,nickname:model.nickname,version:.v037,installationID:installation)
             let connection = NativeSAMPWorldConnection(client:client,assetServer:server,vehicleCoordinates:coordinates,skinCatalog:skins)
+            attachDiagnostics(to:client,endpoint:endpoint)
+            NativeAppSettings.shared.update { $0.frameRate = model.fps }
             let controller = NativeGameViewController(server:server,legacy:connection)
             controller.modalPresentationStyle = .fullScreen
             guard let presenter, presenter.presentedViewController == nil else { panel = false;return true }
             presenter.present(controller,animated:false)
         } catch { message = "Не удалось запустить клиент: "+error.localizedDescription;panel = true }
         return true
+    }
+    private var reportURL:URL {
+        FileManager.default.urls(for:.applicationSupportDirectory,in:.userDomainMask)[0]
+            .appendingPathComponent("BarvikhaNativeDiagnostics/barvikha-native-report.txt")
+    }
+    private func attachDiagnostics(to client:NativeSAMPClient,endpoint:String) {
+        evidence = ["launchID":UUID().uuidString,"engine":"ZGTA source-native","endpoint":endpoint,
+            "version":Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "?",
+            "iOS":UIDevice.current.systemVersion,"serverSpawnObserved":false,"ReSAFrameworks":false]
+        events = []
+        let previousState = client.onState
+        client.onState = { [weak self,weak client] state in
+            previousState?(state)
+            guard let self,let client else { return }
+            self.record(client,event:"state:"+state.rawValue)
+        }
+        let previousRPC = client.onRawRPC
+        client.onRawRPC = { [weak self,weak client] rpc in
+            previousRPC?(rpc)
+            guard let self,let client,rpc.id==61 else { return }
+            if var reader = try? NativeSAMPProtocol.Reader(rpc.data,bits:rpc.bits),let id = try? reader.integer(2) {
+                self.evidence["lastDialogID"] = Int(id)
+            }
+            self.record(client,event:"server-dialog")
+        }
+        let previousSpawn = client.onSpawn
+        client.onSpawn = { [weak self,weak client] spawn in
+            previousSpawn?(spawn)
+            guard let self,let client else { return }
+            self.evidence["serverSpawnObserved"] = true;self.evidence["spawnSkin"] = Int(spawn.skin)
+            self.evidence["spawnPosition"] = [spawn.position.x,spawn.position.y,spawn.position.z]
+            self.record(client,event:"server-spawn")
+        }
+        record(client,event:"launch")
+    }
+    private func record(_ client:NativeSAMPClient,event:String) {
+        let cache = NativeResourceStore.shared.snapshot
+        events.append(["time":ISO8601DateFormatter().string(from:Date()),"event":event])
+        if events.count>32 { events.removeFirst(events.count-32) }
+        evidence["events"] = events;evidence["state"] = client.state.rawValue
+        evidence["InitGameRPC139"] = client.receivedRPCs.contains(139)
+        evidence["receivedRPCs"] = client.receivedRPCs.sorted().map(Int.init)
+        evidence["lastFailure"] = client.lastFailure.map{$0 as Any} ?? NSNull()
+        evidence["cacheContentID"] = cache.installedContentID.map{$0 as Any} ?? NSNull()
+        evidence["cacheFiles"] = cache.installedFiles;evidence["cacheBytes"] = cache.installedBytes
+        evidence["nativeCacheVerified"] = cache.hasPlayableInstallation
+        do {
+            try FileManager.default.createDirectory(at:reportURL.deletingLastPathComponent(),withIntermediateDirectories:true)
+            try JSONSerialization.data(withJSONObject:evidence,options:[.sortedKeys,.prettyPrinted]).write(to:reportURL,options:.atomic)
+        } catch { NSLog("Native diagnostic save failed: %@",error.localizedDescription) }
+    }
+    func exportReport() {
+        guard FileManager.default.fileExists(atPath:reportURL.path),var top = presenter else { message="Отчёт появится после попытки входа в игру";return }
+        while let presented = top.presentedViewController { top = presented }
+        let share = UIActivityViewController(activityItems:[reportURL],applicationActivities:nil)
+        share.popoverPresentationController?.sourceView = top.view
+        share.popoverPresentationController?.sourceRect = CGRect(x:top.view.bounds.midX,y:top.view.bounds.midY,width:1,height:1)
+        top.present(share,animated:true)
     }
 }
 
@@ -130,8 +196,10 @@ private struct NativeBarvikhaPanel: View {
                     if host.busy { ProgressView(value:host.progress);Button("Остановить установку"){host.cancel()} }
                     else { Button("Установить или проверить обновление кэша"){host.install()} }
                     Text("Для первой установки подготовленный кэш передаётся с Windows-ПК в той же Wi-Fi сети. После установки файлы остаются на iPhone. Старый кэш сохраняется отдельно.").font(.caption)
+                    Text("Пакет для первого входа: карта Барвихи, персонаж, Divo и такси. Остальные модели и звуки ещё предстоит перенести.").font(.caption)
                 }
                 Section { Button("Сохранить и играть"){dismiss();DispatchQueue.main.asyncAfter(deadline:.now()+0.4){_ = host.play()}}.disabled(host.busy) }
+                Section { Button("Экспорт отчёта о подключении"){host.exportReport()} }
             }.navigationTitle("Сервер и кэш").toolbar { Button("Готово"){dismiss()} }
         }.preferredColorScheme(.dark)
     }
