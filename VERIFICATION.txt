@@ -44,4 +44,3 @@ https://github.com/kup3r/barvikha-live/releases/tag/native-cache-v16-070740e3
 research/native-0151-interface-review.json и research/native-0151-mobile-core-validation.json.
 Следующий обязательный тест — установка 0.15.1 на iPhone 13 / iOS 26.3 и управление.
 Диагностика через 8/25 секунд фиксирует реальные feet/позу/ячейку/спавн без текста диалогов.
-

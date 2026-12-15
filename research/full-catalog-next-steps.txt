@@ -1,0 +1,14 @@
+Дополнительные результаты подготовки полного каталога:
++- Первый полный CPU прогон 49571523121: 182 семейства; повтор 49580378173: 244.
++- Прогон с каноническим пустым COL3 shadow: Actions 49637973539.
++  После завершения скачать итог и обновить full-source-content-catalog.json.
++- Оставшиеся wheel_rf_dummy / unbound pivots часто означают, что exporter
++  ещё вызывает общий car rig. Для bikes/train/aircraft воспроизвести реальные
++  ветки NativeInstalledRoadCar.swift: Bicycle / train / aircraft / helicopter.
++  Boats используют static mesh, trailers и RC могут не иметь сидений.
++  Не создавать вымышленные колёса или сиденья для прохождения проверки.
++- 12 invalidRow связаны с исходным тюнингом: gears=5.5 у ряда мотоциклов,
++  FLASH damping=s.15. См. research/full-vehicle-authored-handling-issues.json.
++  Эти значения не исправлялись неявно; выбор новых чисел — отдельная настройка мода.
++
++

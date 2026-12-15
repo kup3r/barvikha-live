@@ -1,0 +1,161 @@
+{
+  "scope": "Source tuning issues discovered by actual native decoder; not repaired implicitly",
+  "issues": [
+    {
+      "id": 461,
+      "model": "pcj600",
+      "handling": "bike",
+      "fields": [
+        {
+          "column": 11,
+          "name": "gears",
+          "authored": "5.5",
+          "reason": "Native gear count must be an integer; no tuning value chosen"
+        }
+      ]
+    },
+    {
+      "id": 521,
+      "model": "fcr900",
+      "handling": "fcr900",
+      "fields": [
+        {
+          "column": 11,
+          "name": "gears",
+          "authored": "5.5",
+          "reason": "Native gear count must be an integer; no tuning value chosen"
+        }
+      ]
+    },
+    {
+      "id": 522,
+      "model": "nrg500",
+      "handling": "nrg500",
+      "fields": [
+        {
+          "column": 11,
+          "name": "gears",
+          "authored": "5.5",
+          "reason": "Native gear count must be an integer; no tuning value chosen"
+        }
+      ]
+    },
+    {
+      "id": 565,
+      "model": "flash",
+      "handling": "flash",
+      "fields": [
+        {
+          "column": 22,
+          "name": "damping",
+          "authored": "s.15",
+          "reason": "Authored field is not a number; no substitute chosen"
+        }
+      ]
+    },
+    {
+      "id": 581,
+      "model": "bf400",
+      "handling": "bf400",
+      "fields": [
+        {
+          "column": 11,
+          "name": "gears",
+          "authored": "5.5",
+          "reason": "Native gear count must be an integer; no tuning value chosen"
+        }
+      ]
+    },
+    {
+      "id": 15073,
+      "model": "mot-sport",
+      "handling": "bike",
+      "fields": [
+        {
+          "column": 11,
+          "name": "gears",
+          "authored": "5.5",
+          "reason": "Native gear count must be an integer; no tuning value chosen"
+        }
+      ]
+    },
+    {
+      "id": 15077,
+      "model": "mot-choper2",
+      "handling": "fcr900",
+      "fields": [
+        {
+          "column": 11,
+          "name": "gears",
+          "authored": "5.5",
+          "reason": "Native gear count must be an integer; no tuning value chosen"
+        }
+      ]
+    },
+    {
+      "id": 15078,
+      "model": "mot-ninja",
+      "handling": "nrg500",
+      "fields": [
+        {
+          "column": 11,
+          "name": "gears",
+          "authored": "5.5",
+          "reason": "Native gear count must be an integer; no tuning value chosen"
+        }
+      ]
+    },
+    {
+      "id": 15079,
+      "model": "suzuki",
+      "handling": "bf400",
+      "fields": [
+        {
+          "column": 11,
+          "name": "gears",
+          "authored": "5.5",
+          "reason": "Native gear count must be an integer; no tuning value chosen"
+        }
+      ]
+    },
+    {
+      "id": 15184,
+      "model": "lotucc01",
+      "handling": "bf400",
+      "fields": [
+        {
+          "column": 11,
+          "name": "gears",
+          "authored": "5.5",
+          "reason": "Native gear count must be an integer; no tuning value chosen"
+        }
+      ]
+    },
+    {
+      "id": 15185,
+      "model": "lotucc01_svet",
+      "handling": "bf400",
+      "fields": [
+        {
+          "column": 11,
+          "name": "gears",
+          "authored": "5.5",
+          "reason": "Native gear count must be an integer; no tuning value chosen"
+        }
+      ]
+    },
+    {
+      "id": 15187,
+      "model": "bmwrninetr9_13",
+      "handling": "bf400",
+      "fields": [
+        {
+          "column": 11,
+          "name": "gears",
+          "authored": "5.5",
+          "reason": "Native gear count must be an integer; no tuning value chosen"
+        }
+      ]
+    }
+  ]
+}

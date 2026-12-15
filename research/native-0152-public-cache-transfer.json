@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "contentID": "58906818a3ccaea81ee26ce8b23b229a5c51960e59115c1c0ad767d8e487c5e8",
+  "archiveBytes": 361999268,
+  "archiveSHA256": "093a266828f8709a2aadf6bbed126fcafbcef96f95dedb40fec134365f7f3d1f",
+  "githubServerDigestMatched": true,
+  "anonymousHEADStatus": 200,
+  "rawCacheUnchanged": true
+}

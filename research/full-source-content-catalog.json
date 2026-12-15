@@ -2015,8 +2015,7 @@
       "id": 432,
       "model": "rhino",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 433,
@@ -2270,7 +2269,7 @@
       "model": "quad",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: unbound original draw pivots wheel_lb_dummy, wheel_lf_dummy, wheel_lm_dummy, wheel_rb_dummy, wheel_rf_dummy, wheel_rm_dummy"
     },
     {
       "id": 472,
@@ -2609,8 +2608,7 @@
       "id": 525,
       "model": "towtruck",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 526,
@@ -3182,8 +3180,7 @@
       "id": 15005,
       "model": "jag",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15006,
@@ -3214,15 +3211,13 @@
       "id": 15010,
       "model": "camaro",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15011,
       "model": "shelby500",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15012,
@@ -3234,8 +3229,7 @@
       "id": 15013,
       "model": "panamera",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15014,
@@ -3247,15 +3241,13 @@
       "id": 15015,
       "model": "e63w212",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15016,
       "model": "g63",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15017,
@@ -3285,43 +3277,37 @@
       "id": 15021,
       "model": "m5f90",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15022,
       "model": "m4",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15023,
       "model": "z4",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15024,
       "model": "m5e39",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15025,
       "model": "m2",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15026,
       "model": "m3e30",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15027,
@@ -3333,8 +3319,7 @@
       "id": 15028,
       "model": "m1",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15029,
@@ -3364,8 +3349,7 @@
       "id": 15033,
       "model": "titan",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15034,
@@ -3377,15 +3361,13 @@
       "id": 15035,
       "model": "wrangler",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15036,
       "model": "lx570",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15037,
@@ -3435,15 +3417,13 @@
       "id": 15044,
       "model": "evo9",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15045,
       "model": "impreza2008",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15046,
@@ -3474,22 +3454,19 @@
       "id": 15050,
       "model": "minicouper",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15051,
       "model": "lexusis",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15052,
       "model": "skyline34",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15053,
@@ -3513,22 +3490,19 @@
       "id": 15056,
       "model": "2109",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15057,
       "model": "vaz2107",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15058,
       "model": "priora",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15059,
@@ -3555,15 +3529,13 @@
       "id": 15062,
       "model": "niva",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15063,
       "model": "ivalidka",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15064,
@@ -3581,15 +3553,14 @@
       "id": 15066,
       "model": "vector",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15067,
       "model": "maz",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "conversionIssue": "Vehicle conversion failed: missingFrame(\"door_rf_dummy\")"
     },
     {
       "id": 15068,
@@ -3602,8 +3573,7 @@
       "id": 15069,
       "model": "zil-arm",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15070,
@@ -3615,15 +3585,14 @@
       "id": 15071,
       "model": "volvo-fh16",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15072,
       "model": "moped-pizza",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: original vehicle pivot wheel_rf_dummy"
     },
     {
       "id": 15073,
@@ -3651,7 +3620,7 @@
       "model": "mot-cros",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: original vehicle pivot wheel_rf_dummy"
     },
     {
       "id": 15077,
@@ -3679,7 +3648,7 @@
       "model": "izh",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: original vehicle pivot wheel_rf_dummy"
     },
     {
       "id": 15081,
@@ -3691,8 +3660,7 @@
       "id": 15082,
       "model": "m5f90cop",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15083,
@@ -3704,57 +3672,49 @@
       "id": 15084,
       "model": "2106",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15085,
       "model": "c63amg",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15086,
       "model": "e34",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15087,
       "model": "e63s",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15088,
       "model": "gaz24",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15089,
       "model": "golf2",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15090,
       "model": "gt63s",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15091,
       "model": "oka",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15092,
@@ -3767,22 +3727,19 @@
       "id": 15093,
       "model": "x5m",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15094,
       "model": "prado",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15095,
       "model": "evo10",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15096,
@@ -3806,8 +3763,7 @@
       "id": 15099,
       "model": "chaser",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15100,
@@ -3827,22 +3783,19 @@
       "id": 15102,
       "model": "maybach",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15103,
       "model": "mustang18",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15104,
       "model": "rs2",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15105,
@@ -3854,29 +3807,25 @@
       "id": 15106,
       "model": "21099",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15107,
       "model": "audia7",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15108,
       "model": "charger_hal",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15109,
       "model": "macan",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15110,
@@ -3888,15 +3837,13 @@
       "id": 15111,
       "model": "octavia",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15112,
       "model": "ram",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15113,
@@ -3908,15 +3855,13 @@
       "id": 15114,
       "model": "solaris",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15115,
       "model": "urus",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15116,
@@ -3928,8 +3873,7 @@
       "id": 15117,
       "model": "zenvo",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15118,
@@ -3941,15 +3885,13 @@
       "id": 15119,
       "model": "e200",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15120,
       "model": "vclass",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15121,
@@ -3973,8 +3915,7 @@
       "id": 15124,
       "model": "uazp",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15125,
@@ -3986,8 +3927,7 @@
       "id": 15126,
       "model": "g65",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15127,
@@ -4005,15 +3945,13 @@
       "id": 15129,
       "model": "camry",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15130,
       "model": "g65_6x6",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15131,
@@ -4039,7 +3977,7 @@
       "model": "faggios",
       "sourceResolved": true,
       "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: original vehicle pivot wheel_rf_dummy"
     },
     {
       "id": 15135,
@@ -4226,8 +4164,7 @@
       "id": 15165,
       "model": "supnfs",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15166,
@@ -4323,22 +4260,19 @@
       "id": 15180,
       "model": "m5f10_2024",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15181,
       "model": "zekr001_22",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15182,
       "model": "dmc12",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15183,
@@ -4364,8 +4298,7 @@
       "id": 15186,
       "model": "lixiangl9_22",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15187,
@@ -4378,36 +4311,31 @@
       "id": 15188,
       "model": "asparkowl_20",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15189,
       "model": "mercvisionavtr_20",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15190,
       "model": "buffalo_p",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15191,
       "model": "yaz2206_58",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     },
     {
       "id": 15192,
       "model": "paganizonda_17",
       "sourceResolved": true,
-      "nativeCPUConverted": false,
-      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+      "nativeCPUConverted": true
     }
   ],
   "counts": {
@@ -4416,6 +4344,6 @@
     "uprightIdlePoses": 300,
     "sourceVehicles": 405,
     "stagedVehicleInputs": 390,
-    "nativeCPUVehicles": 244
+    "nativeCPUVehicles": 316
   }
 }

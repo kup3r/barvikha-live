@@ -12,6 +12,8 @@ def run(engine,output):
     apply(engine)
     shutil.copy2(here/'NativeBarvikhaInterface.swift',source/'NativeBarvikhaInterface.swift')
     shutil.copy2(here/'NativeBarvikhaLatency.swift',source/'NativeBarvikhaLatency.swift')
+    shutil.copy2(here/'NativeBarvikhaChatPanel.swift',source/'NativeChatPanel.swift')
+    shutil.copy2(here/'NativeBarvikhaChatRouting.swift',source/'NativeBarvikhaChatRouting.swift')
     shutil.copy2(engine/'ios/App/NativeAppSettings.swift',source/'NativeAppSettings.swift')
     for name in ['NativeGameHUD','NativeHUDAssetOwner','ServerAddress','NativeRadarTileGrid']:
         shutil.copy2(engine/'ios/App'/(name+'.swift'),source/(name+'.swift'))
@@ -76,6 +78,11 @@ final class LoadingPreview:UIViewController {
   if screen=="settings" {controller=NativeBarvikhaOptionsController(settings:.shared)}
   else if screen=="hud" {controller=HUDPreview()}
   else if screen=="loading" {controller=LoadingPreview()}
+  else if screen=="chat" {
+   let chat=NativeChatPanel()
+   chat.update(["Предпросмотр чата · сервер не подключён", "Тестовый_Игрок: Привет, Барвиха!", "(( Тестовый_Игрок[0]: Проверка русского текста ))"])
+   controller=chat
+  }
   else {controller=NativeBarvikhaPauseController(profile:.init(nickname:"Kuper_Test",id:"0",cash:"0",health:100,armour:0))}
   let window=UIWindow(frame:UIScreen.main.bounds);window.rootViewController=controller;window.makeKeyAndVisible();self.window=window
   DispatchQueue.main.asyncAfter(deadline:.now()+3) {
@@ -88,8 +95,18 @@ final class LoadingPreview:UIViewController {
    let directory=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0]
    do {
     try picture.pngData()!.write(to:directory.appendingPathComponent(screen+".png"),options:.atomic)
-    let info:[String:Any]=["screen":screen,"width":bounds.width,"height":bounds.height,"windowAttached":true,
+    var info:[String:Any]=["screen":screen,"width":bounds.width,"height":bounds.height,"windowAttached":true,
       "scope":"Actual UIKit view rendered in the running iPhone simulator; no game world or touch test"]
+    if screen=="chat" {
+     func field(_ view:UIView)->UITextField? {
+      if let input=view as? UITextField {return input}
+      for child in view.subviews {if let input=field(child) {return input}}
+      return nil
+     }
+     info["nativeTextFieldFirstResponder"]=field(controller.view)?.isFirstResponder ?? false
+     info["keyboardHeight"]=controller.view.keyboardLayoutGuide.layoutFrame.height
+     info["channels"]=BarvikhaChatChannel.allCases.map{$0.title}
+    }
     try JSONSerialization.data(withJSONObject:info).write(to:directory.appendingPathComponent(screen+".json"),options:.atomic)
    } catch {print("Preview capture failed:",error)}
   }
@@ -127,25 +144,30 @@ targets:
     runtimes=json.loads(subprocess.check_output(['xcrun','simctl','list','runtimes','--json']))['runtimes']
     choices=[r for r in runtimes if r.get('isAvailable') and r['identifier'].startswith('com.apple.CoreSimulator.SimRuntime.iOS-')]
     runtime=max(choices,key=lambda r:tuple(map(int,r['version'].split('.'))))
+    subprocess.run(['defaults','write','com.apple.iphonesimulator','ConnectHardwareKeyboard','-bool','false'],check=True)
     device=subprocess.check_output(['xcrun','simctl','create','Barvikha interface review','com.apple.CoreSimulator.SimDeviceType.iPhone-13',runtime['identifier']],text=True).strip()
     subprocess.run(['xcrun','simctl','boot',device],check=True);subprocess.run(['xcrun','simctl','bootstatus',device,'-b'],check=True)
     subprocess.run(['xcrun','simctl','install',device,str(output/'build/Build/Products/Debug-iphonesimulator/BarvikhaPreview.app')],check=True)
     container=Path(subprocess.check_output(['xcrun','simctl','get_app_container',device,'com.barvikha.interface.preview','data'],text=True).strip())/'Documents'
     try:
-        for screen in ['loading','hud','pause','settings']:
+        for screen in ['loading','hud','pause','settings','chat']:
             for suffix in ['.png','.json']:(container/(screen+suffix)).unlink(missing_ok=True)
             launch=subprocess.check_output(['xcrun','simctl','launch',device,'com.barvikha.interface.preview','--screen='+screen],text=True)
             print(launch.strip(),flush=True)
             deadline=time.monotonic()+45
             while not (container/(screen+'.json')).exists() and time.monotonic()<deadline:time.sleep(0.5)
             for suffix in ['.png','.json']:shutil.copy2(container/(screen+suffix),output/(screen+suffix))
+            if screen=='chat':
+                evidence=json.loads((output/'chat.json').read_text())
+                assert evidence['nativeTextFieldFirstResponder'],evidence
+                subprocess.run(['xcrun','simctl','io',device,'screenshot',str(output/'chat-system.png')],check=True)
             subprocess.run(['xcrun','simctl','terminate',device,'com.barvikha.interface.preview'],check=True)
     finally:
         for path in (Path.home()/'Library/Logs/DiagnosticReports').glob('BarvikhaPreview*'):
             if path.is_file():shutil.copy2(path,output/path.name)
         with (output/'runtime.log').open('w') as log:
             subprocess.run(['xcrun','simctl','spawn',device,'log','show','--last','2m','--style','compact','--predicate','process == "BarvikhaPreview"'],stdout=log,stderr=subprocess.STDOUT)
-    (output/'scope.json').write_text(json.dumps(dict(scope='Actual UIKit interface on iPhone simulator; fixture profile; inert resource identity; no engine, input or device gameplay',screens=['pause','settings','loading','hud']),indent=2))
+    (output/'scope.json').write_text(json.dumps(dict(scope='Actual UIKit interface and native chat text field on iPhone simulator; fixture profile; inert resource identity; no engine, live messages or device gameplay',screens=['pause','settings','loading','hud','chat']),indent=2))
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('engine',type=Path);p.add_argument('output',type=Path);a=p.parse_args();run(a.engine,a.output)

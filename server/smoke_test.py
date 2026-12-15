@@ -20,7 +20,7 @@ def verify(runtime:Path):
         assert packet and packet[:11]==header,'No valid server response'
         spec=importlib.util.spec_from_file_location('queries',Path(__file__).resolve().parents[1]/'probe_servers.py');queries=importlib.util.module_from_spec(spec);spec.loader.exec_module(queries)
         info=queries.parse_info(packet,header)
-        assert 'Barvikha' in info['hostname'] and info['gamemode']=='Barvikha Foundation 0.1',info
+        assert 'Barvikha' in info['hostname'] and info['gamemode']=='Barvikha Foundation 0.2',info
         log=(root/'log.txt').read_text(errors='replace');assert 'Foundation ready:' in log
         assert 'Run time error' not in log and 'Failed to load script' not in log
         result={'runtimeStarted':True,'queryVerified':True,'gamemodeInitialized':True,'gamemode':info['gamemode'],'maxPlayers':info['max_players'],'clientLoginTested':False}

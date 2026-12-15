@@ -1,10 +1,56 @@
+АКТИВНАЯ ИСПРАВЛЯЕМАЯ ОШИБКА: 0.15.1 зависает на 71% после серверного спавна.
+Пользователь проверил на iPhone13/iOS26.3 и дал новый отчёт:
+C:/Users/kuper/Downloads/Telegram Desktop/barvikha-native-report.txt
+Не выдавать 0.15.1 как исправленную. Сборка 0.15.2 (22) готовится:
+https://github.com/kup3r/barvikha-live/actions/runs/49645081099
+UI preview: https://github.com/kup3r/barvikha-live/actions/runs/49645086236
+Коммит приложения 4c8f4096e2f6ce77eb86ebbafab0f350524eb721.
+
+Причина подтверждена: в vehicles.physics.json отсутствовал materialClasses[256].
+NativeGroundVehicle.CellConfiguration.ready=false не допускал ни одной SCL2
+ячейки. Геометрия c136, библиотека, skin8 и оригинальная вертикальная поза готовы;
+readySteps=[true,true,false,true,true,false], feet=[7,20,7]. FootMotion не
+выполнялся, так как character geometryReady=false. Это не проблема авторизации.
+
+Исправления: prepare_surface_classes.py читает реальные surfaud/surfinfo,
+179 авторских материалов + неизвестные -1 до 256; raw COL ID/геометрия не меняются.
+Профиль work/engine-candidates/barvikha-prepared-v2 прошёл CPU-проверку 336 ячеек.
+Новый CID 58906818a3ccaea81ee26ce8b23b229a5c51960e59115c1c0ad767d8e487c5e8.
+Зеркало https://github.com/kup3r/barvikha-live/releases/tag/native-cache-v16-58906818
+ZIP 361999268, SHA093a266828f8709a2aadf6bbed126fcafbcef96f95dedb40fec134365f7f3d1f,
+1055 ресурсов / 1230503524 байта. Полный raw5.55ГБ повторно не скачивается.
+App.play теперь сверяет bundled CID; verifier v2 требует physical material table.
+На экране загрузки добавлено название отсутствующего этапа; диагностика сохраняет
+наблюдённые RPC после stop и добавляет physicalCellMaterialsReady.
+
+КРИТИЧЕСКАЯ проверка перед устройственной сборкой: check_barvikha_physics.py/.swift
+с настоящим NativeGroundVehicle и host Rust/Rapier. Воспроизводит отказ старого
+metadata; затем готовит/регистрирует реальный c136 и raycast на spawn floor3.603.
+Нельзя просто скрыть загрузку или ослабить готовность. Проверить результат Actions,
+исправить harness при ошибках и только после PASS выдавать новую IPA.
+Подробные предыдущие сведения ниже.
+==================================================
+
 Продолжать с 0.15.1 (21), не выдавать 0.14.1 как новую сборку.
 Авторский проект outputs/barvikha-launcher; Git checkout work/barvikha-live.
 Desktop/барвиха-ios/Barvikha-native-0.15.1 содержит IPA, лицензии, изменения и инструкцию.
 Перед следующими правками получить результат физической проверки на iPhone.
 Не называть CPU/симуляторный preview тестом физического управления/игрового мира.
 
-Полный нативный каталог: work/engine-candidates/barvikha-full-actors и
+Дополнительные результаты подготовки полного каталога:
++- Первый полный CPU прогон 49571523121: 182 семейства; повтор 49580378173: 244.
++- Прогон с каноническим пустым COL3 shadow: Actions 49637973539.
++  После завершения скачать итог и обновить full-source-content-catalog.json.
++- Оставшиеся wheel_rf_dummy / unbound pivots часто означают, что exporter
++  ещё вызывает общий car rig. Для bikes/train/aircraft воспроизвести реальные
++  ветки NativeInstalledRoadCar.swift: Bicycle / train / aircraft / helicopter.
++  Boats используют static mesh, trailers и RC могут не иметь сидений.
++  Не создавать вымышленные колёса или сиденья для прохождения проверки.
++- 12 invalidRow связаны с исходным тюнингом: gears=5.5 у ряда мотоциклов,
++  FLASH damping=s.15. См. research/full-vehicle-authored-handling-issues.json.
++  Эти значения не исправлялись неявно; выбор новых чисел — отдельная настройка мода.
++
++Полный нативный каталог: work/engine-candidates/barvikha-full-actors и
 work/engine-candidates/full-native-vehicle-families (последний результат конвертации).
 build_content_catalog.py отделяет источник / CPU / runtime admission.
 Ограничения следующего расширения:
@@ -66,4 +112,3 @@ https://github.com/kup3r/barvikha-live/releases/tag/native-cache-v16-070740e3
 research/native-0151-interface-review.json и research/native-0151-mobile-core-validation.json.
 Следующий обязательный тест — установка 0.15.1 на iPhone 13 / iOS 26.3 и управление.
 Диагностика через 8/25 секунд фиксирует реальные feet/позу/ячейку/спавн без текста диалогов.
-

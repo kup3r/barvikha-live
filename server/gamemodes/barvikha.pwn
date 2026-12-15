@@ -6,11 +6,12 @@
 #define COLOR_INFO 0xF2CC68FF
 new bool:gEntered[MAX_PLAYERS];
 new gVehicle[MAX_PLAYERS];
+#include <bv_chat>
 
 main() {}
 public OnGameModeInit()
 {
-    SetGameModeText("Barvikha Foundation 0.1");
+    SetGameModeText("Barvikha Foundation 0.2");
     ShowPlayerMarkers(PLAYER_MARKERS_MODE_GLOBAL);
     ShowNameTags(true);
     SetWorldTime(12);
@@ -22,6 +23,7 @@ public OnGameModeInit()
 public OnPlayerConnect(playerid)
 {
     gEntered[playerid]=false;gVehicle[playerid]=INVALID_VEHICLE_ID;
+    BVChat_Reset(playerid);
     TogglePlayerSpectating(playerid,true);
     SetPlayerCameraPos(playerid,7.0,3.0,18.0);
     SetPlayerCameraLookAt(playerid,7.0,20.0,8.0);
@@ -69,7 +71,12 @@ public OnPlayerSpawn(playerid)
 public OnPlayerCommandText(playerid,cmdtext[])
 {
     if(!gEntered[playerid])return 1;
-    if(!strcmp(cmdtext,"/help",true)){SendClientMessage(playerid,COLOR_INFO,"/stats - profile, /pos - coordinates, /car - test Bugatti, /respawn - safe start");return 1;}
+    if(BVChat_Command(playerid,cmdtext))return 1;
+    if(!strcmp(cmdtext,"/help",true))
+    {
+        SendClientMessage(playerid,COLOR_INFO,"/stats - profile, /pos - coordinates, /car - test Bugatti, /respawn - safe start");
+        SendClientMessage(playerid,COLOR_INFO,"Чаты: обычный рядом, /b NRP, /fam семья, /vip VIP, /a админы, /work работа.");return 1;
+    }
     if(!strcmp(cmdtext,"/stats",true))
     {
         new body[160];format(body,sizeof body,"Player ID: %d\nScore: %d\nMoney: %d\n\nDevelopment session. No persistent account yet.",playerid,GetPlayerScore(playerid),GetPlayerMoney(playerid));
@@ -93,7 +100,10 @@ public OnPlayerCommandText(playerid,cmdtext[])
 }
 public OnPlayerDisconnect(playerid,reason)
 {
+    BVChat_Reset(playerid);
     if(gVehicle[playerid]!=INVALID_VEHICLE_ID)DestroyVehicle(gVehicle[playerid]);
     gVehicle[playerid]=INVALID_VEHICLE_ID;gEntered[playerid]=false;
     printf("[Barvikha] player=%d disconnected reason=%d",playerid,reason);return 1;
 }
+public OnPlayerText(playerid,text[]) {BVChat_Send(playerid,BV_CHAT_NEAR,text);return 0;}
+public OnRconCommand(cmd[]) {return BVChat_Console(cmd);}

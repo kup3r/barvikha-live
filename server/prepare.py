@@ -37,9 +37,13 @@ def prepare(root:Path,port:int,platform=None):
     compiler=next(root.rglob('pawncc.exe' if platform=='windows' else 'pawncc'))
     includes=compiler.parent/'include'
     (root/'gamemodes').mkdir(exist_ok=True)
-    pawn=root/'gamemodes/barvikha.pwn';shutil.copy2(source/'gamemodes/barvikha.pwn',pawn)
+    pawn=root/'gamemodes/barvikha.pwn'
+    pawn.write_bytes((source/'gamemodes/barvikha.pwn').read_text(encoding='utf-8').encode('cp1251'))
+    chat_includes=root/'barvikha-includes';chat_includes.mkdir(exist_ok=True)
+    for inc in (source/'include').glob('*.inc'):
+        (chat_includes/inc.name).write_bytes(inc.read_text(encoding='utf-8').encode('cp1251'))
     # A source path with no private machine names is used in compiler debug data.
-    subprocess.run([str(compiler),str(pawn),'-i'+str(includes),'-o'+str(pawn.with_suffix('.amx')),'-d0'],cwd=compiler.parent,check=True)
+    subprocess.run([str(compiler),str(pawn),'-i'+str(includes),'-i'+str(chat_includes),'-o'+str(pawn.with_suffix('.amx')),'-d0'],cwd=compiler.parent,check=True)
     config=json.loads((root/'config.json').read_text())
     config.update(name='Barvikha Live | Foundation',language='Russian',max_players=50,announce=False)
     config['pawn']['main_scripts']=['barvikha 1'];config['pawn']['side_scripts']=[];config['pawn']['legacy_plugins']=[]

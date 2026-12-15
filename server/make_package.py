@@ -9,6 +9,7 @@ with zipfile.ZipFile(a.output,'w',compression=zipfile.ZIP_DEFLATED) as z:
  z.writestr('gamemodes/barvikha.amx',data)
  for name in ['README.txt','config.openmp.example.json','server.cfg.example','gamemodes/barvikha.pwn']:
   z.write(source/name,name)
- z.writestr('build.json',json.dumps({'gamemode':'Barvikha Foundation 0.1','runtime':'open.mp v1.6.7.3218','amxSHA256':hashlib.sha256(data).hexdigest(),'persistentAccounts':False},indent=2))
+ for inc in (source/'include').glob('*.inc'):z.write(inc,'include/'+inc.name)
+ z.writestr('build.json',json.dumps({'gamemode':'Barvikha Foundation 0.2','runtime':'open.mp v1.6.7.3218','amxSHA256':hashlib.sha256(data).hexdigest(),'persistentAccounts':False,'chatChannels':['ordinary','nrp','family','vip','admin','work'],'sourceEncoding':'UTF-8; compile as Windows-1251 using prepare.py'},indent=2))
 with zipfile.ZipFile(a.output) as z:assert z.testzip() is None
 print(a.output,hashlib.sha256(a.output.read_bytes()).hexdigest())
