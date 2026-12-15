@@ -10,12 +10,17 @@ import UIKit
     @Published var progress = 0.0
     @Published var panel = false
     private var operation: NativeResourceStore.Operation?
+    private var fullCacheTask:Task<Void,Never>?
     private let idleOwner = UUID()
     private var evidence = [String:Any]()
     private var events = [[String:Any]]()
     private let defaults = UserDefaults.standard
     init(model: LauncherModel) {
         self.model = model
+        if defaults.integer(forKey:"barvikha.nativeInterfaceRevision")<2 {
+            NativeAppSettings.shared.update{$0.radarCircular=false;$0.touchControlsAlwaysVisible=true}
+            defaults.set(2,forKey:"barvikha.nativeInterfaceRevision")
+        }
         if let file = Bundle.main.url(forResource:"native-bootstrap",withExtension:"json"),
            let data = try? Data(contentsOf:file),let seed = try? JSONSerialization.jsonObject(with:data) as? [String:String] {
             for (key,value) in seed where defaults.string(forKey:key)?.isEmpty != false && !value.isEmpty { defaults.set(value,forKey:key) }
@@ -24,9 +29,14 @@ import UIKit
         model.resourceStatus = message
     }
     func openPanel() { panel = true }
-    func cancel() { operation?.cancel() }
+    func cancel() { operation?.cancel();fullCacheTask?.cancel() }
     func install(then continuation:(()->Void)? = nil) {
         guard !busy else { return }
+        if model.installedResources?.complete != true {installFullCache(then:continuation);return}
+        if let url=Bundle.main.url(forResource:"public-cache",withExtension:"json"),
+           let bytes=try? Data(contentsOf:url),let spec=try? JSONDecoder().decode(BarvikhaPublishedCache.self,from:bytes) {
+            installPublished(spec,then:continuation);return
+        }
         let text = (defaults.string(forKey:"barvikha.nativeCacheOrigin") ?? "").trimmingCharacters(in:.whitespacesAndNewlines)
         guard let url = URL(string:text), let origin = NativeResourceStore.origin(url),
               origin == url || origin.absoluteString+"/" == url.absoluteString else {
@@ -58,11 +68,64 @@ import UIKit
             }
         })
     }
+    private func installFullCache(then continuation:(()->Void)?) {
+        busy=true;model.resourceBusy=true;progress=0
+        message="Загрузка полного кэша Барвихи…";model.resourceStatus=message
+        NativeGameplayIdleTimer.shared.setResourceActive(idleOwner,true)
+        let root=model.resourceRoot
+        let bundled=Bundle.main.url(forResource:"public-full-cache",withExtension:"json").flatMap{try? Data(contentsOf:$0)}
+        let package=bundled.flatMap{try? JSONDecoder().decode(ResourcePackage.self,from:$0)} ?? model.config.gameResources
+        fullCacheTask=Task { [weak self] in
+            guard let self else{return}
+            let job=Task.detached(priority:.utility) {
+                try await GameResourceInstaller.install(package,root:root) {value,text in
+                    Task{@MainActor in
+                        self.progress=value;self.message=text
+                        self.model.resourceProgress=value;self.model.resourceStatus=text
+                    }
+                }
+            }
+            do {
+                let receipt=try await withTaskCancellationHandler(operation:{try await job.value},onCancel:{job.cancel()})
+                self.model.installedResources=receipt
+                self.busy=false;self.model.resourceBusy=false;self.fullCacheTask=nil
+                NativeGameplayIdleTimer.shared.setResourceActive(self.idleOwner,false)
+                self.install(then:continuation)
+            } catch {
+                self.busy=false;self.model.resourceBusy=false;self.fullCacheTask=nil
+                NativeGameplayIdleTimer.shared.setResourceActive(self.idleOwner,false)
+                self.message="Полный кэш не установлен: "+error.localizedDescription;self.panel=true
+            }
+        }
+    }
+    private func installPublished(_ spec:BarvikhaPublishedCache,then continuation:(()->Void)?) {
+        if NativeResourceStore.shared.snapshot.hasPlayableInstallation,
+           NativeResourceStore.shared.snapshot.installedContentID==spec.contentID {
+            message="Полный исходный кэш и подготовленные ресурсы установлены";model.resourceStatus=message;continuation?();return
+        }
+        busy=true;progress=0;message="Загрузка ресурсов движка…";model.resourceBusy=true
+        NativeGameplayIdleTimer.shared.setResourceActive(idleOwner,true)
+        operation=NativeResourceStore.shared.installPublished(spec,progress:{[weak self] state in
+            guard let self else{return}
+            self.progress=state.totalBytes>0 ? Double(state.completedBytes)/Double(state.totalBytes):0
+            let stage=state.phase=="Загрузка кэша" ? "Загрузка ресурсов движка":"Проверка и установка ресурсов"
+            self.message=stage+": "+ByteCountFormatter.string(fromByteCount:state.completedBytes,countStyle:.file)+" / "+ByteCountFormatter.string(fromByteCount:state.totalBytes,countStyle:.file)
+            self.model.resourceStatus=self.message;self.model.resourceProgress=self.progress
+        },completion:{[weak self] result in
+            guard let self else{return};self.busy=false;self.model.resourceBusy=false;self.operation=nil
+            NativeGameplayIdleTimer.shared.setResourceActive(self.idleOwner,false)
+            do {
+                _ = try result.get();try NativeResourceStore.shared.setMode(.installed)
+                guard NativeResourceStore.shared.snapshot.hasPlayableInstallation else {throw CocoaError(.fileReadCorruptFile)}
+                self.message="Кэш установлен и проверен";self.model.resourceStatus=self.message;continuation?()
+            } catch {self.message="Установка не завершена: "+error.localizedDescription;self.panel=true}
+        })
+    }
     func play() -> Bool {
         guard !busy else { return true }
         guard LauncherValidation.validNickname(model.nickname) else { model.alert = LauncherError.badNickname.localizedDescription;return true }
         if panel { panel=false;DispatchQueue.main.asyncAfter(deadline:.now()+0.5){ [weak self] in _ = self?.play() };return true }
-        if !NativeResourceStore.shared.snapshot.hasPlayableInstallation { install { [weak self] in _ = self?.play() };return true }
+        if model.installedResources?.complete != true || !NativeResourceStore.shared.snapshot.hasPlayableInstallation { install { [weak self] in _ = self?.play() };return true }
         do {
             try NativeResourceStore.shared.setMode(.installed)
             let own = (defaults.string(forKey:"customServerHost") ?? "").trimmingCharacters(in:.whitespacesAndNewlines)
@@ -88,6 +151,12 @@ import UIKit
             controller.modalPresentationStyle = .fullScreen
             guard let presenter, presenter.presentedViewController == nil else { panel = false;return true }
             presenter.present(controller,animated:false)
+            for delay in [8.0,25.0] {
+                DispatchQueue.main.asyncAfter(deadline:.now()+delay){[weak self,weak controller,weak client] in
+                    guard let self,let controller,let client,controller.viewIfLoaded?.window != nil else{return}
+                    self.evidence["gameplay"]=controller.barvikhaGameplayReport();self.record(client,event:"runtime-snapshot")
+                }
+            }
         } catch { message = "Не удалось запустить клиент: "+error.localizedDescription;panel = true }
         return true
     }
@@ -191,12 +260,11 @@ private struct NativeBarvikhaPanel: View {
                     Text("Никнейм берётся с главного экрана. Вход и спавн определяет сервер.").font(.caption)
                 }
                 Section("Кэш нового движка") {
-                    TextField("Адрес подготовленного кэша: http://ПК:порт",text:$origin).textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
                     Text(host.message).font(.callout).textSelection(.enabled)
                     if host.busy { ProgressView(value:host.progress);Button("Остановить установку"){host.cancel()} }
                     else { Button("Установить или проверить обновление кэша"){host.install()} }
-                    Text("Для первой установки подготовленный кэш передаётся с Windows-ПК в той же Wi-Fi сети. После установки файлы остаются на iPhone. Старый кэш сохраняется отдельно.").font(.caption)
-                    Text("Пакет для первого входа: карта Барвихи, персонаж, Divo и такси. Остальные модели и звуки ещё предстоит перенести.").font(.caption)
+                    Text("Полный исходный кэш: 5,55 ГБ, все файлы Барвихи. Загрузка из интернета, ПК не нужен. Уже установленный полный кэш сохраняется.").font(.caption)
+                    Text("Подготовленный пакет движка: 1,23 ГБ. Нативный перенос всех 405 машин и 302 скинов учитывается отдельно от загрузки исходников.").font(.caption)
                 }
                 Section { Button("Сохранить и играть"){dismiss();DispatchQueue.main.asyncAfter(deadline:.now()+0.4){_ = host.play()}}.disabled(host.busy) }
                 Section { Button("Экспорт отчёта о подключении"){host.exportReport()} }
