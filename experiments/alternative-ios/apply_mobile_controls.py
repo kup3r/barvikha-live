@@ -34,6 +34,8 @@ def patch(app: Path):
     path.write_text(text,encoding='utf-8')
     edit('NativeGameViewController.swift','        let analogLook = usesFootLookDrag(in: context.mode) ? CGPoint.zero : lookStick.value',
          '        let analogLook = CGPoint.zero // Touch camera deltas never become movement or steering axes.')
+    edit('NativeGameViewController.swift','''        if acceptsInput, installedWorld == .offline || (installedWorld == .multiplayer && !network.usesOriginalWorldProtocol),''',
+         '''        if acceptsInput, installedWorld == .offline || network.legacy != nil || (installedWorld == .multiplayer && !network.usesOriginalWorldProtocol),''')
     edit('NativeGameViewController.swift','            steering = sideways;lookVertical = forward;forward = 0',
          '''            steering = sideways;lookVertical = forward;forward = 0
             if mobileRoadSteering {

@@ -1,3 +1,54 @@
+Текущая работа — по новым требованиям пользователя: полностью свой интерфейс,
+управление мобильной GTA SA, исправление перевёрнутого/висящего игрока,
+полный исходный кэш без ПК, все исходные машины/скины для собственного мода.
+
+НЕ ВЫДАВАТЬ старую 0.14.1 как результат этой задачи. Новая 0.15.0 (20) собирается:
+https://github.com/kup3r/barvikha-live/actions/runs/49568616696
+Настоящий Swift CPU pose/camera check прошёл перед сборкой: оба тестовых скина
+idle/walk/run, ноги у пола, независимость камеры от heading машины.
+Это НЕ тест Metal/управления пальцами на физическом iPhone.
+Первый прогон 49567118090 упал из-за отсутствующего перевода строки в test harness;
+исправлено в fd3ee90, следующий core check прошёл без ослабления проверок.
+
+Реальный UIKit preview паузы/настроек/загрузки на симуляторе:
+https://github.com/kup3r/barvikha-live/actions/runs/49570384237
+Массовая нативная конвертация транспорта:
+https://github.com/kup3r/barvikha-live/actions/runs/49571523121
+
+Полный исходный кэш опубликован, проверены все 18 SHA из GitHub digest + HTTP HEAD:
+https://github.com/kup3r/barvikha-live/releases/tag/barvikha-full-cache-v16
+2 403 629 372 байта загрузки, 5 553 412 498 байт исходных ресурсов.
+Публичный подготовленный пакет движка (пока прежний тестовый профиль):
+https://github.com/kup3r/barvikha-live/releases/tag/native-cache-v16-070740e3
+361 999 046 байт ZIP -> 1 230 504 806 байт / 1055 ресурсов. ПК не нужен.
+В 0.15 raw install идёт первым, если полного active.json complete=true ещё нет.
+Затем native ZIP через installPublished: CRC, размер, SHA, allowlist redirect,
+точный blob manifest и прежний NativePreparedRuntimeVerifier. Старый raw-кэш сохраняется.
+
+Новый интерфейс реализован в apply_barvikha_interface.py + NativeBarvikha*.swift/inc.swift.
+Подлинные пользовательские фоны/портрет и APK HUD assets перенесены из embedded-launcher.
+Пауза по мини-карте; русские настройки; HUD с реальными значениями, неизвестные поля — тире.
+Движение/руль отделены от drag camera, бег при удержании, видимый левый стик.
+Barvikha prepared включает штатный camera profile, original gravity/animation timing,
+и originalPose вместо legacy correction даже до первого animation frame.
+Отчёт клиента через 8/25 сек фиксирует feet, animation, collision cell и native pose bounds.
+
+Полный каталог: 405 машин, 302 skin slot (0=null без отдельного DFF).
+Локально work/engine-candidates/barvikha-full-actors: 297 SKN/mesh семей,
+296 нормальных upright поз (chr_frozen требует разбирательства), 388 vehicle DFF/TXD inputs.
+22 записи не прошли source checks; не заменять текстуры выдуманными картинками.
+Это staging, не подменять им установленный рабочий профиль без admission.
+NativeSAMPVehicleCoordinates принимает только wire 400..611; full custom model table
+нельзя просто передать в его init. Будущий native каталог и stock wire origins разделить.
+NativePreparedRuntimeVerifier пока требует default7=male01; для реального источника
+skin7=1bomjj2 нужна явная новая версия профиля, а не отключение валидации.
+
+После сборок: проверить логи, скачать и просмотреть UIKit screenshots, исправить ошибки;
+проверить IPA и состав, скопировать новую версию в Desktop/барвиха-ios отдельной папкой.
+Без физической проверки не утверждать, что все баги управления/спавна исправлены.
+
+Предыдущее состояние и техническая справка:
+==================================================
 Текущее направление: нативный iOS-клиент из исходников, встроенный в лаунчер.
 Движок: zemabinks/ZGTA-SA @033fd7e8a4ea8bf475858100cb67d63718fa9406, AGPL-3.0.
 Интеграция: experiments/alternative-ios/apply_native_launcher.py и NativeBarvikhaHost.swift.

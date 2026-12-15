@@ -60,10 +60,14 @@ def prepare(root,zgta,names=None,source_clips=None):
         idle_palette=np.array([animation.multiply(world[bones[bone]],inverse[index]) for bone,index,_ in nodes]).reshape(-1,4,4)
         idle=np.einsum('vbij,vj,vb->vi',idle_palette[ids],homogeneous,weights,optimize=True)[:,:3]
         height=float(np.ptp(idle,axis=0)[2]);width=float(np.ptp(idle,axis=0)[0])
-        if not 1.2<height<2.5 or width>1.2:raise ValueError('Original animated pedestrian is not upright: '+name)
+        head=animation.apply(world[bones[5]],(0,0,0));hip=animation.apply(world[bones[1]],(0,0,0))
+        # Wide authored costumes are not horizontal bodies. Use their real
+        # head/pelvis vertical ordering, rather than rejecting broad silhouettes.
+        if not 1.2<height<2.5 or head[2]-hip[2]<=0.1:
+            raise ValueError('Original animated pedestrian is not upright: '+name+' height='+str(height)+' width='+str(width))
         row['height']=height;metadata[name]=row
         report[name]=dict(maximumRawAtomicBindDifference=error,storedPoseMaterialized=True,
-            uprightIdleHeight=height,uprightIdleWidth=width,meshSHA256=hashlib.sha256(body).hexdigest(),
+            uprightIdleHeight=height,uprightIdleWidth=width,headAbovePelvis=head[2]-hip[2],meshSHA256=hashlib.sha256(body).hexdigest(),
             skeletonSHA256=hashlib.sha256(data).hexdigest(),sourceWeightsAndAnimationPreserved=True)
     (models/'pedestrians.json').write_text(json.dumps(metadata,separators=(',',':')))
     (root/'skeletal-adaptation.json').write_text(json.dumps(report,indent=2)+'\n')

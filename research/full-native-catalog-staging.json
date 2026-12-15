@@ -1,0 +1,149 @@
+{
+  "sourceSkinSlots": 302,
+  "sourceVehicleModels": 405,
+  "convertedSkinFamilies": 297,
+  "uprightSkinPoses": 296,
+  "preparedVehicleInputs": 388,
+  "nativeVehiclePhysicsVerified": false,
+  "sourceIssues": [
+    {
+      "kind": "peds",
+      "id": 0,
+      "model": "null",
+      "error": "No authored DFF in decoded source archives"
+    },
+    {
+      "kind": "peds",
+      "id": 14,
+      "model": "1heck2",
+      "error": "Missing actual textures: 1"
+    },
+    {
+      "kind": "peds",
+      "id": 28,
+      "model": "1skin2",
+      "error": "Missing actual textures: perry,tramline"
+    },
+    {
+      "kind": "peds",
+      "id": 95,
+      "model": "biker_devka",
+      "error": "Missing actual textures: tex_2e"
+    },
+    {
+      "kind": "peds",
+      "id": 136,
+      "model": "ryabkina",
+      "error": "Missing actual textures: material"
+    },
+    {
+      "kind": "vehicles",
+      "id": 519,
+      "model": "shamal",
+      "error": "Missing actual textures: shamalbody256"
+    },
+    {
+      "kind": "vehicles",
+      "id": 537,
+      "model": "freight",
+      "error": "Missing actual textures: freight92window64"
+    },
+    {
+      "kind": "vehicles",
+      "id": 594,
+      "model": "rccam",
+      "error": "Missing actual textures: rccam92pot64"
+    },
+    {
+      "kind": "vehicles",
+      "id": 15006,
+      "model": "huracan",
+      "error": "Missing actual textures: carbon5"
+    },
+    {
+      "kind": "vehicles",
+      "id": 15040,
+      "model": "q60s",
+      "error": "Missing actual textures: perf"
+    },
+    {
+      "kind": "vehicles",
+      "id": 15043,
+      "model": "civicr2018",
+      "error": "Missing actual textures: blackt"
+    },
+    {
+      "kind": "vehicles",
+      "id": 15048,
+      "model": "lambafly",
+      "error": "Missing actual textures: grille1"
+    },
+    {
+      "kind": "vehicles",
+      "id": 15049,
+      "model": "marusia",
+      "error": "Missing actual textures: rolls_royce_stafford92interior128"
+    },
+    {
+      "kind": "vehicles",
+      "id": 15059,
+      "model": "2114-kop",
+      "error": "Missing actual textures: int_stitch8"
+    },
+    {
+      "kind": "vehicles",
+      "id": 15068,
+      "model": "paz",
+      "error": "Missing actual textures: paz_main"
+    },
+    {
+      "kind": "vehicles",
+      "id": 15101,
+      "model": "lexusgs",
+      "error": "Missing actual textures: 000002489163e770"
+    },
+    {
+      "kind": "vehicles",
+      "id": 15148,
+      "model": "x5e53",
+      "error": "Missing actual textures: 14e4e4a485eb43228fd164091a743475_rgb_bmwx5_albedo_sf_white,alltextures"
+    },
+    {
+      "kind": "vehicles",
+      "id": 15162,
+      "model": "vatrysha",
+      "error": "Missing actual textures: remap"
+    },
+    {
+      "kind": "vehicles",
+      "id": 15172,
+      "model": "porshe992",
+      "error": "Missing actual textures: brakedisc_porsche992,grille1_porsche992,grille2_porsche992,speakergrille_porsche992"
+    },
+    {
+      "kind": "vehicles",
+      "id": 15173,
+      "model": "ferrarisf2022",
+      "error": "Missing actual textures: alpha_ferrarisf90"
+    },
+    {
+      "kind": "vehicles",
+      "id": 15175,
+      "model": "betmobile",
+      "error": "Missing actual textures: grille_batmobile,spring_batmobile"
+    },
+    {
+      "kind": "vehicles",
+      "id": 15178,
+      "model": "crazycar",
+      "error": "Missing actual textures: stafford_bakedreshetka,stafford_bbumper,stafford_btype_dash_detail,stafford_btype_interior,stafford_forwardbumper,stafford_grille,stafford_mechanictextures,stafford_wheel"
+    }
+  ],
+  "poseIssues": [
+    {
+      "model": "chr_frozen",
+      "error": "Original animated pedestrian is not upright: chr_frozen"
+    }
+  ],
+  "scope": "Local staging audit; these counts do not describe the currently published runtime profile"
+}
