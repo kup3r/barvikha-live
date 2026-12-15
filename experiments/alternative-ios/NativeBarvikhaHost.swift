@@ -37,36 +37,8 @@ import UIKit
            let bytes=try? Data(contentsOf:url),let spec=try? JSONDecoder().decode(BarvikhaPublishedCache.self,from:bytes) {
             installPublished(spec,then:continuation);return
         }
-        let text = (defaults.string(forKey:"barvikha.nativeCacheOrigin") ?? "").trimmingCharacters(in:.whitespacesAndNewlines)
-        guard let url = URL(string:text), let origin = NativeResourceStore.origin(url),
-              origin == url || origin.absoluteString+"/" == url.absoluteString else {
-            message = "Укажи адрес подготовленного кэша в разделе «Сервер и кэш». Это HTTP-адрес файлов, отдельно от IP игрового сервера."
-            panel = true;return
-        }
-        busy = true;progress = 0;message = "Установка адаптированного кэша…"
-        NativeGameplayIdleTimer.shared.setResourceActive(idleOwner,true)
-        model.resourceBusy = true;model.resourceProgress = 0;model.resourceStatus = message
-        operation = NativeResourceStore.shared.cacheDevelopment(origin:origin,progress:{ [weak self] state in
-            DispatchQueue.main.async {
-                guard let self else { return }
-                self.progress = state.totalBytes>0 ? Double(state.completedBytes)/Double(state.totalBytes):0
-                self.message = state.completedBytes==state.totalBytes ? "Проверка карты, скелетов и анимаций…":
-                    "Кэш нового движка: \(ByteCountFormatter.string(fromByteCount:state.completedBytes,countStyle:.file)) / \(ByteCountFormatter.string(fromByteCount:state.totalBytes,countStyle:.file))"
-                self.model.resourceStatus = self.message;self.model.resourceProgress = self.progress
-            }
-        },completion:{ [weak self] result in
-            DispatchQueue.main.async {
-                guard let self else { return }
-                self.busy = false;self.operation = nil;self.model.resourceBusy = false
-                NativeGameplayIdleTimer.shared.setResourceActive(self.idleOwner,false)
-                do {
-                    _ = try result.get();try NativeResourceStore.shared.setMode(.installed)
-                    guard NativeResourceStore.shared.snapshot.hasPlayableInstallation else { throw CocoaError(.fileReadCorruptFile) }
-                    self.message = "Кэш проверен и установлен";self.model.resourceStatus = self.message
-                    continuation?()
-                } catch { self.message = "Установка не завершена: "+error.localizedDescription;self.panel = true }
-            }
-        })
+        message="В сборке отсутствует корректный каталог ресурсов. Установи актуальную IPA."
+        panel=true
     }
     private func installFullCache(then continuation:(()->Void)?) {
         busy=true;model.resourceBusy=true;progress=0
@@ -146,6 +118,7 @@ import UIKit
             let client = NativeSAMPClient(address:endpoint,nickname:model.nickname,version:.v037,installationID:installation)
             let connection = NativeSAMPWorldConnection(client:client,assetServer:server,vehicleCoordinates:coordinates,skinCatalog:skins)
             attachDiagnostics(to:client,endpoint:endpoint)
+            model.fps=defaults.object(forKey:"fps") as? Int ?? model.fps
             NativeAppSettings.shared.update { $0.frameRate = model.fps }
             let controller = NativeGameViewController(server:server,legacy:connection)
             controller.modalPresentationStyle = .fullScreen
@@ -249,7 +222,6 @@ private struct NativeBarvikhaPanel: View {
     @ObservedObject var host:NativeBarvikhaHost
     @AppStorage("customServerHost") private var server=""
     @AppStorage("customServerPort") private var port="1165"
-    @AppStorage("barvikha.nativeCacheOrigin") private var origin=""
     @Environment(\.dismiss) private var dismiss
     var body:some View {
         NavigationStack {

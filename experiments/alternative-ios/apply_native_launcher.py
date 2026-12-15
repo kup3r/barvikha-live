@@ -51,7 +51,6 @@ def apply(candidate):
     shutil.copy2(launcher/'config/launcher.json',resources/'launcher.json')
     for file in (launcher/'ios/Resources').glob('*.png'):shutil.copy2(file,resources/file.name)
     seed={}
-    if os.environ.get('BARVIKHA_CACHE_ORIGIN'):seed['barvikha.nativeCacheOrigin']=os.environ['BARVIKHA_CACHE_ORIGIN'].strip()
     endpoint=os.environ.get('BARVIKHA_TEST_ENDPOINT','').strip()
     if endpoint:
         host,port=endpoint.rsplit(':',1);assert 0<int(port)<65536
@@ -107,13 +106,13 @@ targets:
     replace(project,'    dependencies:\n','    dependencies:\n      - package: ZIPFoundation\n')
     info=app/'Info.plist';p=plistlib.loads(info.read_bytes())
     p.update(CFBundleDisplayName='Барвиха Live',CFBundleShortVersionString='0.15.0',CFBundleVersion='20',
-        NSLocalNetworkUsageDescription='Установка подготовленного кэша Барвихи с вашего компьютера по Wi-Fi.',
+        NSLocalNetworkUsageDescription='Подключение к локальному тестовому серверу, если его адрес задан в настройках.',
         UIAppFonts=['ttnorms_bold.ttf','ttnorms_extralight.ttf','ttnorms_bolditalic.ttf','ttnorms_blackitalic.ttf'])
     info.write_bytes(plistlib.dumps(p))
     # Raw file hashes include private bootstrap endpoints. Do not print its contents.
     changed=subprocess.check_output(['git','-C',str(candidate),'diff','--name-only'],text=True).splitlines()
     report={'engineCommit':PIN,'version':'0.15.0','build':20,'bundleID':p['CFBundleIdentifier'],
-        'launcherIntegrated':True,'resourceProfile':'barvikha-mobile-v16','firstInstall':'owner Windows cache source over LAN',
+        'launcherIntegrated':True,'resourceProfile':'barvikha-mobile-v16','firstInstall':'public HTTPS full source cache, then verified prepared runtime',
         'sourceFiles':{name:hashlib.sha256((candidate/name).read_bytes()).hexdigest() for name in changed},
         'deviceGameplayValidated':False}
     (candidate/'barvikha-native-patch.json').write_text(json.dumps(report,indent=2),encoding='utf-8')

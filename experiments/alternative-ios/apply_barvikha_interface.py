@@ -51,6 +51,8 @@ def patch(app:Path):
     }''',scope='final class NativeHUDBar:')
 
     file='NativeGameViewController.swift'
+    edit(file,'        chatFeed.heavy = UserDefaults.standard.bool(forKey:"boldGameFont")',
+         '        chatFeed.heavy = UserDefaults.standard.bool(forKey:"boldGameFont");chatFeed.font=BarvikhaArt.font(11,bold:chatFeed.heavy)')
     method(file,'    @objc private func openPause() {','''    @objc private func openPause() {
         guard presentedViewController==nil else{return};resetControls()
         let samp=(network.legacy as? NativeSAMPWorldConnection)?.client

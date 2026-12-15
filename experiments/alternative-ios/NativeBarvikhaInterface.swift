@@ -169,7 +169,11 @@ final class NativeBarvikhaOptionsController:UIViewController {
             slider("Разрешение",value:s.renderScale,range:0.5...1){[weak self]v in self?.settings.update{$0.renderScale=v}}
             let fps=UISegmentedControl(items:["30 FPS","60 FPS"]);fps.selectedSegmentIndex=s.frameRate<60 ? 0:1
             fps.selectedSegmentTintColor=BarvikhaArt.gold
-            fps.addAction(UIAction{[weak self,weak fps]_ in guard let fps else{return};self?.settings.update{$0.frameRate=fps.selectedSegmentIndex==0 ? 30:60}},for:.valueChanged)
+            fps.addAction(UIAction{[weak self,weak fps]_ in
+                guard let fps else{return};let limit=fps.selectedSegmentIndex==0 ? 30:60
+                UserDefaults.standard.set(limit,forKey:"fps")
+                self?.settings.update{$0.frameRate=limit}
+            },for:.valueChanged)
             column.addArrangedSubview(BarvikhaArt.label("Ограничение кадров",bold:true));column.addArrangedSubview(fps)
             toggle("Показывать мини-карту",value:s.radarVisible){[weak self]v in self?.settings.update{$0.radarVisible=v}}
         default:

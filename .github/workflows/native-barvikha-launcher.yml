@@ -58,7 +58,6 @@ jobs:
         run: zsh native-physics/setup.sh
       - name: Integrate the Barvikha launcher and real prepared-resource entry
         env:
-          BARVIKHA_CACHE_ORIGIN: ${{ secrets.BARVIKHA_CACHE_ORIGIN }}
           BARVIKHA_TEST_ENDPOINT: ${{ secrets.BARVIKHA_TEST_ENDPOINT }}
         run: python3 launcher/experiments/alternative-ios/apply_native_launcher.py candidate
       - name: Test the independent SA-MP transport and Apple C ABI

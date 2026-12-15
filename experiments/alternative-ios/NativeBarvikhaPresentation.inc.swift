@@ -20,7 +20,7 @@
             chat.widthAnchor.constraint(equalToConstant:29),chat.heightAnchor.constraint(equalToConstant:29)])
         chat.setImage(UIImage(systemName:"envelope"),for:.normal)
         for button in [menu,missions,chat] {button.backgroundColor=BarvikhaArt.panel}
-        chatFeed.font=BarvikhaArt.font(11,bold:true);chatFeed.layer.cornerRadius=10;chatFeed.clipsToBounds=true
+        chatFeed.font=BarvikhaArt.font(11,bold:UserDefaults.standard.bool(forKey:"boldGameFont"));chatFeed.layer.cornerRadius=10;chatFeed.clipsToBounds=true
         chatFeed.backgroundColor=BarvikhaArt.panel
         barvikhaLoading.frame=view.bounds;barvikhaLoading.autoresizingMask=[.flexibleWidth,.flexibleHeight]
         barvikhaLoading.back.addTarget(self,action:#selector(close),for:.touchUpInside)
