@@ -18,7 +18,7 @@ def inventory(cache,kind):
             if len(fields)>3 and fields[0].isdigit():rows[int(fields[0])]=fields
     return rows
 
-def prepare(cache,decoded,engine,plan,out,base):
+def prepare(cache,decoded,engine,plan,out,base,retry=False):
     sys.path.insert(0,str(engine.resolve()))
     from tools.assets import prepare_native_models as models,prepare_native_skeletons as skeletons
     game=out/'game';target=game/'native/models';target.mkdir(parents=True,exist_ok=True)
@@ -30,8 +30,13 @@ def prepare(cache,decoded,engine,plan,out,base):
     bank=MobileTextures(cache,json.loads(plan.read_text()));textures={r['name'].lower():r for r in bank.dictionaries['game']}
     assets=archive_index(decoded);tables={kind:inventory(cache,kind) for kind in ['peds','vehicles']}
     report=dict(sourceSkins=len(tables['peds']),sourceVehicles=len(tables['vehicles']),skins=[],vehicles=[],errors=[],stage='staging; runtime admission not performed')
+    pending=None
+    if retry:
+        report=json.loads((out/'full-actor-report.json').read_text())
+        pending={(r['kind'],r['id']) for r in report['errors']};report['errors']=[]
     for kind,rows in tables.items():
         for identifier,row in sorted(rows.items()):
+            if pending is not None and (kind,identifier) not in pending:continue
             name=row[1].lower()
             try:
                 candidates=assets.get(name+'.dff',[])
@@ -55,7 +60,8 @@ def prepare(cache,decoded,engine,plan,out,base):
                 if missing:raise ValueError('Missing actual textures: '+','.join(sorted(missing)))
                 if kind=='vehicles' and 'vehiclelightson128' in textures:selected['vehiclelightson128']=textures['vehiclelightson128']
                 (game/(name+'.txd')).write_bytes(pc_dictionary(bank,[selected[n] for n in sorted(selected)]))
-                record=dict(id=identifier,model=name,sourceSHA256=hashlib.sha256(data).hexdigest(),textures=len(used))
+                record=dict(id=identifier,model=name,sourceSHA256=hashlib.sha256(data).hexdigest(),textures=len(used),
+                    textureAliases={name:name[:-4] for name in selected if name.endswith('.png') and name not in textures})
                 if kind=='peds':
                     vertices,triangles=models.convert(game/(name+'.dff'),target/(name+'.bin'),pedestrian=True)
                     skeleton=skeletons.export_skeleton(name)
@@ -82,4 +88,5 @@ def prepare(cache,decoded,engine,plan,out,base):
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     for name in ['cache','decoded','engine','plan','out','base']:p.add_argument('--'+name,type=Path,required=True)
-    a=p.parse_args();prepare(a.cache,a.decoded,a.engine,a.plan,a.out,a.base)
+    p.add_argument('--retry',action='store_true')
+    a=p.parse_args();prepare(a.cache,a.decoded,a.engine,a.plan,a.out,a.base,a.retry)

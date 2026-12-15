@@ -9,13 +9,13 @@ from pathlib import Path
 import argparse,hashlib,importlib.util,json,struct,sys
 import numpy as np
 
-def prepare(root,zgta):
+def prepare(root,zgta,names=None,source_clips=None):
     game=root/'game';models=game/'native/models';index=json.loads((models/'index.json').read_text())['peds'];report={}
     sys.path.insert(0,str(zgta.resolve()))
     from tools.assets import prepare_native_animations as animation
-    clips=animation.clips_from_anp3(game/'world/pedanims.bin',('idle_stance','car_sit','car_getin_lhs','car_getout_lhs'))
+    clips=source_clips or animation.clips_from_anp3(game/'world/pedanims.bin',('idle_stance','car_sit','car_getin_lhs','car_getout_lhs'))
     metadata=json.loads((models/'pedestrians.json').read_text())
-    for name in index.values():
+    for name in (index.values() if names is None else names):
         source=models/(name+'.skel.bin');data=source.read_bytes();magic,v,n,b=struct.unpack_from('<4sIII',data)
         if magic!=b'SKN1' or len(data)!=144+n*72+b*68+v*32:raise ValueError('Unexpected SKN1 layout')
         matrix=lambda at:np.frombuffer(data,dtype='<f4',count=16,offset=at).reshape(4,4).T.astype('f8')

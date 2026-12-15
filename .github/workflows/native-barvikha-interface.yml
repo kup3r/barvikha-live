@@ -1,0 +1,44 @@
+name: Render Barvikha native interface on iPhone simulator
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: launcher
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: zemabinks/ZGTA-SA
+          ref: 033fd7e8a4ea8bf475858100cb67d63718fa9406
+          path: candidate
+          persist-credentials: false
+      - name: Select newest Xcode and prepare XcodeGen
+        run: |
+          python3 - <<'PY'
+          import glob,plistlib,re,subprocess
+          choices=[]
+          for p in glob.glob('/Applications/Xcode*.app/Contents/Info.plist'):
+            v=plistlib.load(open(p,'rb'))['CFBundleShortVersionString']
+            choices.append((tuple(map(int,re.findall(r'\d+',v))),p))
+          p=max(choices)[1]
+          subprocess.run(['sudo','xcode-select','-s',p.removesuffix('/Info.plist')+'/Developer'],check=True)
+          PY
+          python3 launcher/scripts/install_xcodegen.py
+      - name: Render actual pause, settings and loading views
+        run: python3 launcher/experiments/alternative-ios/preview_native_interface.py candidate interface-preview
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: barvikha-native-interface
+          path: |
+            interface-preview/*.png
+            interface-preview/*.json
+            interface-preview/build.log
