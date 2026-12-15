@@ -1,0 +1,20 @@
+{
+  "male01": {
+    "maximumRawAtomicBindDifference": 1.2310378849633707e-07,
+    "storedPoseMaterialized": true,
+    "uprightIdleHeight": 1.8889842685325842,
+    "uprightIdleWidth": 0.6285186715954592,
+    "meshSHA256": "02a93902080668bb4e03dac1c830131d1ff53315ac24af92aa504dcaed7ef21e",
+    "skeletonSHA256": "3e28f47eb7ec02d571a6b29462a10334e64a56871919d75c35827a94ab67b1aa",
+    "sourceWeightsAndAnimationPreserved": true
+  },
+  "1chel_v_kepke": {
+    "maximumRawAtomicBindDifference": 1.670209288597107,
+    "storedPoseMaterialized": true,
+    "uprightIdleHeight": 1.873435368782741,
+    "uprightIdleWidth": 0.5851396564225726,
+    "meshSHA256": "177268869d37fa24587e4477bb2fa4cb568201ba17727026143d72c3d3006bcf",
+    "skeletonSHA256": "d14b996b9a972ba15f2fbccce21c84d6166af3ba1371645a4da0e3f4e3c060b8",
+    "sourceWeightsAndAnimationPreserved": true
+  }
+}

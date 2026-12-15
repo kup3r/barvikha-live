@@ -1,0 +1,11 @@
+{
+  "scope": "CPU source-native XYZ alignment, not actual Metal rendering",
+  "spawnXY": [
+    7,
+    20
+  ],
+  "visualFloor": 3.6054000854492188,
+  "collisionFloor": 3.6031599044799805,
+  "difference": 0.0022401809692382812,
+  "status": "PASS"
+}

@@ -1,0 +1,31 @@
+{
+  "barvikhaResourcesTested" : false,
+  "dialogResponseSent" : true,
+  "expectedEntranceDialog1300" : true,
+  "InitGameRPC139" : true,
+  "iPhoneTested" : false,
+  "position" : [
+    7,
+    20,
+    8
+  ],
+  "receivedRPCs" : [
+    60,
+    61,
+    68,
+    93,
+    124,
+    128,
+    129,
+    139,
+    157,
+    158
+  ],
+  "renderedGameTested" : false,
+  "scope" : "One headless macOS instance of the native Swift\/Go SA-MP client on the owner's Foundation server",
+  "serverSpawnObserved" : true,
+  "spawnSkin" : 8,
+  "status" : "PASS",
+  "transportAccepted" : true,
+  "unexpectedDialog" : false
+}

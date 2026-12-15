@@ -1,0 +1,327 @@
+{
+  "converted": 10898,
+  "requested": 10898,
+  "codecs": {
+    "0x83f0": 7057,
+    "0x83f3": 3370,
+    "0x1401": 404,
+    "0x8033": 66,
+    "0x8363": 1
+  },
+  "errors": [],
+  "thumbnailFallbacks": [
+    {
+      "name": "02991e",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "active_0_0",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "active_0_1",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "active_0_2",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "active_0_3",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "active_0_cat_0",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "active_0_cat_3",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "b_health_01",
+      "reason": "Truncated raw texture mip",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "battlepass_alpha.jpg",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "battlepass_alpha3",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "bentaygabh_blackt",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "bmw_emblema",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "break_icon1",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "break_icon2",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "break_icon3",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "break_icon4",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "break_icon5",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "break_icon6",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "dialog_background",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "dialog_content_background",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "dialog_hero_background",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "dialog_input_background",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "dialog_item_background",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "dialog_item_background_s",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "dialog_left_button",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "dialog_right_button",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "phone_background",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "play_background",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "pm_icon_backmoney",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "pm_icon_bp",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "pm_icon_music",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "pm_icon_phone",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "pm_icon_plate",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "pm_icon_skin",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "reward_castle",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "reward_checkmark",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "s_event_back",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "sk_chr_hallw25_a",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "wheel123",
+      "reason": "Truncated RLE data",
+      "originalThumbnail": [
+        8,
+        8
+      ]
+    }
+  ],
+  "scope": "Source image decoding; native atlases may resample base mips. No claim of complete original texture fidelity."
+}

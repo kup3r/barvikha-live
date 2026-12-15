@@ -35,6 +35,15 @@ def collision(path):
     if not np.isfinite(points).all() or (len(idx) and idx.max()>=v):raise ValueError('SCL2 coordinates/indices')
     return n
 
+def floor_height(points,indices,x,y,ceiling):
+    triangles=points[indices.reshape(-1,3)];a=triangles[:,0];u=triangles[:,1]-a;v=triangles[:,2]-a
+    det=u[:,0]*v[:,1]-u[:,1]*v[:,0];valid=abs(det)>1e-7
+    a,u,v,det=a[valid],u[valid],v[valid],det[valid]
+    dx=x-a[:,0];dy=y-a[:,1];b=(dx*v[:,1]-dy*v[:,0])/det;c=(u[:,0]*dy-u[:,1]*dx)/det
+    z=a[:,2]+b*u[:,2]+c*v[:,2];inside=(b>=-1e-5)&(c>=-1e-5)&(b+c<=1.00001)&(z<ceiling)
+    if not inside.any():raise ValueError('No authored surface under the Foundation spawn')
+    return float(z[inside].max())
+
 def bind_pose(path,expected):
     data=path.read_bytes();magic,v,n,b=struct.unpack_from('<4sIII',data)
     if magic!=b'SKN1' or v!=len(expected) or len(data)!=144+n*72+b*68+v*32:raise ValueError('SKN1 layout')
@@ -73,7 +82,7 @@ def rig(path,base_points):
         globals.append(local if node['parent']<0 else globals[node['parent']]@local)
     points,idx,_=mesh(path.with_suffix('.bin'),8,vehicle=True)
     if len(base_points)!=len(points):raise ValueError('Vehicle raw/static family count')
-    expected=base_points[:,[0,2,1]]*np.array([1,-1,1])
+    expected=base_points
     worst=0
     for draw in doc['draws']:
         start,count,node=draw['start'],draw['count'],draw['node']
@@ -95,6 +104,10 @@ def validate(root,zgta):
             base=game/'world'/(prefix+str(row['cell']))
             points,idx,layers=mesh(base.with_suffix('.bin'))
             if len(idx)!=row['triangles']*3 or layers!=row['layers']:raise ValueError('World index/file disagreement')
+            cell=row['cell'];lo=points.min(0);hi=points.max(0)
+            xmin,ymin=(cell%16)*375-3000,(cell//16)*375-3000
+            if hi[0]<xmin or lo[0]>xmin+375 or hi[1]<ymin or lo[1]>ymin+375:
+                raise ValueError('World/camera/collision coordinate mismatch: '+str(base))
             report['collisionTriangles']+=collision(Path(str(base)+'.col.bin'))
             report['worldTriangles']+=len(idx)//3;report['worldCells']+=1
     library=game/'native/models/animations.clips.bin'
@@ -114,6 +127,15 @@ def validate(root,zgta):
         if not all(clips.get(c,0)>0 for c in row['clips'].values()):raise ValueError('Rider clip missing')
         if 'group' not in row:raise ValueError('No boarding association')
     source=json.loads((game/'world/source-report.json').read_text())
+    spawn=game/'world/c136.bin';visual,indices,_=mesh(spawn)
+    visual_floor=floor_height(visual,indices,7,20,8)
+    data=(game/'world/c136.col.bin').read_bytes();_,v,n,_=struct.unpack_from('<4sIII',data)
+    points=np.frombuffer(data,dtype='<f4',count=v*3,offset=16).reshape(v,3)
+    indices=np.frombuffer(data,dtype='<u4',count=n*3,offset=16+v*12)
+    physical_floor=floor_height(points,indices,7,20,8)
+    if abs(visual_floor-physical_floor)>=.2:raise ValueError('Visible and physical Foundation spawn floors disagree')
+    report['spawnAlignment']=dict(x=7,y=20,visualFloor=visual_floor,collisionFloor=physical_floor,
+        difference=abs(visual_floor-physical_floor),coordinateSystem='GTA X/Y/Z, Z-up')
     report.update(status='PASS',sourceModelIssues=len(source['modelIssues']),missingSourceTextures=source['missingTextures'],farLOD=False)
     from serve_prepared_cache import catalog
     manifest,_,_=catalog(root)

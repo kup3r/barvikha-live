@@ -10,6 +10,8 @@ assert info['CFBundleIdentifier']=='com.barvikha.revival.ios'
 assert info['CFBundleShortVersionString']==report['version'] and int(info['CFBundleVersion'])==report['build']
 assert info['CFBundleSupportedPlatforms']==['iPhoneOS']
 assert subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip()==report['engineCommit']
+zip_license=Path(__file__).resolve().parents[2]/'ios/Resources/ZIPFoundation-LICENSE.txt'
+shutil.copy2(zip_license,app/'ZIPFoundation-LICENSE.txt')
 files=[p for p in app.rglob('*') if p.is_file()]
 assert not any(p.suffix.lower() in {'.iso','.img','.dff','.txd','.ipa'} for p in files)
 assert not any('resa' in p.name.lower() or 'alloader' in p.name.lower() for p in files)
@@ -27,6 +29,7 @@ for file in ['LICENSE','NOTICE.md','native-samp/LICENSE','native-samp/LICENSE-GO
     'native-samp/PROVENANCE.md','native-installer/NOTICE.md','native-installer/vendor/unshield/LICENSE',
     'native-audio/THIRD_PARTY_NOTICES.md','native-audio/vendor/libogg-1.3.6/COPYING','native-audio/vendor/libvorbis-1.3.7/COPYING']:
     target=out/'notices'/file;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(root/file,target)
+shutil.copy2(zip_license,out/'notices/ZIPFoundation-LICENSE.txt')
 patch=subprocess.check_output(['git','-C',str(root),'diff','--binary'])
 (out/'engine-source.patch').write_bytes(patch)
 source=out/'source-changes';source.mkdir(exist_ok=True)

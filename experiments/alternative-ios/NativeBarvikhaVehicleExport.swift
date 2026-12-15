@@ -95,7 +95,7 @@ enum NativeBarvikhaVehicleExport {
                     let world = instance.frameTransform * SIMD4(vertex.position,1)
                     let normal = normalMatrix * vertex.normal
                     remap[source] = UInt32(points.count)
-                    points.append(SIMD3(p.x,p.y,p.z)); basePoints.append(SIMD3(world.x,world.z,-world.y))
+                    points.append(SIMD3(p.x,p.y,p.z)); basePoints.append(SIMD3(world.x,world.y,world.z))
                     normals.append(simd_length_squared(normal)>0.000001 ? simd_normalize(normal):SIMD3(0,0,1))
                     uv.append(vertex.uv)
                     var color = vertex.color

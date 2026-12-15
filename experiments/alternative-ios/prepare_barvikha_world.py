@@ -44,8 +44,9 @@ def write_mesh(path,parts,names,cell_size,textures,root):
     if len(names)>2048:raise ValueError("Native atlas verification bound")
     points=[];uvs=[];indices=[];tints=[];layers=[];offset=0
     for p,uv,idx,tint,texture in parts:
-        # Native WRL2 uses X/Z/-Y; collision retains original GTA coordinates.
-        points.append(p[:,[0,2,1]]*np.array([1,1,-1]))
+        # NativeWorldRenderer's camera, world shader and collision queries all
+        # share GTA X/Y/Z (Z-up). The WRL2 container does not change axes.
+        points.append(p)
         uvs.append(uv);indices.append(idx+offset);tints.append(tint)
         layers.append(np.full(len(p),names.index(texture),dtype="<u2"));offset+=len(p)
     points=np.concatenate(points).astype("<f4");uvs=np.concatenate(uvs).astype("<f4")
