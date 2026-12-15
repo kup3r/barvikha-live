@@ -51,6 +51,10 @@ def patch(app:Path):
     }''',scope='final class NativeHUDBar:')
 
     file='NativeGameViewController.swift'
+    edit(file,'chatFeed.topAnchor.constraint(equalTo: objective.bottomAnchor, constant: 5)',
+         'chatFeed.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 10)')
+    edit(file,'chatFeed.widthAnchor.constraint(equalToConstant: 390)',
+         'chatFeed.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -248)')
     edit(file,'        chatFeed.heavy = UserDefaults.standard.bool(forKey:"boldGameFont")',
          '        chatFeed.heavy = UserDefaults.standard.bool(forKey:"boldGameFont");chatFeed.font=BarvikhaArt.font(11,bold:chatFeed.heavy)')
     method(file,'    @objc private func openPause() {','''    @objc private func openPause() {
