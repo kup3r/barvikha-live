@@ -18,13 +18,14 @@ def inventory(cache,kind):
             if len(fields)>3 and fields[0].isdigit():rows[int(fields[0])]=fields
     return rows
 
-def prepare(cache,decoded,engine,plan,out,base,retry=False):
+def prepare(cache,decoded,engine,plan,out,base,retry=False,vehicles_only=False):
     sys.path.insert(0,str(engine.resolve()))
     from tools.assets import prepare_native_models as models,prepare_native_skeletons as skeletons
     game=out/'game';target=game/'native/models';target.mkdir(parents=True,exist_ok=True)
     world=game/'world';world.mkdir(exist_ok=True)
-    for file in (base/'game/world').glob('anim*.bin'):shutil.copy2(file,world/file.name)
-    for name in ['pedanims.bin','anims.json']:shutil.copy2(base/'game/world'/name,world/name)
+    if not vehicles_only:
+        for file in (base/'game/world').glob('anim*.bin'):shutil.copy2(file,world/file.name)
+        for name in ['pedanims.bin','anims.json']:shutil.copy2(base/'game/world'/name,world/name)
     models.GAME=game;models.OUTPUT=target;skeletons.GAME=game;skeletons.OUTPUT=target
     models.materials=lambda data,chunk:original_materials(models,data,chunk)
     bank=MobileTextures(cache,json.loads(plan.read_text()));textures={r['name'].lower():r for r in bank.dictionaries['game']}
@@ -35,6 +36,7 @@ def prepare(cache,decoded,engine,plan,out,base,retry=False):
         report=json.loads((out/'full-actor-report.json').read_text())
         pending={(r['kind'],r['id']) for r in report['errors']};report['errors']=[]
     for kind,rows in tables.items():
+        if vehicles_only and kind=='peds':continue
         for identifier,row in sorted(rows.items()):
             if pending is not None and (kind,identifier) not in pending:continue
             name=row[1].lower()
@@ -76,9 +78,9 @@ def prepare(cache,decoded,engine,plan,out,base,retry=False):
                 print(kind,identifier,'skins',len(report['skins']),'vehicle inputs',len(report['vehicles']),'issues',len(report['errors']),flush=True)
                 (out/'full-actor-report.json').write_text(json.dumps(report,indent=2)+'\n')
     bank.close()
-    (target/'index.json').write_text(json.dumps(dict(peds={str(r['id']):r['model'] for r in report['skins']},vehicles={},weapons={})))
+    if not vehicles_only:(target/'index.json').write_text(json.dumps(dict(peds={str(r['id']):r['model'] for r in report['skins']},vehicles={},weapons={})))
     inputs=out/'inputs';inputs.mkdir(exist_ok=True)
-    vehicles=[dict(id=r['id'],sourceID=r['id'],model=r['model'],handling=r['handling'],type=r['type']) for r in report['vehicles']]
+    vehicles=[dict(id=r['id'],sourceID=r['id'],model=r['model'],handling=r['handling'],type=r['type'],animation=r['ide'][6]) for r in report['vehicles']]
     (inputs/'vehicles.json').write_text(json.dumps(vehicles,indent=2))
     (inputs/'vehicles.ide').write_text('cars\n'+'\n'.join(', '.join(r['ide']) for r in report['vehicles'])+'\nend\n')
     shutil.copy2(cache/'SAMP/handling.cfg',inputs/'handling.cfg');shutil.copy2(cache/'data/carcols.dat',inputs/'carcols.dat')
@@ -89,4 +91,5 @@ if __name__=='__main__':
     p=argparse.ArgumentParser()
     for name in ['cache','decoded','engine','plan','out','base']:p.add_argument('--'+name,type=Path,required=True)
     p.add_argument('--retry',action='store_true')
-    a=p.parse_args();prepare(a.cache,a.decoded,a.engine,a.plan,a.out,a.base,a.retry)
+    p.add_argument('--vehicles-only',action='store_true')
+    a=p.parse_args();prepare(a.cache,a.decoded,a.engine,a.plan,a.out,a.base,a.retry,a.vehicles_only)

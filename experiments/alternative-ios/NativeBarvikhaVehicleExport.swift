@@ -25,6 +25,8 @@ enum NativeBarvikhaVehicleExport {
         try FileManager.default.createDirectory(at:game.appendingPathComponent("native/models"),withIntermediateDirectories:true)
         let rows = try JSONSerialization.jsonObject(with: Data(contentsOf: inputs.appendingPathComponent("vehicles.json"))) as! [[String:Any]]
         var physics = [String:Any](), riders = [String:Any](), seating = [String:Any]()
+        let libraryURL=game.appendingPathComponent("native/models/animations.clips.bin")
+        let library=(try? Data(contentsOf:libraryURL)).flatMap{NativeSkeletalAnimationLibrary(data:$0)}
         for row in rows {
             guard let id = row["id"] as? Int, let name = row["model"] as? String,
                   let identifier = row["handling"] as? String else { throw Invalid.input("vehicle identity") }
@@ -60,6 +62,33 @@ enum NativeBarvikhaVehicleExport {
                  "rear":n>=2,"opens":true,"door":n+2]
             }
             riders[String(id)] = ["model":name,"astride":false,"clips":clips,"seats":seats,"origin":origin]
+            if let library {
+                let kind=body["kind"] as? String ?? "car"
+                let type=body["type"] as? String ?? kind
+                let doors=body["doorPositions"] as? [SIMD3<Float>] ?? []
+                let flags=handling.values["modelFlags"] as? Int ?? 0
+                let animation=row["animation"] as? String ?? ""
+                var definition:NativeRiderDefinitions.Definition?
+                if kind=="bike" || animation=="quad" {
+                    let parameters=(body["bike"] as? [String:Double]) ?? [:]
+                    definition=NativeInstalledCarRider.twoWheeler(model:name,animationGroup:animation,seats:rawSeats,
+                        pedalled:type=="bicycle",origin:origin,parameters:parameters,library:library,
+                        originalVehicleAnimationGroup:handling.animationGroup)
+                } else if kind=="train" {
+                    definition=NativeInstalledCarRider.rail(model:name,seats:rawSeats,origin:Float(origin),library:library)
+                } else {
+                    definition=NativeInstalledCarRider.definition(seats:rawSeats,doors:doors,origin:Float(origin),modelFlags:flags,
+                        library:library,modelName:name,animationGroup:handling.animationGroup,special:handling.doorTiming?.flags ?? 0,
+                        afloat:kind=="boat",aircraftCabin:["heli","plane"].contains(kind) && NativeOriginalCarPhysics.cabinCapacity(modelID:id) != nil)
+                    if let timing=handling.doorTiming {
+                        definition?.group?.getInTime=timing.getIn;definition?.group?.getOutTime=timing.getOut
+                        definition?.group?.doorOpenOut=timing.openOut;definition?.group?.doorCloseIn=timing.closeIn
+                        definition?.group?.doorOpenIn=timing.openIn;definition?.group?.doorCloseOut=timing.closeOut
+                    }
+                }
+                guard let definition else {throw Invalid.input("authored rider definition unavailable for "+name)}
+                riders[String(id)]=try JSONSerialization.jsonObject(with:JSONEncoder().encode(definition))
+            }
             seating[String(id)] = ["astride":false,"clips":clips,"boarding":["getIn":["ped/car_getin_lhs","ped/car_getin_rhs"],
                 "getOut":["ped/car_getout_lhs","ped/car_getout_rhs"]]]
             print("Converted native vehicle",id,name,"instances",plan.instances.count,"seats",seats.count)
@@ -147,7 +176,7 @@ enum NativeBarvikhaVehicleExport {
               decoded.document.id==joint.rig.document.id,
               decoded.validatesAssetFamily(binary:binary,atlas:atlas),
               decoded.meshData(binary)?.prefix(4)==Data("WRL2".utf8),
-              decoded.document.joints.wheels.count==4,
+              decoded.document.joints.wheels.count==joint.rig.document.joints.wheels.count,
               decoded.document.draws.allSatisfy({$0.start+$0.count<=indices.count}) else {
             throw Invalid.input("native vehicle family did not round-trip through its actual runtime decoder")
         }

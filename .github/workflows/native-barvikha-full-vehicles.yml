@@ -1,0 +1,68 @@
+name: Convert full Barvikha vehicle catalogue with native decoders
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: launcher, persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: zemabinks/ZGTA-SA
+          ref: 033fd7e8a4ea8bf475858100cb67d63718fa9406
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install 'numpy<2' pillow cryptography
+      - name: Fetch and decode complete verified source cache
+        run: |
+          python launcher/experiments/ios-engine-probe/prepare_game_data.py --root cache --mode full
+          python launcher/experiments/ios-engine-probe/model_reference.py --source cache --destination decoded
+      - name: Resolve all authored vehicles and source animation library
+        run: |
+          python launcher/experiments/alternative-ios/index_mobile_textures.py --cache cache --probe launcher/experiments/ios-engine-probe --base launcher/experiments/embedded-launcher/Resources/world-global-textures.json --out texture-plan.json
+          python launcher/experiments/alternative-ios/prepare_barvikha_actors.py --cache cache --decoded decoded --zgta candidate --texture-plan texture-plan.json --out stage
+          python launcher/experiments/alternative-ios/prepare_full_actor_inputs.py --cache cache --decoded decoded --engine candidate --plan texture-plan.json --out stage --base stage --vehicles-only
+      - uses: actions/upload-artifact@v4
+        with:
+          name: full-owner-vehicle-inputs
+          retention-days: 1
+          path: |
+            stage/inputs/
+            stage/game/*.dff
+            stage/game/*.txd
+            stage/game/native/models/animations.clips.bin
+            stage/full-actor-report.json
+  convert:
+    needs: sources
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: launcher, persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: zemabinks/ZGTA-SA
+          ref: 033fd7e8a4ea8bf475858100cb67d63718fa9406
+          path: candidate
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with: {name: full-owner-vehicle-inputs, path: stage}
+      - name: Compile actual native CPU readers
+        run: python3 launcher/experiments/alternative-ios/build_vehicle_converter.py candidate converter
+      - name: Convert each authored model with explicit failure report
+        run: python3 launcher/experiments/alternative-ios/convert_full_vehicle_catalog.py --converter converter/barvikha-vehicle-converter --game stage/game --inputs stage/inputs --out full-vehicle-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: full-native-vehicle-families
+          retention-days: 3
+          path: |
+            stage/game/native/
+            stage/full-actor-report.json
+            full-vehicle-evidence/
