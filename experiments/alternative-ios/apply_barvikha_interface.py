@@ -52,8 +52,9 @@ def patch(app:Path):
     file='NativeGameViewController.swift'
     method(file,'    @objc private func openPause() {','''    @objc private func openPause() {
         guard presentedViewController==nil else{return};resetControls()
-        let nick=network.legacy?.client.nickname ?? UserDefaults.standard.string(forKey:"nickname") ?? "Игрок"
-        let id=network.legacy?.client.localID.map{String($0)} ?? "—"
+        let samp=(network.legacy as? NativeSAMPWorldConnection)?.client
+        let nick=samp?.nickname ?? UserDefaults.standard.string(forKey:"nickname") ?? "Игрок"
+        let id=samp?.localID.map{String($0)} ?? "—"
         let profile=BarvikhaPauseProfile(nickname:nick,id:id,cash:String(network.cash),health:network.health,armour:network.armour)
         let panel=NativeBarvikhaPauseController(profile:profile)
         panel.onMap={[weak self] in self?.openMap()};panel.onOptions={[weak self] in self?.openOptions()}
@@ -67,6 +68,14 @@ def patch(app:Path):
     }''')
     edit(file,'mapButton.addTarget(self, action: #selector(openMap), for: .touchUpInside)',
          'mapButton.addTarget(self, action: #selector(openPause), for: .touchUpInside)')
+    edit(file,'mapButton.leadingAnchor.constraint(equalTo: gameHUD.radar.leadingAnchor)',
+         'mapButton.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor,constant:12)')
+    edit(file,'mapButton.topAnchor.constraint(equalTo: gameHUD.radar.topAnchor)',
+         'mapButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor,constant:21)')
+    edit(file,'mapButton.widthAnchor.constraint(equalTo: gameHUD.radar.widthAnchor)',
+         'mapButton.widthAnchor.constraint(equalToConstant:118)')
+    edit(file,'mapButton.heightAnchor.constraint(equalTo: gameHUD.radar.heightAnchor)',
+         'mapButton.heightAnchor.constraint(equalToConstant:118)')
     edit(file,'    private let worldLoading = NativeWorldLoadingView()',
          '''    private let worldLoading = NativeWorldLoadingView()
     private let barvikhaLoading=BarvikhaEngineLoadingView(frame:.zero)

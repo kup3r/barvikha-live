@@ -5,8 +5,8 @@
         })
         for (button,x) in [(menu,CGFloat(0)),(missions,CGFloat(45))] {
             NSLayoutConstraint.activate([
-                button.leadingAnchor.constraint(equalTo:gameHUD.radar.leadingAnchor,constant:x),
-                button.topAnchor.constraint(equalTo:gameHUD.radar.bottomAnchor,constant:10),
+                button.leadingAnchor.constraint(equalTo:mapButton.leadingAnchor,constant:x),
+                button.topAnchor.constraint(equalTo:mapButton.bottomAnchor,constant:10),
                 button.widthAnchor.constraint(equalToConstant:35),button.heightAnchor.constraint(equalToConstant:35)])
         }
         menu.setImage(BarvikhaArt.image("global_settings")?.withRenderingMode(.alwaysTemplate),for:.normal)
@@ -42,7 +42,7 @@
         if !barvikhaLoadComplete {
             let flags=renderer.barvikhaReadySteps
             barvikhaLoading.update(completed:flags.filter{$0}.count,total:flags.count,
-                connected:sessionPlayable,failure:network.legacy?.client.lastFailure)
+                connected:sessionPlayable,failure:(network.legacy as? NativeSAMPWorldConnection)?.client.lastFailure)
             if sessionPlayable,flags.allSatisfy({$0}) {
                 barvikhaLoadComplete=true;barvikhaLoading.removeFromSuperview()
             }

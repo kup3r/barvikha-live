@@ -2,10 +2,13 @@
 import UIKit
 
 enum BarvikhaArt {
+    private static let cache=NSCache<NSString,UIImage>()
     static func image(_ name:String)->UIImage? {
+        if let image=cache.object(forKey:name as NSString){return image}
         guard let url=Bundle.main.url(forResource:name,withExtension:"png",subdirectory:"BarvikhaArt") ??
             Bundle.main.url(forResource:name,withExtension:"png") else{return nil}
-        return UIImage(contentsOfFile:url.path)
+        guard let image=UIImage(contentsOfFile:url.path) else{return nil}
+        cache.setObject(image,forKey:name as NSString);return image
     }
     static let gold=UIColor(red:1,green:0.76,blue:0.30,alpha:1)
     static let panel=UIColor(red:0.08,green:0.11,blue:0.13,alpha:0.88)
