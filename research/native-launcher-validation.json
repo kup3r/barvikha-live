@@ -1,0 +1,26 @@
+{
+  "engineCommit": "033fd7e8a4ea8bf475858100cb67d63718fa9406",
+  "version": "0.14.1",
+  "build": 19,
+  "bundleID": "com.barvikha.revival.ios",
+  "launcherIntegrated": true,
+  "resourceProfile": "barvikha-mobile-v16",
+  "firstInstall": "owner Windows cache source over LAN",
+  "sourceFiles": {
+    "ios/App/App.swift": "f5f404b4bcf4669e27d77c8e28a5852f6d1a6b7c6619024ab947dc03de2945c7",
+    "ios/App/Info.plist": "bb78831fc5bd0bb3e87b6966d48cc02f6869c1867fb3a61c99e09c0b1745781d",
+    "ios/App/NativeGameViewController.swift": "afe5d96d198abeb049810cb65b4418c363ee6e580a808941d3e479a794d69a2a",
+    "ios/App/NativePreparedRuntimeVerifier.swift": "172067f59c09d4c7f310dad5595fd2d38d723ae3ebcc93fd58a2b23dedbd88d5",
+    "ios/App/NativeWorldRenderer.swift": "77c612c0a9498b0e98492982989a37385b07361eb4c6efe1bc756d00775d4e67",
+    "ios/project.yml": "7901f71bc485b40984d5b4a04ecb79678475a82ad31a7f4d504d52880d79fb3a"
+  },
+  "deviceGameplayValidated": false,
+  "bytes": 17495630,
+  "sha256": "963801348d473112c670a677000a81b37187f37ba0eb1b29a9eed9659c9bad10",
+  "minimumIOS": "16.0",
+  "ReSAIncluded": false,
+  "gameCacheBundled": false,
+  "runtimeValidationRequired": true,
+  "physicalIPhoneTested": false,
+  "ZIPFoundationLicenseIncluded": true
+}

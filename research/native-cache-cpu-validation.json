@@ -12,6 +12,14 @@
   },
   "scope": "CPU formats, actual images, skeleton bind association and vehicle rest geometry; no Metal upload or iPhone input test",
   "animationNames": 1949,
+  "spawnAlignment": {
+    "x": 7,
+    "y": 20,
+    "visualFloor": 3.6053972244262695,
+    "collisionFloor": 3.6031641960144043,
+    "difference": 0.0022330284118652344,
+    "coordinateSystem": "GTA X/Y/Z, Z-up"
+  },
   "status": "PASS",
   "sourceModelIssues": 44,
   "missingSourceTextures": [

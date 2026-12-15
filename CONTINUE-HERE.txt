@@ -1,41 +1,59 @@
-Текущее направление: source-native iOS, не ReSA и не исходный Home/Menu ZGTA.
-Движок: zemabinks/ZGTA-SA @033fd7e8a4ea8bf475858100cb67d63718fa9406, AGPL3.
-Главная интеграция: experiments/alternative-ios/apply_native_launcher.py +NativeBarvikhaHost.swift.
-Нативная сборка0.14.0(18) прошла: Actions49509025175. Следующая0.14.1(19):49513917412.
-Кэш профиля Barvikha подготовлен локально, 1055 файлов/1230504806байт,
-contentID070740e371e3671c7e3c42578527e02d7f33e01344ff6b63eb7ff7227ecf57ce.
-Сырые ресурсы/архивы/изображения не коммитить. Все декодеры и процедуры в репозитории.
+Текущее направление: нативный iOS-клиент из исходников, встроенный в лаунчер.
+Движок: zemabinks/ZGTA-SA @033fd7e8a4ea8bf475858100cb67d63718fa9406, AGPL-3.0.
+Интеграция: experiments/alternative-ios/apply_native_launcher.py и NativeBarvikhaHost.swift.
+Сборка 0.14.1 (19) прошла: Actions 49513917412. IPA подготовлена для подписания.
+SHA256: 963801348d473112c670a677000a81b37187f37ba0eb1b29a9eed9659c9bad10.
+После CI добавлена только лицензия ZIPFoundation; код побайтно сохранён.
+На рабочем столе: барвиха-ios/Barvikha-native-0.14.1; инструкция TEST-ON-PHONE.txt.
+BundleID сохранён: com.barvikha.revival.ios.
 
-Проверки:
-- реальный headless Swift/Go InitGame ->dialog1300 ->response ->spawn8 PASS:49390006002;
-- исходные32-bone скины: SKN1/WRL2 bind association PASS, custom DFF хранит иной позированный кадр;
-- prepare_skin_bind.py материализует истинную weighted stored pose вWRL2; веса/кости/ANP3 сохранены;
-- В исходной idle-позе поoriginalPose кастомный скин вертикален, высота1.873м;
--336 ячеекCPUдекодируются, освещениеCOL и материалы разделены;
-- Divo/taxi преобразованы нативными Swift DFF/TXD/Vehicle/Physics, VPC2 с палитрой source carcols;
-- доп.проверкаactual NativeVehicleRig decoder:49514273632;
-- LAN передачаmanifest иc136 поSHA проверена. НаiPhone это ещё не запущено.
+Подготовленный тестовый профиль Foundation:
+- 1055 файлов, 1 230 504 806 байт;
+- contentID 070740e371e3671c7e3c42578527e02d7f33e01344ff6b63eb7ff7227ecf57ce;
+- 251 наружная и 85 интерьерных ячеек, скины 7/8, Divo 411, taxi 420, colt45;
+- 1888 исходных анимаций и 61 алиас;
+- исходный Android-кэш остаётся отдельно, его объём 5 553 412 498 байт.
+Это тест первого входа, не полный перенос всего игрового контента.
+Сырые ресурсы, архивы и изображения не коммитить. Процедуры конвертации в репозитории.
 
-Последовательность сборки данных:
-index_mobile_textures.py ->mobile_textures.py ->audit/model decoder ->barvikha_collision.py
-->prepare_barvikha_world.py ->prepare_barvikha_actors.py ->native vehicle exporter
-->finish_barvikha_package.py ->prepare_skin_bind.py ->validate_prepared_cpu.py
-->serve_prepared_cache.py. После изменения файлов повторитьCPU-проверку иперезапуститьLANсервер.
-refresh_world_collision.py обновляет толькоCOL, не визуальные геометрии/PNG.
-CI vehicle workflow получает официальные части кэша и проверяет SHA; временные активы только
-в короткоживущих CI-артефактах. Частный IP/порт иLANURL задаются GitHub Secrets,
-в публичный конфиг их не писать. Новый бинарник сохраняетcom.barvikha.revival.ios.
+Подтверждённые проверки:
+- Настоящий Swift/Go клиент: InitGame -> диалог 1300 -> ответ -> спавн 8.
+  Headless Actions 49390006002. Это не графическая проверка на iPhone.
+- Все 336 ячеек читаются; 11 625 999 визуальных и 6 695 172 физических треугольника.
+- Исходные 32-костные скины: согласование SKN1/WRL2 проверено.
+  prepare_skin_bind.py переносит исходную weighted stored pose в WRL2;
+  веса, кости и ANP3 не заменяются. Высота custom idle-позы около 1,873 м.
+- Divo/taxi преобразованы настоящими Swift DFF/TXD/Vehicle/Physics экспортерами.
+  Реальный NativeVehicleRig прочитал VPC2: 133/70 draws; Actions 49514273632.
+- Атласы сопоставлены с исходными изображениями: вертикального переворота нет.
+- WRL2 мира и статические companion-файлы автомобилей используют GTA X/Y/Z,
+  Z-up, как нативная камера и SCL2. Ранний вариант X/Z/-Y исправлен.
+  В точке спавна (7,20) визуальный пол 3,60540, коллизия 3,60316: разница 0,00224 м.
+- LAN передача манифеста и контрольная сумма c136 проверены.
 
-Следующий обязательный шаг — iPhone13/iOS26.3: строгая admission, реальный Metal world,
-диалог/спавн/управление иDivo. Экспорт нового отчёта из лаунчера. Не объявлятьготовымпооднойкомпиляции.
-Ограничения: профильFoundationс5 моделями; не весь игровой контент, нетдальнегоLOD,
-не полный ранее заказанныйHUD. Исходные44 проблемныхмодели/7 текстур/9 IPL/17 COLхвостов известны.
+Порядок подготовки данных:
+index_mobile_textures.py -> mobile_textures.py -> audit/model decoder
+-> barvikha_collision.py -> prepare_barvikha_world.py -> prepare_barvikha_actors.py
+-> native vehicle exporter -> finish_barvikha_package.py -> prepare_skin_bind.py
+-> validate_prepared_cpu.py -> serve_prepared_cache.py.
+refresh_world_collision.py обновляет только COL, не визуальные WRL2/PNG.
+После изменения ресурсов повторить CPU-проверку и перезапустить источник файлов.
+Сервис отклоняет несовпадение проверенного contentID; неизвестные пути возвращают 404.
+launch_cache.pyw запускает источник без консоли и предотвращает дубликаты.
+Ярлык «Запустить кэш Барвихи» запускает pythonw.exe. Правило Windows Firewall
+разрешает входящий TCP 18084 только на локальном IP Wi-Fi от LocalSubnet.
 
-Важное исправление координат: WRL2 мира должен хранить GTA X/Y/Z (Z-up),
-как камера NativeWorldRenderer и SCL2. Первоначальный X/Z/-Y вариант исправлен
-во всех336 ячейках и статических companion-файлах автомобилей.
-Проверка горизонтальных границ ячеек и пола спавна добавлена в CPU admission.
-В точке7,20 визуальный пол3.60540, коллизия3.60316, разница0.00224м.
-Атласы Swift-exporter сопоставлены с реальными source-картинками: вертикального
-переворота нет. NativeVehicleRig реально прочитал оба VPC2-пакета:133/70 draws.
-LAN helper обслуживает только contentID070740..., неизвестные пути404.
+CI vehicle workflow получает официальные части кэша с проверкой SHA.
+Временные активы остаются в короткоживущих артефактах CI.
+Частный адрес сервера и LAN URL передаются через GitHub Secrets;
+в публичный конфиг их не писать. Mac game-files backend и ReSA не нужны.
+
+Следующая обязательная проверка: iPhone 13 / iOS 26.3.
+Установка и строгая проверка ресурсов на устройстве, настоящий Metal world,
+диалог, серверный спавн, ходьба, камера, вождение Divo. Новый отчёт экспортируется
+из лаунчера. Успешная компиляция и headless-вход не подтверждают эти пункты.
+
+Ограничения: только пять моделей этого профиля, без дальних LOD, полного набора
+транспорта/скинов/звуков и ранее заказанного HUD. Известны 44 проблемные исходные
+модели/ссылки, семь отсутствующих имён текстур, девять строк IPL и 17 COL-хвостов.
+Подробности: research/native-cache-cpu-validation.json и source-report в самом кэше.

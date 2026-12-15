@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "buildRun": "https://github.com/kup3r/barvikha-live/actions/runs/49513917412",
+  "originalIPASHA256": "cbf02ace27ea0560b39ab7c6bc4676a8b2b5438d1d593fb5ddfee04312abc668",
+  "finalIPASHA256": "963801348d473112c670a677000a81b37187f37ba0eb1b29a9eed9659c9bad10",
+  "finalIPABytes": 17495630,
+  "executableSHA256": "8fdb0a4147f596cf176274f0021407a7db7981e2a85e82ca9460d067dc7bc16b",
+  "packagingChange": "Added ZIPFoundation license; every other CI app entry is byte-identical",
+  "changedBundleEntries": [
+    "Payload/ZGTASA.app/ZIPFoundation-LICENSE.txt"
+  ],
+  "physicalIPhoneTested": false
+}

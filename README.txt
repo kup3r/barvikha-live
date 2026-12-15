@@ -2,8 +2,11 @@
 
 Новый исходный движок ZGTA-SA встроен в наш SwiftUI-лаунчер; ReSA/framework,
 Mac game-files backend и образ диска для этого маршрута не используются.
-Версия 0.14.0 (18) успешно собрана; 0.14.1 (19) собирается с очищенным
-экраном установки, настройками FPS/чата и пассивным отчётом о подключении.
+Версия 0.14.1 (19) успешно собрана и проверена как arm64 iPhoneOS IPA.
+В ней очищен экран установки, подключены настройки FPS/чата и экспорт отчёта.
+Сборка: https://github.com/kup3r/barvikha-live/actions/runs/49513917412
+После CI добавлена только лицензия ZIPFoundation; исполняемый файл не менялся.
+См. research/native-delivery-validation.json и TEST-ON-PHONE.txt.
 Workflow: native-barvikha-launcher.yml.
 
 Реальная проверка Swift/Go клиента на собственном Foundation сервере прошла:
