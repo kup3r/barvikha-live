@@ -57,6 +57,35 @@ def canonical_handling(source,destination):
     data=('\n'.join(rows)+'\n').encode('ascii');destination.write_bytes(data)
     destination.with_suffix('.adaptation.json').write_text(json.dumps(dict(sourceSHA256=hashlib.sha256(raw).hexdigest(),canonicalSHA256=hashlib.sha256(data).hexdigest(),changes=changes),indent=2)+'\n')
 
+def canonical_empty_shadow(reader,data):
+    """Canonicalize the empty COL3 shadow marker in a derived DFF only.
+
+    Real GTA's V3 loader derives shadow availability from all three count/offset
+    fields (gta-reversed commit 7beed6d04dc4a113dcce06e096c1d432882896de,
+    source/game_sa/FileLoader.cpp, LoadCollisionModelVer3). Our strict native
+    reader additionally requires flag 16 to agree. A genuinely empty shadow has
+    no pixels, vertices or physical triangles to discard. All other records stay
+    byte-identical and still pass through the unchanged bounded native reader.
+    """
+    body=bytearray(data);changes=[]
+    clump=reader.first(list(reader.chunks(data,0,len(data))),16)
+    for extension in reader.children(data,clump):
+        if extension[0]!=3:continue
+        for plugin in reader.children(data,extension):
+            if plugin[0]!=0x253f2fa:continue
+            at,end=plugin[1],plugin[2]
+            while at+8<=end and data[at:at+4] in [b'COLL',b'COL2',b'COL3']:
+                size=struct.unpack_from('<I',data,at+4)[0];last=at+8+size
+                if size<24 or last>end:raise ValueError('Truncated authored COL model')
+                if data[at:at+4]==b'COL3':
+                    if last-at<120:raise ValueError('Truncated COL3 header')
+                    flags=struct.unpack_from('<I',data,at+80)[0]
+                    if flags&16 and struct.unpack_from('<3I',data,at+108)==(0,0,0):
+                        struct.pack_into('<I',body,at+80,flags&~16)
+                        changes.append(dict(offset=at+80,originalFlags=flags,canonicalFlags=flags&~16,policy='empty-shadow-count-and-offsets'))
+                at=last
+    return bytes(body),changes
+
 def prepare(cache,decoded,engine,plan,out,base,retry=False,vehicles_only=False):
     sys.path.insert(0,str(engine.resolve()))
     from tools.assets import prepare_native_models as models,prepare_native_skeletons as skeletons
@@ -87,7 +116,9 @@ def prepare(cache,decoded,engine,plan,out,base,retry=False,vehicles_only=False):
                 if len(data)<12:raise ValueError('Truncated DFF')
                 chunk,size,_=struct.unpack_from('<III',data)
                 if chunk!=16 or size>len(data)-12:raise ValueError('Unsupported DFF wrapper')
-                data=data[:size+12];(game/(name+'.dff')).write_bytes(data)
+                data=data[:size+12];source_digest=hashlib.sha256(data).hexdigest()
+                data,collision_changes=canonical_empty_shadow(models,data) if kind=='vehicles' else (data,[])
+                (game/(name+'.dff')).write_bytes(data)
                 clump=models.first(list(models.chunks(data,0,len(data))),16)
                 geometry=models.first(models.children(data,clump),26)
                 used,unused=referenced_textures(models,data,geometry)
@@ -99,7 +130,7 @@ def prepare(cache,decoded,engine,plan,out,base,retry=False,vehicles_only=False):
                 if missing:raise ValueError('Missing actual textures: '+','.join(sorted(missing)))
                 if kind=='vehicles' and 'vehiclelightson128' in textures:selected['vehiclelightson128']=textures['vehiclelightson128']
                 (game/(name+'.txd')).write_bytes(pc_dictionary(bank,[selected[n] for n in sorted(selected)]))
-                record=dict(id=identifier,model=name,sourceSHA256=hashlib.sha256(data).hexdigest(),textures=len(used),unusedDeclaredTextures=sorted(unused),
+                record=dict(id=identifier,model=name,sourceSHA256=source_digest,preparedDFFSHA256=hashlib.sha256(data).hexdigest(),collisionNormalization=collision_changes,textures=len(used),unusedDeclaredTextures=sorted(unused),
                     textureAliases={name:name[:-4] for name in selected if name.endswith('.png') and name not in textures})
                 if kind=='peds':
                     vertices,triangles=models.convert(game/(name+'.dff'),target/(name+'.bin'),pedestrian=True)

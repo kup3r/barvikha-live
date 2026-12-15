@@ -1,0 +1,1005 @@
+{
+  "status": "PASS",
+  "modelsChecked": 390,
+  "modelsWithEmptyShadowFlag": [
+    {
+      "id": 432,
+      "model": "rhino",
+      "changes": [
+        {
+          "offset": 1276157,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 471,
+      "model": "quad",
+      "changes": [
+        {
+          "offset": 1173381,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 525,
+      "model": "towtruck",
+      "changes": [
+        {
+          "offset": 2462949,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15005,
+      "model": "jag",
+      "changes": [
+        {
+          "offset": 2137459,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15010,
+      "model": "camaro",
+      "changes": [
+        {
+          "offset": 1584878,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15011,
+      "model": "shelby500",
+      "changes": [
+        {
+          "offset": 1220504,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15013,
+      "model": "panamera",
+      "changes": [
+        {
+          "offset": 2600211,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15015,
+      "model": "e63w212",
+      "changes": [
+        {
+          "offset": 1102033,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15016,
+      "model": "g63",
+      "changes": [
+        {
+          "offset": 1156928,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15021,
+      "model": "m5f90",
+      "changes": [
+        {
+          "offset": 2089201,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15022,
+      "model": "m4",
+      "changes": [
+        {
+          "offset": 2108771,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15023,
+      "model": "z4",
+      "changes": [
+        {
+          "offset": 2165862,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15024,
+      "model": "m5e39",
+      "changes": [
+        {
+          "offset": 990383,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15025,
+      "model": "m2",
+      "changes": [
+        {
+          "offset": 1825673,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15026,
+      "model": "m3e30",
+      "changes": [
+        {
+          "offset": 1915467,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15028,
+      "model": "m1",
+      "changes": [
+        {
+          "offset": 1814208,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15033,
+      "model": "titan",
+      "changes": [
+        {
+          "offset": 1210485,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15035,
+      "model": "wrangler",
+      "changes": [
+        {
+          "offset": 1036057,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15036,
+      "model": "lx570",
+      "changes": [
+        {
+          "offset": 1202346,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15044,
+      "model": "evo9",
+      "changes": [
+        {
+          "offset": 2007462,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15045,
+      "model": "impreza2008",
+      "changes": [
+        {
+          "offset": 1985002,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15050,
+      "model": "minicouper",
+      "changes": [
+        {
+          "offset": 2952666,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15051,
+      "model": "lexusis",
+      "changes": [
+        {
+          "offset": 1270382,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15052,
+      "model": "skyline34",
+      "changes": [
+        {
+          "offset": 1006303,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15056,
+      "model": "2109",
+      "changes": [
+        {
+          "offset": 1519964,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15057,
+      "model": "vaz2107",
+      "changes": [
+        {
+          "offset": 1564411,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15058,
+      "model": "priora",
+      "changes": [
+        {
+          "offset": 2760772,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15060,
+      "model": "uaz2",
+      "changes": [
+        {
+          "offset": 2045478,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15062,
+      "model": "niva",
+      "changes": [
+        {
+          "offset": 1459310,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15063,
+      "model": "ivalidka",
+      "changes": [
+        {
+          "offset": 1040418,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15066,
+      "model": "vector",
+      "changes": [
+        {
+          "offset": 1852252,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15067,
+      "model": "maz",
+      "changes": [
+        {
+          "offset": 1644339,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15069,
+      "model": "zil-arm",
+      "changes": [
+        {
+          "offset": 1627135,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15071,
+      "model": "volvo-fh16",
+      "changes": [
+        {
+          "offset": 1775980,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15072,
+      "model": "moped-pizza",
+      "changes": [
+        {
+          "offset": 1604259,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15076,
+      "model": "mot-cros",
+      "changes": [
+        {
+          "offset": 1008115,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15080,
+      "model": "izh",
+      "changes": [
+        {
+          "offset": 1429495,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15082,
+      "model": "m5f90cop",
+      "changes": [
+        {
+          "offset": 1745792,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15084,
+      "model": "2106",
+      "changes": [
+        {
+          "offset": 1821268,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15085,
+      "model": "c63amg",
+      "changes": [
+        {
+          "offset": 1177785,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15086,
+      "model": "e34",
+      "changes": [
+        {
+          "offset": 1141452,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15087,
+      "model": "e63s",
+      "changes": [
+        {
+          "offset": 1228561,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15088,
+      "model": "gaz24",
+      "changes": [
+        {
+          "offset": 1888713,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15089,
+      "model": "golf2",
+      "changes": [
+        {
+          "offset": 1628357,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15090,
+      "model": "gt63s",
+      "changes": [
+        {
+          "offset": 1145056,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15091,
+      "model": "oka",
+      "changes": [
+        {
+          "offset": 2123854,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15092,
+      "model": "sva",
+      "changes": [
+        {
+          "offset": 1366965,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15093,
+      "model": "x5m",
+      "changes": [
+        {
+          "offset": 1565087,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15094,
+      "model": "prado",
+      "changes": [
+        {
+          "offset": 1479790,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15095,
+      "model": "evo10",
+      "changes": [
+        {
+          "offset": 2774234,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15099,
+      "model": "chaser",
+      "changes": [
+        {
+          "offset": 1456653,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15102,
+      "model": "maybach",
+      "changes": [
+        {
+          "offset": 1995333,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15103,
+      "model": "mustang18",
+      "changes": [
+        {
+          "offset": 1638781,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15104,
+      "model": "rs2",
+      "changes": [
+        {
+          "offset": 895067,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15106,
+      "model": "21099",
+      "changes": [
+        {
+          "offset": 1430770,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15107,
+      "model": "audia7",
+      "changes": [
+        {
+          "offset": 1798872,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15108,
+      "model": "charger_hal",
+      "changes": [
+        {
+          "offset": 2785287,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15109,
+      "model": "macan",
+      "changes": [
+        {
+          "offset": 1124816,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15111,
+      "model": "octavia",
+      "changes": [
+        {
+          "offset": 1236690,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15112,
+      "model": "ram",
+      "changes": [
+        {
+          "offset": 2562908,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15114,
+      "model": "solaris",
+      "changes": [
+        {
+          "offset": 596679,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15115,
+      "model": "urus",
+      "changes": [
+        {
+          "offset": 1874514,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15117,
+      "model": "zenvo",
+      "changes": [
+        {
+          "offset": 1064932,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15119,
+      "model": "e200",
+      "changes": [
+        {
+          "offset": 1387905,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15120,
+      "model": "vclass",
+      "changes": [
+        {
+          "offset": 1548123,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15124,
+      "model": "uazp",
+      "changes": [
+        {
+          "offset": 1165408,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15126,
+      "model": "g65",
+      "changes": [
+        {
+          "offset": 1765513,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15129,
+      "model": "camry",
+      "changes": [
+        {
+          "offset": 2063697,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15130,
+      "model": "g65_6x6",
+      "changes": [
+        {
+          "offset": 1766452,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15134,
+      "model": "faggios",
+      "changes": [
+        {
+          "offset": 193829,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15165,
+      "model": "supnfs",
+      "changes": [
+        {
+          "offset": 2134738,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15180,
+      "model": "m5f10_2024",
+      "changes": [
+        {
+          "offset": 2464013,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15181,
+      "model": "zekr001_22",
+      "changes": [
+        {
+          "offset": 2655225,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15182,
+      "model": "dmc12",
+      "changes": [
+        {
+          "offset": 2288946,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15184,
+      "model": "lotucc01",
+      "changes": [
+        {
+          "offset": 1278329,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15185,
+      "model": "lotucc01_svet",
+      "changes": [
+        {
+          "offset": 1299805,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15186,
+      "model": "lixiangl9_22",
+      "changes": [
+        {
+          "offset": 2135137,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15187,
+      "model": "bmwrninetr9_13",
+      "changes": [
+        {
+          "offset": 2468075,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15188,
+      "model": "asparkowl_20",
+      "changes": [
+        {
+          "offset": 1597017,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15189,
+      "model": "mercvisionavtr_20",
+      "changes": [
+        {
+          "offset": 1904372,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15190,
+      "model": "buffalo_p",
+      "changes": [
+        {
+          "offset": 869419,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15191,
+      "model": "yaz2206_58",
+      "changes": [
+        {
+          "offset": 2223673,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    },
+    {
+      "id": 15192,
+      "model": "paganizonda_17",
+      "changes": [
+        {
+          "offset": 1946673,
+          "originalFlags": 18,
+          "canonicalFlags": 2,
+          "policy": "empty-shadow-count-and-offsets"
+        }
+      ]
+    }
+  ],
+  "rawFilesChanged": false,
+  "scope": "Derived DFF canonicalization invariant check; native CPU decoding/runtime admission remains required",
+  "formatReference": "https://github.com/gta-reversed/gta-reversed/blob/7beed6d04dc4a113dcce06e096c1d432882896de/source/game_sa/FileLoader.cpp#L717"
+}
