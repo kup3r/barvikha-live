@@ -1,0 +1,85 @@
+"""Audit and convert every IDE skin, and prepare every authored vehicle input.
+
+This is a staging tool. Its report does not declare an incomplete model set
+playable; vehicle rig/physics, pose and runtime admission remain separate.
+"""
+from pathlib import Path
+import argparse,hashlib,json,re,shutil,struct,sys
+from audit_barvikha_cache import archive_index
+from mobile_textures import MobileTextures,pc_dictionary
+from prepare_barvikha_world import original_materials
+
+def inventory(cache,kind):
+    rows={}
+    for path in [cache/'data'/(kind+'.ide'),cache/'SAMP'/(kind+'.ide')]:
+        if not path.exists():continue
+        for line in path.read_text(encoding='utf-8',errors='replace').splitlines():
+            fields=re.split(r'[\s,]+',line.split('#',1)[0].strip())
+            if len(fields)>3 and fields[0].isdigit():rows[int(fields[0])]=fields
+    return rows
+
+def prepare(cache,decoded,engine,plan,out,base):
+    sys.path.insert(0,str(engine.resolve()))
+    from tools.assets import prepare_native_models as models,prepare_native_skeletons as skeletons
+    game=out/'game';target=game/'native/models';target.mkdir(parents=True,exist_ok=True)
+    world=game/'world';world.mkdir(exist_ok=True)
+    for file in (base/'game/world').glob('anim*.bin'):shutil.copy2(file,world/file.name)
+    for name in ['pedanims.bin','anims.json']:shutil.copy2(base/'game/world'/name,world/name)
+    models.GAME=game;models.OUTPUT=target;skeletons.GAME=game;skeletons.OUTPUT=target
+    models.materials=lambda data,chunk:original_materials(models,data,chunk)
+    bank=MobileTextures(cache,json.loads(plan.read_text()));textures={r['name'].lower():r for r in bank.dictionaries['game']}
+    assets=archive_index(decoded);tables={kind:inventory(cache,kind) for kind in ['peds','vehicles']}
+    report=dict(sourceSkins=len(tables['peds']),sourceVehicles=len(tables['vehicles']),skins=[],vehicles=[],errors=[],stage='staging; runtime admission not performed')
+    for kind,rows in tables.items():
+        for identifier,row in sorted(rows.items()):
+            name=row[1].lower()
+            try:
+                candidates=assets.get(name+'.dff',[])
+                if not candidates:raise ValueError('No authored DFF in decoded source archives')
+                path,offset,length=candidates[-1]
+                with path.open('rb') as stream:stream.seek(offset);data=stream.read(length)
+                if len(data)<12:raise ValueError('Truncated DFF')
+                chunk,size,_=struct.unpack_from('<III',data)
+                if chunk!=16 or size>len(data)-12:raise ValueError('Unsupported DFF wrapper')
+                data=data[:size+12];(game/(name+'.dff')).write_bytes(data)
+                clump=models.first(list(models.chunks(data,0,len(data))),16)
+                geometry=models.first(models.children(data,clump),26);used=set()
+                for child in models.children(data,geometry):
+                    if child[0]==15:
+                        used.update(texture for _,texture in models.materials(data,models.first(models.children(data,child),8)) if texture)
+                selected={}
+                for texture in used:
+                    source=texture if texture in textures else texture[:-4] if texture.endswith('.png') and texture[:-4] in textures else None
+                    if source is not None:selected[texture]={**textures[source],'name':texture}
+                missing=used-selected.keys()
+                if missing:raise ValueError('Missing actual textures: '+','.join(sorted(missing)))
+                if kind=='vehicles' and 'vehiclelightson128' in textures:selected['vehiclelightson128']=textures['vehiclelightson128']
+                (game/(name+'.txd')).write_bytes(pc_dictionary(bank,[selected[n] for n in sorted(selected)]))
+                record=dict(id=identifier,model=name,sourceSHA256=hashlib.sha256(data).hexdigest(),textures=len(used))
+                if kind=='peds':
+                    vertices,triangles=models.convert(game/(name+'.dff'),target/(name+'.bin'),pedestrian=True)
+                    skeleton=skeletons.export_skeleton(name)
+                    record.update(vertices=vertices,triangles=triangles,bones=skeleton['bones'])
+                    report['skins'].append(record)
+                else:
+                    record.update(handling=row[4].lower(),type=row[3].lower(),ide=row)
+                    report['vehicles'].append(record)
+            except Exception as error:
+                report['errors'].append(dict(kind=kind,id=identifier,model=name,error=str(error)))
+            if identifier%20==0:
+                print(kind,identifier,'skins',len(report['skins']),'vehicle inputs',len(report['vehicles']),'issues',len(report['errors']),flush=True)
+                (out/'full-actor-report.json').write_text(json.dumps(report,indent=2)+'\n')
+    bank.close()
+    (target/'index.json').write_text(json.dumps(dict(peds={str(r['id']):r['model'] for r in report['skins']},vehicles={},weapons={})))
+    inputs=out/'inputs';inputs.mkdir(exist_ok=True)
+    vehicles=[dict(id=r['id'],sourceID=r['id'],model=r['model'],handling=r['handling'],type=r['type']) for r in report['vehicles']]
+    (inputs/'vehicles.json').write_text(json.dumps(vehicles,indent=2))
+    (inputs/'vehicles.ide').write_text('cars\n'+'\n'.join(', '.join(r['ide']) for r in report['vehicles'])+'\nend\n')
+    shutil.copy2(cache/'SAMP/handling.cfg',inputs/'handling.cfg');shutil.copy2(cache/'data/carcols.dat',inputs/'carcols.dat')
+    (out/'full-actor-report.json').write_text(json.dumps(report,indent=2)+'\n')
+    print(json.dumps({k:len(v) if isinstance(v,list) else v for k,v in report.items()},indent=2))
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser()
+    for name in ['cache','decoded','engine','plan','out','base']:p.add_argument('--'+name,type=Path,required=True)
+    a=p.parse_args();prepare(a.cache,a.decoded,a.engine,a.plan,a.out,a.base)

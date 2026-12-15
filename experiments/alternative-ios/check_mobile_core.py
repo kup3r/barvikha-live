@@ -44,7 +44,7 @@ final class CameraOwner {
  var acceptsMouseLook:Bool {true};var acceptsFootMouseLook:Bool {!driving}
  struct Preferences {var cameraSensitivity=1.0,invertY=false}
  let appPreferences=Preferences()
-'''+method(renderer,'    func dragMobileLook(')+method(renderer,'    func dragFootLook(')+'\n}\n'
+'''+method(renderer,'    func dragMobileLook(')+'\n'+method(renderer,'    func dragFootLook(')+'\n}\n'
     with tempfile.TemporaryDirectory(dir=output) as folder:
         folder=Path(folder);sources=[]
         for name in names:
