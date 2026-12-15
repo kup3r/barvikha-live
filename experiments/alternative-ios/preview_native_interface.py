@@ -77,7 +77,23 @@ final class LoadingPreview:UIViewController {
   else if screen=="hud" {controller=HUDPreview()}
   else if screen=="loading" {controller=LoadingPreview()}
   else {controller=NativeBarvikhaPauseController(profile:.init(nickname:"Kuper_Test",id:"0",cash:"0",health:100,armour:0))}
-  let window=UIWindow(frame:UIScreen.main.bounds);window.rootViewController=controller;window.makeKeyAndVisible();self.window=window;return true
+  let window=UIWindow(frame:UIScreen.main.bounds);window.rootViewController=controller;window.makeKeyAndVisible();self.window=window
+  DispatchQueue.main.asyncAfter(deadline:.now()+3) {
+   let bounds=controller.view.bounds
+   guard controller.view.window != nil,bounds.width>bounds.height else{return}
+   controller.view.layoutIfNeeded()
+   let picture=UIGraphicsImageRenderer(bounds:bounds).image{_ in
+    controller.view.drawHierarchy(in:bounds,afterScreenUpdates:true)
+   }
+   let directory=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0]
+   do {
+    try picture.pngData()!.write(to:directory.appendingPathComponent(screen+".png"),options:.atomic)
+    let info:[String:Any]=["screen":screen,"width":bounds.width,"height":bounds.height,"windowAttached":true,
+      "scope":"Actual UIKit view rendered in the running iPhone simulator; no game world or touch test"]
+    try JSONSerialization.data(withJSONObject:info).write(to:directory.appendingPathComponent(screen+".json"),options:.atomic)
+   } catch {print("Preview capture failed:",error)}
+  }
+  return true
  }
 }
 ''')
@@ -114,12 +130,15 @@ targets:
     device=subprocess.check_output(['xcrun','simctl','create','Barvikha interface review','com.apple.CoreSimulator.SimDeviceType.iPhone-13',runtime['identifier']],text=True).strip()
     subprocess.run(['xcrun','simctl','boot',device],check=True);subprocess.run(['xcrun','simctl','bootstatus',device,'-b'],check=True)
     subprocess.run(['xcrun','simctl','install',device,str(output/'build/Build/Products/Debug-iphonesimulator/BarvikhaPreview.app')],check=True)
+    container=Path(subprocess.check_output(['xcrun','simctl','get_app_container',device,'com.barvikha.interface.preview','data'],text=True).strip())/'Documents'
     try:
-        for screen in ['pause','settings','loading','hud']:
+        for screen in ['loading','hud','pause','settings']:
+            for suffix in ['.png','.json']:(container/(screen+suffix)).unlink(missing_ok=True)
             launch=subprocess.check_output(['xcrun','simctl','launch',device,'com.barvikha.interface.preview','--screen='+screen],text=True)
-            pid=int(re.search(r':\s*(\d+)',launch)[1]);time.sleep(8)
-            os.kill(pid,0) # Launch success alone does not prove the screen survived.
-            subprocess.run(['xcrun','simctl','io',device,'screenshot',str(output/(screen+'.png'))],check=True)
+            print(launch.strip(),flush=True)
+            deadline=time.monotonic()+45
+            while not (container/(screen+'.json')).exists() and time.monotonic()<deadline:time.sleep(0.5)
+            for suffix in ['.png','.json']:shutil.copy2(container/(screen+suffix),output/(screen+suffix))
             subprocess.run(['xcrun','simctl','terminate',device,'com.barvikha.interface.preview'],check=True)
     finally:
         for path in (Path.home()/'Library/Logs/DiagnosticReports').glob('BarvikhaPreview*'):

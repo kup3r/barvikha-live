@@ -1,0 +1,4481 @@
+{
+  "scope": "Source catalogue and CPU staging only; not an installed runtime profile",
+  "runtimeAdmission": false,
+  "skins": [
+    {
+      "id": 0,
+      "model": "null",
+      "sourceResolved": false,
+      "sourceIssue": "No authored DFF in decoded source archives",
+      "originalIdlePoseChecked": false
+    },
+    {
+      "id": 1,
+      "model": "1andresilva",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 2,
+      "model": "1bmytatt",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 5,
+      "model": "1bomjik",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 6,
+      "model": "1bomjj1",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 7,
+      "model": "1bomjj2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 8,
+      "model": "1chel_v_kepke",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 9,
+      "model": "1chelikkk",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 10,
+      "model": "1ddnb_2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 11,
+      "model": "1fam2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 12,
+      "model": "1grizman",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 13,
+      "model": "1hartt",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 14,
+      "model": "1heck2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 15,
+      "model": "1mafmm",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 16,
+      "model": "1niger",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 17,
+      "model": "1omost",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 18,
+      "model": "1phillipe_coutnhh",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 19,
+      "model": "1reusswagg",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 20,
+      "model": "1s_ct1",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 21,
+      "model": "1s_ct2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 22,
+      "model": "1s_ct3",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 23,
+      "model": "1s_f1racer",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 24,
+      "model": "1s_t1",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 25,
+      "model": "1s_t2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 26,
+      "model": "1s_t3",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 27,
+      "model": "1skin",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 28,
+      "model": "1skin2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 29,
+      "model": "1tribosss",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 30,
+      "model": "1vmaff3",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 31,
+      "model": "1vmaff4",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 32,
+      "model": "1vmaff22",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 33,
+      "model": "1vmaff33",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 34,
+      "model": "1vwmybjd",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 35,
+      "model": "1wbdyg1",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 36,
+      "model": "1wbdyg2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 37,
+      "model": "1wmybar",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 38,
+      "model": "1wmybe",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 39,
+      "model": "1wmybp",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 40,
+      "model": "1wmymech",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 41,
+      "model": "1wmyrii",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 42,
+      "model": "1yungleann",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 43,
+      "model": "1zeroo",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 44,
+      "model": "1fermer",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 45,
+      "model": "1moryak",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 46,
+      "model": "1rab_zavod",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 47,
+      "model": "1yandex_eda",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 48,
+      "model": "1waxta1",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 49,
+      "model": "arm",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 50,
+      "model": "arm-gen",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 51,
+      "model": "arm-vdv",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 52,
+      "model": "balee",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 53,
+      "model": "baykerr",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 54,
+      "model": "bikeraa",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 55,
+      "model": "bomj-girl",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 56,
+      "model": "boroda",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 57,
+      "model": "boroda1",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 58,
+      "model": "boroda2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 59,
+      "model": "davidichh",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 60,
+      "model": "ddnb_2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 61,
+      "model": "eldjey",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 62,
+      "model": "girl1",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 63,
+      "model": "glavvrach",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 64,
+      "model": "hamerben",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 66,
+      "model": "kop",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 67,
+      "model": "kop-dps",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 68,
+      "model": "kop-dps2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 69,
+      "model": "kop-gen",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 70,
+      "model": "kop-omon",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 71,
+      "model": "kop-sled",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 72,
+      "model": "lionel_messi",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 73,
+      "model": "lukasz_piszczek",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 75,
+      "model": "maffaa",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 76,
+      "model": "maffbb",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 77,
+      "model": "martias_biker",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 78,
+      "model": "mcgregorr",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 79,
+      "model": "oomyri",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 80,
+      "model": "otamendi-bape",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 81,
+      "model": "punk1",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 82,
+      "model": "punk2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 83,
+      "model": "punk3",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 84,
+      "model": "skin20",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 85,
+      "model": "skin21",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 87,
+      "model": "skoraya",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 88,
+      "model": "sntrp_surg",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 89,
+      "model": "ttribosss",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 90,
+      "model": "vvmaff2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 91,
+      "model": "zek",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 92,
+      "model": "advokat",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 93,
+      "model": "agent",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 94,
+      "model": "asmafia_girl",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 95,
+      "model": "biker_devka",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 96,
+      "model": "bisgirl2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 97,
+      "model": "biswoman1",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 98,
+      "model": "civgirl1",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 99,
+      "model": "fsb3",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 100,
+      "model": "fsbgirl",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 101,
+      "model": "fsbgirl2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 102,
+      "model": "fsbspez",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 103,
+      "model": "girl-police",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 104,
+      "model": "merya1",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 105,
+      "model": "ohrana",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 106,
+      "model": "reporter1",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 107,
+      "model": "reporter2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 108,
+      "model": "reporter3",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 109,
+      "model": "rusmafgirl",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 110,
+      "model": "sekretar",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 111,
+      "model": "skin22",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 112,
+      "model": "voen_devka",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 113,
+      "model": "dvk01",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 114,
+      "model": "dvk02",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 115,
+      "model": "hllwn_lthrmn",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 116,
+      "model": "hllwn_mm2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 117,
+      "model": "hllwn_pmpkn",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 118,
+      "model": "korg",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 120,
+      "model": "mnct",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 121,
+      "model": "mndrgn",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 122,
+      "model": "petrovv",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 123,
+      "model": "chr_halw_ch1",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 124,
+      "model": "chr_halw_ch2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 125,
+      "model": "chr_halw_ch3",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 126,
+      "model": "chr_halw_ch4",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 127,
+      "model": "chr_halw_ch5",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 128,
+      "model": "chr_halw_frank",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 129,
+      "model": "chr_halw_majes",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 130,
+      "model": "chr_halw_pckch01",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 131,
+      "model": "chr_halw_pckch02",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 132,
+      "model": "chr_halw_pckch03",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 133,
+      "model": "adidasman",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 134,
+      "model": "jacketman",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 135,
+      "model": "muhich",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 136,
+      "model": "ryabkina",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 137,
+      "model": "yakovlev",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 138,
+      "model": "ded_moroz",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 139,
+      "model": "fsin_1",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 140,
+      "model": "fsin_2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 141,
+      "model": "zek_2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 142,
+      "model": "inkasator",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 143,
+      "model": "svyashenick",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 144,
+      "model": "slava",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 145,
+      "model": "jenich",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 146,
+      "model": "nevesta",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 147,
+      "model": "bomj_girl_1",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 148,
+      "model": "bomj_man_1",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 150,
+      "model": "bomj_man_2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 151,
+      "model": "fermer",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 152,
+      "model": "rab_zavod",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 153,
+      "model": "shaktar",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 154,
+      "model": "aqual",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 155,
+      "model": "brp_oldsolider",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 156,
+      "model": "arab_girl",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 157,
+      "model": "modnick_girl",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 158,
+      "model": "pojarka_girl",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 159,
+      "model": "arab_man",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 160,
+      "model": "polarka_man",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 161,
+      "model": "skin_man_1",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 162,
+      "model": "skin_man_2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 163,
+      "model": "tommy_vercetti",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 164,
+      "model": "mnhst_male",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 165,
+      "model": "mnhst_female",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 166,
+      "model": "sgame_skinded",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 167,
+      "model": "sgame_skindevka",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 168,
+      "model": "sgame_skinfront",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 169,
+      "model": "sgame_skinred",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 170,
+      "model": "santa_clth01",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 171,
+      "model": "wsk_fem",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 172,
+      "model": "wsk_cloth_0",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 173,
+      "model": "wsk_cloth_1",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 174,
+      "model": "wfem",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 175,
+      "model": "impre",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 176,
+      "model": "egypt",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 177,
+      "model": "young1",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 178,
+      "model": "young2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 179,
+      "model": "sk_fem1",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 180,
+      "model": "sk_fem2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 181,
+      "model": "sk_fem3",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 182,
+      "model": "sk_fem4",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 183,
+      "model": "sk_fem5",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 184,
+      "model": "sk_fem6",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 185,
+      "model": "kid2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 186,
+      "model": "j_sparrow",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 187,
+      "model": "khabib",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 188,
+      "model": "warpath",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 189,
+      "model": "vashenko",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 190,
+      "model": "new_litvin",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 191,
+      "model": "dyb",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 192,
+      "model": "builder1",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 193,
+      "model": "builder2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 194,
+      "model": "boomych",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 195,
+      "model": "buzova",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 196,
+      "model": "bulkin",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 197,
+      "model": "diesel_demon",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 198,
+      "model": "gvr",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 199,
+      "model": "harley",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 200,
+      "model": "paha",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 201,
+      "model": "pwise",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 202,
+      "model": "addams",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 203,
+      "model": "sting",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 204,
+      "model": "skin_snegurka",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 205,
+      "model": "kizaru",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 206,
+      "model": "twin1",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 207,
+      "model": "twin2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 209,
+      "model": "latino",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 210,
+      "model": "naymar",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 211,
+      "model": "goth",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 212,
+      "model": "ninja2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 213,
+      "model": "sheby_t",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 214,
+      "model": "cred",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 215,
+      "model": "taay_random",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 216,
+      "model": "taay_random2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 217,
+      "model": "skinmale_rn",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 218,
+      "model": "karp",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 219,
+      "model": "hardkeks",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 220,
+      "model": "chr_batman",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 221,
+      "model": "chr_chucky",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": false,
+      "poseIssue": "Original animated pedestrian is not upright: chr_chucky height=1.5877242587966665 width=0.5908770604805863"
+    },
+    {
+      "id": 222,
+      "model": "chr_jester",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 223,
+      "model": "chr_joker",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 224,
+      "model": "chr_rick",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 225,
+      "model": "chr_witch",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 226,
+      "model": "chr_cfrog",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 227,
+      "model": "chr_frank",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 228,
+      "model": "chr_frozen",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 229,
+      "model": "chr_trevor",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 230,
+      "model": "chr_marat",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 231,
+      "model": "chr_addidas",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 232,
+      "model": "chr_aigul",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 233,
+      "model": "chr_chushpan",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 234,
+      "model": "chr_pranker",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 235,
+      "model": "chr_grinch",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 236,
+      "model": "chr_deadpool",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 237,
+      "model": "chr_femonline",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 238,
+      "model": "chr_harry",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 239,
+      "model": "chr_pink",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 240,
+      "model": "chr_prototype",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 241,
+      "model": "chr_ryder",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 242,
+      "model": "melstroy",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 243,
+      "model": "chr_frnak",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 244,
+      "model": "chr_ladykiller",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 245,
+      "model": "chr_online01",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 246,
+      "model": "sk_chr_megumin",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 247,
+      "model": "chr_ferr_frnak",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 248,
+      "model": "sk_chr_balla",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 249,
+      "model": "sk_chr_ken",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 250,
+      "model": "sk_chr_om",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 251,
+      "model": "char_on_fem",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 252,
+      "model": "chr_blgr",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 253,
+      "model": "chr_cj2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 254,
+      "model": "chr_cj",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 255,
+      "model": "chr_dps",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 256,
+      "model": "chr_femarm",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 257,
+      "model": "chr_femmd",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 258,
+      "model": "chr_femonm",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 259,
+      "model": "chr_fempd",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 260,
+      "model": "chr_firefighter",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 261,
+      "model": "chr_frank1",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 262,
+      "model": "chr_frank2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 263,
+      "model": "chr_frank3",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 264,
+      "model": "chr_fsb",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 265,
+      "model": "chr_fsbgr",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 266,
+      "model": "chr_jason",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 267,
+      "model": "chr_malemdeic",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 268,
+      "model": "chr_policeman",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 269,
+      "model": "chr_punisher",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 270,
+      "model": "chr_trevor1",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 271,
+      "model": "chr_trevor2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 272,
+      "model": "chr_trevor3",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 274,
+      "model": "chr_vdv",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 275,
+      "model": "chr_whon",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 276,
+      "model": "chr_blackg1",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 277,
+      "model": "chr_blackg2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 278,
+      "model": "chr_blackg3",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 279,
+      "model": "chr_femon",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 280,
+      "model": "chr_onbk",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 281,
+      "model": "chr_santaman",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 282,
+      "model": "chr_vago1",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 283,
+      "model": "chr_vago2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 284,
+      "model": "chr_vago3",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 285,
+      "model": "chr_rifa1",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 286,
+      "model": "chr_rifa2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 287,
+      "model": "chr_rifa3",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 288,
+      "model": "chr_25balla",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 290,
+      "model": "chr_fem25_",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 291,
+      "model": "chr_fem25_2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 292,
+      "model": "chr_fem25_3",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 293,
+      "model": "chr_u25male_1",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 294,
+      "model": "chr_u25male_2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 295,
+      "model": "chr_u25male_3",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 296,
+      "model": "chr_winter",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 297,
+      "model": "chr_consuel",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 298,
+      "model": "chr_ghost",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 299,
+      "model": "chr_groot",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 300,
+      "model": "chr_hunter01",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 301,
+      "model": "chr_hunter02",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 302,
+      "model": "chr_johnm_1",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 303,
+      "model": "chr_johnm_2",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 304,
+      "model": "chr_johnm_3",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 305,
+      "model": "chr_monkey",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 306,
+      "model": "sk_brvman",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 307,
+      "model": "sk_chr_hallw25",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 308,
+      "model": "chr_bomj",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 309,
+      "model": "chr_cman",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 310,
+      "model": "chr_femgas",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    },
+    {
+      "id": 311,
+      "model": "chr_maskman",
+      "sourceResolved": true,
+      "originalIdlePoseChecked": true
+    }
+  ],
+  "vehicles": [
+    {
+      "id": 400,
+      "model": "landstal",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 401,
+      "model": "bravura",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 402,
+      "model": "buffalo",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 403,
+      "model": "linerun",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 404,
+      "model": "peren",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 405,
+      "model": "sentinel",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 406,
+      "model": "dumper",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 407,
+      "model": "firetruk",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 408,
+      "model": "trash",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 409,
+      "model": "stretch",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 410,
+      "model": "manana",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 411,
+      "model": "infernus",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 412,
+      "model": "voodoo",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 413,
+      "model": "pony",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 414,
+      "model": "mule",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 415,
+      "model": "cheetah",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 416,
+      "model": "ambulan",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 417,
+      "model": "leviathn",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 418,
+      "model": "moonbeam",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 419,
+      "model": "esperant",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 420,
+      "model": "taxi",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 421,
+      "model": "washing",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 422,
+      "model": "bobcat",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 423,
+      "model": "mrwhoop",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 424,
+      "model": "bfinject",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 425,
+      "model": "hunter",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 426,
+      "model": "premier",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 427,
+      "model": "enforcer",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 428,
+      "model": "securica",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 429,
+      "model": "banshee",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 430,
+      "model": "predator",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 431,
+      "model": "bus",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 432,
+      "model": "rhino",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 433,
+      "model": "barracks",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 434,
+      "model": "hotknife",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 435,
+      "model": "artict1",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "PASS native VPC2 rig/paint/atlas decoder artict1 draws 40\nVehicle conversion failed: input(\"no authored vehicle seats\")"
+    },
+    {
+      "id": 436,
+      "model": "previon",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 437,
+      "model": "coach",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: collision"
+    },
+    {
+      "id": 438,
+      "model": "cabbie",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 439,
+      "model": "stallion",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 440,
+      "model": "rumpo",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 441,
+      "model": "rcbandit",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "PASS native VPC2 rig/paint/atlas decoder rcbandit draws 13\nVehicle conversion failed: input(\"no authored vehicle seats\")"
+    },
+    {
+      "id": 442,
+      "model": "romero",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 443,
+      "model": "packer",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 444,
+      "model": "monster",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 445,
+      "model": "admiral",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 446,
+      "model": "squalo",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 447,
+      "model": "seaspar",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 448,
+      "model": "pizzaboy",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 449,
+      "model": "tram",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: original vehicle pivot wheel_rf_dummy"
+    },
+    {
+      "id": 450,
+      "model": "artict2",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "PASS native VPC2 rig/paint/atlas decoder artict2 draws 24\nVehicle conversion failed: input(\"no authored vehicle seats\")"
+    },
+    {
+      "id": 451,
+      "model": "turismo",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 452,
+      "model": "speeder",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 453,
+      "model": "reefer",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 454,
+      "model": "tropic",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 455,
+      "model": "flatbed",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 456,
+      "model": "yankee",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 457,
+      "model": "caddy",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 458,
+      "model": "solair",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 459,
+      "model": "topfun",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 460,
+      "model": "skimmer",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 461,
+      "model": "pcj600",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 462,
+      "model": "faggio",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 463,
+      "model": "freeway",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 464,
+      "model": "rcbaron",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 465,
+      "model": "rcraider",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 466,
+      "model": "glendale",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 467,
+      "model": "oceanic",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 468,
+      "model": "sanchez",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 469,
+      "model": "sparrow",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 470,
+      "model": "patriot",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 471,
+      "model": "quad",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 472,
+      "model": "coastg",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 473,
+      "model": "dinghy",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 474,
+      "model": "hermes",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 475,
+      "model": "sabre",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 476,
+      "model": "rustler",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 477,
+      "model": "zr350",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 478,
+      "model": "walton",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 479,
+      "model": "regina",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 480,
+      "model": "comet",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 481,
+      "model": "bmx",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 482,
+      "model": "burrito",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 483,
+      "model": "camper",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 484,
+      "model": "marquis",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 485,
+      "model": "baggage",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 486,
+      "model": "dozer",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 487,
+      "model": "maverick",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 488,
+      "model": "vcnmav",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 489,
+      "model": "rancher",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 490,
+      "model": "fbiranch",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 491,
+      "model": "virgo",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 492,
+      "model": "greenwoo",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 493,
+      "model": "jetmax",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 494,
+      "model": "hotring",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 495,
+      "model": "sandking",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 496,
+      "model": "blistac",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 497,
+      "model": "polmav",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 498,
+      "model": "boxville",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 499,
+      "model": "benson",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 500,
+      "model": "mesa",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 501,
+      "model": "rcgoblin",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 502,
+      "model": "hotrina",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 503,
+      "model": "hotrinb",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 504,
+      "model": "bloodra",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 505,
+      "model": "rnchlure",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 506,
+      "model": "supergt",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 507,
+      "model": "elegant",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 508,
+      "model": "journey",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 509,
+      "model": "bike",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 510,
+      "model": "mtbike",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 511,
+      "model": "beagle",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 512,
+      "model": "cropdust",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 513,
+      "model": "stunt",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 514,
+      "model": "petro",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 515,
+      "model": "rdtrain",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 516,
+      "model": "nebula",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 517,
+      "model": "majestic",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 518,
+      "model": "buccanee",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 519,
+      "model": "shamal",
+      "sourceResolved": false,
+      "sourceIssue": "Missing actual textures: shamalbody256",
+      "nativeCPUConverted": false
+    },
+    {
+      "id": 520,
+      "model": "hydra",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 521,
+      "model": "fcr900",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 522,
+      "model": "nrg500",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 523,
+      "model": "copbike",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 524,
+      "model": "cement",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 525,
+      "model": "towtruck",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 526,
+      "model": "fortune",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 527,
+      "model": "cadrona",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 528,
+      "model": "fbitruck",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 529,
+      "model": "willard",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 530,
+      "model": "forklift",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 531,
+      "model": "tractor",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 532,
+      "model": "combine",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 533,
+      "model": "feltzer",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 534,
+      "model": "remingtn",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 535,
+      "model": "slamvan",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 536,
+      "model": "blade",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 537,
+      "model": "freight",
+      "sourceResolved": false,
+      "sourceIssue": "Missing actual textures: freight92window64",
+      "nativeCPUConverted": false
+    },
+    {
+      "id": 538,
+      "model": "streak",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: original vehicle pivot wheel_rf_dummy"
+    },
+    {
+      "id": 539,
+      "model": "vortex",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 540,
+      "model": "vincent",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 541,
+      "model": "bullet",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 542,
+      "model": "clover",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 543,
+      "model": "sadler",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 544,
+      "model": "firela",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 545,
+      "model": "hustler",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 546,
+      "model": "intruder",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 547,
+      "model": "primo",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 548,
+      "model": "cargobob",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 549,
+      "model": "tampa",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 550,
+      "model": "sunrise",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 551,
+      "model": "merit",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 552,
+      "model": "utility",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 553,
+      "model": "nevada",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 554,
+      "model": "yosemite",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 555,
+      "model": "windsor",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 556,
+      "model": "monstera",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 557,
+      "model": "monsterb",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 558,
+      "model": "uranus",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 559,
+      "model": "jester",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 560,
+      "model": "sultan",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 561,
+      "model": "stratum",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 562,
+      "model": "elegy",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 563,
+      "model": "raindanc",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 564,
+      "model": "rctiger",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "PASS native VPC2 rig/paint/atlas decoder rctiger draws 17\nVehicle conversion failed: input(\"no authored vehicle seats\")"
+    },
+    {
+      "id": 565,
+      "model": "flash",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 566,
+      "model": "tahoma",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 567,
+      "model": "savanna",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 568,
+      "model": "bandito",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 569,
+      "model": "freiflat",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: unbound original draw pivots wheel_lb_dummy, wheel_lf_dummy, wheel_rb_dummy, wheel_rf_dummy"
+    },
+    {
+      "id": 570,
+      "model": "streakc",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: original vehicle pivot wheel_rf_dummy"
+    },
+    {
+      "id": 571,
+      "model": "kart",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: unbound original draw pivots wheel_lb_dummy, wheel_lf_dummy, wheel_rb_dummy, wheel_rf_dummy"
+    },
+    {
+      "id": 572,
+      "model": "mower",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 573,
+      "model": "duneride",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 574,
+      "model": "sweeper",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 575,
+      "model": "broadway",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 576,
+      "model": "tornado",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 577,
+      "model": "at400",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 578,
+      "model": "dft30",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 579,
+      "model": "huntley",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 580,
+      "model": "stafford",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 581,
+      "model": "bf400",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 582,
+      "model": "newsvan",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 583,
+      "model": "tug",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 584,
+      "model": "petrotr",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "PASS native VPC2 rig/paint/atlas decoder petrotr draws 35\nVehicle conversion failed: input(\"no authored vehicle seats\")"
+    },
+    {
+      "id": 585,
+      "model": "emperor",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 586,
+      "model": "wayfarer",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 587,
+      "model": "euros",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 588,
+      "model": "hotdog",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 589,
+      "model": "club",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 590,
+      "model": "freibox",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: original vehicle pivot wheel_rf_dummy"
+    },
+    {
+      "id": 591,
+      "model": "artict3",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "PASS native VPC2 rig/paint/atlas decoder artict3 draws 19\nVehicle conversion failed: input(\"no authored vehicle seats\")"
+    },
+    {
+      "id": 592,
+      "model": "androm",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 593,
+      "model": "dodo",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 594,
+      "model": "rccam",
+      "sourceResolved": false,
+      "sourceIssue": "Missing actual textures: rccam92pot64",
+      "nativeCPUConverted": false
+    },
+    {
+      "id": 595,
+      "model": "launch",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 596,
+      "model": "copcarla",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 597,
+      "model": "copcarsf",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 598,
+      "model": "copcarvg",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 599,
+      "model": "copcarru",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 600,
+      "model": "picador",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 601,
+      "model": "swatvan",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 602,
+      "model": "alpha",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 603,
+      "model": "phoenix",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 604,
+      "model": "glenshit",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 605,
+      "model": "sadlshit",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 606,
+      "model": "bagboxa",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "PASS native VPC2 rig/paint/atlas decoder bagboxa draws 20\nVehicle conversion failed: input(\"no authored vehicle seats\")"
+    },
+    {
+      "id": 607,
+      "model": "bagboxb",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "PASS native VPC2 rig/paint/atlas decoder bagboxb draws 15\nVehicle conversion failed: input(\"no authored vehicle seats\")"
+    },
+    {
+      "id": 608,
+      "model": "tugstair",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "PASS native VPC2 rig/paint/atlas decoder tugstair draws 11\nVehicle conversion failed: input(\"no authored vehicle seats\")"
+    },
+    {
+      "id": 609,
+      "model": "boxburg",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 610,
+      "model": "farmtr1",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "PASS native VPC2 rig/paint/atlas decoder farmtr1 draws 10\nVehicle conversion failed: input(\"no authored vehicle seats\")"
+    },
+    {
+      "id": 611,
+      "model": "utiltr1",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "PASS native VPC2 rig/paint/atlas decoder utiltr1 draws 16\nVehicle conversion failed: input(\"no authored vehicle seats\")"
+    },
+    {
+      "id": 15000,
+      "model": "mclaren",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15001,
+      "model": "regera",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15002,
+      "model": "chiron",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15003,
+      "model": "vantage2019",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15004,
+      "model": "r8_2019",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15005,
+      "model": "jag",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15006,
+      "model": "huracan",
+      "sourceResolved": false,
+      "sourceIssue": "Missing actual textures: carbon5",
+      "nativeCPUConverted": false
+    },
+    {
+      "id": 15007,
+      "model": "porsche911",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15008,
+      "model": "superfast",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15009,
+      "model": "bmwm3aprl",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15010,
+      "model": "camaro",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15011,
+      "model": "shelby500",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15012,
+      "model": "range-svr",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15013,
+      "model": "panamera",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15014,
+      "model": "phantom",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15015,
+      "model": "e63w212",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15016,
+      "model": "g63",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15017,
+      "model": "a45",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15018,
+      "model": "c63w205",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15019,
+      "model": "amg-gt2d",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15020,
+      "model": "w140",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15021,
+      "model": "m5f90",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15022,
+      "model": "m4",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15023,
+      "model": "z4",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15024,
+      "model": "m5e39",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15025,
+      "model": "m2",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15026,
+      "model": "m3e30",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15027,
+      "model": "m3e92",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15028,
+      "model": "m1",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15029,
+      "model": "a8d5bh",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15030,
+      "model": "rs5",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15031,
+      "model": "ttrs",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15032,
+      "model": "gaz",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15033,
+      "model": "titan",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15034,
+      "model": "pajero",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15035,
+      "model": "wrangler",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15036,
+      "model": "lx570",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15037,
+      "model": "r33",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15038,
+      "model": "gaz13newmodel",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15039,
+      "model": "silvia",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15040,
+      "model": "q60s",
+      "sourceResolved": false,
+      "sourceIssue": "Missing actual textures: perf",
+      "nativeCPUConverted": false
+    },
+    {
+      "id": 15041,
+      "model": "gtr",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15042,
+      "model": "model-s",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15043,
+      "model": "civicr2018",
+      "sourceResolved": false,
+      "sourceIssue": "Missing actual textures: blackt",
+      "nativeCPUConverted": false
+    },
+    {
+      "id": 15044,
+      "model": "evo9",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15045,
+      "model": "impreza2008",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15046,
+      "model": "370z",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15047,
+      "model": "focus",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15048,
+      "model": "lambafly",
+      "sourceResolved": false,
+      "sourceIssue": "Missing actual textures: grille1",
+      "nativeCPUConverted": false
+    },
+    {
+      "id": 15049,
+      "model": "marusia",
+      "sourceResolved": true,
+      "nativeCPUConverted": false
+    },
+    {
+      "id": 15050,
+      "model": "minicouper",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15051,
+      "model": "lexusis",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15052,
+      "model": "skyline34",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15053,
+      "model": "golf16",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15054,
+      "model": "veloster",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15055,
+      "model": "vaz2101",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15056,
+      "model": "2109",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15057,
+      "model": "vaz2107",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15058,
+      "model": "priora",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15059,
+      "model": "2114-kop",
+      "sourceResolved": false,
+      "sourceIssue": "Missing actual textures: int_stitch8",
+      "nativeCPUConverted": false
+    },
+    {
+      "id": 15060,
+      "model": "uaz2",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed DFF: non-finite float at 341482"
+    },
+    {
+      "id": 15061,
+      "model": "uaz-kop",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Static RW model limit: car texture bytes"
+    },
+    {
+      "id": 15062,
+      "model": "niva",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15063,
+      "model": "ivalidka",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15064,
+      "model": "gaz-med",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15065,
+      "model": "gaz-gruz",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15066,
+      "model": "vector",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15067,
+      "model": "maz",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15068,
+      "model": "paz",
+      "sourceResolved": false,
+      "sourceIssue": "Missing actual textures: paz_main",
+      "nativeCPUConverted": false
+    },
+    {
+      "id": 15069,
+      "model": "zil-arm",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15070,
+      "model": "kamaz",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15071,
+      "model": "volvo-fh16",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15072,
+      "model": "moped-pizza",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 15073,
+      "model": "mot-sport",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15074,
+      "model": "moped",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 15075,
+      "model": "mot-choper",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 15076,
+      "model": "mot-cros",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 15077,
+      "model": "mot-choper2",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15078,
+      "model": "mot-ninja",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15079,
+      "model": "suzuki",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15080,
+      "model": "izh",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 15081,
+      "model": "teslacybertruck_19",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15082,
+      "model": "m5f90cop",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15083,
+      "model": "newmodelx6m",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15084,
+      "model": "2106",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15085,
+      "model": "c63amg",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15086,
+      "model": "e34",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15087,
+      "model": "e63s",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15088,
+      "model": "gaz24",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15089,
+      "model": "golf2",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15090,
+      "model": "gt63s",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15091,
+      "model": "oka",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15092,
+      "model": "sva",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed DFF: non-finite UV at 877962"
+    },
+    {
+      "id": 15093,
+      "model": "x5m",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15094,
+      "model": "prado",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15095,
+      "model": "evo10",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15096,
+      "model": "rolls_royce",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15097,
+      "model": "cadillac_lim",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15098,
+      "model": "camryv40",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15099,
+      "model": "chaser",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15100,
+      "model": "ferportofino",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed static RW model: nonrigid original vehicle pivot wheel_rf_dummy"
+    },
+    {
+      "id": 15101,
+      "model": "lexusgs",
+      "sourceResolved": false,
+      "sourceIssue": "Missing actual textures: 000002489163e770",
+      "nativeCPUConverted": false
+    },
+    {
+      "id": 15102,
+      "model": "maybach",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15103,
+      "model": "mustang18",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15104,
+      "model": "rs2",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15105,
+      "model": "transitnewmodel",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15106,
+      "model": "21099",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15107,
+      "model": "audia7",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15108,
+      "model": "charger_hal",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15109,
+      "model": "macan",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15110,
+      "model": "nissanleaf",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15111,
+      "model": "octavia",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15112,
+      "model": "ram",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15113,
+      "model": "rcf",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15114,
+      "model": "solaris",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15115,
+      "model": "urus",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15116,
+      "model": "x5m2019",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15117,
+      "model": "zenvo",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15118,
+      "model": "sonata2020",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15119,
+      "model": "e200",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15120,
+      "model": "vclass",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15121,
+      "model": "urus66bh",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15122,
+      "model": "vesta",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15123,
+      "model": "m42020",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15124,
+      "model": "uazp",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15125,
+      "model": "vaznewmodel",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15126,
+      "model": "g65",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15127,
+      "model": "gle",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15128,
+      "model": "w223",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15129,
+      "model": "camry",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15130,
+      "model": "g65_6x6",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15131,
+      "model": "taycan",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed DFF: material texture flag"
+    },
+    {
+      "id": 15132,
+      "model": "tlc200",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15133,
+      "model": "kamazp",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15134,
+      "model": "faggios",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: vehicleIDE"
+    },
+    {
+      "id": 15135,
+      "model": "gaznext",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15136,
+      "model": "bmw_m8",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15137,
+      "model": "mb_cls63",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15138,
+      "model": "vaz2112",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15139,
+      "model": "mark2",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15140,
+      "model": "cullinan",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15141,
+      "model": "rsxtrtsrt",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15142,
+      "model": "rsq8",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15143,
+      "model": "i8",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15144,
+      "model": "modelsplaid",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15145,
+      "model": "bugattidivo",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15146,
+      "model": "lancerevo",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15147,
+      "model": "golfmk8",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15148,
+      "model": "x5e53",
+      "sourceResolved": false,
+      "sourceIssue": "Missing actual textures: 14e4e4a485eb43228fd164091a743475_rgb_bmwx5_albedo_sf_white",
+      "nativeCPUConverted": false
+    },
+    {
+      "id": 15149,
+      "model": "bmw530d",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15150,
+      "model": "bmw5e60",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15151,
+      "model": "e38",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15152,
+      "model": "g70",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15153,
+      "model": "g70_760i",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15154,
+      "model": "tuareg3",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15155,
+      "model": "audirs6",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15156,
+      "model": "maybachv6",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15157,
+      "model": "kiak5gt22",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15158,
+      "model": "x7m60i",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15159,
+      "model": "m3e46nfs",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15160,
+      "model": "motoblok",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15161,
+      "model": "ledenka",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15162,
+      "model": "vatrysha",
+      "sourceResolved": true,
+      "nativeCPUConverted": false
+    },
+    {
+      "id": 15163,
+      "model": "m3e46",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15164,
+      "model": "subwrx",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15165,
+      "model": "supnfs",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15166,
+      "model": "lanos",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed DFF: material texture flag"
+    },
+    {
+      "id": 15167,
+      "model": "subaru",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15168,
+      "model": "mb_gstandart",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15169,
+      "model": "bentley1931",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15170,
+      "model": "gmc_hummer",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed DFF: non-finite UV at 1318711"
+    },
+    {
+      "id": 15171,
+      "model": "mb_gelectro",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15172,
+      "model": "porshe992",
+      "sourceResolved": false,
+      "sourceIssue": "Missing actual textures: brakedisc_porsche992,grille1_porsche992,grille2_porsche992,speakergrille_porsche992",
+      "nativeCPUConverted": false
+    },
+    {
+      "id": 15173,
+      "model": "ferrarisf2022",
+      "sourceResolved": false,
+      "sourceIssue": "Missing actual textures: alpha_ferrarisf90",
+      "nativeCPUConverted": false
+    },
+    {
+      "id": 15174,
+      "model": "hloniq",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15175,
+      "model": "betmobile",
+      "sourceResolved": false,
+      "sourceIssue": "Missing actual textures: grille_batmobile,spring_batmobile",
+      "nativeCPUConverted": false
+    },
+    {
+      "id": 15176,
+      "model": "lexuslx600",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15177,
+      "model": "fordf1502023",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15178,
+      "model": "crazycar",
+      "sourceResolved": false,
+      "sourceIssue": "Missing actual textures: stafford_bakedreshetka,stafford_bbumper,stafford_btype_dash_detail,stafford_btype_interior,stafford_forwardbumper,stafford_grille,stafford_mechanictextures,stafford_wheel",
+      "nativeCPUConverted": false
+    },
+    {
+      "id": 15179,
+      "model": "scania_bus",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15180,
+      "model": "m5f10_2024",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15181,
+      "model": "zekr001_22",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15182,
+      "model": "dmc12",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15183,
+      "model": "cadilac_new",
+      "sourceResolved": true,
+      "nativeCPUConverted": true
+    },
+    {
+      "id": 15184,
+      "model": "lotucc01",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15185,
+      "model": "lotucc01_svet",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15186,
+      "model": "lixiangl9_22",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15187,
+      "model": "bmwrninetr9_13",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15188,
+      "model": "asparkowl_20",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15189,
+      "model": "mercvisionavtr_20",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: invalidRow"
+    },
+    {
+      "id": 15190,
+      "model": "buffalo_p",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15191,
+      "model": "yaz2206_58",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    },
+    {
+      "id": 15192,
+      "model": "paganizonda_17",
+      "sourceResolved": true,
+      "nativeCPUConverted": false,
+      "conversionIssue": "Vehicle conversion failed: Malformed COL: collision/shadow flags disagree with counts"
+    }
+  ],
+  "counts": {
+    "sourceSkins": 302,
+    "stagedSkins": 301,
+    "uprightIdlePoses": 300,
+    "sourceVehicles": 405,
+    "stagedVehicleInputs": 390,
+    "nativeCPUVehicles": 182
+  }
+}
