@@ -43,7 +43,9 @@ enum NativeBarvikhaVehicleExport {
             let joint = try NativeInstalledVehicleRig(model: decoded, plan: plan, modelID: id)
             let base = game.appendingPathComponent("native/models/"+name)
             let origin = (body["origin"] as? Double) ?? 0
-            try writeFamily(plan: plan, joint: joint, name: name, base: base)
+            guard let paint = NativeVehiclePaint(original:try Data(contentsOf:inputs.appendingPathComponent("carcols.dat")),
+                modelName:name,allowUnlistedModel:true) else { throw Invalid.input("source vehicle color table") }
+            try writeFamily(plan: plan, joint: joint, name: name, base: base, paint:paint)
             physics[String(id)] = body
             let low = ((handling.values["modelFlags"] as? Int) ?? 0) & 4 != 0
             let clips = ["sit": low ? "ped/car_lsit":"ped/car_sit", "still":low ? "ped/car_lsit":"ped/car_sit",
@@ -51,10 +53,11 @@ enum NativeBarvikhaVehicleExport {
                 "right":low ? "ped/drive_lo_r":"ped/drive_r", "entry":"ped/car_getin_lhs", "exit":"ped/car_getout_lhs"]
             let rawSeats = body["seatPositions"] as? [SIMD3<Float>] ?? []
             guard !rawSeats.isEmpty else { throw Invalid.input("no authored vehicle seats") }
-            // Original GTA seat locators are Z-up. Runtime rider positions are Y-up body space.
+            // Rider playback retains the original GTA Z-up locators. Body-space
+            // conversion is separate from the prepared rider's pose coordinates.
             let seats: [[String:Any]] = rawSeats.enumerated().map { n,p in
-                ["at":[Double(p.x),origin+Double(p.z),-Double(p.y)],"side":p.x < 0 ? -1:1,
-                 "rear":n>=2,"opens":true,"door":n]
+                ["at":[Double(p.x),Double(p.y),Double(p.z)],"side":p.x < 0 ? -1:1,
+                 "rear":n>=2,"opens":true,"door":n+2]
             }
             riders[String(id)] = ["model":name,"astride":false,"clips":clips,"seats":seats,"origin":origin]
             seating[String(id)] = ["astride":false,"clips":clips,"boarding":["getIn":["ped/car_getin_lhs","ped/car_getin_rhs"],
@@ -66,7 +69,7 @@ enum NativeBarvikhaVehicleExport {
         try json(["version":1,"models":seating],to:game.appendingPathComponent("native/seating.json"))
     }
     private static func writeFamily(plan: NativeRenderWareModel.Plan, joint: NativeInstalledVehicleRig,
-                                    name: String, base: URL) throws {
+                                    name: String, base: URL, paint:NativeVehiclePaint) throws {
         var nodes = joint.rig.document.nodes
         let root = nodes.count
         let identity = (0..<16).map { Double($0 % 5 == 0 ? 1:0) }
@@ -78,6 +81,7 @@ enum NativeBarvikhaVehicleExport {
         for draw in plan.draws {
             let instance = plan.instances[draw.instance], geometry = plan.geometries[instance.geometry]
             let part = geometry.parts[draw.part], material = geometry.materials[part.material]
+            let paintSlot = NativeRenderWareVehicle.paintSlot(material.source.color)
             let binding = joint.exportBindings[draw.instance]
             let local = (binding?.inverseRest ?? matrix_identity_float4x4) * instance.frameTransform
             let normalMatrix = simd_transpose(simd_inverse(simd_float3x3(SIMD3(local[0].x,local[0].y,local[0].z),
@@ -95,7 +99,8 @@ enum NativeBarvikhaVehicleExport {
                     normals.append(simd_length_squared(normal)>0.000001 ? simd_normalize(normal):SIMD3(0,0,1))
                     uv.append(vertex.uv)
                     var color = vertex.color
-                    if material.modulatesMaterial { color *= SIMD4<Float>(material.source.color)/255 }
+                    if material.modulatesMaterial && paintSlot == nil { color *= SIMD4<Float>(material.source.color)/255 }
+                    color.w = vertex.color.w * Float(material.source.color.w)/255
                     tint.append(SIMD4<UInt8>(clamping:SIMD4<Int32>(simd_clamp(color,.zero,SIMD4(repeating:1))*255)))
                     layer.append(UInt16((material.textureIndex ?? -1)+1))
                 }
@@ -103,7 +108,9 @@ enum NativeBarvikhaVehicleExport {
             }
             draws.append(["node":binding?.node ?? root,"start":start,"count":indices.count-start,"materialVisible":true,
                 "lens":NativeRenderWareVehicle.lightSlot(material.source) ?? -1,"texture":(material.textureIndex ?? -1)+1,
-                "litTexture":0,"alphaTest":material.usesBlending ? 0.1:0,"glass":material.usesBlending])
+                "litTexture":NativeRenderWareVehicle.lightSlot(material.source) == nil ? 0:(plan.textures.firstIndex{$0.lookupName=="vehiclelightson128"}.map{$0+1} ?? 0),
+                "alphaTest":material.usesBlending ? 0.1:0,"glass":material.usesBlending,
+                "paint":paintSlot ?? -1,"color":[Double(material.source.color.x)/255,Double(material.source.color.y)/255,Double(material.source.color.z)/255]])
         }
         guard points.count>0,points.count<1_000_000,indices.count<3_000_000,plan.textures.count<2048 else { throw Invalid.geometry }
         func little<T:FixedWidthInteger>(_ value:T,to data:inout Data) { var v=value.littleEndian;withUnsafeBytes(of:&v){data.append(contentsOf:$0)} }
@@ -119,7 +126,9 @@ enum NativeBarvikhaVehicleExport {
             for c in tint { data.append(contentsOf:[c.x,c.y,c.z,255]) }
             data.append(Data(repeating:0,count:(plan.textures.count+1)*2));return data
         }
-        let binary = mesh(points), normalData = normals.reduce(into:Data()){ data,p in floats([p.x,p.y,p.z],to:&data) }
+        var binary = mesh(points)
+        binary.replaceSubrange(0..<4,with:Data("VPC2".utf8))
+        let normalData = normals.reduce(into:Data()){ data,p in floats([p.x,p.y,p.z],to:&data) }
         try binary.write(to:URL(fileURLWithPath:base.path+".rig.bin"),options:.atomic)
         try mesh(basePoints).write(to:URL(fileURLWithPath:base.path+".bin"),options:.atomic)
         try normalData.write(to:URL(fileURLWithPath:base.path+".rig.normals.bin"),options:.atomic)
@@ -129,6 +138,8 @@ enum NativeBarvikhaVehicleExport {
         var object = try JSONSerialization.jsonObject(with:JSONEncoder().encode(joint.rig.document)) as! [String:Any]
         object["nodes"] = try JSONSerialization.jsonObject(with:JSONEncoder().encode(nodes))
         object["draws"] = draws;object["model"] = name
+        object["version"] = 2;object["binaryEncoding"] = "VPC2"
+        object["paint"] = try JSONSerialization.jsonObject(with:JSONEncoder().encode(paint.metadata))
         object["binarySHA256"] = digest(binary);object["atlasSHA256"] = digest(atlas);object["normalsSHA256"] = digest(normalData)
         try json(object,to:URL(fileURLWithPath:base.path+".rig.json"))
     }

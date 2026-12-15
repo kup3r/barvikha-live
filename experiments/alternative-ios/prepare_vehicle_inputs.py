@@ -14,6 +14,7 @@ def prepare(cache,out):
         rows.append({'id':target,'sourceID':source,'model':name,'handling':row[4].lower()})
     (out/'vehicles.ide').write_text('cars\n'+'\n'.join(table)+'\nend\n')
     shutil.copy2(cache/'SAMP/handling.cfg',out/'handling.cfg')
+    shutil.copy2(cache/'data/carcols.dat',out/'carcols.dat')
     (out/'vehicles.json').write_text(json.dumps(rows,indent=2))
     return rows
 
