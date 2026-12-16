@@ -1,0 +1,5 @@
+{
+  "scope": "Real Pawn names+chat module in pinned open.mp VM; deterministic player/position/transport fixtures, actual name preference file IO; not a live multiplayer test",
+  "checks": 36,
+  "failures": 0
+}

@@ -10,10 +10,14 @@ def run(engine,output):
     source=output/'App';source.mkdir(exist_ok=True);here=Path(__file__).resolve().parent
     from apply_native_launcher import apply
     apply(engine)
+    from check_native_names import run as check_names
+    check_names(engine,output/'name-checks')
+    shutil.copy2(output/'name-checks/player-names-validation.json',output/'player-names-validation.json')
     shutil.copy2(here/'NativeBarvikhaInterface.swift',source/'NativeBarvikhaInterface.swift')
     shutil.copy2(here/'NativeBarvikhaLatency.swift',source/'NativeBarvikhaLatency.swift')
     shutil.copy2(here/'NativeBarvikhaChatPanel.swift',source/'NativeChatPanel.swift')
     shutil.copy2(here/'NativeBarvikhaChatRouting.swift',source/'NativeBarvikhaChatRouting.swift')
+    shutil.copy2(here/'NativeBarvikhaNameTags.swift',source/'NativeBarvikhaNameTags.swift')
     shutil.copy2(engine/'ios/App/NativeAppSettings.swift',source/'NativeAppSettings.swift')
     for name in ['NativeGameHUD','NativeHUDAssetOwner','ServerAddress','NativeRadarTileGrid']:
         shutil.copy2(engine/'ios/App'/(name+'.swift'),source/(name+'.swift'))
@@ -83,6 +87,7 @@ final class LoadingPreview:UIViewController {
    chat.update(["Предпросмотр чата · сервер не подключён", "Тестовый_Игрок: Привет, Барвиха!", "(( Тестовый_Игрок[0]: Проверка русского текста ))"])
    controller=chat
   }
+  else if screen=="names" {controller=NamesPreview()}
   else {controller=NativeBarvikhaPauseController(profile:.init(nickname:"Kuper_Test",id:"0",cash:"0",health:100,armour:0))}
   let window=UIWindow(frame:UIScreen.main.bounds);window.rootViewController=controller;window.makeKeyAndVisible();self.window=window
   DispatchQueue.main.asyncAfter(deadline:.now()+3) {
@@ -111,6 +116,25 @@ final class LoadingPreview:UIViewController {
    } catch {print("Preview capture failed:",error)}
   }
   return true
+ }
+}
+''')
+    with (source/'App.swift').open('a') as file:
+        file.write('''
+final class NamesPreview:UIViewController {
+ let tags=BarvikhaNameTagsView(frame:.zero)
+ override var supportedInterfaceOrientations:UIInterfaceOrientationMask {.landscape}
+ override var prefersStatusBarHidden:Bool {true}
+ override func viewDidLoad() {
+  super.viewDidLoad();view.backgroundColor=UIColor(white:0.15,alpha:1);view.addSubview(tags)
+  let label=BarvikhaArt.label("Предпросмотр подписей · игровой мир не запущен",size:14)
+  label.tag=900;view.addSubview(label)
+ }
+ override func viewDidLayoutSubviews() {
+  super.viewDidLayoutSubviews();tags.frame=view.bounds
+  tags.update([.init(id:"0",name:"Анатолий_Барвин",point:SIMD2(0.3,0.45),health:100),
+               .init(id:"1",name:"Anatoliy_Barvin",point:SIMD2(0.7,0.6),health:100)])
+  view.viewWithTag(900)?.frame=CGRect(x:60,y:30,width:view.bounds.width-120,height:35)
  }
 }
 ''')
@@ -150,7 +174,7 @@ targets:
     subprocess.run(['xcrun','simctl','install',device,str(output/'build/Build/Products/Debug-iphonesimulator/BarvikhaPreview.app')],check=True)
     container=Path(subprocess.check_output(['xcrun','simctl','get_app_container',device,'com.barvikha.interface.preview','data'],text=True).strip())/'Documents'
     try:
-        for screen in ['loading','hud','pause','settings','chat']:
+        for screen in ['loading','hud','pause','settings','chat','names']:
             for suffix in ['.png','.json']:(container/(screen+suffix)).unlink(missing_ok=True)
             launch=subprocess.check_output(['xcrun','simctl','launch',device,'com.barvikha.interface.preview','--screen='+screen],text=True)
             print(launch.strip(),flush=True)
@@ -167,7 +191,7 @@ targets:
             if path.is_file():shutil.copy2(path,output/path.name)
         with (output/'runtime.log').open('w') as log:
             subprocess.run(['xcrun','simctl','spawn',device,'log','show','--last','2m','--style','compact','--predicate','process == "BarvikhaPreview"'],stdout=log,stderr=subprocess.STDOUT)
-    (output/'scope.json').write_text(json.dumps(dict(scope='Actual UIKit interface and native chat text field on iPhone simulator; fixture profile; inert resource identity; no engine, live messages or device gameplay',screens=['pause','settings','loading','hud','chat']),indent=2))
+    (output/'scope.json').write_text(json.dumps(dict(scope='Actual UIKit interface and native chat text field/name-tag labels on iPhone simulator; fixture profile; inert resource identity; no engine, live messages or device gameplay',screens=['pause','settings','loading','hud','chat','names']),indent=2))
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('engine',type=Path);p.add_argument('output',type=Path);a=p.parse_args();run(a.engine,a.output)

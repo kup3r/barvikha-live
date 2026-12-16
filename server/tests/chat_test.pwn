@@ -22,6 +22,7 @@ stock TestName(id,name[],size) {
     #pragma unused id
     format(name,size,"Test_Player");return 1;
 }
+stock BVName_GetDisplay(id,name[],size) {return TestName(id,name,size);}
 stock TestPosition(id,&Float:x,&Float:y,&Float:z) {
     #pragma unused id
     x=0.0;y=0.0;z=0.0;return 1;
@@ -60,7 +61,7 @@ public RunChatTests() {
     BVChat_Send(0,BV_CHAT_NEAR,"Привет");
     Check(tMessages[0]==1 && tMessages[1]==1,"near self and 20m");
     Check(tMessages[2]==0 && tMessages[3]==0 && tMessages[4]==0 && tMessages[5]==0,"near distance dimension and entrance");
-    Check(!strcmp(tLast,"Привет"),"Russian text preserved");
+    Check(!strcmp(tLast,"Test_Player[0]: Привет"),"Russian text and resolved name preserved");
     ClearMessages();BVChat_Command(0,"/b тест");
     Check(tMessages[1]==1 && tMessages[2]==0,"NRP near");
     Check(strfind(tLast,"(( Test_Player[0]: тест ))")==0,"NRP formatted");
@@ -80,7 +81,7 @@ public RunChatTests() {
     ClearMessages();BVChat_Command(0,"/a admin");
     Check(tMessages[0]==1 && tMessages[3]==1 && tMessages[4]==0,"admins only");
     ClearMessages();BVChat_Send(0,BV_CHAT_NEAR,"{FF0000}injection");
-    Check(!strcmp(tLast,"(FF0000)injection"),"no player colour injection");
+    Check(!strcmp(tLast,"Test_Player[0]: (FF0000)injection"),"no player colour injection");
     BVChat_Send(0,BV_CHAT_NEAR,"spam");
     Check(tMessages[1]==1 && strfind(tLast,"Подождите")==0,"flood guard");
     ClearMessages();BVChat_Command(0,"/fam");Check(tMessages[1]==0,"empty group command not broadcast");

@@ -102,6 +102,8 @@ def apply(candidate):
     patch_barvikha_interface(app)
     from apply_native_chat import patch as patch_native_chat
     patch_native_chat(app)
+    from apply_player_names import patch as patch_player_names
+    patch_player_names(app)
     project=candidate/'ios/project.yml'
     replace(project,'\ntargets:\n','''
 packages:
@@ -112,13 +114,13 @@ targets:
     replace(project,'PRODUCT_BUNDLE_IDENTIFIER: com.zema.zgtasa','PRODUCT_BUNDLE_IDENTIFIER: com.barvikha.revival.ios')
     replace(project,'    dependencies:\n','    dependencies:\n      - package: ZIPFoundation\n')
     info=app/'Info.plist';p=plistlib.loads(info.read_bytes())
-    p.update(CFBundleDisplayName='Барвиха Live',CFBundleShortVersionString='0.16.0',CFBundleVersion='23',
+    p.update(CFBundleDisplayName='Барвиха Live',CFBundleShortVersionString='0.17.0',CFBundleVersion='24',
         NSLocalNetworkUsageDescription='Подключение к локальному тестовому серверу, если его адрес задан в настройках.',
         UIAppFonts=['ttnorms_bold.ttf','ttnorms_extralight.ttf','ttnorms_bolditalic.ttf','ttnorms_blackitalic.ttf'])
     info.write_bytes(plistlib.dumps(p))
     # Raw file hashes include private bootstrap endpoints. Do not print its contents.
     changed=subprocess.check_output(['git','-C',str(candidate),'diff','--name-only'],text=True).splitlines()
-    report={'engineCommit':PIN,'version':'0.16.0','build':23,'bundleID':p['CFBundleIdentifier'],
+    report={'engineCommit':PIN,'version':'0.17.0','build':24,'bundleID':p['CFBundleIdentifier'],
         'launcherIntegrated':True,'resourceProfile':'barvikha-mobile-v16','firstInstall':'public HTTPS full source cache, then verified prepared runtime',
         'sourceFiles':{name:hashlib.sha256((candidate/name).read_bytes()).hexdigest() for name in changed},
         'deviceGameplayValidated':False}

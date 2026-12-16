@@ -67,9 +67,10 @@ stock BVChat_Send(playerid,channel,const input[])
     {SendClientMessage(playerid,0xEBAC60FF,"Подождите секунду перед следующим сообщением.");return 1;}
     gChatLast[playerid]=tick;
     new name[MAX_PLAYER_NAME+1],message[145],color=0xFFFFFFFF;
-    GetPlayerName(playerid,name,sizeof name);
+    BVName_GetDisplay(playerid,name,sizeof name);
     switch(channel)
     {
+        case BV_CHAT_NEAR: {format(message,sizeof message,"%s[%d]: %s",name,playerid,text);}
         case BV_CHAT_NRP: {format(message,sizeof message,"(( %s[%d]: %s ))",name,playerid,text);color=0xC5C5C5FF;}
         case BV_CHAT_FAMILY: {format(message,sizeof message,"[Семья] %s[%d]: %s",name,playerid,text);color=0xB8DB88FF;}
         case BV_CHAT_VIP: {format(message,sizeof message,"[VIP] %s[%d]: %s",name,playerid,text);color=0xF2CC68FF;}
@@ -87,8 +88,7 @@ stock BVChat_Send(playerid,channel,const input[])
             if(GetPlayerInterior(target)!=GetPlayerInterior(playerid) || GetPlayerVirtualWorld(target)!=GetPlayerVirtualWorld(playerid))continue;
             if(!IsPlayerInRangeOfPoint(target,20.0,x,y,z))continue;
         }
-        if(channel==BV_CHAT_NEAR)SendPlayerMessageToPlayer(target,playerid,text);
-        else SendClientMessage(target,color,message);
+        SendClientMessage(target,color,message);
     }
     return 1;
 }

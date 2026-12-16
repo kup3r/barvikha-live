@@ -26,6 +26,11 @@ final class NativeChatPanel: UIViewController, UITextFieldDelegate {
         channelButton.showsMenuAsPrimaryAction = true
         channelButton.accessibilityIdentifier = "barvikha.chat.channel"
         let close = UIButton(type: .system)
+        let name = UIButton(type: .system), players = UIButton(type: .system)
+        name.setImage(UIImage(systemName:"person.crop.circle"),for:.normal);name.tintColor = .systemYellow
+        name.accessibilityLabel="Имя персонажа";name.addTarget(self,action:#selector(openName),for:.touchUpInside)
+        players.setImage(UIImage(systemName:"person.3"),for:.normal);players.tintColor = .systemYellow
+        players.accessibilityLabel="Список игроков TAB";players.addTarget(self,action:#selector(openPlayers),for:.touchUpInside)
         close.setImage(UIImage(systemName: "xmark"), for: .normal); close.tintColor = .white
         close.accessibilityLabel = "Закрыть чат"
         close.addTarget(self, action: #selector(closeChat), for: .touchUpInside)
@@ -43,7 +48,7 @@ final class NativeChatPanel: UIViewController, UITextFieldDelegate {
         send.accessibilityLabel = "Отправить сообщение"
         send.addTarget(self, action: #selector(sendChat), for: .touchUpInside)
         hint.font = .systemFont(ofSize: 11); hint.textColor = .lightGray; hint.numberOfLines = 2
-        for item in [channelButton, close, input, send, hint] {card.addSubview(item); item.translatesAutoresizingMaskIntoConstraints = false}
+        for item in [channelButton, name, players, close, input, send, hint] {card.addSubview(item); item.translatesAutoresizingMaskIntoConstraints = false}
         card.translatesAutoresizingMaskIntoConstraints = false; history.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
             card.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 12),
@@ -53,7 +58,12 @@ final class NativeChatPanel: UIViewController, UITextFieldDelegate {
             channelButton.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 12),
             channelButton.topAnchor.constraint(equalTo: card.topAnchor, constant: 2),
             channelButton.heightAnchor.constraint(equalToConstant: 32),
-            channelButton.trailingAnchor.constraint(equalTo: close.leadingAnchor, constant: -8),
+            channelButton.trailingAnchor.constraint(equalTo: name.leadingAnchor, constant: -8),
+            name.trailingAnchor.constraint(equalTo: players.leadingAnchor, constant: -6),
+            players.trailingAnchor.constraint(equalTo: close.leadingAnchor, constant: -6),
+            name.centerYAnchor.constraint(equalTo:close.centerYAnchor),players.centerYAnchor.constraint(equalTo:close.centerYAnchor),
+            name.widthAnchor.constraint(equalToConstant:36),name.heightAnchor.constraint(equalToConstant:32),
+            players.widthAnchor.constraint(equalToConstant:36),players.heightAnchor.constraint(equalToConstant:32),
             close.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -6),
             close.topAnchor.constraint(equalTo: card.topAnchor), close.widthAnchor.constraint(equalToConstant: 40), close.heightAnchor.constraint(equalToConstant: 36),
             input.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 12),
@@ -100,4 +110,6 @@ final class NativeChatPanel: UIViewController, UITextFieldDelegate {
         catch {hint.text = "Не удалось подготовить сообщение"}
     }
     @objc private func closeChat() {input.resignFirstResponder(); dismiss(animated: true)}
+    @objc private func openName() {onSend?("/nick");closeChat()}
+    @objc private func openPlayers() {onSend?("/tab");closeChat()}
 }

@@ -27,12 +27,15 @@ jobs:
         run: python server/smoke_test.py --runtime runtime --report server-foundation-result.json
       - name: Execute channel routing and access checks in the real Pawn VM
         run: python server/chat_test.py --runtime runtime --report server-chat-result.json
+      - name: Test transliteration, name editing, resolution and real persistence
+        run: python server/chat_test.py --runtime runtime --names --report server-names-result.json
       - uses: actions/upload-artifact@v4
         with:
           name: server-foundation-${{ runner.os }}
           path: |
             server-foundation-result.json
             server-chat-result.json
+            server-names-result.json
             runtime/Server/gamemodes/barvikha.amx
             runtime/Server/filterscripts/bv_console.amx
           if-no-files-found: error

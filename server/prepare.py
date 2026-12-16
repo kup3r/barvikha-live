@@ -37,6 +37,7 @@ def prepare(root:Path,port:int,platform=None):
     compiler=next(root.rglob('pawncc.exe' if platform=='windows' else 'pawncc'))
     includes=compiler.parent/'include'
     (root/'gamemodes').mkdir(exist_ok=True)
+    (root/'scriptfiles/bv_names').mkdir(parents=True,exist_ok=True)
     pawn=root/'gamemodes/barvikha.pwn'
     pawn.write_bytes((source/'gamemodes/barvikha.pwn').read_text(encoding='utf-8').encode('cp1251'))
     chat_includes=root/'barvikha-includes';chat_includes.mkdir(exist_ok=True)
