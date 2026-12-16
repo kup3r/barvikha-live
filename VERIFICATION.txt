@@ -1,22 +1,17 @@
-ПРОВЕРКИ iOS0.16.0 / серверного чата 0.2
-
-- research/native-0160-delivery-validation.json: настоящая arm64 iPhoneOS IPA,
-  версия 0.16.0(23), SHA256, публичные manifests, fonts/art/licenses, точный commit.
-- research/native-0160-chat-wire-validation.json: реальные Swift routing,
-  NativeSAMPClient.sendChat, Reader/Writer и CP1251, 6 каналов, границы/ошибки.
-- research/native-0160-interface-review.json: реальный UIKit в симуляторе
-  iPhone13, русский текст и UITextField firstResponder, keyboard guide209pt.
-  Снимок окна приложения не включает отдельное окно системной клавиатуры.
-- research/server-chat-02-ci.json: по 26 проверок настоящего модуля Pawn в VM
-  официального open.mp на Windows/Linux. Игроки/позиции/доставка — фикстуры;
-  маршрутизация/доступ/консоль — настоящий модуль. Не live-тест двух телефонов.
-- research/server-chat-02-package.json: AMX в Desktop ZIP совпадает с обоими CI.
-- research/native-0160-physical-cell-validation.json: реальные Swift/Rapier,
-  отсутствие materialClasses воспроизведено, реальная c136 физически допущена,
-  raycast под серверным спавном~3.603. Готовность не подменяется таймером.
-- mobile-core-validation.json рядом с IPA: реальная математика поз/камеры.
-- research/native-0151-cachefix-validation.json: пользователь подтвердил
-  загрузку и работу на iPhone13/iOS26.3 после исправления metadata кэша.
-
-Новый чат 0.16.0 ещё не проверен пользователем на iPhone. Автотесты/preview
-не объявляются физическим мультитач-тестом или тестом полного каталога моделей.
+ПРОВЕРКИ 0.17.0 / Foundation0.3
+research/native-0170-delivery-validation.json: точная arm64 iPhoneOS IPA/SHA,
+версия/ресурсы/лицензии/исходники, пакет после CI не менялся.
+research/native-0170-player-names-validation.json: реальные displayName,
+consumeBarvikhaName, RPC93/RPC101 и проекция. 22 проверки с фикстурой состояния.
+research/native-0170-chat-wire-validation.json: 42 проверки отправки и CP1251.
+research/server-names-03-ci.json: на Windows/Linux по 36 проверок имён +26 чатов;
+настоящий модуль в Pawn VM, реальная запись/чтение профиля, фикстуры игроков.
+research/server-names-03-package.json: AMX ZIP совпадает с обоими CI.
+research/native-0170-interface-review.json: настоящий UIKit в iPhone13 simulator,
+русская/латинская подписи и иконки имени/TAB, native UITextField firstResponder,
+keyboard layout guide209pt. Это не 3D мир/проверка двух телефонов.
+research/native-0170-physical-cell-validation.json: реальная физика c136/Rapier,
+проверка materialClasses и raycast поверхности под спавном.
+mobile-core-validation.json рядом с IPA: математика поз/камеры.
+Пользователь ранее подтвердил исправление загрузки на iPhone13/iOS26.3;
+новые имена/переключение/nametags0.17 ещё не проверены на реальном устройстве.

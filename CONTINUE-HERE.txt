@@ -5,7 +5,11 @@
 Требование: Anatoliy_Barvin -> Анатолий_Барвин, ручная коррекция и переключатель,
 одно серверное отображаемое имя в чатах/командах/TAB/над головой/паузе.
 
-Новая IPA ещё собирается (не выдавать старую0.16 как0.17):
+Новая IPA0.17.0(24) успешно собрана, проверена и скопирована в
+Desktop/барвиха-ios/Barvikha-native-0.17.0. Поставка/хеш в
+research/native-0170-delivery-validation.json. Пользователь ещё не проверил
+имена на телефоне. Обновить и IPA, и серверный пакет по инструкции.
+Сборка:
 https://github.com/kup3r/barvikha-live/actions/runs/49769282026
 App source56b3ba9. Предыдущий49768446337 отменён до device build: текущие
 name tags отвязаны от старого имени в буфере анимации. Не ждать старый run.
@@ -63,8 +67,8 @@ work/deliver_native_0170.py готов, ждёт успешный49769282026, na
 в work/native-0170-final. Проверяет0.17.0(24), arm64, SHA, manifests/art/fonts/
 licenses, pose/camera, physical floor,42chat и>=22names checks, сохраняет
 Desktop/барвиха-ios/Barvikha-native-0.17.0 с IPA/сервернымZIP/инструкцией.
-Перед ним сохранить research/native-0170-interface-review.json изUIpreview.
-Затем обновить README/VERIFICATION/TEST/CONTINUE, sourceZIP и gitcommit/push.
+UIreview сохранён и проверен. Поставка готова, helper выполнен.
+README/VERIFICATION/TEST/CONTINUE обновлены; проверить последний git push и sourceZIP.
 Имена в новом клиенте ещё НЕ проверены пользователем на iPhone/2игроках.
 
 Кэш:
