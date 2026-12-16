@@ -58,7 +58,7 @@ jobs:
               length=struct.unpack_from('<I',data,offset)[0];offset+=4
               assert length<=len(data)-offset
               strings.append(data[offset:offset+length].decode('cp1251'));offset+=length
-          assert strings[1] in ['Barvikha Foundation 0.1','Barvikha Foundation 0.2'],'This probe only answers the owned Foundation test dialog'
+          assert strings[1] in ['Barvikha Foundation 0.1','Barvikha Foundation 0.2','Barvikha Foundation 0.3'],'This probe only answers the owned Foundation test dialog'
           print('PASS: owner Foundation mode responds; no game assets used')
           PY
       - name: Observe InitGame, test dialog response and actual server spawn

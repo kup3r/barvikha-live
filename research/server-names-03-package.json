@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "version": "Foundation0.3",
+  "AMXMatchesWindowsAndLinuxCI": true,
+  "amxSHA256": "c111994e07c99f2937819426c88b693cca9f00ea67cd922c8107dbe8db1f7957",
+  "zipSHA256": "40d4ceb7a7689ca3f51981172f76c008eda61a39a69a27e62061f1451aa61461",
+  "bytes": 24613,
+  "persistentDisplayNames": true,
+  "persistentAccounts": false,
+  "physicalIPhoneTested": false
+}

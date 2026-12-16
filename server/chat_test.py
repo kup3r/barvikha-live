@@ -32,7 +32,7 @@ def run(runtime:Path,names=False):
             matches=re.findall(re.escape(marker)+r' checks=(\d+) failures=(\d+)',log)
             if matches:
                 checks,failures=map(int,matches[-1]);assert checks>=24 and failures==0,log
-                result=dict(scope='Real Pawn '+('names+chat' if names else 'chat')+' module in pinned open.mp VM; deterministic player/position/transport fixtures, actual name preference file IO; not a live multiplayer test',checks=checks,failures=failures)
+                result=dict(scope='Real Pawn '+('names+chat' if names else 'chat')+' module in pinned open.mp VM; deterministic player/position/transport fixtures; '+('actual name preference file IO; ' if names else '')+'not a live multiplayer test',checks=checks,failures=failures)
                 print(json.dumps(result,indent=2));return result
             if process.poll() is not None:raise RuntimeError(log)
         raise RuntimeError('Chat VM tests did not finish: '+log)

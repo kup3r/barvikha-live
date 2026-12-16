@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "run": "https://github.com/kup3r/barvikha-live/actions/runs/49768440391",
+  "sourceCommit": "a5997fe",
+  "scope": "Actual UIKit views in iPhone13 simulator; fixture name labels, positions, world/profile. No 3D world, real two-player names or physical phone input test.",
+  "screens": [
+    "pause",
+    "settings",
+    "loading",
+    "hud",
+    "chat",
+    "names"
+  ],
+  "chat": {
+    "height": 390,
+    "screen": "chat",
+    "nativeTextFieldFirstResponder": true,
+    "scope": "Actual UIKit view rendered in the running iPhone simulator; no game world or touch test",
+    "channels": [
+      "Обычный",
+      "NRP",
+      "Семья",
+      "VIP",
+      "Админы",
+      "Работа"
+    ],
+    "width": 844,
+    "windowAttached": true,
+    "keyboardHeight": 209
+  },
+  "nameChecks": {
+    "checks": 22,
+    "failures": 0,
+    "scope": "Actual Swift name model, NativeSAMPClient RPC93/RPC101 and name resolution; fixture player state. Actual projection math, not a 3D rendering, live two-player or physical iPhone test"
+  },
+  "visualReview": "Cyrillic and Latin labels legible; nickname and player-list header icons visible. App view capture excludes the separate system keyboard window.",
+  "constraintConflicts": false
+}
