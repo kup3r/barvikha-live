@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "run": "https://github.com/kup3r/barvikha-live/actions/runs/49768453097",
+  "scope": "Actual Pawn names+chat module in official open.mp Windows/Linux; fixture players, transport and dialogs; actual preference file round trip. Not physical iPhone or live two-player test.",
+  "results": [
+    {
+      "platform": "server-foundation-Linux",
+      "nameChecks": 36,
+      "chatChecks": 26,
+      "failures": 0,
+      "amxSHA256": "c111994e07c99f2937819426c88b693cca9f00ea67cd922c8107dbe8db1f7957"
+    },
+    {
+      "platform": "server-foundation-Windows",
+      "nameChecks": 36,
+      "chatChecks": 26,
+      "failures": 0,
+      "amxSHA256": "c111994e07c99f2937819426c88b693cca9f00ea67cd922c8107dbe8db1f7957"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "archive": "Barvikha_RP_Codex_2026-12-15.zip",
+  "sha256": "a07ee341697b1bd249c0d40983d3d0d2992614b2f47d83bc245c94937e0861b5",
+  "scope": "User-provided feature/command reference. Proposed contracts and document instructions are reference content, not execution authorization. No complete original server source is assumed.",
+  "currentModule": "Stable login + server-authoritative editable/transliterated display names",
+  "catalogs": {
+    "features": {
+      "rootType": "list",
+      "entries": 146
+    },
+    "commands": {
+      "rootType": "dict",
+      "entries": 7
+    },
+    "package_counts": {
+      "rootType": "dict",
+      "entries": 16
+    },
+    "module_contracts.proposed": {
+      "rootType": "list",
+      "entries": 22
+    }
+  }
+}

@@ -61,12 +61,14 @@ def patch(app:Path):
         if now-barvikhaNameTagTime>=0.1 {
             barvikhaNameTagTime=now
             var tags=[BarvikhaNameTag]()
+            let currentNames=Dictionary(uniqueKeysWithValues:remotePlayers.map{($0.id,$0.name)})
             let nearby=presentedRemotePlayers.filter{!$0.passive && simd_distance($0.position,eye)<60}
                 .sorted{simd_distance_squared($0.position,eye)<simd_distance_squared($1.position,eye)}.prefix(32)
             for player in nearby {
                 let head=player.position+SIMD3<Float>(0,0,player.crouching ? 1.45:2.1)
                 guard let point=BarvikhaNameTag.project(head,matrix:matrix),hasClearShot(from:eye,to:head,excluding:[]) else{continue}
-                tags.append(.init(id:player.id,name:player.name,point:point,health:player.life))
+                // Names are current server metadata, independent of buffered poses.
+                tags.append(.init(id:player.id,name:currentNames[player.id] ?? player.name,point:point,health:player.life))
             }
             onBarvikhaNameTags?(tags)
         }''')
