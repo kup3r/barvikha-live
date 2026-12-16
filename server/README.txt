@@ -1,4 +1,4 @@
-БАРВИХА LIVE — сервер0.6 / клиент iOS0.19.0(26)
+БАРВИХА LIVE — сервер0.6 / клиент iOS0.19.0(27)
 
 Главная инструкция STAGE3.md. Вся логика gamemodes/barviha.pwn.
 Запуск gamemode0 barviha 1 (без k). Рабочие настройки, SQLite и scriptfiles

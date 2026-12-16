@@ -14,7 +14,7 @@
     },
     {
       "file": "NativeBarvikhaInventory.swift",
-      "sha256": "c0700b17b8fffddc3c4e4a9c71fae7c6ae8c3c1b7f9d50ec32caa94d42f9d5df",
+      "sha256": "551459afc13062994d98723a8c698ef31e8f10130b760d8e6c1382951015f2a7",
       "syntaxErrors": 0
     },
     {
@@ -44,5 +44,5 @@
   "IPACompiled": false,
   "deviceGameplayTested": false,
   "version": "0.19.0",
-  "build": 26
+  "build": 27
 }

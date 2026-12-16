@@ -51,6 +51,7 @@ final class NativeBarvikhaInventoryController:UIViewController,UICollectionViewD
     private let pack=BackpackStyle.label("РЮКЗАК"),craft=BackpackStyle.label("КРАФТ"),trade=BackpackStyle.label("ТРЕЙД")
     private var gearSlots=[UIView](),sideIcons=[UIButton](),storageLabels=[UILabel](),topIcons=[UIButton]()
     private var selected:Int?,pending=false,requestToken=UUID()
+    private var backpackSide:CGFloat=48
     init(snapshot:BarvikhaInventory,name:String){self.snapshot=snapshot;self.name=name;super.init(nibName:nil,bundle:nil);modalPresentationStyle = .overFullScreen}
     required init?(coder:NSCoder){fatalError("Programmatic")}
     override var prefersStatusBarHidden:Bool{true}
@@ -69,7 +70,7 @@ final class NativeBarvikhaInventoryController:UIViewController,UICollectionViewD
         pack.textColor = .white;craft.alpha=0.35;trade.alpha=0.35
         craft.accessibilityHint="Недоступно";trade.accessibilityHint="Недоступно"
         active.backgroundColor=BackpackStyle.gold.withAlphaComponent(0.18);active.layer.borderColor=BackpackStyle.gold.withAlphaComponent(0.75).cgColor;active.layer.borderWidth=1
-        activeIcon.tintColor = .white;activeIcon.contentMode = .scaleAspectFit;activeTitle.textColor = .white;activeTitle.textAlignment = .center
+        activeIcon.tintColor = .white;activeIcon.contentMode = .scaleAspectFit;activeTitle.textColor = .white;activeTitle.textAlignment = .center;activeTitle.adjustsFontSizeToFitWidth=true;activeTitle.minimumScaleFactor=0.7
         active.addSubview(activeIcon);active.addSubview(activeTitle)
         for symbol in ["house.fill","briefcase.fill","trophy.fill"]{let b=BackpackStyle.icon(symbol,"Недоступно");b.isEnabled=false;b.alpha=0.4;sideIcons.append(b);view.addSubview(b)}
         for text in ["БАГАЖНИК","ШКАФ","GUN SKIN"]{let v=BackpackStyle.label(text,size:11);v.alpha=0.45;storageLabels.append(v);view.addSubview(v)}
@@ -99,6 +100,7 @@ final class NativeBarvikhaInventoryController:UIViewController,UICollectionViewD
         caption.frame=CGRect(x:split+20,y:s.minY+98,width:s.maxX-split-64,height:22);refresh.frame=CGRect(x:s.maxX-36,y:s.minY+94,width:30,height:30)
         grid.frame=CGRect(x:split+20,y:s.minY+138,width:s.maxX-split-26,height:max(50,s.height-182))
         use.frame=CGRect(x:s.maxX-144,y:s.maxY-37,width:138,height:32);hint.frame=CGRect(x:split+20,y:s.maxY-39,width:max(20,s.maxX-split-172),height:36)
+        backpackSide=max(30,min(slot,floor((grid.bounds.width-44)/5)))
         grid.collectionViewLayout.invalidateLayout()
     }
     func update(_ value:BarvikhaInventory){guard value.token>snapshot.token else{return};snapshot=value;pending=false;requestToken=UUID();if let selected,!value.items.contains(where:{$0.id==selected}){self.selected=nil};if isViewLoaded{render()}}
@@ -115,7 +117,7 @@ final class NativeBarvikhaInventoryController:UIViewController,UICollectionViewD
     func collectionView(_ collectionView:UICollectionView,numberOfItemsInSection section:Int)->Int{snapshot.capacity}
     func collectionView(_ collectionView:UICollectionView,cellForItemAt indexPath:IndexPath)->UICollectionViewCell{let cell=collectionView.dequeueReusableCell(withReuseIdentifier:"item",for:indexPath) as! BarvikhaItemCell;let item=snapshot.items.indices.contains(indexPath.item) ? snapshot.items[indexPath.item]:nil;cell.update(item,selected:item?.id==selected && selected != nil);return cell}
     func collectionView(_ collectionView:UICollectionView,didSelectItemAt indexPath:IndexPath){guard !pending,snapshot.items.indices.contains(indexPath.item)else{return};selected=snapshot.items[indexPath.item].id;render()}
-    func collectionView(_ collectionView:UICollectionView,layout collectionViewLayout:UICollectionViewLayout,sizeForItemAt indexPath:IndexPath)->CGSize{let width=floor((collectionView.bounds.width-44)/5);return CGSize(width:max(30,width),height:max(38,width))}
-    func collectionView(_ collectionView:UICollectionView,layout collectionViewLayout:UICollectionViewLayout,minimumInteritemSpacingForSectionAt section:Int)->CGFloat{10}
-    func collectionView(_ collectionView:UICollectionView,layout collectionViewLayout:UICollectionViewLayout,minimumLineSpacingForSectionAt section:Int)->CGFloat{20}
+    func collectionView(_ collectionView:UICollectionView,layout collectionViewLayout:UICollectionViewLayout,sizeForItemAt indexPath:IndexPath)->CGSize{return CGSize(width:backpackSide,height:backpackSide)}
+    func collectionView(_ collectionView:UICollectionView,layout collectionViewLayout:UICollectionViewLayout,minimumInteritemSpacingForSectionAt section:Int)->CGFloat{max(10,floor((collectionView.bounds.width-backpackSide*5)/4))}
+    func collectionView(_ collectionView:UICollectionView,layout collectionViewLayout:UICollectionViewLayout,minimumLineSpacingForSectionAt section:Int)->CGFloat{26}
 }
