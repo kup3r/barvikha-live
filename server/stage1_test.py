@@ -1,0 +1,105 @@
+"""Real bcrypt + SQLite in the real server VM, with fake player/world/UI natives.
+
+Runs twice against one isolated database to exercise a real process restart.
+No connection is made to Maze Host, and no deployment/GitHub write occurs.
+"""
+from pathlib import Path
+import argparse,hashlib,json,os,re,secrets,sqlite3,struct,subprocess,time
+from contextlib import closing
+
+def native_imports(path):
+    data=path.read_bytes();size=struct.unpack_from('<H',data,10)[0]
+    start,end=struct.unpack_from('<II',data,36);result=[]
+    for offset in range(start,end,size):
+        name=struct.unpack_from('<I',data,offset+4)[0]
+        result.append(data[name:data.index(0,name)].decode('ascii'))
+    return result
+
+def run(runtime:Path,report:Path,stage2=False):
+    root=next(runtime.rglob('omp-server.exe' if os.name=='nt' else 'omp-server')).parent.resolve()
+    compiler=next(root.rglob('pawncc.exe' if os.name=='nt' else 'pawncc'))
+    source=Path(__file__).resolve().parent;token=secrets.token_hex(4)
+    fixture=root/'gamemodes/stage1_test.pwn';database=root/'scriptfiles'/('qa_stage_'+token+'.sqlite3')
+    assert not database.exists()
+    mode=root/'gamemodes/barviha.pwn'
+    assert mode.read_text(encoding='cp1251')==(source/'gamemodes/barviha.pwn').read_text(encoding='utf-8')
+    config_file=root/'config.json';original=config_file.read_bytes();config=json.loads(original)
+    assert config['network']['bind']=='127.0.0.1' and 'samp_bcrypt' in config['pawn']['legacy_plugins']
+    config['pawn']['main_scripts']=['stage1_test 1']
+    config['pawn']['side_scripts']=[]
+    kwargs={'creationflags':subprocess.CREATE_NO_WINDOW} if os.name=='nt' else {}
+    results=[];process=None
+    try:
+        for restart in [False,True]:
+            text=(source/'tests/stage1_test.pwn').read_text(encoding='utf-8').replace('NONCE',token)
+            if stage2:
+                prefix=(source/'tests/stage2_prefix.pwn').read_text(encoding='utf-8').replace('NONCE',token)
+                text=text.replace('#include "barviha.pwn"',prefix+'\n#include "barviha.pwn"')
+                text=text.replace('    if(strfind(text,qPassword)>=0)', '    QStage2Record(id,text);\n    if(strfind(text,qPassword)>=0)')
+                text=text.replace('    if(qPhase==0) {','    if(qPhase==7){QStage2Tick();return 1;}\n    if(qPhase==0) {')
+                text=text.replace(f'        printf("STAGE_TEST_RESULT_{token} checks=%d failures=%d",qChecks,qFailures);qPhase=99;', '        QStage2Start();')
+                text=text.replace(f'        printf("STAGE_RESTART_RESULT_{token}', '''        Check(BVStaff_Role(gA[0][aID])==4 && !gStaffUnlocked[0],"role persists but staff login is required after real restart");
+        new org,rank;BVOrg_Get(gA[0][aID],org,rank);Check(org==1 && rank==6 && !gOrgDuty[0],"membership persists but duty does not survive reconnect/restart");
+        printf("STAGE_RESTART_RESULT_'''+token)
+                text+='\n'+(source/'tests/stage2_checks.pwn').read_text(encoding='utf-8').replace('NONCE',token)
+            if restart:text='#define BV_TEST_RESTART\n'+text
+            fixture.write_bytes(text.encode('cp1251'))
+            subprocess.run([str(compiler),str(fixture),'-i'+str(compiler.parent/'include'),'-i'+str(root/'barvikha-includes'),'-o'+str(fixture.with_suffix('.amx')),'-d0'],cwd=compiler.parent,check=True)
+            imports=native_imports(fixture.with_suffix('.amx'))
+            assert 'bcrypt_verify' in imports and (restart or 'bcrypt_hash' in imports)
+            assert 'db_open' in imports and not any(name.startswith('DB_') for name in imports),imports
+            config_file.write_text(json.dumps(config),encoding='utf-8')
+            process=subprocess.Popen([str(root/('omp-server.exe' if os.name=='nt' else 'omp-server'))],cwd=root,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,**kwargs)
+            marker=('STAGE_RESTART_RESULT_' if restart else 'STAGE_TEST_RESULT_')+token
+            deadline=time.monotonic()+45
+            while time.monotonic()<deadline:
+                time.sleep(.1)
+                log=(root/'log.txt').read_text(encoding='cp1251',errors='replace')
+                matches=re.findall(re.escape(marker)+r' checks=(\d+) failures=(\d+)',log)
+                if matches:
+                    checks,failures=map(int,matches[-1]);assert failures==0,log[-6000:]
+                    results.append(dict(process='restart' if restart else 'initial',checks=checks,failures=failures));break
+                if process.poll() is not None or 'STAGE_TEST_FATAL' in log[-6000:]:raise RuntimeError(log[-6000:])
+            else:raise RuntimeError('Fixture timed out: '+log[-6000:])
+            process.terminate();process.wait(timeout=5);process=None
+        with closing(sqlite3.connect(database)) as connection:
+            connection.row_factory=sqlite3.Row
+            account=dict(connection.execute('SELECT * FROM accounts').fetchone())
+            assert account['cash']==1100 and account['bank']==500 and account['level']==3 and account['xp']==42
+            assert account['password_scheme']=='bcrypt-cp1251hex-v1'
+            assert account['password_hash'].startswith('$2b$12$') and len(account['password_hash'])==60
+            assert connection.execute('SELECT count(*) FROM accounts').fetchone()[0]==(2 if stage2 else 1)
+            assert connection.execute("SELECT count(*) FROM wallet_ledger WHERE cause='packing_pay'").fetchone()[0]==1
+            assert connection.execute("SELECT count(*) FROM sessions WHERE reason='server_restart'").fetchone()[0]>=1
+            assert connection.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+        raw=database.read_bytes();password='Пароль_123!'.encode('cp1251')
+        assert password not in raw and password.hex().encode('ascii') not in raw
+        if stage2:
+            admin_password='Админ_456!'.encode('cp1251')
+            assert admin_password not in raw and admin_password.hex().encode('ascii') not in raw
+            lines=(root/'scriptfiles'/('qa_ui_'+token+'.txt')).read_text().splitlines()
+            assert any(line.startswith('~BVU2~B|') for line in lines) and any(line.startswith('~BVU2~NE|') for line in lines)
+            assert all(len(line.encode('ascii'))<=144 for line in lines)
+        assert all(value['checks']>0 for value in results)
+        result=dict(status='PASS',stage=2 if stage2 else 1,scope='Exact barviha.pwn logic in real open.mp VM, real bcrypt cost12 and SQLite, two actual loopback-server processes. Player/world/UI natives are deterministic fixtures; no real iPhone, Maze Host or live player test.',results=results,checks=sum(row['checks'] for row in results),restartTested=True,sqliteIntegrity='ok',plainPasswordAbsent=True,passwordScheme='bcrypt-cp1251hex-v1',legacySQLiteNativeImports=True,sourceSHA256=hashlib.sha256((source/'gamemodes/barviha.pwn').read_bytes()).hexdigest())
+        if stage2:result['nativeUIFrames']=lines
+        report.parent.mkdir(parents=True,exist_ok=True);report.write_text(json.dumps(result,indent=2),encoding='utf-8')
+        print(json.dumps(result,indent=2));return result
+    finally:
+        if process:
+            process.terminate()
+            try:process.wait(timeout=5)
+            except subprocess.TimeoutExpired:process.kill();process.wait()
+        config_file.write_bytes(original)
+        ui_fixture=root/'scriptfiles'/('qa_ui_'+token+'.txt')
+        assert ui_fixture.resolve().is_relative_to((root/'scriptfiles').resolve())
+        ui_fixture.unlink(missing_ok=True)
+        for suffix in ['', '-wal','-shm','-journal']:
+            path=Path(str(database)+suffix)
+            assert path.resolve().is_relative_to((root/'scriptfiles').resolve())
+            path.unlink(missing_ok=True)
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--runtime',type=Path,required=True);p.add_argument('--report',type=Path,required=True)
+    p.add_argument('--stage2',action='store_true')
+    a=p.parse_args();run(a.runtime,a.report,a.stage2)

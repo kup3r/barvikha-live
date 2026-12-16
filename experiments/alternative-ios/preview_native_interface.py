@@ -18,6 +18,10 @@ def run(engine,output):
     shutil.copy2(here/'NativeBarvikhaChatPanel.swift',source/'NativeChatPanel.swift')
     shutil.copy2(here/'NativeBarvikhaChatRouting.swift',source/'NativeBarvikhaChatRouting.swift')
     shutil.copy2(here/'NativeBarvikhaNameTags.swift',source/'NativeBarvikhaNameTags.swift')
+    for name in ['NativeBarvikhaClientState','NativeBarvikhaDialogs','NativeBarvikhaInventory']:
+        shutil.copy2(here/(name+'.swift'),source/(name+'.swift'))
+    for name in ['NativeSAMPServerUI','NativeSAMPProtocol','NativeSAMPTextCodec','NativeCityMapViewController']:
+        shutil.copy2(engine/'ios/App'/(name+'.swift'),source/(name+'.swift'))
     shutil.copy2(engine/'ios/App/NativeAppSettings.swift',source/'NativeAppSettings.swift')
     for name in ['NativeGameHUD','NativeHUDAssetOwner','ServerAddress','NativeRadarTileGrid']:
         shutil.copy2(engine/'ios/App'/(name+'.swift'),source/(name+'.swift'))
@@ -88,6 +92,14 @@ final class LoadingPreview:UIViewController {
    controller=chat
   }
   else if screen=="names" {controller=NamesPreview()}
+  else if screen=="inventory" {controller=NativeBarvikhaInventoryController(snapshot:.init(token:1,capacity:8,items:[.init(id:1,quantity:2,name:"Хлеб"),.init(id:3,quantity:1,name:"Упакованный заказ")]),name:"Тестовый_Игрок")}
+  else if screen=="dialog" {controller=NativeSAMPDialogController(dialog:.init(id:100,style:.list,title:"Анимации",button1:"Выбрать",button2:"Закрыть",message:"Помахать рукой\\nПрисесть\\nСесть\\nСесть на корточки\\nСесть на землю\\nЛечь"),onResponse:{_ in true})}
+  else if screen=="registration" {controller=NativeSAMPDialogController(dialog:.init(id:1501,style:.password,title:"Регистрация",button1:"Продолжить",button2:"Выход",message:"Новый аккаунт: Kuper_Test\\nПридумайте пароль: 8–32 символа.\\nПовторите пароль на следующем шаге."),onResponse:{_ in false})}
+  else if screen=="map" {
+   let map=NativeCityMapViewController(image:BarvikhaArt.image("radar_atlas"),position:SIMD2(806,2422),players:[],vehicles:[],target:nil)
+   map.updatePlaces([.init(id:1,category:0,name:"Правительство",x:-326.75,y:1748.25,z:4.05),.init(id:2,category:1,name:"Полиция",x:298.25,y:1498.25,z:4.05),.init(id:4,category:2,name:"Автовокзал",x:806.25,y:2422.25,z:8.128)])
+   controller=map
+  }
   else {controller=NativeBarvikhaPauseController(profile:.init(nickname:"Kuper_Test",id:"0",cash:"0",health:100,armour:0))}
   let window=UIWindow(frame:UIScreen.main.bounds);window.rootViewController=controller;window.makeKeyAndVisible();self.window=window
   DispatchQueue.main.asyncAfter(deadline:.now()+3) {
@@ -102,7 +114,7 @@ final class LoadingPreview:UIViewController {
     try picture.pngData()!.write(to:directory.appendingPathComponent(screen+".png"),options:.atomic)
     var info:[String:Any]=["screen":screen,"width":bounds.width,"height":bounds.height,"windowAttached":true,
       "scope":"Actual UIKit view rendered in the running iPhone simulator; no game world or touch test"]
-    if screen=="chat" {
+    if screen=="chat" || screen=="registration" {
      func field(_ view:UIView)->UITextField? {
       if let input=view as? UITextField {return input}
       for child in view.subviews {if let input=field(child) {return input}}
@@ -174,24 +186,24 @@ targets:
     subprocess.run(['xcrun','simctl','install',device,str(output/'build/Build/Products/Debug-iphonesimulator/BarvikhaPreview.app')],check=True)
     container=Path(subprocess.check_output(['xcrun','simctl','get_app_container',device,'com.barvikha.interface.preview','data'],text=True).strip())/'Documents'
     try:
-        for screen in ['loading','hud','pause','settings','chat','names']:
+        for screen in ['loading','hud','pause','settings','chat','names','dialog','registration','inventory','map']:
             for suffix in ['.png','.json']:(container/(screen+suffix)).unlink(missing_ok=True)
             launch=subprocess.check_output(['xcrun','simctl','launch',device,'com.barvikha.interface.preview','--screen='+screen],text=True)
             print(launch.strip(),flush=True)
             deadline=time.monotonic()+45
             while not (container/(screen+'.json')).exists() and time.monotonic()<deadline:time.sleep(0.5)
             for suffix in ['.png','.json']:shutil.copy2(container/(screen+suffix),output/(screen+suffix))
-            if screen=='chat':
-                evidence=json.loads((output/'chat.json').read_text())
+            if screen in ['chat','registration']:
+                evidence=json.loads((output/(screen+'.json')).read_text())
                 assert evidence['nativeTextFieldFirstResponder'],evidence
-                subprocess.run(['xcrun','simctl','io',device,'screenshot',str(output/'chat-system.png')],check=True)
+                subprocess.run(['xcrun','simctl','io',device,'screenshot',str(output/(screen+'-system.png'))],check=True)
             subprocess.run(['xcrun','simctl','terminate',device,'com.barvikha.interface.preview'],check=True)
     finally:
         for path in (Path.home()/'Library/Logs/DiagnosticReports').glob('BarvikhaPreview*'):
             if path.is_file():shutil.copy2(path,output/path.name)
         with (output/'runtime.log').open('w') as log:
             subprocess.run(['xcrun','simctl','spawn',device,'log','show','--last','2m','--style','compact','--predicate','process == "BarvikhaPreview"'],stdout=log,stderr=subprocess.STDOUT)
-    (output/'scope.json').write_text(json.dumps(dict(scope='Actual UIKit interface and native chat text field/name-tag labels on iPhone simulator; fixture profile; inert resource identity; no engine, live messages or device gameplay',screens=['pause','settings','loading','hud','chat','names']),indent=2))
+    (output/'scope.json').write_text(json.dumps(dict(scope='Actual UIKit interface, native secure registration/chat fields, inventory and map on iPhone simulator; fixture profile; no engine, live messages or device gameplay',screens=['pause','settings','loading','hud','chat','names','dialog','registration','inventory','map']),indent=2))
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('engine',type=Path);p.add_argument('output',type=Path);a=p.parse_args();run(a.engine,a.output)

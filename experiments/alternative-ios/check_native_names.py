@@ -6,7 +6,7 @@ from check_mobile_core import method
 def run(engine,output):
     output=output.resolve();output.mkdir(parents=True,exist_ok=True);here=Path(__file__).resolve().parent;app=engine/'ios/App'
     sources=[]
-    for name,path in [('Names',here/'NativeBarvikhaPlayerNames.swift'),('Protocol',app/'NativeSAMPProtocol.swift')]:
+    for name,path in [('Names',here/'NativeBarvikhaPlayerNames.swift'),('Protocol',app/'NativeSAMPProtocol.swift'),('ClientState',here/'NativeBarvikhaClientState.swift')]:
         dest=output/(name+'.swift');dest.write_text(path.read_text(encoding='utf-8'),encoding='utf-8');sources.append(str(dest))
     tags=(here/'NativeBarvikhaNameTags.swift').read_text(encoding='utf-8').split('/// Normal UIKit fonts',1)[0].replace('import UIKit','import Foundation')
     (output/'Projection.swift').write_text(tags,encoding='utf-8');sources.append(str(output/'Projection.swift'))
@@ -20,7 +20,7 @@ final class ClientFixture {
  var roster:[UInt16:String]=[:],players:[UInt16:Player]=[:]
  var localID:UInt16?=0,nickname="Anatoliy_Barvin",barvikhaNames=BarvikhaPlayerNames()
  var lines=[String](),worldPublishes=0,rosterPublishes=0
- var onChat:((String)->Void)?,onRoster:(([UInt16:String]?)->Void)?
+ var onChat:((String)->Void)?,onRoster:(([UInt16:String]?)->Void)?,onBarvikhaUI:((String)->Void)?
  func publishedPlayers(){worldPublishes+=1}
 '''+method(source,'    func displayName(for ')+ '\n'+method(source,'    private func consumeBarvikhaName(')+'''
  func server(_ data:Data)throws {var r=try NativeSAMPProtocol.Reader(data)
@@ -46,6 +46,11 @@ client.roster[1]="Ivan_Petrov"
 check(client.displayName(for:1)=="Ivan_Petrov","unstreamed roster member")
 try client.server(message("~BVN1~N|0|1|Anatoliy_Barvin|Анатолий_Барвин"))
 check(client.lines.isEmpty && client.roster[0]=="Анатолий_Барвин","control frames are not chat; roster updated")
+var uiFrames=[String]();client.onBarvikhaUI={uiFrames.append($0)}
+try client.server(message("~BVU2~B|1|8|0|1"))
+check(uiFrames.count==1 && client.lines.isEmpty,"server UI frames use RPC93 outside chat")
+try client.player(playerMessage(0,"~BVU2~B|999|8|0|1"))
+check(uiFrames.count==1,"player RPC101 cannot spoof native inventory frames")
 try client.player(playerMessage(0,"Привет"))
 check(client.lines.last=="Анатолий_Барвин: Привет","actual RPC101 uses own server display name")
 try client.server(message("~BVN1~N|0|0|Anatoliy_Barvin|Анатолий_Барвин"))

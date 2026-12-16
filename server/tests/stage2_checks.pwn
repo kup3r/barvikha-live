@@ -1,0 +1,89 @@
+stock QStage2Record(id,const text[]) {
+    if(strfind(text,qSAdminPassword)>=0){qFailures++;print("STAGE_TEST_FAIL admin secret in message");}
+    if(id==0 && strfind(text,"~BVU2~")==0){
+        Check(strlen(text)<=144,"native message fits legacy message limit");
+        new File:f=fopen("qa_ui_NONCE.txt",io_append);if(f){fwrite(f,text);fwrite(f,"\n");fclose(f);}
+        qSMessages++;
+    }
+    return 1;
+}
+stock QStage2Start() {
+    Check(!BVStaff_Allowed(0,BV_STAFF_INFO),"ordinary player has no staff rights");
+    Check(!BVStaff_Grant(999999,4) && !BVStaff_Grant(gA[0][aID],5),"invalid console grants cannot create roles");
+    Check(BVStaff_Grant(gA[0][aID],4) && !gStaffUnlocked[0],"console grant persists role without unlocking session");
+    qConnected[1]=true;BVAuth_Begin(1);BVAuth_Dialog(1,BV_D_REGISTER,1,qPassword);BVAuth_Dialog(1,BV_D_CONFIRM,1,qPassword);
+    qPhase=7;qSPhase=1;return 1;
+}
+stock QStage2Tick() {
+    if(qSPhase==1 && gAuth[1]==AUTH_OK){
+        Check(BVStaff_Grant(gA[1][aID],1),"support role granted to second real registered account");
+        gAuthLastAttempt[0]=0;BVStaff_Login(0);Check(gStaffPhase[0]==1,"first staff login requires own password, no default");
+        BV2_Dialog(0,BV_D_STAFF_NEW,1,0,qSAdminPassword);BV2_Dialog(0,BV_D_STAFF_CONFIRM,1,0,qSAdminPassword);
+        Check(gStaffPhase[0]==3 && !gStaffUnlocked[0] && !gStaffPending[0][0],"staff hashing pending is not authenticated and wipes confirmation");qSPhase=2;
+    }
+    if(qSPhase==2 && gStaffUnlocked[0]){
+        Check(BVStaff_Allowed(0,BV_STAFF_KICK) && BVStaff_Allowed(0,BV_STAFF_ORG),"real bcrypt staff setup unlocks only granted permissions");
+        Check(!BVStaff_Allowed(1,BV_STAFF_REPORT),"role alone does not unlock second staff account");
+        gAuthLastAttempt[1]=0;BVStaff_Login(1);BV2_Dialog(1,BV_D_STAFF_NEW,1,0,qSAdminPassword);BV2_Dialog(1,BV_D_STAFF_CONFIRM,1,0,qSAdminPassword);qSPhase=3;
+    }
+    if(qSPhase==3 && gStaffUnlocked[1]){
+        Check(BVStaff_Allowed(1,BV_STAFF_REPORT) && !BVStaff_Allowed(1,BV_STAFF_KICK) && !BVStaff_Allowed(1,BV_STAFF_ORG),"support has reports and info, no kick/org management");
+        Check(!BVStaff_KickAllowed(1,0) && !BVStaff_KickAllowed(0,0),"staff kick denies unprivileged sender and self");
+        Check(BVStaff_Claim(0,1),"first staff claims open report");Check(!BVStaff_Claim(1,1),"other staff cannot steal claimed report");
+        Check(!BVStaff_Reply(1,1,"Чужой ответ") && !BVStaff_Reply(0,1,"нет"),"wrong assignee and short reply denied");
+        Check(!BVStaff_Reply(0,1,"test\nbad"),"staff reply rejects control characters");
+        BV_SQL("CREATE TEMP TRIGGER qa_fail_reply BEFORE INSERT ON audit WHEN NEW.kind='report_answered' BEGIN SELECT RAISE(ABORT,'fixture'); END");
+        Check(!BVStaff_Reply(0,1,"Проверка ответа игроку"),"reply audit failure rolls back entire operation");
+        Check(Scalar("SELECT count(*) AS value FROM reports WHERE id=1 AND status='open'")==1 && Scalar("SELECT length(reply_hex) AS value FROM report_work WHERE report_id=1")==0,"rollback keeps report open without leaked partial reply");
+        BV_SQL("DROP TRIGGER qa_fail_reply");Check(BVStaff_Reply(0,1,"Ответ сохранён для игрока"),"staff answer and closure saved atomically");Check(!BVStaff_Reply(0,1,"Повторный ответ"),"closed report cannot be answered twice");
+        gReportLast[0]=0;Check(BVStage_Report(0,"Новое обращение после закрытия"),"player can open a new report after closure");
+        Check(BVStaff_Claim(1,2),"support claims second report");BVStaff_Close(1);
+        Check(Scalar("SELECT COALESCE(assignee,0) AS value FROM report_work WHERE report_id=2")==0,"logout releases unfinished support claim");
+        BV_SQL("CREATE TEMP TRIGGER qa_fail_staff BEFORE INSERT ON audit WHEN NEW.kind='staff_login' BEGIN SELECT RAISE(ABORT,'fixture'); END");
+        Check(!BVStaff_Unlock(1) && !gStaffUnlocked[1],"failed administrative session transaction never enables functions");
+        BV_SQL("DROP TRIGGER qa_fail_staff");
+        qSStaffEpoch=gStaffEpoch[1];Check(BVStaff_Grant(gA[1][aID],0),"revoke role invalidates live staff state");
+        gStaffPhase[1]=5;BVStaff_Verified(1,true,qSStaffEpoch,gA[1][aID]);Check(!gStaffUnlocked[1] && !BVStaff_Allowed(1,BV_STAFF_INFO),"late successful callback cannot restore revoked access");gStaffPhase[1]=0;
+        BVStaff_Close(0);gAuthLastAttempt[0]=0;BVStaff_Login(0);Check(gStaffPhase[0]==4,"subsequent staff login requires password verification");BV2_Dialog(0,BV_D_STAFF_LOGIN,1,0,"Неверный_456");qSPhase=4;
+    }
+    if(qSPhase==4 && gStaffPhase[0]==0){
+        Check(!gStaffUnlocked[0],"real bcrypt rejects wrong administrative password");gAuthLastAttempt[0]=0;BVStaff_Login(0);BV2_Dialog(0,BV_D_STAFF_LOGIN,1,0,qSAdminPassword);qSPhase=5;
+    }
+    if(qSPhase==5 && gStaffUnlocked[0]){
+        Check(BVStaff_Allowed(0,BV_STAFF_INFO),"correct administrative password works after logout");
+        Check(BVOrg_SetLeader(gA[0][aID],1),"owner console appoints organisation leader by account");
+        Check(BVOrg_Apply(1,1) && !BVOrg_Apply(1,2),"one persistent organisation application per applicant");
+        Check(!BVOrg_Accept(1,gA[1][aID],1),"ordinary applicant cannot accept self");
+        Check(BVOrg_Accept(0,gA[1][aID],1) && !BVOrg_Accept(0,gA[1][aID],1),"leader admits once and consumes application");
+        new org,rank;BVOrg_Get(gA[1][aID],org,rank);Check(org==1 && rank==1,"membership stored by stable account ID");
+        BV2_Command(1,"/duty");Check(!gOrgDuty[1],"duty requires being inside own organisation");
+        qPos[1][0]=-0.70;qPos[1][1]=499.30;qPos[1][2]=1001.05;qInterior[1]=5;qWorld[1]=101;
+        BV2_Command(1,"/duty");Check(gOrgDuty[1] && gChatWork[1]==1,"member begins duty at correct interior and world");
+        Check(BVOrg_Leave(1) && !gOrgDuty[1] && gChatWork[1]==0,"leaving organisation revokes duty and work chat");Check(!BVOrg_Leave(0),"leader cannot abandon organisation without handover");
+        Check(!BVWorld_Move(0,0),"entrance denies remote teleport");
+        qPos[0][0]=-326.75;qPos[0][1]=1748.25;qPos[0][2]=4.05;qInterior[0]=0;qWorld[0]=0;
+        Check(BVWorld_Move(0,0) && qInterior[0]==5 && qWorld[0]==101 && floatabs(qPos[0][2]-1001.05)<0.01,"nearby entrance moves into real configured interior");
+        Check(!BVWorld_Move(0,1),"wrong organisation interior cannot teleport to another entrance");
+        gWorldLast[0]=0;Check(BVWorld_Move(0,0) && qInterior[0]==0 && qWorld[0]==0,"matching exit restores own exterior");
+        gNativeUI[0]=true;BV2_SendPlaces(0);BV2_Inventory(0);Check(qSMessages>10 && gInvToken[0]>0,"native catalogue and inventory emit complete bounded snapshots");
+        qHealth[0]=90.0;new query[180];format(query,sizeof query,"UPDATE inventory SET qty=2 WHERE account_id=%d AND item_id=1",gA[0][aID]);BV_SQL(query);new token=gInvToken[0];
+        Check(!BV2_UseItem(0,token,999) && BVStage_Qty(gA[0][aID],1)==2,"native use denies nonexistent item");
+        Check(BV2_UseItem(0,token,1) && BVStage_Qty(gA[0][aID],1)==1,"native use applies server-owned item operation");
+        Check(!BV2_UseItem(0,token,1) && BVStage_Qty(gA[0][aID],1)==1,"same inventory token cannot spend a second item");
+        BV2_Command(0,"/useitem 0 1");Check(BVStage_Qty(gA[0][aID],1)==1,"invalid native use refreshes inventory without consuming items or reopening a closed window");
+        BV2_GPS(0,1);Check(gGPSNext[0]==1,"GPS selection is server-owned");BV2_GPS(0,0);Check(gGPSNext[0]==0,"clearing GPS also cancels server arrival target");
+        BV2_GPS(0,1);qPos[0][0]=-326.75;qPos[0][1]=1748.25;qPos[0][2]=4.05;BV2_CheckGPS(0);Check(gGPSNext[0]==0,"server confirms GPS arrival without depending on unsupported client checkpoint RPC");
+        Check(BVOrg_Apply(1,2),"former member can apply to another organisation");BV2_Command(1,"/orgcancel");Check(Scalar("SELECT count(*) AS value FROM organisation_applications")==0,"applicant can cancel own request");
+        Check(BVStaff_Grant(gA[1][aID],1),"support can be rehired without automatic unlock");
+        new reset[80];format(reset,sizeof reset,"staffreset %d",gA[1][aID]);BV2_Console(reset);
+        Check(Scalar("SELECT length(password_hash) AS value FROM staff_credentials WHERE account_id=2")==0 && !gStaffUnlocked[1],"owner password reset clears only credential, never unlocks administrative functions");
+        Check(!BVStaff_Teleport(1,4) && !BVStaff_Teleport(0,999),"staff teleport rejects unauthenticated sender and nonexistent site");
+        Check(BVStaff_Teleport(0,8) && floatabs(qPos[0][0]-100.0)<0.01 && qCash[0]==BV_START_CASH+BV_PACK_PAY,"authenticated staff teleports only to configured sites without changing money");
+        qPos[0][0]=9.5;qPos[0][1]=33.5;qPos[0][2]=8.5;qAngle[0]=67.0;qHealth[0]=80.0;qArmour[0]=20.0;qSkin[0]=7;BVAuth_Capture(0);BVAuth_Save(0);
+        if(BVStage_ActiveRun(gA[0][aID])==0){BVStage_Start(0);gLastPacket[0]=gettime();BVStage_TickJob(0);}
+        Check(Scalar("SELECT seconds AS value FROM job_runs WHERE account_id=1 AND active_key=1")==1,"unfinished work remains for real restart test");
+        Check(Scalar("SELECT count(*) AS value FROM accounts")==2 && Scalar("SELECT count(*) AS value FROM staff_credentials WHERE role=4")==1,"stage two does not invent extra accounts or owners");
+        printf("STAGE_TEST_RESULT_NONCE checks=%d failures=%d",qChecks,qFailures);qPhase=99;qSPhase=99;
+    }
+    return 1;
+}

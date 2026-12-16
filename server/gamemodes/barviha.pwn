@@ -1,0 +1,2066 @@
+// Barviha Stage 1. All game logic is in this file; external SDK/bcrypt only.
+// Source UTF-8; prepare.py compiles a Windows-1251 copy. No password logging.
+#include <open.mp>
+#include <samp_bcrypt>
+#pragma dynamic 65536
+
+// === 01. OWN STAGE CONFIGURATION (not recovered original Barvikha balance) ===
+#define BV_CONFIG_VERSION (2)
+#if !defined BV_ACCOUNT_DATABASE
+    #define BV_ACCOUNT_DATABASE "barviha_accounts.sqlite3"
+#endif
+#define BV_START_CASH (1000)
+#define BV_START_LEVEL (1)
+#define BV_START_SKIN (8)
+#define BV_START_X (806.25)
+#define BV_START_Y (2422.25)
+#define BV_START_Z (8.128)
+#define BV_START_ANGLE (90.0)
+#define BV_AUTOSAVE_SECONDS (30)
+#define BV_AUTH_SECONDS (120)
+#define BV_BCRYPT_COST (12)
+#define BV_PASSWORD_MIN (8)
+#define BV_PASSWORD_MAX (32)
+#define BV_INVENTORY_SLOTS (8)
+#define BV_START_BREAD (2)
+#define BV_BREAD_HEAL (10.0)
+#if !defined BV_PACK_SECONDS
+    #define BV_PACK_SECONDS (30)
+#endif
+#define BV_PACK_PAY (100)
+#define BV_PACK_XP (1)
+#define BV_XP_PER_LEVEL (100)
+#define BV_MONEY_LIMIT (2000000000)
+#define BV_REPORT_COOLDOWN (60)
+#define COLOR_INFO 0xF2CC68FF
+#define DIALOG_STATS (1301)
+#define BV_D_LOGIN (1500)
+#define BV_D_REGISTER (1501)
+#define BV_D_CONFIRM (1502)
+#define BV_D_REPORT (1503)
+#define BV_D_STAGE_MIN (2000)
+#define BV_D_STAGE_MAX (2399)
+#define BV_ITEM_BREAD (1)
+#define BV_ITEM_MATERIAL (2)
+#define BV_ITEM_PARCEL (3)
+
+// === 02. SESSION STATE AND LEGACY SQLITE NATIVES ===
+// Deliberately import legacy native names: compatible with SA-MP 0.3.7 too.
+// open.mp's modern include aliases db_open -> DB_Open, which older servers lack.
+native DB:BVDB_Open(const name[]) = db_open;
+native BVDB_Close(DB:db) = db_close;
+native DBResult:BVDB_Query(DB:db,const query[]) = db_query;
+native BVDB_Free(DBResult:result) = db_free_result;
+native BVDB_Rows(DBResult:result) = db_num_rows;
+native BVDB_Next(DBResult:result) = db_next_row;
+native BVDB_String(DBResult:result,const field[],dest[],size) = db_get_field_assoc;
+native BVDB_Int(DBResult:result,const field[]) = db_get_field_assoc_int;
+native Float:BVDB_Float(DBResult:result,const field[]) = db_get_field_assoc_float;
+
+enum BV_AUTH_STATE { AUTH_NONE,AUTH_REGISTER,AUTH_CONFIRM,AUTH_HASHING,AUTH_LOGIN,AUTH_VERIFYING,AUTH_OK,AUTH_CLOSING }
+enum BV_ACCOUNT_DATA {
+    aID,aSession,aCash,aBank,aLevel,aXP,aSkin,Float:aHealth,Float:aArmour,
+    Float:aX,Float:aY,Float:aZ,Float:aAngle,aInterior,aWorld,aPlaySeconds
+}
+new gA[MAX_PLAYERS][BV_ACCOUNT_DATA],BV_AUTH_STATE:gAuth[MAX_PLAYERS],gAuthEpoch[MAX_PLAYERS];
+new gAuthHash[MAX_PLAYERS][61],gPendingHex[MAX_PLAYERS][65],gAuthStart[MAX_PLAYERS],gAuthTries[MAX_PLAYERS];
+new gAuthLastAttempt[MAX_PLAYERS],gLastSave[MAX_PLAYERS],gLastPulse[MAX_PLAYERS],gLastPacket[MAX_PLAYERS];
+new bool:gEntered[MAX_PLAYERS],bool:gSpawned[MAX_PLAYERS],bool:gSpawnAllowed[MAX_PLAYERS];
+new gVehicle[MAX_PLAYERS],gStageDialog[MAX_PLAYERS],gStageAction[MAX_PLAYERS],gStageRun[MAX_PLAYERS],gStageSerial[MAX_PLAYERS];
+new gReportLast[MAX_PLAYERS],DB:gDatabase=DB:0,bool:gInTransaction=false,gPulseTimer;
+new gIP[64][16],gIPStart[64],gIPCount[64];
+#define BV_STAFF_REPORT (1)
+#define BV_STAFF_INFO (2)
+#define BV_STAFF_KICK (4)
+#define BV_STAFF_ORG (8)
+#define BV_STAFF_TELEPORT (16)
+#define BV_STAFF_CHAT (32)
+#define BV_D_STAFF_LOGIN (1600)
+#define BV_D_STAFF_NEW (1601)
+#define BV_D_STAFF_CONFIRM (1602)
+#define BV_D_STAFF_REPLY (1603)
+#define BV_D_WORLD (1700)
+#define BV_D_ORG (1701)
+#define BV_D_GPS (1702)
+#define BV_D_SPAWN (1703)
+new bool:gNativeUI[MAX_PLAYERS],gInvToken[MAX_PLAYERS],gInvIssued[MAX_PLAYERS],gNativeRequest[MAX_PLAYERS];
+new bool:gStaffUnlocked[MAX_PLAYERS],gStaffEpoch[MAX_PLAYERS],gStaffPhase[MAX_PLAYERS],gStaffFailures[MAX_PLAYERS],gStaffLock[MAX_PLAYERS],gStaffSession[MAX_PLAYERS];
+new gStaffPending[MAX_PLAYERS][65],gStaffHash[MAX_PLAYERS][61],gStaffDialog[MAX_PLAYERS],gStaffSerial[MAX_PLAYERS],gStaffAction[MAX_PLAYERS],gStaffTarget[MAX_PLAYERS],gStaffRows[MAX_PLAYERS][20],gStaffReply[MAX_PLAYERS];
+new gStaffStarted[MAX_PLAYERS],gStaffExpires[MAX_PLAYERS];
+new bool:gOrgDuty[MAX_PLAYERS],gWorldSelection[MAX_PLAYERS],gWorldLast[MAX_PLAYERS],gGPSNext[MAX_PLAYERS];
+forward bool:BVStaff_Allowed(playerid,permission);
+
+forward bool:BV2_Migrate();
+forward BV_OnAccountReady(playerid);
+forward bool:BVAuth_SaveName(playerid);
+
+stock bool:BV_SQL(const query[]) {
+    if(!gDatabase)return false;
+    new DBResult:result=BVDB_Query(gDatabase,query);
+    if(!result){print("[Barviha] Database operation failed (query/credentials omitted).");return false;}
+    BVDB_Free(result);return true;
+}
+stock bool:BV_Int(const query[],&value) {
+    new DBResult:result=BVDB_Query(gDatabase,query);
+    if(!result)return false;
+    if(BVDB_Rows(result)<1){BVDB_Free(result);return false;}
+    value=BVDB_Int(result,"value");BVDB_Free(result);return true;
+}
+stock bool:BV_Begin() {
+    if(gInTransaction || !BV_SQL("BEGIN IMMEDIATE"))return false;
+    gInTransaction=true;return true;
+}
+stock BV_Rollback() {if(gInTransaction)BV_SQL("ROLLBACK");gInTransaction=false;}
+stock bool:BV_Commit() {
+    if(!gInTransaction)return false;
+    if(!BV_SQL("COMMIT")){BV_Rollback();return false;}
+    gInTransaction=false;return true;
+}
+stock bool:BV_Hex(const text[],dest[],size) {
+    new n=strlen(text);if(n*2+1>size)return false;
+    static const digits[]="0123456789abcdef";
+    for(new i=0;i<n;i++){if(text[i]<0 || text[i]>255)return false;dest[2*i]=digits[text[i]>>4];dest[2*i+1]=digits[text[i]&15];}
+    dest[2*n]=0;return true;
+}
+stock BV_Nibble(c) {
+    if(c>='0' && c<='9')return c-'0';
+    if(c>='a' && c<='f')return c-'a'+10;return -1;
+}
+stock bool:BV_Unhex(const text[],dest[],size) {
+    new n=strlen(text);if(n%2!=0 || n/2+1>size)return false;
+    for(new i=0;i<n;i+=2){new a=BV_Nibble(text[i]),b=BV_Nibble(text[i+1]);if(a<0 || b<0 || (a==0 && b==0))return false;dest[i/2]=(a<<4)|b;}
+    dest[n/2]=0;return true;
+}
+stock BV_LoginKey(playerid,key[],size) {
+    new latin[25];GetPlayerName(playerid,latin,sizeof latin);
+    for(new i=0;latin[i]!=0;i++)if(latin[i]>='A' && latin[i]<='Z')latin[i]+=32;
+    return BV_Hex(latin,key,size);
+}
+stock bool:BV_Audit(accountid,const kind[],const detail[]="") {
+    new hex[513],query[900];if(!BV_Hex(detail,hex,sizeof hex))return false;
+    // kind is a fixed server literal; detail is encoded, never a password.
+    format(query,sizeof query,"INSERT INTO audit(account_id,kind,detail_hex,at,config_version) VALUES(%d,'%s','%s',%d,%d)",accountid,kind,hex,gettime(),BV_CONFIG_VERSION);
+    return BV_SQL(query);
+}
+stock bool:BV_StoreOpen() {
+    gDatabase=BVDB_Open(BV_ACCOUNT_DATABASE);if(!gDatabase)return false;
+    if(!BV_SQL("PRAGMA foreign_keys=ON") || !BV_SQL("PRAGMA synchronous=FULL"))return false;
+    new DBResult:schemaVersion=BVDB_Query(gDatabase,"PRAGMA user_version");
+    if(!schemaVersion)return false;
+    new version=BVDB_Int(schemaVersion,"user_version");BVDB_Free(schemaVersion);
+    if(version>2){print("[Barviha] Unsupported database schema; refusing to overwrite progress.");return false;}
+    if(!BV_Begin())return false;
+    static const schema[][]={
+        "CREATE TABLE IF NOT EXISTS accounts(id INTEGER PRIMARY KEY AUTOINCREMENT,login_key TEXT NOT NULL UNIQUE,login_hex TEXT NOT NULL,password_hash TEXT NOT NULL,password_scheme TEXT NOT NULL DEFAULT 'bcrypt-cp1251hex-v1',rus_hex TEXT NOT NULL,rus_enabled INTEGER NOT NULL CHECK(rus_enabled IN(0,1)),cash INTEGER NOT NULL DEFAULT 0 CHECK(cash>=0 AND cash<=2000000000),bank INTEGER NOT NULL DEFAULT 0 CHECK(bank>=0 AND bank<=2000000000),level INTEGER NOT NULL DEFAULT 1 CHECK(level>=1),xp INTEGER NOT NULL DEFAULT 0 CHECK(xp>=0),skin INTEGER NOT NULL DEFAULT 8,health REAL NOT NULL DEFAULT 100,armour REAL NOT NULL DEFAULT 0,x REAL NOT NULL DEFAULT 7,y REAL NOT NULL DEFAULT 20,z REAL NOT NULL DEFAULT 8,angle REAL NOT NULL DEFAULT 90,interior INTEGER NOT NULL DEFAULT 0,world INTEGER NOT NULL DEFAULT 0,play_seconds INTEGER NOT NULL DEFAULT 0,created_at INTEGER NOT NULL,last_login INTEGER NOT NULL DEFAULT 0,updated_at INTEGER NOT NULL)",
+        "CREATE TABLE IF NOT EXISTS sessions(id INTEGER PRIMARY KEY AUTOINCREMENT,account_id INTEGER NOT NULL REFERENCES accounts(id),started_at INTEGER NOT NULL,ended_at INTEGER,reason TEXT)",
+        "CREATE TABLE IF NOT EXISTS inventory(account_id INTEGER NOT NULL REFERENCES accounts(id),item_id INTEGER NOT NULL,qty INTEGER NOT NULL CHECK(qty>=1 AND qty<=100),PRIMARY KEY(account_id,item_id))",
+        "CREATE TABLE IF NOT EXISTS wallet_ledger(id INTEGER PRIMARY KEY AUTOINCREMENT,account_id INTEGER NOT NULL REFERENCES accounts(id),operation_key TEXT NOT NULL UNIQUE,amount INTEGER NOT NULL,cause TEXT NOT NULL,at INTEGER NOT NULL)",
+        "CREATE TABLE IF NOT EXISTS job_runs(id INTEGER PRIMARY KEY AUTOINCREMENT,account_id INTEGER NOT NULL REFERENCES accounts(id),status INTEGER NOT NULL CHECK(status BETWEEN 1 AND 4),active_key INTEGER,seconds INTEGER NOT NULL DEFAULT 0,required_seconds INTEGER NOT NULL,pay INTEGER NOT NULL,xp INTEGER NOT NULL,config_version INTEGER NOT NULL,x REAL NOT NULL,y REAL NOT NULL,z REAL NOT NULL,interior INTEGER NOT NULL,world INTEGER NOT NULL,created_at INTEGER NOT NULL,finished_at INTEGER,UNIQUE(account_id,active_key))",
+        "CREATE TABLE IF NOT EXISTS reports(id INTEGER PRIMARY KEY AUTOINCREMENT,account_id INTEGER NOT NULL REFERENCES accounts(id),body_hex TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'open',created_at INTEGER NOT NULL)",
+        "CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY AUTOINCREMENT,account_id INTEGER,kind TEXT NOT NULL,detail_hex TEXT NOT NULL,at INTEGER NOT NULL,config_version INTEGER NOT NULL)",
+        "CREATE INDEX IF NOT EXISTS audit_account ON audit(account_id,id)",
+        "CREATE INDEX IF NOT EXISTS reports_account ON reports(account_id,id)",
+        "UPDATE sessions SET ended_at=strftime('%s','now'),reason='server_restart' WHERE ended_at IS NULL",
+        "PRAGMA user_version=1"
+    };
+    for(new i=0;i<sizeof schema;i++)if(!BV_SQL(schema[i])){BV_Rollback();return false;}
+    if(!BV2_Migrate()){BV_Rollback();return false;}
+    return BV_Commit();
+}
+
+// === 03. CHARACTER DISPLAY NAMES (the 0.3 implementation, persisted by account) ===
+// UTF-8 source, compiled as Windows-1251. Stable SA-MP login + RP display name.
+#define BV_NAME_MENU (1400)
+#define BV_NAME_EDIT (1401)
+#define BV_NAME_TAB (1402)
+new gNameLatin[MAX_PLAYERS][25],gNameRussian[MAX_PLAYERS][25];
+new bool:gNameEnabled[MAX_PLAYERS],bool:gNameReady[MAX_PLAYERS],gNameTabNext[MAX_PLAYERS];
+
+stock BVName_Lower(value)
+{
+    if(value>='A' && value<='Z' || value>=192 && value<=223)return value+32;
+    if(value==168)return 184;return value;
+}
+stock BVName_Upper(value)
+{
+    if(value>=224 && value<=255)return value-32;
+    if(value==184)return 168;return value;
+}
+stock bool:BVName_Equal(const a[],const b[])
+{
+    if(strlen(a)!=strlen(b))return false;
+    for(new i=0;a[i]!=0;i++)if(BVName_Lower(a[i])!=BVName_Lower(b[i]))return false;
+    return true;
+}
+stock bool:BVName_Symbol(c)
+{
+    return c=='_' || c=='[' || c==']' || c=='(' || c==')' || c=='$' || c=='@' || c=='.' || c=='=';
+}
+stock bool:BVName_Valid(const name[])
+{
+    new n=strlen(name);if(n<3 || n>24)return false;
+    for(new i=0;i<n;i++)
+    {
+        new c=name[i];
+        if(c>='A' && c<='Z' || c>='a' && c<='z' || c>='0' && c<='9' || c>=192 && c<=255 || c==168 || c==184)continue;
+        if(!BVName_Symbol(c))return false;
+    }
+    return true;
+}
+stock BVName_GetDisplay(playerid,dest[],size)
+{
+    if(!gNameReady[playerid])return GetPlayerName(playerid,dest,size);
+    format(dest,size,"%s",gNameEnabled[playerid] ? gNameRussian[playerid]:gNameLatin[playerid]);return strlen(dest);
+}
+stock bool:BVName_Available(playerid,const candidate[])
+{
+    new current[25];
+    for(new id=0;id<MAX_PLAYERS;id++)
+    {
+        if(id==playerid || !IsPlayerConnected(id) || !gNameReady[id])continue;
+        BVName_GetDisplay(id,current,sizeof current);
+        if(BVName_Equal(current,candidate) || BVName_Equal(gNameLatin[id],candidate))return false;
+    }
+    return true;
+}
+stock bool:BVName_Auto(const latin[],dest[],size)
+{
+    static const single[][]={"а","б","к","д","е","ф","г","х","и","ж","к","л","м","н","о","п","к","р","с","т","у","в","в","кс","й","з"};
+    static const pairs[][]={"shch","sch","yo","yu","ya","zh","kh","ch","sh","ts","ye"};
+    static const mapped[][]={"щ","щ","ё","ю","я","ж","х","ч","ш","ц","е"};
+    // Common alternate Latin spellings cannot be recovered from letters alone.
+    static const common[][]={"anatoly","anatolii","dmitry","dmitri","alexey","aleksei","sergey","sergei","sergej","andrei","ilya","ilyia"};
+    static const known[][]={"Анатолий","Анатолий","Дмитрий","Дмитрий","Алексей","Алексей","Сергей","Сергей","Сергей","Андрей","Илья","Илья"};
+    dest[0]=0;new i=0;
+    while(latin[i]!=0)
+    {
+        new end=i;while(latin[end]!=0 && latin[end]!='_')end++;
+        new token[25],bool:found=false;strmid(token,latin,i,end,sizeof token);
+        for(new k=0;k<sizeof common;k++)if((i==0 || latin[i-1]=='_') && !strcmp(token,common[k],true))
+        {
+            if(strlen(dest)+strlen(known[k])>=size)return false;
+            strcat(dest,known[k],size);i=end;found=true;break;
+        }
+        if(found)
+        {
+            if(latin[i]=='_')
+            {
+                if(strlen(dest)+1>=size)return false;
+                strcat(dest,"_",size);i++;
+            }
+            continue;
+        }
+        new out[5],take=1;out[0]=0;
+        for(new k=0;k<sizeof pairs;k++)if(!strcmp(latin[i],pairs[k],true,strlen(pairs[k])))
+        {format(out,sizeof out,"%s",mapped[k]);take=strlen(pairs[k]);break;}
+        if(out[0]==0)
+        {
+            new lower=BVName_Lower(latin[i]);
+            if(lower>='a' && lower<='z')format(out,sizeof out,"%s",single[lower-'a']);
+            else {out[0]=latin[i];out[1]=0;}
+        }
+        if(latin[i]>='A' && latin[i]<='Z')out[0]=BVName_Upper(out[0]);
+        if(strlen(dest)+strlen(out)>=size)return false;strcat(dest,out,size);i+=take;
+    }
+    return BVName_Valid(dest);
+}
+stock BVName_Path(playerid,path[],size)
+{
+    format(path,size,"bv_names/");new hex[3];
+    for(new i=0;gNameLatin[playerid][i]!=0;i++)
+    {format(hex,sizeof hex,"%02x",BVName_Lower(gNameLatin[playerid][i]));strcat(path,hex,size);}
+    strcat(path,".ini",size);
+}
+stock bool:BVName_Save(playerid) {return BVAuth_SaveName(playerid);}
+stock BVName_TrimLine(line[])
+{
+    new n=strlen(line);while(n>0 && (line[n-1]=='\n' || line[n-1]=='\r'))line[--n]=0;
+}
+stock BVName_Init(playerid)
+{
+    gNameReady[playerid]=false;gNameTabNext[playerid]=0;GetPlayerName(playerid,gNameLatin[playerid],25);
+    gNameEnabled[playerid]=BVName_Auto(gNameLatin[playerid],gNameRussian[playerid],25);
+    if(!gNameEnabled[playerid])gNameRussian[playerid][0]=0;
+    new path[80],line[80],candidate[80],mode[8];BVName_Path(playerid,path,sizeof path);
+    if(fexist(path))
+    {
+        new File:file=fopen(path,io_read);
+        if(file)
+        {
+            fread(file,line,sizeof line);fread(file,mode,sizeof mode);fread(file,candidate,sizeof candidate);fclose(file);
+            BVName_TrimLine(line);BVName_TrimLine(mode);BVName_TrimLine(candidate);
+            if(!strcmp(line,"BVNAME1") && (!strcmp(mode,"0") || !strcmp(mode,"1")) && BVName_Valid(candidate))
+            {format(gNameRussian[playerid],25,"%s",candidate);gNameEnabled[playerid]=mode[0]=='1';}
+        }
+    }
+    if(gNameEnabled[playerid] && !BVName_Available(playerid,gNameRussian[playerid]))gNameEnabled[playerid]=false;
+    gNameReady[playerid]=true;
+}
+stock BVName_SendTo(playerid,target)
+{
+    new line[100];format(line,sizeof line,"~BVN1~N|%d|%d|%s|%s",playerid,gNameEnabled[playerid] ? 1:0,gNameLatin[playerid],gNameRussian[playerid]);
+    SendClientMessage(target,0x000000FF,line);
+}
+stock BVName_Publish(playerid)
+{
+    for(new target=0;target<MAX_PLAYERS;target++)if(IsPlayerConnected(target) && gEntered[target])BVName_SendTo(playerid,target);
+}
+stock BVName_SyncFor(playerid)
+{
+    for(new id=0;id<MAX_PLAYERS;id++)if(IsPlayerConnected(id) && gNameReady[id])BVName_SendTo(id,playerid);
+    BVName_Publish(playerid);
+}
+stock BVName_Disconnect(playerid)
+{
+    new line[32];format(line,sizeof line,"~BVN1~D|%d",playerid);gNameReady[playerid]=false;
+    for(new target=0;target<MAX_PLAYERS;target++)if(target!=playerid && IsPlayerConnected(target) && gEntered[target])SendClientMessage(target,0x000000FF,line);
+    gNameLatin[playerid][0]=0;gNameRussian[playerid][0]=0;gNameEnabled[playerid]=false;
+}
+stock bool:BVName_Set(playerid,const russian[],bool:enabled)
+{
+    if(!BVName_Valid(russian)){SendClientMessage(playerid,COLOR_INFO,"Имя: 3–24 буквы/цифры, разделитель _. Без пробелов и цветовых кодов.");return false;}
+    if(!BVName_Available(playerid,russian)){SendClientMessage(playerid,COLOR_INFO,"Это имя уже используется другим игроком.");return false;}
+    new copy[25],previous[25],bool:oldMode=gNameEnabled[playerid];
+    format(copy,sizeof copy,"%s",russian);format(previous,sizeof previous,"%s",gNameRussian[playerid]);
+    format(gNameRussian[playerid],25,"%s",copy);gNameEnabled[playerid]=enabled;
+    if(!BVName_Save(playerid)) {
+        format(gNameRussian[playerid],25,"%s",previous);gNameEnabled[playerid]=oldMode;
+        SendClientMessage(playerid,COLOR_INFO,"Имя не сохранено. Повторите позже.");return false;
+    }
+    BVName_Publish(playerid);return true;
+}
+stock BVName_Menu(playerid)
+{
+    new body[180];format(body,sizeof body,"Русский ник: %s\nИзменить русский вариант\nВосстановить автотранслит",gNameEnabled[playerid] ? "включён":"выключен");
+    ShowPlayerDialog(playerid,BV_NAME_MENU,DIALOG_STYLE_LIST,"Имя персонажа",body,"Выбрать","Закрыть");
+}
+// The one resolver for future RP commands: exact ID, login or active display
+// name. Ambiguous/partial matches never silently choose a player.
+stock BVName_FindPlayer(const text[])
+{
+    if(text[0]==0)return INVALID_PLAYER_ID;
+    new bool:numeric=true;
+    for(new i=0;text[i]!=0;i++)if(text[i]<'0' || text[i]>'9'){numeric=false;break;}
+    if(numeric)
+    {
+        if(strlen(text)>4)return INVALID_PLAYER_ID;new id=strval(text);
+        return id>=0 && id<MAX_PLAYERS && IsPlayerConnected(id) && gEntered[id] ? id:INVALID_PLAYER_ID;
+    }
+    new found=INVALID_PLAYER_ID,name[25];
+    for(new id=0;id<MAX_PLAYERS;id++)if(IsPlayerConnected(id) && gEntered[id] && gNameReady[id])
+    {
+        BVName_GetDisplay(id,name,sizeof name);
+        if(BVName_Equal(text,gNameLatin[id]) || BVName_Equal(text,name))
+        {if(found!=INVALID_PLAYER_ID)return INVALID_PLAYER_ID;found=id;}
+    }
+    return found;
+}
+stock BVName_Tab(playerid,start=0)
+{
+    new body[1800]="ID\tИмя\tУровень\tПинг\n",row[80],name[25],shown=0,id=start;
+    for(;id<MAX_PLAYERS;id++)if(IsPlayerConnected(id) && gEntered[id])
+    {
+        if(shown==20)break;BVName_GetDisplay(id,name,sizeof name);
+        format(row,sizeof row,"%d\t%s\t%d\t%d\n",id,name,GetPlayerScore(id),GetPlayerPing(id));strcat(body,row,sizeof body);shown++;
+    }
+    gNameTabNext[playerid]=id<MAX_PLAYERS ? id:0;
+    ShowPlayerDialog(playerid,BV_NAME_TAB,DIALOG_STYLE_TABLIST_HEADERS,"Игроки на сервере",body,gNameTabNext[playerid]>0 ? "Далее":"Обновить","Закрыть");
+}
+stock BVName_Dialog(playerid,dialogid,response,listitem,const inputtext[])
+{
+    if(dialogid==BV_NAME_TAB){if(response)BVName_Tab(playerid,gNameTabNext[playerid]);return 1;}
+    if(dialogid==BV_NAME_EDIT){if(response)BVName_Set(playerid,inputtext,gNameEnabled[playerid]);BVName_Menu(playerid);return 1;}
+    if(dialogid!=BV_NAME_MENU)return 0;if(!response)return 1;
+    if(listitem==0)
+    {
+        if(!gNameRussian[playerid][0])SendClientMessage(playerid,COLOR_INFO,"Сначала задайте корректный русский вариант имени.");
+        else BVName_Set(playerid,gNameRussian[playerid],!gNameEnabled[playerid]);BVName_Menu(playerid);
+    }
+    else if(listitem==1)
+    {
+        new body[180];format(body,sizeof body,"Логин: %s\nРусский вариант: %s\nВведите исправленное имя (3–24 символа):",gNameLatin[playerid],gNameRussian[playerid]);
+        ShowPlayerDialog(playerid,BV_NAME_EDIT,DIALOG_STYLE_INPUT,"Изменить имя персонажа",body,"Сохранить","Назад");
+    }
+    else if(listitem==2)
+    {
+        new automatic[25];if(BVName_Auto(gNameLatin[playerid],automatic,sizeof automatic))BVName_Set(playerid,automatic,gNameEnabled[playerid]);
+        else SendClientMessage(playerid,COLOR_INFO,"Автотранслит не помещается в 24 символа. Задайте имя вручную.");BVName_Menu(playerid);
+    }
+    return 1;
+}
+stock BVName_Command(playerid,const cmd[])
+{
+    if(!strcmp(cmd,"/nick",true) || !strcmp(cmd,"/name",true)){BVName_Menu(playerid);return 1;}
+    if(!strcmp(cmd,"/tab",true)){BVName_Tab(playerid);return 1;}
+    if(!strcmp(cmd,"/id ",true,4))
+    {
+        new id=BVName_FindPlayer(cmd[4]),line[100],name[25];
+        if(id==INVALID_PLAYER_ID)SendClientMessage(playerid,COLOR_INFO,"Игрок не найден. Укажите точный ник или ID.");
+        else
+        {
+            BVName_GetDisplay(id,name,sizeof name);
+            format(line,sizeof line,"%s — ID %d (логин %s)",name,id,gNameLatin[id]);
+            SendClientMessage(playerid,COLOR_INFO,line);
+        }
+        return 1;
+    }
+    return 0;
+}
+
+// === 04. EXISTING CHAT CHANNELS (rights unchanged) ===
+// UTF-8 source. prepare.py compiles a Windows-1251 copy for Russian SA-MP.
+#define BV_CHAT_NEAR (0)
+#define BV_CHAT_NRP (1)
+#define BV_CHAT_FAMILY (2)
+#define BV_CHAT_VIP (3)
+#define BV_CHAT_ADMIN (4)
+#define BV_CHAT_WORK (5)
+new gChatVIP[MAX_PLAYERS], gChatAdmin[MAX_PLAYERS];
+new gChatFamily[MAX_PLAYERS], gChatWork[MAX_PLAYERS], gChatLast[MAX_PLAYERS];
+
+stock BVChat_Reset(playerid)
+{
+    gChatVIP[playerid]=0; gChatAdmin[playerid]=0;
+    gChatFamily[playerid]=0; gChatWork[playerid]=0; gChatLast[playerid]=0;
+}
+// Call from the future account/permissions module after authenticated login.
+stock BVChat_SetVIP(playerid,value) {gChatVIP[playerid]=value>0;}
+stock BVChat_SetAdminLevel(playerid,value) {gChatAdmin[playerid]=value>0 ? value:0;}
+stock BVChat_SetFamily(playerid,value) {gChatFamily[playerid]=value>0 ? value:0;}
+stock BVChat_SetWork(playerid,value) {gChatWork[playerid]=value>0 ? value:0;}
+
+stock bool:BVChat_Authorized(channel,vip,admin,family,work)
+{
+    switch(channel)
+    {
+        case BV_CHAT_NEAR, BV_CHAT_NRP:return true;
+        case BV_CHAT_FAMILY:return family>0;
+        case BV_CHAT_VIP:return vip>0;
+        case BV_CHAT_ADMIN:return admin>0;
+        case BV_CHAT_WORK:return work>0;
+    }
+    return false;
+}
+stock bool:BVChat_Recipient(channel,svip,sadmin,sfamily,swork,rvip,radmin,rfamily,rwork)
+{
+    if(!BVChat_Authorized(channel,svip,sadmin,sfamily,swork))return false;
+    switch(channel)
+    {
+        case BV_CHAT_NEAR, BV_CHAT_NRP:return true;
+        case BV_CHAT_FAMILY:return sfamily==rfamily;
+        case BV_CHAT_VIP:return rvip>0;
+        case BV_CHAT_ADMIN:return radmin>0;
+        case BV_CHAT_WORK:return swork==rwork;
+    }
+    return false;
+}
+stock BVChat_Send(playerid,channel,const input[])
+{
+    if(!gEntered[playerid])return 1;
+    if(channel==BV_CHAT_ADMIN && !BVStaff_Allowed(playerid,BV_STAFF_CHAT)){SendClientMessage(playerid,COLOR_INFO,"Нужна административная авторизация /alogin.");return 1;}
+    if(!BVChat_Authorized(channel,gChatVIP[playerid],gChatAdmin[playerid],gChatFamily[playerid],gChatWork[playerid]))
+    {
+        SendClientMessage(playerid,0xEBAC60FF,"Нет доступа к этому каналу. Права выдаются сервером.");return 1;
+    }
+    new text[101],length=strlen(input),start=0;
+    while(start<length && input[start]==' ')start++;
+    while(length>start && input[length-1]==' ')length--;
+    if(length==start)return 1;
+    if(length-start>100){SendClientMessage(playerid,0xEBAC60FF,"Максимум 100 символов в сообщении.");return 1;}
+    for(new j=start;j<length;j++)
+    {
+        if(input[j]<32){SendClientMessage(playerid,0xEBAC60FF,"Служебные символы запрещены.");return 1;}
+        // A player cannot inject SA-MP colour markup into another player's feed.
+        text[j-start]=input[j]=='{' ? '(':input[j]=='}' ? ')':input[j];
+    }
+    new tick=GetTickCount();
+    if(gChatLast[playerid]!=0 && tick-gChatLast[playerid]<1000)
+    {SendClientMessage(playerid,0xEBAC60FF,"Подождите секунду перед следующим сообщением.");return 1;}
+    gChatLast[playerid]=tick;
+    new name[MAX_PLAYER_NAME+1],message[145],color=0xFFFFFFFF;
+    BVName_GetDisplay(playerid,name,sizeof name);
+    switch(channel)
+    {
+        case BV_CHAT_NEAR: {format(message,sizeof message,"%s[%d]: %s",name,playerid,text);}
+        case BV_CHAT_NRP: {format(message,sizeof message,"(( %s[%d]: %s ))",name,playerid,text);color=0xC5C5C5FF;}
+        case BV_CHAT_FAMILY: {format(message,sizeof message,"[Семья] %s[%d]: %s",name,playerid,text);color=0xB8DB88FF;}
+        case BV_CHAT_VIP: {format(message,sizeof message,"[VIP] %s[%d]: %s",name,playerid,text);color=0xF2CC68FF;}
+        case BV_CHAT_ADMIN: {format(message,sizeof message,"[Админ] %s[%d]: %s",name,playerid,text);color=0xED9696FF;}
+        case BV_CHAT_WORK: {format(message,sizeof message,"[Работа] %s[%d]: %s",name,playerid,text);color=0x8ACCE8FF;}
+    }
+    new Float:x,Float:y,Float:z;GetPlayerPos(playerid,x,y,z);
+    for(new target=0;target<MAX_PLAYERS;target++)
+    {
+        if(!IsPlayerConnected(target) || !gEntered[target])continue;
+        if(channel==BV_CHAT_ADMIN && !BVStaff_Allowed(target,BV_STAFF_CHAT))continue;
+        if(!BVChat_Recipient(channel,gChatVIP[playerid],gChatAdmin[playerid],gChatFamily[playerid],gChatWork[playerid],
+            gChatVIP[target],gChatAdmin[target],gChatFamily[target],gChatWork[target]))continue;
+        if(channel==BV_CHAT_NEAR || channel==BV_CHAT_NRP)
+        {
+            if(GetPlayerInterior(target)!=GetPlayerInterior(playerid) || GetPlayerVirtualWorld(target)!=GetPlayerVirtualWorld(playerid))continue;
+            if(!IsPlayerInRangeOfPoint(target,20.0,x,y,z))continue;
+        }
+        SendClientMessage(target,color,message);
+    }
+    return 1;
+}
+stock BVChat_Command(playerid,const cmdtext[])
+{
+    new end=0;while(cmdtext[end]!=0 && cmdtext[end]!=' ')end++;
+    new command[16];if(end>=sizeof command)return 0;
+    strmid(command,cmdtext,0,end,sizeof command);
+    new channel=-1;
+    if(!strcmp(command,"/b",true))channel=BV_CHAT_NRP;
+    else if(!strcmp(command,"/fam",true))channel=BV_CHAT_FAMILY;
+    else if(!strcmp(command,"/vip",true))channel=BV_CHAT_VIP;
+    else if(!strcmp(command,"/a",true))channel=BV_CHAT_ADMIN;
+    else if(!strcmp(command,"/work",true))channel=BV_CHAT_WORK;
+    if(channel<0)return 0;
+    if(cmdtext[end]==0){SendClientMessage(playerid,COLOR_INFO,"Укажите сообщение после команды канала.");return 1;}
+    return BVChat_Send(playerid,channel,cmdtext[end+1]);
+}
+// Hosting console only. No in-game command grants roles; assignments last until
+// disconnect/restart and will be replaced by the future authenticated accounts.
+stock BVChat_Console(const cmd[])
+{
+    if(strcmp(cmd,"chatrole",true,8)!=0 || (cmd[8]!=0 && cmd[8]!=' '))return 0;
+    new words[4][24],part=0,pos=0;
+    for(new i=0;cmd[i]!=0;i++)
+    {
+        if(cmd[i]==' '){if(pos>0){words[part][pos]=0;part++;pos=0;if(part>3){print("Usage: chatrole ID vip|admin|family|work VALUE");return 1;}}}
+        else {if(pos>=23)return 1;words[part][pos++]=cmd[i];}
+    }
+    if(part!=3 || pos==0){print("Usage: chatrole ID vip|admin|family|work VALUE");return 1;}
+    for(new p=1;p<=3;p+=2)
+    {
+        if(strlen(words[p])>7){print("ID or VALUE is too large.");return 1;}
+        for(new k=0;words[p][k]!=0;k++)if(words[p][k]<'0' || words[p][k]>'9'){print("ID and VALUE must be non-negative integers.");return 1;}
+    }
+    new id=strval(words[1]),value=strval(words[3]);
+    if(id<0 || id>=MAX_PLAYERS || !IsPlayerConnected(id) || !gEntered[id]){print("Player is not in game.");return 1;}
+    if(value<0 || value>1000000){print("VALUE out of range.");return 1;}
+    if(!strcmp(words[2],"vip",true))BVChat_SetVIP(id,value);
+    else if(!strcmp(words[2],"admin",true))BVChat_SetAdminLevel(id,value);
+    else if(!strcmp(words[2],"family",true))BVChat_SetFamily(id,value);
+    else if(!strcmp(words[2],"work",true))BVChat_SetWork(id,value);
+    else {print("Unknown role: vip|admin|family|work");return 1;}
+    printf("[Barvikha chat] session role assigned: player=%d role=%s value=%d",id,words[2],value);
+    SendClientMessage(id,COLOR_INFO,"Права чата обновлены сервером.");return 1;
+}
+
+// === 05. ACCOUNTS, BCRYPT AND PROGRESS ===
+stock BVAuth_Wipe(playerid) {
+    for(new i=0;i<65;i++)gPendingHex[playerid][i]=0;
+}
+stock bool:BVAuth_Logged(playerid) {return gAuth[playerid]==AUTH_OK && gA[playerid][aID]>0;}
+stock bool:BVAuth_ValidHash(const hash[]) {
+    if(strlen(hash)!=60 || strfind(hash,"$2b$12$")!=0)return false;
+    for(new i=7;i<60;i++) {
+        new c=hash[i];
+        if(!(c>='a' && c<='z' || c>='A' && c<='Z' || c>='0' && c<='9' || c=='.' || c=='/'))return false;
+    }
+    return true;
+}
+stock bool:BVAuth_Password(const input[],hex[],size) {
+    new n=strlen(input);if(n<BV_PASSWORD_MIN || n>BV_PASSWORD_MAX)return false;
+    for(new i=0;i<n;i++)if(input[i]<32 || input[i]>255 || input[i]==127 || input[i]==152)return false;
+    // Lossless ASCII avoids Rust's UTF-8 replacement of raw CP1251 passwords.
+    // At most 64 input bytes to bcrypt, below its 72-byte limit.
+    return BV_Hex(input,hex,size);
+}
+stock bool:BVAuth_Rate(playerid) {
+    new now=gettime();if(gAuthLastAttempt[playerid]!=0 && now-gAuthLastAttempt[playerid]<1)return false;
+    new ip[16];GetPlayerIp(playerid,ip,sizeof ip);new slot=-1,oldest=0;
+    for(new i=0;i<64;i++) {
+        if(!strcmp(ip,gIP[i])){slot=i;break;}
+        if(gIPStart[i]<gIPStart[oldest])oldest=i;
+    }
+    if(slot<0){slot=oldest;format(gIP[slot],16,"%s",ip);gIPStart[slot]=0;gIPCount[slot]=0;}
+    if(now-gIPStart[slot]>=60){gIPStart[slot]=now;gIPCount[slot]=0;}
+    if(gIPCount[slot]>=20)return false;
+    gIPCount[slot]++;gAuthLastAttempt[playerid]=now;return true;
+}
+forward BVAuth_Kick(playerid,epoch);
+public BVAuth_Kick(playerid,epoch) {
+    if(IsPlayerConnected(playerid) && gAuthEpoch[playerid]==epoch && gAuth[playerid]==AUTH_CLOSING)Kick(playerid);
+    return 1;
+}
+stock BVAuth_Close(playerid,const message[]) {
+    BVAuth_Wipe(playerid);gAuthEpoch[playerid]++;gAuth[playerid]=AUTH_CLOSING;
+    SendClientMessage(playerid,COLOR_INFO,message);
+    SetTimerEx("BVAuth_Kick",500,false,"dd",playerid,gAuthEpoch[playerid]);
+}
+stock BVAuth_Form(playerid,const error[]="") {
+    new body[400],login[25];GetPlayerName(playerid,login,sizeof login);
+    if(gAuth[playerid]==AUTH_LOGIN) {
+        format(body,sizeof body,"%s\nАккаунт: %s\nВведите пароль для входа.",error,login);
+        ShowPlayerDialog(playerid,BV_D_LOGIN,DIALOG_STYLE_PASSWORD,"Вход в аккаунт",body,"Войти","Выход");
+    } else if(gAuth[playerid]==AUTH_REGISTER) {
+        format(body,sizeof body,"%s\nНовый аккаунт: %s\nПридумайте пароль: %d–%d символа.\nДопускаются русские и латинские буквы, цифры и знаки.",error,login,BV_PASSWORD_MIN,BV_PASSWORD_MAX);
+        ShowPlayerDialog(playerid,BV_D_REGISTER,DIALOG_STYLE_PASSWORD,"Регистрация",body,"Продолжить","Выход");
+    } else if(gAuth[playerid]==AUTH_CONFIRM) {
+        ShowPlayerDialog(playerid,BV_D_CONFIRM,DIALOG_STYLE_PASSWORD,"Подтверждение пароля","Повторите пароль. Аккаунт будет создан после совпадения паролей.","Создать","Отмена");
+    }
+}
+stock BVAuth_Begin(playerid) {
+    BVStaff_Close(playerid);gNativeUI[playerid]=false;gOrgDuty[playerid]=false;gStaffFailures[playerid]=0;gStaffLock[playerid]=0;gWorldSelection[playerid]=0;gGPSNext[playerid]=0;
+    gAuthEpoch[playerid]++;BVAuth_Wipe(playerid);gAuthHash[playerid][0]=0;
+    for(new i=0;i<_:BV_ACCOUNT_DATA;i++)gA[playerid][BV_ACCOUNT_DATA:i]=0;
+    gAuth[playerid]=AUTH_NONE;gEntered[playerid]=false;gSpawned[playerid]=false;gSpawnAllowed[playerid]=false;
+    gAuthStart[playerid]=gettime();gAuthTries[playerid]=0;gAuthLastAttempt[playerid]=0;
+    gStageDialog[playerid]=0;gReportLast[playerid]=0;gNameReady[playerid]=false;
+    GetPlayerName(playerid,gNameLatin[playerid],25);
+    if(!gDatabase){BVAuth_Close(playerid,"Сохранения временно недоступны. Вход остановлен.");return;}
+    new key[49],query[200];BV_LoginKey(playerid,key,sizeof key);
+    format(query,sizeof query,"SELECT id,password_hash,password_scheme FROM accounts WHERE login_key='%s'",key);
+    new DBResult:result=BVDB_Query(gDatabase,query);
+    if(!result){BVAuth_Close(playerid,"Не удалось открыть аккаунт. Повторите позже.");return;}
+    if(BVDB_Rows(result)==0)gAuth[playerid]=AUTH_REGISTER;
+    else {
+        gA[playerid][aID]=BVDB_Int(result,"id");BVDB_String(result,"password_hash",gAuthHash[playerid],61);
+        new scheme[32];BVDB_String(result,"password_scheme",scheme,sizeof scheme);
+        if(!BVAuth_ValidHash(gAuthHash[playerid]) || strcmp(scheme,"bcrypt-cp1251hex-v1")) {
+            BVDB_Free(result);BVAuth_Close(playerid,"Не удалось проверить данные аккаунта. Прогресс не изменён.");return;
+        }
+        gAuth[playerid]=AUTH_LOGIN;
+    }
+    BVDB_Free(result);BVAuth_Form(playerid);
+}
+stock bool:BVWallet_InTxCredit(accountid,amount,const key[],const cause[]) {
+    if(!gInTransaction || amount<=0 || amount>BV_MONEY_LIMIT)return false;
+    // Keys and causes are fixed server identifiers, not client strings.
+    for(new i=0;key[i]!=0;i++)if(!(key[i]>='0' && key[i]<='9' || key[i]>='a' && key[i]<='z' || key[i]==':' || key[i]=='_'))return false;
+    if(strcmp(cause,"starter") && strcmp(cause,"packing_pay"))return false;
+    new query[400],changes;
+    format(query,sizeof query,"INSERT INTO wallet_ledger(account_id,operation_key,amount,cause,at) VALUES(%d,'%s',%d,'%s',%d)",accountid,key,amount,cause,gettime());
+    if(!BV_SQL(query))return false;
+    format(query,sizeof query,"UPDATE accounts SET cash=cash+%d WHERE id=%d AND cash<=%d",amount,accountid,BV_MONEY_LIMIT-amount);
+    if(!BV_SQL(query) || !BV_Int("SELECT changes() AS value",changes) || changes!=1)return false;
+    return true;
+}
+stock bool:BVAuth_Load(playerid) {
+    new query[160],rushex[49];format(query,sizeof query,"SELECT * FROM accounts WHERE id=%d",gA[playerid][aID]);
+    new DBResult:r=BVDB_Query(gDatabase,query);if(!r)return false;
+    if(BVDB_Rows(r)!=1){BVDB_Free(r);return false;}
+    gA[playerid][aCash]=BVDB_Int(r,"cash");gA[playerid][aBank]=BVDB_Int(r,"bank");
+    gA[playerid][aLevel]=BVDB_Int(r,"level");gA[playerid][aXP]=BVDB_Int(r,"xp");gA[playerid][aSkin]=BVDB_Int(r,"skin");
+    gA[playerid][aHealth]=BVDB_Float(r,"health");gA[playerid][aArmour]=BVDB_Float(r,"armour");
+    gA[playerid][aX]=BVDB_Float(r,"x");gA[playerid][aY]=BVDB_Float(r,"y");gA[playerid][aZ]=BVDB_Float(r,"z");gA[playerid][aAngle]=BVDB_Float(r,"angle");
+    gA[playerid][aInterior]=BVDB_Int(r,"interior");gA[playerid][aWorld]=BVDB_Int(r,"world");gA[playerid][aPlaySeconds]=BVDB_Int(r,"play_seconds");
+    BVDB_String(r,"rus_hex",rushex,sizeof rushex);gNameEnabled[playerid]=BVDB_Int(r,"rus_enabled")!=0;
+    BVDB_Free(r);
+    if(!BV_Unhex(rushex,gNameRussian[playerid],25))return false;
+    if(gNameRussian[playerid][0] && !BVName_Valid(gNameRussian[playerid]))return false;
+    if(gNameEnabled[playerid] && (!gNameRussian[playerid][0] || !BVName_Available(playerid,gNameRussian[playerid])))gNameEnabled[playerid]=false;
+    if(gA[playerid][aCash]<0 || gA[playerid][aCash]>BV_MONEY_LIMIT || gA[playerid][aBank]<0 || gA[playerid][aBank]>BV_MONEY_LIMIT || gA[playerid][aLevel]<1 || gA[playerid][aLevel]>1000 || gA[playerid][aXP]<0)return false;
+    if(gA[playerid][aSkin]<0 || gA[playerid][aSkin]>311 || gA[playerid][aInterior]<0 || gA[playerid][aInterior]>255 || gA[playerid][aWorld]<0)return false;
+    if(!(floatabs(gA[playerid][aX])<1000000.0) || !(floatabs(gA[playerid][aY])<1000000.0) || !(floatabs(gA[playerid][aZ])<1000000.0))return false;
+    if(!(gA[playerid][aHealth]>=0.0 && gA[playerid][aHealth]<=100.0) || !(gA[playerid][aArmour]>=0.0 && gA[playerid][aArmour]<=100.0))return false;
+    if(gA[playerid][aHealth]<=0.0) {
+        gA[playerid][aHealth]=100.0;gA[playerid][aArmour]=0.0;
+        gA[playerid][aX]=BV_START_X;gA[playerid][aY]=BV_START_Y;gA[playerid][aZ]=BV_START_Z;gA[playerid][aAngle]=BV_START_ANGLE;
+        gA[playerid][aInterior]=0;gA[playerid][aWorld]=0;
+    }
+    return true;
+}
+stock BVAuth_Success(playerid) {
+    for(new id=0;id<MAX_PLAYERS;id++)if(id!=playerid && IsPlayerConnected(id) && BVAuth_Logged(id) && gA[id][aID]==gA[playerid][aID]) {
+        BVAuth_Close(playerid,"Этот аккаунт уже находится в игре.");return;
+    }
+    if(!BVAuth_Load(playerid)){BVAuth_Close(playerid,"Данные прогресса не загружены. Они не будут перезаписаны.");return;}
+    if(!BV_Begin()){BVAuth_Close(playerid,"Не удалось открыть сеанс. Повторите позже.");return;}
+    new query[300],session;
+    format(query,sizeof query,"INSERT INTO sessions(account_id,started_at) VALUES(%d,%d)",gA[playerid][aID],gettime());
+    if(!BV_SQL(query) || !BV_Int("SELECT last_insert_rowid() AS value",session)){BV_Rollback();BVAuth_Close(playerid,"Ошибка сохранения сеанса.");return;}
+    format(query,sizeof query,"UPDATE accounts SET last_login=%d WHERE id=%d",gettime(),gA[playerid][aID]);
+    if(!BV_SQL(query) || !BV_Audit(gA[playerid][aID],"login") || !BV_Commit()){BV_Rollback();BVAuth_Close(playerid,"Ошибка сохранения сеанса.");return;}
+    gA[playerid][aSession]=session;gAuth[playerid]=AUTH_OK;gNameReady[playerid]=true;
+    gLastSave[playerid]=gettime();gLastPulse[playerid]=gettime();gLastPacket[playerid]=gettime();
+    gAuthHash[playerid][0]=0;BVAuth_Wipe(playerid);
+    BV_OnAccountReady(playerid);
+}
+forward BVAuth_Hashed(playerid,epoch);
+public BVAuth_Hashed(playerid,epoch) {
+    if(!IsPlayerConnected(playerid) || gAuthEpoch[playerid]!=epoch || gAuth[playerid]!=AUTH_HASHING)return 1;
+    new hash[61];bcrypt_get_hash(hash);if(!BVAuth_ValidHash(hash)){BVAuth_Close(playerid,"Не удалось создать защищённый пароль.");return 1;}
+    BVName_Init(playerid);new key[49],latinhex[49],rushex[49],query[1600],id;
+    BV_LoginKey(playerid,key,sizeof key);BV_Hex(gNameLatin[playerid],latinhex,sizeof latinhex);BV_Hex(gNameRussian[playerid],rushex,sizeof rushex);
+    if(!BV_Begin()){BVAuth_Close(playerid,"Не удалось сохранить регистрацию.");return 1;}
+    format(query,sizeof query,"INSERT INTO accounts(login_key,login_hex,password_hash,rus_hex,rus_enabled,level,skin,x,y,z,angle,created_at,updated_at) VALUES('%s','%s','%s','%s',%d,%d,%d,%.3f,%.3f,%.3f,%.3f,%d,%d)",key,latinhex,hash,rushex,gNameEnabled[playerid] ? 1:0,BV_START_LEVEL,BV_START_SKIN,BV_START_X,BV_START_Y,BV_START_Z,BV_START_ANGLE,gettime(),gettime());
+    if(!BV_SQL(query) || !BV_Int("SELECT last_insert_rowid() AS value",id)){BV_Rollback();gNameReady[playerid]=false;BVAuth_Close(playerid,"Аккаунт не создан: имя уже зарегистрировано или запись недоступна.");return 1;}
+    new operation[40];format(operation,sizeof operation,"reg:%d",id);
+    format(query,sizeof query,"INSERT INTO inventory(account_id,item_id,qty) VALUES(%d,%d,%d)",id,BV_ITEM_BREAD,BV_START_BREAD);
+    if(!BV_SQL(query) || !BVWallet_InTxCredit(id,BV_START_CASH,operation,"starter") || !BV_Audit(id,"register") || !BV_Commit()) {
+        BV_Rollback();gNameReady[playerid]=false;BVAuth_Close(playerid,"Не удалось завершить регистрацию. Повторите позже.");return 1;
+    }
+    gA[playerid][aID]=id;BVAuth_Success(playerid);return 1;
+}
+forward BVAuth_Verified(playerid,bool:success,epoch);
+public BVAuth_Verified(playerid,bool:success,epoch) {
+    if(!IsPlayerConnected(playerid) || gAuthEpoch[playerid]!=epoch || gAuth[playerid]!=AUTH_VERIFYING)return 1;
+    if(success)BVAuth_Success(playerid);
+    else {
+        gAuthTries[playerid]++;BV_Audit(gA[playerid][aID],"login_failed");
+        if(gAuthTries[playerid]>=3)BVAuth_Close(playerid,"Три неверных пароля. Подключитесь позже.");
+        else {gAuth[playerid]=AUTH_LOGIN;BVAuth_Form(playerid,"Неверный пароль.");}
+    }
+    return 1;
+}
+stock BVAuth_Dialog(playerid,dialogid,response,const input[]) {
+    if(dialogid<BV_D_LOGIN || dialogid>BV_D_CONFIRM)return 0;
+    if(gAuth[playerid]==AUTH_OK || gAuth[playerid]==AUTH_CLOSING)return 1;
+    if(!response){BVAuth_Close(playerid,"Вход отменён.");return 1;}
+    new encoded[65];
+    if(dialogid==BV_D_REGISTER && gAuth[playerid]==AUTH_REGISTER) {
+        if(!BVAuth_Password(input,encoded,sizeof encoded)){BVAuth_Form(playerid,"Пароль должен содержать 8–32 символа без служебных знаков.");return 1;}
+        format(gPendingHex[playerid],65,"%s",encoded);gAuth[playerid]=AUTH_CONFIRM;BVAuth_Form(playerid);
+    } else if(dialogid==BV_D_CONFIRM && gAuth[playerid]==AUTH_CONFIRM) {
+        if(!BVAuth_Password(input,encoded,sizeof encoded) || strcmp(encoded,gPendingHex[playerid])) {
+            BVAuth_Wipe(playerid);gAuth[playerid]=AUTH_REGISTER;BVAuth_Form(playerid,"Пароли не совпали.");return 1;
+        }
+        BVAuth_Wipe(playerid);
+        if(!BVAuth_Rate(playerid)){gAuth[playerid]=AUTH_REGISTER;BVAuth_Form(playerid,"Слишком частые попытки. Подождите.");return 1;}
+        gAuth[playerid]=AUTH_HASHING;
+        if(!bcrypt_hash(playerid,"BVAuth_Hashed",encoded,BV_BCRYPT_COST,"d",gAuthEpoch[playerid]))BVAuth_Close(playerid,"Обработка регистрации недоступна.");
+    } else if(dialogid==BV_D_LOGIN && gAuth[playerid]==AUTH_LOGIN) {
+        if(!BVAuth_Password(input,encoded,sizeof encoded)){BVAuth_Form(playerid,"Неверная длина или кодировка пароля.");return 1;}
+        if(!BVAuth_Rate(playerid)){BVAuth_Form(playerid,"Слишком частые попытки. Подождите.");return 1;}
+        gAuth[playerid]=AUTH_VERIFYING;
+        if(!bcrypt_verify(playerid,"BVAuth_Verified",encoded,gAuthHash[playerid],"d",gAuthEpoch[playerid]))BVAuth_Close(playerid,"Проверка пароля недоступна.");
+    }
+    for(new i=0;i<65;i++)encoded[i]=0;return 1;
+}
+public bool:BVAuth_SaveName(playerid) {
+    if(!BVAuth_Logged(playerid) || !BV_Begin())return false;
+    new hex[49],query[240];BV_Hex(gNameRussian[playerid],hex,sizeof hex);
+    format(query,sizeof query,"UPDATE accounts SET rus_hex='%s',rus_enabled=%d,updated_at=%d WHERE id=%d",hex,gNameEnabled[playerid] ? 1:0,gettime(),gA[playerid][aID]);
+    if(!BV_SQL(query) || !BV_Audit(gA[playerid][aID],"display_name_changed") || !BV_Commit()){BV_Rollback();return false;}
+    return true;
+}
+stock BVAuth_Capture(playerid) {
+    if(!BVAuth_Logged(playerid) || !gSpawned[playerid])return;
+    new PLAYER_STATE:playerState=GetPlayerState(playerid);if(playerState!=PLAYER_STATE_ONFOOT && playerState!=PLAYER_STATE_DRIVER && playerState!=PLAYER_STATE_PASSENGER)return;
+    new Float:x,Float:y,Float:z,Float:angle,Float:health,Float:armour;GetPlayerPos(playerid,x,y,z);GetPlayerFacingAngle(playerid,angle);GetPlayerHealth(playerid,health);GetPlayerArmour(playerid,armour);
+    if(floatabs(x)<1000000.0 && floatabs(y)<1000000.0 && floatabs(z)<1000000.0) {
+        gA[playerid][aX]=x;gA[playerid][aY]=y;gA[playerid][aZ]=z;gA[playerid][aAngle]=angle;
+        gA[playerid][aInterior]=GetPlayerInterior(playerid);gA[playerid][aWorld]=GetPlayerVirtualWorld(playerid);
+    }
+    if(health>=0.0 && health<=100.0)gA[playerid][aHealth]=health;
+    if(armour>=0.0 && armour<=100.0)gA[playerid][aArmour]=armour;
+    new skin=GetPlayerSkin(playerid);if(skin>=0 && skin<=311)gA[playerid][aSkin]=skin;
+    // Wallet is server-owned: changes must use the transaction API.
+    if(GetPlayerMoney(playerid)!=gA[playerid][aCash]){ResetPlayerMoney(playerid);GivePlayerMoney(playerid,gA[playerid][aCash]);}
+}
+stock bool:BVAuth_Save(playerid) {
+    if(!BVAuth_Logged(playerid))return false;
+    new query[900];
+    format(query,sizeof query,"UPDATE accounts SET skin=%d,health=%.3f,armour=%.3f,x=%.3f,y=%.3f,z=%.3f,angle=%.3f,interior=%d,world=%d,play_seconds=%d,updated_at=%d WHERE id=%d",gA[playerid][aSkin],gA[playerid][aHealth],gA[playerid][aArmour],gA[playerid][aX],gA[playerid][aY],gA[playerid][aZ],gA[playerid][aAngle],gA[playerid][aInterior],gA[playerid][aWorld],gA[playerid][aPlaySeconds],gettime(),gA[playerid][aID]);
+    if(!BV_SQL(query))return false;gLastSave[playerid]=gettime();return true;
+}
+stock BVAuth_Disconnect(playerid) {
+    BVStaff_Close(playerid);gOrgDuty[playerid]=false;gNativeUI[playerid]=false;
+    // Use the last live snapshot; disconnected-player getters may return zero.
+    if(BVAuth_Logged(playerid))BVAuth_Save(playerid);
+    if(gA[playerid][aSession]>0) {
+        new query[200];format(query,sizeof query,"UPDATE sessions SET ended_at=%d,reason='disconnect' WHERE id=%d AND ended_at IS NULL",gettime(),gA[playerid][aSession]);BV_SQL(query);
+        BV_Audit(gA[playerid][aID],"logout");
+    }
+    gAuthEpoch[playerid]++;BVAuth_Wipe(playerid);gAuthHash[playerid][0]=0;
+    gAuth[playerid]=AUTH_NONE;gEntered[playerid]=false;gSpawned[playerid]=false;gSpawnAllowed[playerid]=false;gStageDialog[playerid]=0;
+}
+stock BVAuth_Apply(playerid) {
+    SetPlayerInterior(playerid,gA[playerid][aInterior]);SetPlayerVirtualWorld(playerid,gA[playerid][aWorld]);
+    SetPlayerPos(playerid,gA[playerid][aX],gA[playerid][aY],gA[playerid][aZ]);SetPlayerFacingAngle(playerid,gA[playerid][aAngle]);
+    SetPlayerHealth(playerid,gA[playerid][aHealth]);SetPlayerArmour(playerid,gA[playerid][aArmour]);SetPlayerSkin(playerid,gA[playerid][aSkin]);
+    SetPlayerScore(playerid,gA[playerid][aLevel]);ResetPlayerMoney(playerid);GivePlayerMoney(playerid,gA[playerid][aCash]);SetCameraBehindPlayer(playerid);
+}
+
+// === 06. STAGE-ONE WALLET, INVENTORY, OWN PACKING ORDER AND PLAYER REPORT ===
+new gStageItems[MAX_PLAYERS][BV_INVENTORY_SLOTS],gStageItem[MAX_PLAYERS],bool:gReportPrompt[MAX_PLAYERS];
+stock BVStage_NewDialog(playerid,action,run=0) {
+    gStageSerial[playerid]=(gStageSerial[playerid]+1)%(BV_D_STAGE_MAX-BV_D_STAGE_MIN+1);
+    gStageDialog[playerid]=BV_D_STAGE_MIN+gStageSerial[playerid];gStageAction[playerid]=action;gStageRun[playerid]=run;
+    return gStageDialog[playerid];
+}
+stock BVStage_CountItems(accountid) {
+    new query[130],count;format(query,sizeof query,"SELECT count(*) AS value FROM inventory WHERE account_id=%d",accountid);
+    return BV_Int(query,count) ? count:-1;
+}
+stock BVStage_Qty(accountid,item) {
+    new query[180],qty;format(query,sizeof query,"SELECT COALESCE(sum(qty),0) AS value FROM inventory WHERE account_id=%d AND item_id=%d",accountid,item);
+    return BV_Int(query,qty) ? qty:-1;
+}
+stock BVStage_ItemName(item,dest[],size) {
+    switch(item) {
+        case BV_ITEM_BREAD:format(dest,size,"Хлеб");
+        case BV_ITEM_MATERIAL:format(dest,size,"Материал заказа (привязан)");
+        case BV_ITEM_PARCEL:format(dest,size,"Упакованный заказ (привязан)");
+        default:format(dest,size,"Предмет %d",item);
+    }
+}
+stock bool:BVStage_RefreshWallet(playerid) {
+    new query[160];format(query,sizeof query,"SELECT cash,bank,level,xp FROM accounts WHERE id=%d",gA[playerid][aID]);
+    new DBResult:r=BVDB_Query(gDatabase,query);if(!r)return false;
+    if(BVDB_Rows(r)!=1){BVDB_Free(r);return false;}
+    gA[playerid][aCash]=BVDB_Int(r,"cash");gA[playerid][aBank]=BVDB_Int(r,"bank");gA[playerid][aLevel]=BVDB_Int(r,"level");gA[playerid][aXP]=BVDB_Int(r,"xp");BVDB_Free(r);
+    ResetPlayerMoney(playerid);GivePlayerMoney(playerid,gA[playerid][aCash]);SetPlayerScore(playerid,gA[playerid][aLevel]);return true;
+}
+stock BVStage_Wallet(playerid) {
+    new body[200];format(body,sizeof body,"Наличные: %d руб.\nБанк: %d руб.\n\nОперации записываются сервером. Банк пока только сохраняется, банковские услуги вне этапа.",gA[playerid][aCash],gA[playerid][aBank]);
+    ShowPlayerDialog(playerid,BVStage_NewDialog(playerid,0),DIALOG_STYLE_MSGBOX,"Кошелёк",body,"Закрыть","");
+}
+stock BVStage_Inventory(playerid) {
+    for(new i=0;i<BV_INVENTORY_SLOTS;i++)gStageItems[playerid][i]=0;
+    new query[180],body[1000]="Предмет\tКоличество\n",row[100],name[64],count=0;
+    format(query,sizeof query,"SELECT item_id,qty FROM inventory WHERE account_id=%d ORDER BY item_id",gA[playerid][aID]);
+    new DBResult:r=BVDB_Query(gDatabase,query);
+    if(!r){SendClientMessage(playerid,COLOR_INFO,"Инвентарь недоступен. Предметы не изменены.");return;}
+    new rows=BVDB_Rows(r);
+    for(new i=0;i<rows && i<BV_INVENTORY_SLOTS;i++) {
+        new item=BVDB_Int(r,"item_id"),qty=BVDB_Int(r,"qty");gStageItems[playerid][count++]=item;BVStage_ItemName(item,name,sizeof name);
+        format(row,sizeof row,"%s\t%d\n",name,qty);strcat(body,row,sizeof body);BVDB_Next(r);
+    }
+    BVDB_Free(r);
+    if(count==0)ShowPlayerDialog(playerid,BVStage_NewDialog(playerid,0),DIALOG_STYLE_MSGBOX,"Инвентарь","Инвентарь пуст.","Закрыть","");
+    else ShowPlayerDialog(playerid,BVStage_NewDialog(playerid,1),DIALOG_STYLE_TABLIST_HEADERS,"Инвентарь",body,"Выбрать","Закрыть");
+}
+stock bool:BVStage_UseBread(playerid) {
+    if(!BVAuth_Logged(playerid))return false;
+    BVAuth_Capture(playerid);
+    if(gA[playerid][aHealth]<=0.0 || gA[playerid][aHealth]>=100.0){SendClientMessage(playerid,COLOR_INFO,"Хлеб сейчас не нужен. Предмет сохранён.");return false;}
+    if(!BV_Begin())return false;
+    new query[300],changed;new Float:health=gA[playerid][aHealth]+BV_BREAD_HEAL;if(health>100.0)health=100.0;
+    format(query,sizeof query,"UPDATE inventory SET qty=qty-1 WHERE account_id=%d AND item_id=%d AND qty>1",gA[playerid][aID],BV_ITEM_BREAD);
+    // Delete a singleton instead of violating qty>=1 inside a transaction.
+    new qty=BVStage_Qty(gA[playerid][aID],BV_ITEM_BREAD);
+    if(qty<1){BV_Rollback();return false;}
+    if(qty==1)format(query,sizeof query,"DELETE FROM inventory WHERE account_id=%d AND item_id=%d AND qty=1",gA[playerid][aID],BV_ITEM_BREAD);
+    if(!BV_SQL(query) || !BV_Int("SELECT changes() AS value",changed) || changed!=1){BV_Rollback();return false;}
+    format(query,sizeof query,"UPDATE accounts SET health=%.3f,updated_at=%d WHERE id=%d",health,gettime(),gA[playerid][aID]);
+    if(!BV_SQL(query) || !BV_Audit(gA[playerid][aID],"item_used","bread:1") || !BV_Commit()){BV_Rollback();return false;}
+    gA[playerid][aHealth]=health;SetPlayerHealth(playerid,health);SendClientMessage(playerid,COLOR_INFO,"Хлеб использован. Изменение сохранено.");return true;
+}
+stock BVStage_ActiveRun(accountid) {
+    new query[160],id;format(query,sizeof query,"SELECT COALESCE(max(id),0) AS value FROM job_runs WHERE account_id=%d AND active_key=1",accountid);
+    return BV_Int(query,id) ? id:-1;
+}
+stock bool:BVStage_Start(playerid) {
+    if(!BVAuth_Logged(playerid) || !gSpawned[playerid] || GetPlayerState(playerid)!=PLAYER_STATE_ONFOOT)return false;
+    if(!BV_Begin())return false;
+    new account=gA[playerid][aID],count=BVStage_CountItems(account);
+    if(count<0 || count>=BV_INVENTORY_SLOTS || BVStage_ActiveRun(account)!=0 || BVStage_Qty(account,BV_ITEM_MATERIAL)!=0 || BVStage_Qty(account,BV_ITEM_PARCEL)!=0) {
+        BV_Rollback();SendClientMessage(playerid,COLOR_INFO,"Заказ не начат: уже есть заказ, инвентарь полон или недоступен.");return false;
+    }
+    new Float:x,Float:y,Float:z;GetPlayerPos(playerid,x,y,z);new query[700];
+    format(query,sizeof query,"INSERT INTO job_runs(account_id,status,active_key,required_seconds,pay,xp,config_version,x,y,z,interior,world,created_at) VALUES(%d,1,1,%d,%d,%d,%d,%.3f,%.3f,%.3f,%d,%d,%d)",account,BV_PACK_SECONDS,BV_PACK_PAY,BV_PACK_XP,BV_CONFIG_VERSION,x,y,z,GetPlayerInterior(playerid),GetPlayerVirtualWorld(playerid),gettime());
+    if(!BV_SQL(query)){BV_Rollback();return false;}
+    format(query,sizeof query,"INSERT INTO inventory(account_id,item_id,qty) VALUES(%d,%d,1)",account,BV_ITEM_MATERIAL);
+    if(!BV_SQL(query) || !BV_Audit(account,"job_started","own_packing_test") || !BV_Commit()){BV_Rollback();return false;}
+    SendClientMessage(playerid,COLOR_INFO,"Заказ начат. Оставайтесь пешком в пределах 3 м от точки начала. /job — прогресс.");return true;
+}
+stock BVStage_TickJob(playerid) {
+    if(!BVAuth_Logged(playerid) || !gSpawned[playerid] || GetPlayerState(playerid)!=PLAYER_STATE_ONFOOT || gettime()-gLastPacket[playerid]>3 || gA[playerid][aHealth]<=0.0)return;
+    new query[250];format(query,sizeof query,"SELECT * FROM job_runs WHERE account_id=%d AND active_key=1 AND status=1",gA[playerid][aID]);
+    new DBResult:r=BVDB_Query(gDatabase,query);if(!r)return;
+    if(BVDB_Rows(r)==0){BVDB_Free(r);return;}
+    new run=BVDB_Int(r,"id"),seconds=BVDB_Int(r,"seconds"),required=BVDB_Int(r,"required_seconds"),interior=BVDB_Int(r,"interior"),world=BVDB_Int(r,"world");
+    new Float:x=BVDB_Float(r,"x"),Float:y=BVDB_Float(r,"y"),Float:z=BVDB_Float(r,"z");BVDB_Free(r);
+    if(GetPlayerInterior(playerid)!=interior || GetPlayerVirtualWorld(playerid)!=world || !IsPlayerInRangeOfPoint(playerid,3.0,x,y,z))return;
+    if(required<1 || seconds<0 || !BV_Begin())return;
+    seconds++;new ready=seconds>=required;
+    format(query,sizeof query,"UPDATE job_runs SET seconds=%d,status=%d WHERE id=%d AND status=1 AND active_key=1",seconds,ready ? 2:1,run);
+    new changed;
+    if(!BV_SQL(query) || !BV_Int("SELECT changes() AS value",changed) || changed!=1){BV_Rollback();return;}
+    if(ready) {
+        if(BVStage_Qty(gA[playerid][aID],BV_ITEM_MATERIAL)!=1 || BVStage_Qty(gA[playerid][aID],BV_ITEM_PARCEL)!=0){BV_Rollback();return;}
+        // Changing the bound item in-place preserves its reserved slot, even full.
+        format(query,sizeof query,"UPDATE inventory SET item_id=%d WHERE account_id=%d AND item_id=%d AND qty=1",BV_ITEM_PARCEL,gA[playerid][aID],BV_ITEM_MATERIAL);
+        if(!BV_SQL(query) || !BV_Audit(gA[playerid][aID],"job_ready")){BV_Rollback();return;}
+    }
+    if(!BV_Commit())return;
+    if(ready)SendClientMessage(playerid,COLOR_INFO,"Заказ упакован и сохранён. Откройте /job, чтобы сдать его.");
+}
+stock bool:BVStage_Pay(playerid,run) {
+    if(!BVAuth_Logged(playerid) || run<=0 || !BV_Begin())return false;
+    new account=gA[playerid][aID],query[400];
+    format(query,sizeof query,"SELECT pay,xp FROM job_runs WHERE id=%d AND account_id=%d AND status=2 AND active_key=1",run,account);
+    new DBResult:r=BVDB_Query(gDatabase,query);
+    if(!r){BV_Rollback();return false;}
+    if(BVDB_Rows(r)!=1){BVDB_Free(r);BV_Rollback();return false;}
+    new pay=BVDB_Int(r,"pay"),xp=BVDB_Int(r,"xp");BVDB_Free(r);
+    if(pay<=0 || pay>1000000 || xp<0 || xp>1000 || BVStage_Qty(account,BV_ITEM_PARCEL)!=1){BV_Rollback();return false;}
+    // Read authoritative balances inside this transaction, before mutation.
+    // A failed post-commit refresh must not leave stale money/XP in memory.
+    format(query,sizeof query,"SELECT cash,bank,level,xp FROM accounts WHERE id=%d",account);
+    r=BVDB_Query(gDatabase,query);
+    if(!r){BV_Rollback();return false;}
+    if(BVDB_Rows(r)!=1){BVDB_Free(r);BV_Rollback();return false;}
+    new cash=BVDB_Int(r,"cash"),bank=BVDB_Int(r,"bank"),level=BVDB_Int(r,"level"),experience=BVDB_Int(r,"xp");BVDB_Free(r);
+    if(level<1 || level>1000 || experience<0 || experience>2147482647){BV_Rollback();return false;}
+    new changed;
+    format(query,sizeof query,"UPDATE job_runs SET status=3,active_key=NULL,finished_at=%d WHERE id=%d AND account_id=%d AND status=2 AND active_key=1",gettime(),run,account);
+    if(!BV_SQL(query) || !BV_Int("SELECT changes() AS value",changed) || changed!=1){BV_Rollback();return false;}
+    format(query,sizeof query,"DELETE FROM inventory WHERE account_id=%d AND item_id=%d AND qty=1",account,BV_ITEM_PARCEL);
+    if(!BV_SQL(query) || !BV_Int("SELECT changes() AS value",changed) || changed!=1){BV_Rollback();return false;}
+    new operation[50];format(operation,sizeof operation,"job:%d:pay",run);
+    if(!BVWallet_InTxCredit(account,pay,operation,"packing_pay")){BV_Rollback();return false;}
+    experience+=xp;
+    while(experience>=BV_XP_PER_LEVEL && level<1000){experience-=BV_XP_PER_LEVEL;level++;}
+    format(query,sizeof query,"UPDATE accounts SET level=%d,xp=%d,updated_at=%d WHERE id=%d",level,experience,gettime(),account);
+    if(!BV_SQL(query) || !BV_Audit(account,"job_paid",operation) || !BV_Commit()){BV_Rollback();return false;}
+    gA[playerid][aCash]=cash+pay;gA[playerid][aBank]=bank;gA[playerid][aLevel]=level;gA[playerid][aXP]=experience;
+    ResetPlayerMoney(playerid);GivePlayerMoney(playerid,gA[playerid][aCash]);SetPlayerScore(playerid,level);
+    new line[130];format(line,sizeof line,"Заказ #%d сдан. Получено %d руб. и %d опыта. Выплата сохранена.",run,pay,xp);SendClientMessage(playerid,COLOR_INFO,line);return true;
+}
+stock bool:BVStage_Cancel(playerid,run) {
+    if(!BVAuth_Logged(playerid) || run<=0 || !BV_Begin())return false;
+    new query[300],changed;format(query,sizeof query,"UPDATE job_runs SET status=4,active_key=NULL,finished_at=%d WHERE id=%d AND account_id=%d AND active_key=1",gettime(),run,gA[playerid][aID]);
+    if(!BV_SQL(query) || !BV_Int("SELECT changes() AS value",changed) || changed!=1){BV_Rollback();return false;}
+    format(query,sizeof query,"DELETE FROM inventory WHERE account_id=%d AND item_id IN(%d,%d)",gA[playerid][aID],BV_ITEM_MATERIAL,BV_ITEM_PARCEL);
+    if(!BV_SQL(query) || !BV_Audit(gA[playerid][aID],"job_cancelled") || !BV_Commit()){BV_Rollback();return false;}
+    SendClientMessage(playerid,COLOR_INFO,"Заказ отменён, привязанный материал возвращён работодателю. Выплаты нет.");return true;
+}
+stock BVStage_JobMenu(playerid) {
+    new run=BVStage_ActiveRun(gA[playerid][aID]);
+    if(run<0){SendClientMessage(playerid,COLOR_INFO,"Заказы недоступны. Повторите позже.");return;}
+    if(run==0) {
+        ShowPlayerDialog(playerid,BVStage_NewDialog(playerid,3),DIALOG_STYLE_LIST,"Тестовая работа: упаковщик","Начать заказ\nПравила и параметры","Выбрать","Закрыть");return;
+    }
+    new query[180],body[280];format(query,sizeof query,"SELECT status,seconds,required_seconds,pay FROM job_runs WHERE id=%d",run);
+    new DBResult:r=BVDB_Query(gDatabase,query);if(!r)return;
+    new status=BVDB_Int(r,"status"),seconds=BVDB_Int(r,"seconds"),required=BVDB_Int(r,"required_seconds"),pay=BVDB_Int(r,"pay");BVDB_Free(r);
+    format(body,sizeof body,"Сдать заказ #%d (%s, %d/%d с, %d руб.)\nОтменить заказ",run,status==2 ? "готов":"в работе",seconds,required,pay);
+    ShowPlayerDialog(playerid,BVStage_NewDialog(playerid,4,run),DIALOG_STYLE_LIST,"Текущий заказ",body,"Выбрать","Закрыть");
+}
+stock bool:BVStage_Report(playerid,const input[]) {
+    if(!BVAuth_Logged(playerid))return false;
+    new n=strlen(input);if(n<5 || n>200){SendClientMessage(playerid,COLOR_INFO,"Обращение: 5–200 символов.");return false;}
+    for(new i=0;i<n;i++)if(input[i]<32 || input[i]>255)return false;
+    if(gReportLast[playerid]>0 && gettime()-gReportLast[playerid]<BV_REPORT_COOLDOWN)return false;
+    new query[800],count,hex[401];format(query,sizeof query,"SELECT count(*) AS value FROM reports WHERE account_id=%d AND status='open'",gA[playerid][aID]);
+    if(!BV_Int(query,count) || count>0){SendClientMessage(playerid,COLOR_INFO,"У вас уже есть открытое обращение.");return false;}
+    if(!BV_Hex(input,hex,sizeof hex) || !BV_Begin())return false;
+    format(query,sizeof query,"INSERT INTO reports(account_id,body_hex,created_at) VALUES(%d,'%s',%d)",gA[playerid][aID],hex,gettime());
+    new ticket;
+    if(!BV_SQL(query) || !BV_Int("SELECT last_insert_rowid() AS value",ticket) || !BV_Audit(gA[playerid][aID],"report_created") || !BV_Commit()){BV_Rollback();return false;}
+    gReportLast[playerid]=gettime();format(query,sizeof query,"Обращение #%d сохранено. Ответ можно посмотреть через /myreport.",ticket);SendClientMessage(playerid,COLOR_INFO,query);return true;
+}
+stock BVStage_Dialog(playerid,dialogid,response,listitem,const input[]) {
+    if(dialogid==BV_D_REPORT) {
+        if(BVAuth_Logged(playerid) && gReportPrompt[playerid]) {
+            gReportPrompt[playerid]=false;
+            if(response)BVStage_Report(playerid,input);
+        }
+        return 1;
+    }
+    if(dialogid<BV_D_STAGE_MIN || dialogid>BV_D_STAGE_MAX)return 0;
+    if(!BVAuth_Logged(playerid) || dialogid!=gStageDialog[playerid])return 1;
+    new action=gStageAction[playerid],run=gStageRun[playerid];gStageDialog[playerid]=0;
+    if(!response)return 1;
+    if(action==1) {
+        if(listitem<0 || listitem>=BV_INVENTORY_SLOTS)return 1;
+        new item=gStageItems[playerid][listitem];
+        if(item==BV_ITEM_BREAD) {
+            gStageItem[playerid]=item;
+            ShowPlayerDialog(playerid,BVStage_NewDialog(playerid,2),DIALOG_STYLE_MSGBOX,"Использовать хлеб","Будет использован 1 хлеб, здоровье повысится на 10 (до 100).","Использовать","Отмена");
+        } else SendClientMessage(playerid,COLOR_INFO,"Это привязанный предмет заказа. Операции доступны через /job.");
+    } else if(action==2) {if(gStageItem[playerid]==BV_ITEM_BREAD)BVStage_UseBread(playerid);gStageItem[playerid]=0;}
+    else if(action==3) {
+        if(listitem==0)BVStage_Start(playerid);
+        else if(listitem==1) {
+            new body[300];format(body,sizeof body,"Наш тестовый цикл без маршрута по карте.\n%d с упаковки пешком в 3 м от точки начала.\nМатериал зарезервирован в инвентаре.\nВыплата: %d руб. и %d опыта, один раз за заказ.\nОтключение приостанавливает работу, отмена не оплачивается.",BV_PACK_SECONDS,BV_PACK_PAY,BV_PACK_XP);
+            ShowPlayerDialog(playerid,BVStage_NewDialog(playerid,0),DIALOG_STYLE_MSGBOX,"Условия тестовой работы",body,"Закрыть","");
+        }
+    } else if(action==4) {
+        if(listitem==0 && !BVStage_Pay(playerid,run))SendClientMessage(playerid,COLOR_INFO,"Заказ не готов, уже закрыт или выплата недоступна. Предмет и деньги не изменены.");
+        else if(listitem==1)BVStage_Cancel(playerid,run);
+    }
+    return 1;
+}
+stock BVStage_Command(playerid,const cmd[]) {
+    if(!strcmp(cmd,"/wallet",true)){BVStage_Wallet(playerid);return 1;}
+    if(!strcmp(cmd,"/inv",true) || !strcmp(cmd,"/inventory",true)){if(gNativeUI[playerid])BV2_Inventory(playerid);else BVStage_Inventory(playerid);return 1;}
+    if(!strcmp(cmd,"/job",true)){BVStage_JobMenu(playerid);return 1;}
+    if(!strcmp(cmd,"/save",true)) {
+        BVAuth_Capture(playerid);
+        SendClientMessage(playerid,COLOR_INFO,BVAuth_Save(playerid) ? "Прогресс сохранён.":"Сохранить не удалось. Предыдущий чекпоинт сохранён.");return 1;
+    }
+    if(!strcmp(cmd,"/report",true)) {
+        gReportPrompt[playerid]=true;
+        ShowPlayerDialog(playerid,BV_D_REPORT,DIALOG_STYLE_INPUT,"Обращение игрока","Опишите вопрос (5–200 символов). Обращение будет сохранено. Ответ можно посмотреть через /myreport.","Отправить","Отмена");return 1;
+    }
+    return 0;
+}
+forward BV_Pulse();
+public BV_Pulse() {
+    new now=gettime();
+    for(new id=0;id<MAX_PLAYERS;id++)if(IsPlayerConnected(id)) {
+        if(gAuth[id]!=AUTH_OK && gAuth[id]!=AUTH_NONE && gAuth[id]!=AUTH_CLOSING && now-gAuthStart[id]>BV_AUTH_SECONDS){BVAuth_Close(id,"Время входа истекло.");continue;}
+        if(!BVAuth_Logged(id))continue;
+        if((gStaffPhase[id]!=0 && now-gStaffStarted[id]>120) || (gStaffUnlocked[id] && now>=gStaffExpires[id])){BVStaff_Close(id);SendClientMessage(id,COLOR_INFO,"Административная сессия завершена. /alogin");}
+        BV2_CheckGPS(id);
+        if(now>gLastPulse[id]) {
+            new elapsed=now-gLastPulse[id];gLastPulse[id]=now;
+            if(gSpawned[id]){gA[id][aPlaySeconds]+=min(elapsed,2);BVAuth_Capture(id);BVStage_TickJob(id);}
+        }
+        if(now-gLastSave[id]>=BV_AUTOSAVE_SECONDS) {
+            if(!BVAuth_Save(id)){gLastSave[id]=now-25;SendClientMessage(id,COLOR_INFO,"Автосохранение временно недоступно. Подтверждённые операции остаются в базе.");}
+        }
+    }
+    return 1;
+}
+
+// === 07. STAGE TWO: NATIVE UI, STAFF AUTH, REPORTS, ORGANISATIONS AND GPS ===
+public bool:BV2_Migrate() {
+    static const queries[][]={
+        "CREATE TABLE IF NOT EXISTS staff_credentials(account_id INTEGER PRIMARY KEY REFERENCES accounts(id),role INTEGER NOT NULL CHECK(role BETWEEN 0 AND 4),password_hash TEXT NOT NULL DEFAULT '',scheme TEXT NOT NULL DEFAULT 'bcrypt-cp1251hex-v1',granted_at INTEGER NOT NULL)",
+        "CREATE TABLE IF NOT EXISTS staff_sessions(id INTEGER PRIMARY KEY AUTOINCREMENT,account_id INTEGER NOT NULL REFERENCES accounts(id),role INTEGER NOT NULL,started_at INTEGER NOT NULL,ended_at INTEGER)",
+        "CREATE TABLE IF NOT EXISTS report_work(report_id INTEGER PRIMARY KEY REFERENCES reports(id),assignee INTEGER REFERENCES accounts(id),reply_hex TEXT NOT NULL DEFAULT '',replied_at INTEGER,closed_at INTEGER)",
+        "CREATE TABLE IF NOT EXISTS organisation_members(account_id INTEGER PRIMARY KEY REFERENCES accounts(id),org_id INTEGER NOT NULL CHECK(org_id BETWEEN 1 AND 3),rank INTEGER NOT NULL CHECK(rank BETWEEN 1 AND 6),joined_at INTEGER NOT NULL)",
+        "CREATE TABLE IF NOT EXISTS organisation_applications(account_id INTEGER PRIMARY KEY REFERENCES accounts(id),org_id INTEGER NOT NULL CHECK(org_id BETWEEN 1 AND 3),created_at INTEGER NOT NULL)",
+        "CREATE TABLE IF NOT EXISTS account_spawn(account_id INTEGER PRIMARY KEY REFERENCES accounts(id),site_id INTEGER NOT NULL)",
+        "UPDATE report_work SET assignee=NULL WHERE closed_at IS NULL",
+        "UPDATE staff_sessions SET ended_at=strftime('%s','now') WHERE ended_at IS NULL",
+        "PRAGMA user_version=2"
+    }
+    ;
+    for(new i=0;i<sizeof queries;i++)if(!BV_SQL(queries[i]))return false;
+    return true;
+}
+stock bool:BV2_Word(const text[],&cursor,dest[],size) {
+    while(text[cursor]==' ')cursor++;
+    new n=0;
+    while(text[cursor]!=0 && text[cursor]!=' ') {
+        if(n+1>=size){
+            dest[0]=0;
+            return false;
+        }
+        dest[n++]=text[cursor++];
+    }
+    dest[n]=0;
+    while(text[cursor]==' ')cursor++;
+    return n>0;
+}
+stock bool:BV2_Number(const text[],&value) {
+    if(!text[0])return false;
+    value=0;
+    for(new i=0;text[i];i++){
+        if(text[i]<'0' || text[i]>'9' || value>200000000 || (value==200000000 && text[i]>'0'))return false;
+        value=value*10+text[i]-'0';
+    }
+    return true;
+}
+stock BV2_Online(accountid) {
+    for(new id=0;id<MAX_PLAYERS;id++)if(IsPlayerConnected(id) && BVAuth_Logged(id) && gA[id][aID]==accountid)return id;
+    return INVALID_PLAYER_ID;
+}
+stock BVStaff_Role(accountid) {
+    new query[160],role;
+    format(query,sizeof query,"SELECT COALESCE(max(role),0) AS value FROM staff_credentials WHERE account_id=%d",accountid);
+    return BV_Int(query,role) ? role:0;
+}
+stock BVStaff_Permissions(role) {
+    switch(role){
+        case 1:return BV_STAFF_REPORT|BV_STAFF_INFO|BV_STAFF_CHAT;
+        case 2:return BV_STAFF_REPORT|BV_STAFF_INFO|BV_STAFF_CHAT|BV_STAFF_KICK;
+        case 3,4:return BV_STAFF_REPORT|BV_STAFF_INFO|BV_STAFF_CHAT|BV_STAFF_KICK|BV_STAFF_ORG|BV_STAFF_TELEPORT;
+    }
+    return 0;
+}
+public bool:BVStaff_Allowed(playerid,permission) {
+    if(!BVAuth_Logged(playerid) || !gStaffUnlocked[playerid] || gettime()>=gStaffExpires[playerid])return false;
+    return (BVStaff_Permissions(BVStaff_Role(gA[playerid][aID]))&permission)==permission;
+}
+stock BVStaff_Wipe(playerid){
+    for(new i=0;i<65;i++)gStaffPending[playerid][i]=0;
+    gStaffHash[playerid][0]=0;
+}
+stock BVStaff_Close(playerid) {
+    if(gStaffSession[playerid]>0){
+        new query[180];
+        format(query,sizeof query,"UPDATE staff_sessions SET ended_at=%d WHERE id=%d AND ended_at IS NULL",gettime(),gStaffSession[playerid]);
+        BV_SQL(query);
+    }
+    if(gA[playerid][aID]>0){new release[220];format(release,sizeof release,"UPDATE report_work SET assignee=NULL WHERE assignee=%d AND closed_at IS NULL",gA[playerid][aID]);BV_SQL(release);}
+    gStaffStarted[playerid]=0;gStaffExpires[playerid]=0;
+    gStaffSession[playerid]=0;
+    gStaffUnlocked[playerid]=false;
+    gStaffEpoch[playerid]++;
+    gStaffPhase[playerid]=0;
+    gStaffDialog[playerid]=0;
+    gStaffReply[playerid]=0;
+    BVStaff_Wipe(playerid);
+    BVChat_SetAdminLevel(playerid,0);
+}
+stock bool:BVStaff_Unlock(playerid) {
+    new role=BVStaff_Role(gA[playerid][aID]);
+    if(role<1 || !BVAuth_Logged(playerid) || !BV_Begin())return false;
+    new query[240],session;
+    format(query,sizeof query,"INSERT INTO staff_sessions(account_id,role,started_at) VALUES(%d,%d,%d)",gA[playerid][aID],role,gettime());
+    if(!BV_SQL(query) || !BV_Int("SELECT last_insert_rowid() AS value",session) || !BV_Audit(gA[playerid][aID],"staff_login") || !BV_Commit()){
+        BV_Rollback();
+        return false;
+    }
+    gStaffSession[playerid]=session;
+    gStaffUnlocked[playerid]=true;gStaffExpires[playerid]=gettime()+3600;
+    gStaffPhase[playerid]=0;
+    gStaffFailures[playerid]=0;
+    BVStaff_Wipe(playerid);
+    BVChat_SetAdminLevel(playerid,role);
+    return true;
+}
+stock BVStaff_Login(playerid) {
+    if(BVStaff_Allowed(playerid,BV_STAFF_INFO)){BVStaff_Menu(playerid);return;}
+    if(gStaffPhase[playerid]==3 || gStaffPhase[playerid]==5)return;
+    if(gStaffPhase[playerid]!=0 || gStaffUnlocked[playerid])BVStaff_Close(playerid);
+    if(!BVAuth_Logged(playerid) || BVStaff_Role(gA[playerid][aID])<1){
+        SendClientMessage(playerid,COLOR_INFO,"Административные права не назначены. Обратитесь к владельцу сервера.");
+        return;
+    }
+    if(gStaffLock[playerid]>gettime() || !BVAuth_Rate(playerid)){
+        SendClientMessage(playerid,COLOR_INFO,"Подождите перед повторной авторизацией.");
+        return;
+    }
+    if(gStaffPhase[playerid]!=0)return;
+    new query[180];
+    format(query,sizeof query,"SELECT password_hash,scheme FROM staff_credentials WHERE account_id=%d AND role>0",gA[playerid][aID]);
+    new DBResult:r=BVDB_Query(gDatabase,query);
+    if(!r)return;
+    if(BVDB_Rows(r)!=1){
+        BVDB_Free(r);
+        return;
+    }
+    new scheme[32];BVDB_String(r,"scheme",scheme,sizeof scheme);
+    BVDB_String(r,"password_hash",gStaffHash[playerid],61);
+    BVDB_Free(r);
+    if(strcmp(scheme,"bcrypt-cp1251hex-v1") || (gStaffHash[playerid][0] && !BVAuth_ValidHash(gStaffHash[playerid]))){BVStaff_Wipe(playerid);SendClientMessage(playerid,COLOR_INFO,"Данные административного доступа требуют проверки владельцем.");return;}
+    gStaffEpoch[playerid]++;gStaffStarted[playerid]=gettime();
+    if(!gStaffHash[playerid][0]) {
+        gStaffPhase[playerid]=1;
+        ShowPlayerDialog(playerid,BV_D_STAFF_NEW,DIALOG_STYLE_PASSWORD,"Защита администратора","Вам назначена роль. Придумайте отдельный пароль администратора (8–32 символа). Общего пароля по умолчанию нет.","Продолжить","Отмена");
+    }
+    else {
+        gStaffPhase[playerid]=4;
+        ShowPlayerDialog(playerid,BV_D_STAFF_LOGIN,DIALOG_STYLE_PASSWORD,"Авторизация администратора","Введите отдельный административный пароль. Права активируются только после проверки сервером.","Войти","Отмена");
+    }
+}
+forward BVStaff_Hashed(playerid,epoch,accountid);
+public BVStaff_Hashed(playerid,epoch,accountid) {
+    if(!IsPlayerConnected(playerid) || !BVAuth_Logged(playerid) || gA[playerid][aID]!=accountid || gStaffEpoch[playerid]!=epoch || gStaffPhase[playerid]!=3 || BVStaff_Role(accountid)<1)return 1;
+    new hash[61];
+    bcrypt_get_hash(hash);
+    if(!BVAuth_ValidHash(hash)){
+        BVStaff_Close(playerid);
+        return 1;
+    }
+    if(!BV_Begin()){
+        BVStaff_Close(playerid);
+        return 1;
+    }
+    new query[300],changed;
+    format(query,sizeof query,"UPDATE staff_credentials SET password_hash='%s' WHERE account_id=%d AND role>0 AND password_hash=''",hash,accountid);
+    if(!BV_SQL(query) || !BV_Int("SELECT changes() AS value",changed) || changed!=1 || !BV_Audit(accountid,"staff_password_set") || !BV_Commit()){
+        BV_Rollback();
+        BVStaff_Close(playerid);
+        return 1;
+    }
+    if(BVStaff_Unlock(playerid))BVStaff_Menu(playerid);
+    else{BVStaff_Close(playerid);SendClientMessage(playerid,COLOR_INFO,"Не удалось открыть административную сессию. Повторите /alogin позже.");}
+    return 1;
+}
+forward BVStaff_Verified(playerid,bool:success,epoch,accountid);
+public BVStaff_Verified(playerid,bool:success,epoch,accountid) {
+    if(!IsPlayerConnected(playerid) || !BVAuth_Logged(playerid) || gA[playerid][aID]!=accountid || gStaffEpoch[playerid]!=epoch || gStaffPhase[playerid]!=5)return 1;
+    gStaffPhase[playerid]=0;
+    BVStaff_Wipe(playerid);
+    if(success){
+        if(BVStaff_Unlock(playerid))BVStaff_Menu(playerid);
+        else{BVStaff_Close(playerid);SendClientMessage(playerid,COLOR_INFO,"Не удалось открыть административную сессию. Повторите /alogin позже.");}
+    }
+    else{
+        gStaffFailures[playerid]++;
+        BV_Audit(accountid,"staff_login_failed");
+        if(gStaffFailures[playerid]>=3){
+            gStaffLock[playerid]=gettime()+60;
+            gStaffFailures[playerid]=0;
+        }
+        SendClientMessage(playerid,COLOR_INFO,"Неверный административный пароль. Права не активированы.");
+    }
+    return 1;
+}
+stock BVStaff_NewDialog(playerid,action,target=0) {
+    gStaffSerial[playerid]=(gStaffSerial[playerid]+1)%400;
+    gStaffDialog[playerid]=3400+gStaffSerial[playerid];
+    gStaffAction[playerid]=action;
+    gStaffTarget[playerid]=target;
+    return gStaffDialog[playerid];
+}
+stock BVStaff_Menu(playerid) {
+    if(!BVStaff_Allowed(playerid,BV_STAFF_INFO))return;
+    ShowPlayerDialog(playerid,BVStaff_NewDialog(playerid,1),DIALOG_STYLE_LIST,"Администрирование","Обращения игроков\nИгроки онлайн\nОрганизации и заявки\nВыйти из админ-сессии\nСправка по правам","Выбрать","Закрыть");
+}
+stock BVStaff_Queue(playerid) {
+    if(!BVStaff_Allowed(playerid,BV_STAFF_REPORT))return;
+    new body[1400]="Номер\tАккаунт\tСтатус\n",row[100],n=0;
+    for(new i=0;i<20;i++)gStaffRows[playerid][i]=0;
+    new DBResult:r=BVDB_Query(gDatabase,"SELECT r.id,r.account_id,COALESCE(w.assignee,0) AS assignee FROM reports r LEFT JOIN report_work w ON w.report_id=r.id WHERE r.status='open' ORDER BY r.id LIMIT 20");
+    if(!r)return;
+    new rows=BVDB_Rows(r);
+    for(new i=0;i<rows;i++){
+        gStaffRows[playerid][n++]=BVDB_Int(r,"id");
+        new assignee=BVDB_Int(r,"assignee");
+        format(row,sizeof row,"#%d\t#%d\t%s\n",BVDB_Int(r,"id"),BVDB_Int(r,"account_id"),assignee==0 ? "Свободно":assignee==gA[playerid][aID] ? "Ваше":"Занято");
+        strcat(body,row,sizeof body);
+        BVDB_Next(r);
+    }
+    BVDB_Free(r);
+    if(!n){
+        SendClientMessage(playerid,COLOR_INFO,"Открытых обращений нет.");
+        return;
+    }
+    ShowPlayerDialog(playerid,BVStaff_NewDialog(playerid,2),DIALOG_STYLE_TABLIST_HEADERS,"Обращения · первые 20",body,"Взять","Назад");
+}
+stock bool:BVStaff_Claim(playerid,reportid) {
+    if(!BVStaff_Allowed(playerid,BV_STAFF_REPORT) || reportid<1 || !BV_Begin())return false;
+    new query[400],changed;
+    format(query,sizeof query,"INSERT OR IGNORE INTO report_work(report_id) SELECT id FROM reports WHERE id=%d AND status='open'",reportid);
+    if(!BV_SQL(query)){
+        BV_Rollback();
+        return false;
+    }
+    format(query,sizeof query,"UPDATE report_work SET assignee=%d WHERE report_id=%d AND (assignee IS NULL OR assignee=%d) AND EXISTS(SELECT 1 FROM reports WHERE id=%d AND status='open')",gA[playerid][aID],reportid,gA[playerid][aID],reportid);
+    new detail[40];
+    format(detail,sizeof detail,"report:%d",reportid);
+    if(!BV_SQL(query) || !BV_Int("SELECT changes() AS value",changed) || changed!=1 || !BV_Audit(gA[playerid][aID],"report_claimed",detail) || !BV_Commit()){
+        BV_Rollback();
+        return false;
+    }
+    return true;
+}
+stock BVStaff_OpenReport(playerid,reportid) {
+    if(!BVStaff_Allowed(playerid,BV_STAFF_REPORT))return;
+    new query[240],hex[401],text[201],body[700];
+    format(query,sizeof query,"SELECT r.body_hex,r.account_id FROM reports r JOIN report_work w ON w.report_id=r.id WHERE r.id=%d AND r.status='open' AND w.assignee=%d",reportid,gA[playerid][aID]);
+    new DBResult:r=BVDB_Query(gDatabase,query);
+    if(!r)return;
+    if(BVDB_Rows(r)!=1){
+        BVDB_Free(r);
+        return;
+    }
+    BVDB_String(r,"body_hex",hex,sizeof hex);
+    new owner=BVDB_Int(r,"account_id");
+    BVDB_Free(r);
+    if(!BV_Unhex(hex,text,sizeof text))return;
+    format(body,sizeof body,"Обращение #%d от аккаунта #%d\n\n%s\n\nОтвет сохраняется вместе с закрытием обращения.",reportid,owner,text);
+    ShowPlayerDialog(playerid,BVStaff_NewDialog(playerid,3,reportid),DIALOG_STYLE_MSGBOX,"Обращение игрока",body,"Ответить","Назад");
+}
+stock bool:BVStaff_Reply(playerid,reportid,const text[]) {
+    if(!BVStaff_Allowed(playerid,BV_STAFF_REPORT) || strlen(text)<5 || strlen(text)>200)return false;
+    for(new i=0;text[i];i++)if(text[i]<32 || text[i]>255)return false;
+    new hex[401],query[800],changed,owner;
+    if(!BV_Hex(text,hex,sizeof hex) || !BV_Begin())return false;
+    format(query,sizeof query,"SELECT account_id AS value FROM reports WHERE id=%d AND status='open'",reportid);
+    if(!BV_Int(query,owner)){
+        BV_Rollback();
+        return false;
+    }
+    format(query,sizeof query,"UPDATE report_work SET reply_hex='%s',replied_at=%d,closed_at=%d WHERE report_id=%d AND assignee=%d AND closed_at IS NULL",hex,gettime(),gettime(),reportid,gA[playerid][aID]);
+    if(!BV_SQL(query) || !BV_Int("SELECT changes() AS value",changed) || changed!=1){
+        BV_Rollback();
+        return false;
+    }
+    format(query,sizeof query,"UPDATE reports SET status='closed' WHERE id=%d AND status='open'",reportid);
+    new detail[40];
+    format(detail,sizeof detail,"report:%d",reportid);
+    if(!BV_SQL(query) || !BV_Int("SELECT changes() AS value",changed) || changed!=1 || !BV_Audit(gA[playerid][aID],"report_answered",detail) || !BV_Commit()){
+        BV_Rollback();
+        return false;
+    }
+    new target=BV2_Online(owner);
+    if(target!=INVALID_PLAYER_ID){
+        format(query,sizeof query,"По обращению #%d получен ответ. Откройте /myreport, чтобы прочитать его полностью.",reportid);
+        SendClientMessage(target,COLOR_INFO,query);
+    }
+    return true;
+}
+stock BV2_MyReport(playerid) {
+    new query[300],bodyhex[401],replyhex[401],text[201],reply[201],body[700],status[16];
+    format(query,sizeof query,"SELECT r.id,r.status,r.body_hex,COALESCE(w.reply_hex,'') AS reply_hex FROM reports r LEFT JOIN report_work w ON w.report_id=r.id WHERE r.account_id=%d ORDER BY r.id DESC LIMIT 1",gA[playerid][aID]);
+    new DBResult:r=BVDB_Query(gDatabase,query);
+    if(!r)return;
+    if(!BVDB_Rows(r)){
+        BVDB_Free(r);
+        SendClientMessage(playerid,COLOR_INFO,"Вы ещё не отправляли обращения. /report");
+        return;
+    }
+    new id=BVDB_Int(r,"id");
+    BVDB_String(r,"status",status,sizeof status);
+    BVDB_String(r,"body_hex",bodyhex,sizeof bodyhex);
+    BVDB_String(r,"reply_hex",replyhex,sizeof replyhex);
+    BVDB_Free(r);
+    if(!BV_Unhex(bodyhex,text,sizeof text) || !BV_Unhex(replyhex,reply,sizeof reply))return;
+    format(body,sizeof body,"Обращение #%d · %s\n%s\n\nОтвет: %s",id,!strcmp(status,"closed") ? "Закрыто":"Открыто",text,reply[0] ? reply:"Пока нет");
+    ShowPlayerDialog(playerid,BVStage_NewDialog(playerid,0),DIALOG_STYLE_MSGBOX,"Ваше обращение",body,"Закрыть","");
+}
+stock BVStaff_Players(playerid) {
+    if(!BVStaff_Allowed(playerid,BV_STAFF_INFO))return;
+    new body[1500]="Онлайн ID\tИмя\tАккаунт\n",row[100],name[25],n=0;
+    for(new i=0;i<20;i++)gStaffRows[playerid][i]=0;
+    for(new id=0;id<MAX_PLAYERS && n<20;id++)if(IsPlayerConnected(id) && BVAuth_Logged(id)){
+        gStaffRows[playerid][n++]=gA[id][aID];
+        BVName_GetDisplay(id,name,sizeof name);
+        format(row,sizeof row,"%d\t%s\t#%d\n",id,name,gA[id][aID]);
+        strcat(body,row,sizeof body);
+    }
+    ShowPlayerDialog(playerid,BVStaff_NewDialog(playerid,4),DIALOG_STYLE_TABLIST_HEADERS,"Игроки · первые 20",body,"Информация","Назад");
+}
+stock bool:BVStaff_KickAllowed(playerid,target) {
+    return target!=playerid && target>=0 && target<MAX_PLAYERS && IsPlayerConnected(target) && BVAuth_Logged(target) && BVStaff_Allowed(playerid,BV_STAFF_KICK) && BVStaff_Role(gA[target][aID])<BVStaff_Role(gA[playerid][aID]);
+}
+stock BVStaff_OrgSummary(playerid) {
+    if(!BVStaff_Allowed(playerid,BV_STAFF_ORG)){SendClientMessage(playerid,COLOR_INFO,"Нужно право управления организациями.");return;}
+    new body[700],query[200],line[140],members,leader,applications;
+    for(new org=1;org<=3;org++){
+        format(query,sizeof query,"SELECT count(*) AS value FROM organisation_members WHERE org_id=%d",org);if(!BV_Int(query,members))return;
+        format(query,sizeof query,"SELECT COALESCE(max(account_id),0) AS value FROM organisation_members WHERE org_id=%d AND rank=6",org);if(!BV_Int(query,leader))return;
+        format(query,sizeof query,"SELECT count(*) AS value FROM organisation_applications WHERE org_id=%d",org);if(!BV_Int(query,applications))return;
+        format(line,sizeof line,"Организация #%d · сотрудников %d · лидер аккаунт #%d · заявок %d\n",org,members,leader,applications);strcat(body,line,sizeof body);
+    }
+    strcat(body,"\n1 — Правительство, 2 — Полиция, 3 — Больница.\nЛидер назначается владельцем через консоль: orgleader ACCOUNT_ID ORG_ID.",sizeof body);
+    ShowPlayerDialog(playerid,BVStaff_NewDialog(playerid,0),DIALOG_STYLE_MSGBOX,"Организации",body,"Закрыть","");
+}
+stock bool:BVStaff_Grant(accountid,role) {
+    if(accountid<1 || role<0 || role>4 || !BV_Begin())return false;
+    new query[400],exists;
+    format(query,sizeof query,"SELECT count(*) AS value FROM accounts WHERE id=%d",accountid);
+    if(!BV_Int(query,exists) || exists!=1){
+        BV_Rollback();
+        return false;
+    }
+    format(query,sizeof query,"INSERT OR IGNORE INTO staff_credentials(account_id,role,granted_at) VALUES(%d,%d,%d)",accountid,role,gettime());
+    if(!BV_SQL(query)){
+        BV_Rollback();
+        return false;
+    }
+    format(query,sizeof query,"UPDATE staff_credentials SET role=%d,granted_at=%d WHERE account_id=%d",role,gettime(),accountid);
+    new detail[80];
+    format(detail,sizeof detail,"console account:%d role:%d",accountid,role);
+    if(!BV_SQL(query) || !BV_Audit(accountid,"staff_grant_console",detail) || !BV_Commit()){
+        BV_Rollback();
+        return false;
+    }
+    new online=BV2_Online(accountid);
+    if(online!=INVALID_PLAYER_ID)BVStaff_Close(online);
+    return true;
+}
+// Our chosen entrances use actual source placements and installed SCL2 floors.
+// See research/stage2-site-candidates.json. They are not original server doors.
+enum BV_SITE {
+    sName[48],sCategory,sOrg,Float:sX,Float:sY,Float:sZ,Float:sIX,Float:sIY,Float:sIZ,sInterior
+}
+static const gSites[][BV_SITE]={
+    {
+        "Правительство",0,1,-326.75,1748.25,4.05,-0.70,499.30,1001.05,5
+    }
+    ,
+    {
+        "Полиция",1,2,298.25,1498.25,4.05,247.30,-0.70,1001.027,6
+    }
+    ,
+    {
+        "Городская больница",1,3,-351.75,1448.25,4.047,-0.70,249.30,1501.05,6
+    }
+    ,
+    {
+        "Автовокзал · площадка",2,0,806.25,2422.25,8.128,0.0,0.0,0.0,0
+    }
+    ,
+    {
+        "Метро · транспортный узел",2,0,775.0,2275.0,6.803,0.0,0.0,0.0,0
+    }
+    ,
+    {
+        "Тестовая работа · упаковщик",3,0,806.25,2422.25,8.128,0.0,0.0,0.0,0
+    }
+    ,
+    {
+        "МФЦ · место на карте",4,0,-95.0,2263.2,7.793,0.0,0.0,0.0,0
+    }
+    ,
+    {
+        "Автошкола · место на карте",4,0,100.0,2050.0,14.047,0.0,0.0,0.0,0
+    }
+}
+;
+new gSitePickups[3][2];
+stock BV2_SendPlaces(playerid,bool:open=false) {
+    if(!gNativeUI[playerid])return;
+    new line[145],hex[97],token=++gNativeRequest[playerid];
+    format(line,sizeof line,"~BVU2~NB|%d|%d",token,sizeof gSites);
+    SendClientMessage(playerid,0xFFFFFFFF,line);
+    for(new i=0;i<sizeof gSites;i++){
+        BV_Hex(gSites[i][sName],hex,sizeof hex);
+        format(line,sizeof line,"~BVU2~N|%d|%d|%d|%.3f|%.3f|%.3f|%s",token,i+1,gSites[i][sCategory],gSites[i][sX],gSites[i][sY],gSites[i][sZ],hex);
+        SendClientMessage(playerid,0xFFFFFFFF,line);
+    }
+    format(line,sizeof line,"~BVU2~NE|%d|%d",token,open ? 1:0);
+    SendClientMessage(playerid,0xFFFFFFFF,line);
+}
+stock BV2_Inventory(playerid) {BV2_InventorySnapshot(playerid,true);return 1;}
+stock BV2_InventorySnapshot(playerid,bool:open) {
+    if(!BVAuth_Logged(playerid) || !gNativeUI[playerid])return;
+    new query[180];
+    format(query,sizeof query,"SELECT item_id,qty FROM inventory WHERE account_id=%d ORDER BY item_id",gA[playerid][aID]);
+    new DBResult:r=BVDB_Query(gDatabase,query);
+    if(!r)return;
+    new count=BVDB_Rows(r);
+    if(count>BV_INVENTORY_SLOTS){
+        BVDB_Free(r);
+        SendClientMessage(playerid,COLOR_INFO,"Инвентарь не может быть отображён: требуется проверка данных.");
+        return;
+    }
+    gInvToken[playerid]++;
+    if(gInvToken[playerid]<=0)gInvToken[playerid]=1;
+    gInvIssued[playerid]=gettime();
+    new token=gInvToken[playerid],line[145],name[48],hex[97];
+    format(line,sizeof line,"~BVU2~B|%d|%d|%d|%d",token,BV_INVENTORY_SLOTS,count,open ? 1:0);
+    SendClientMessage(playerid,0xFFFFFFFF,line);
+    for(new i=0;i<count;i++){
+        new item=BVDB_Int(r,"item_id"),qty=BVDB_Int(r,"qty");
+        BVStage_ItemName(item,name,sizeof name);
+        BV_Hex(name,hex,sizeof hex);
+        format(line,sizeof line,"~BVU2~I|%d|%d|%d|%d|%s",token,i,item,qty,hex);
+        SendClientMessage(playerid,0xFFFFFFFF,line);
+        BVDB_Next(r);
+    }
+    BVDB_Free(r);
+    format(line,sizeof line,"~BVU2~E|%d",token);
+    SendClientMessage(playerid,0xFFFFFFFF,line);
+}
+stock bool:BV2_UseItem(playerid,token,item) {
+    if(!BVAuth_Logged(playerid) || !gNativeUI[playerid] || token!=gInvToken[playerid] || token<1 || gettime()-gInvIssued[playerid]>120 || item!=BV_ITEM_BREAD || !gSpawned[playerid])return false;
+    gInvToken[playerid]++;
+    return BVStage_UseBread(playerid);
+}
+stock bool:BVStaff_Teleport(playerid,id) {
+    if(!BVStaff_Allowed(playerid,BV_STAFF_TELEPORT) || id<1 || id>sizeof gSites || !gSpawned[playerid] || GetPlayerState(playerid)!=PLAYER_STATE_ONFOOT || gA[playerid][aHealth]<=0.0)return false;
+    new run=BVStage_ActiveRun(gA[playerid][aID]);if(run>0 && !BVStage_Cancel(playerid,run))return false;
+    new detail[40];format(detail,sizeof detail,"site:%d",id);if(!BV_Audit(gA[playerid][aID],"staff_teleport",detail))return false;
+    new site=id-1;gOrgDuty[playerid]=false;BVChat_SetWork(playerid,0);
+    SetPlayerInterior(playerid,0);SetPlayerVirtualWorld(playerid,0);SetPlayerPos(playerid,gSites[site][sX],gSites[site][sY],gSites[site][sZ]);SetCameraBehindPlayer(playerid);
+    BVAuth_Capture(playerid);BVAuth_Save(playerid);return true;
+}
+stock BVWorld_Init(){
+    for(new i=0;i<3;i++){
+        gSitePickups[i][0]=CreatePickup(1318,1,gSites[i][sX],gSites[i][sY],gSites[i][sZ],0);
+        gSitePickups[i][1]=CreatePickup(1318,1,gSites[i][sIX],gSites[i][sIY],gSites[i][sIZ],101+i);
+    }
+    return 1;
+}
+stock bool:BVWorld_Near(playerid,site,bool:inside=false) {
+    if(site<0 || site>=3 || !BVAuth_Logged(playerid) || !gSpawned[playerid] || GetPlayerState(playerid)!=PLAYER_STATE_ONFOOT)return false;
+    if(inside)return GetPlayerInterior(playerid)==gSites[site][sInterior] && GetPlayerVirtualWorld(playerid)==101+site && IsPlayerInRangeOfPoint(playerid,3.5,gSites[site][sIX],gSites[site][sIY],gSites[site][sIZ]);
+    return GetPlayerInterior(playerid)==0 && GetPlayerVirtualWorld(playerid)==0 && IsPlayerInRangeOfPoint(playerid,3.5,gSites[site][sX],gSites[site][sY],gSites[site][sZ]);
+}
+stock BVWorld_Entrance(playerid,site) {
+    new bool:inside=BVWorld_Near(playerid,site,true);
+    if(!inside && !BVWorld_Near(playerid,site))return;
+    gWorldSelection[playerid]=site+1;
+    ShowPlayerDialog(playerid,BV_D_WORLD,DIALOG_STYLE_LIST,gSites[site][sName],inside ? "Выйти на улицу\nОрганизация":"Войти в приёмную\nОрганизация","Выбрать","Закрыть");
+}
+stock bool:BVWorld_Move(playerid,site) {
+    if(gettime()-gWorldLast[playerid]<2)return false;
+    new bool:inside=BVWorld_Near(playerid,site,true);
+    if(!inside && !BVWorld_Near(playerid,site))return false;
+    new detail[40];
+    format(detail,sizeof detail,"site:%d inside:%d",site+1,inside ? 0:1);
+    if(!BV_Audit(gA[playerid][aID],"entrance_used",detail))return false;
+    gWorldLast[playerid]=gettime();
+    new run=BVStage_ActiveRun(gA[playerid][aID]);
+    if(run>0 && !BVStage_Cancel(playerid,run))return false;
+    SetPlayerInterior(playerid,inside ? 0:gSites[site][sInterior]);
+    SetPlayerVirtualWorld(playerid,inside ? 0:101+site);
+    SetPlayerPos(playerid,inside ? gSites[site][sX]:gSites[site][sIX],inside ? gSites[site][sY]:gSites[site][sIY],inside ? gSites[site][sZ]:gSites[site][sIZ]);
+    SetCameraBehindPlayer(playerid);
+    BVAuth_Capture(playerid);
+    BVAuth_Save(playerid);
+    return true;
+}
+stock BVOrg_Get(accountid,&org,&rank) {
+    org=0;
+    rank=0;
+    new query[160];
+    format(query,sizeof query,"SELECT org_id,rank FROM organisation_members WHERE account_id=%d",accountid);
+    new DBResult:r=BVDB_Query(gDatabase,query);
+    if(!r)return 0;
+    if(BVDB_Rows(r)==1){
+        org=BVDB_Int(r,"org_id");
+        rank=BVDB_Int(r,"rank");
+    }
+    BVDB_Free(r);
+    return org;
+}
+stock BVOrg_Menu(playerid) {
+    new org,rank;
+    BVOrg_Get(gA[playerid][aID],org,rank);
+    new body[500];
+    if(org>0){
+        format(body,sizeof body,"%s · ранг %d\nСлужба: %s\n\n/duty — начать или завершить службу\n/r текст — радио организации\n/orgapps — заявки (для лидера)\n/orgleave — выход с подтверждением",gSites[org-1][sName],rank,gOrgDuty[playerid] ? "Начата":"Не начата");
+        ShowPlayerDialog(playerid,BVStage_NewDialog(playerid,0),DIALOG_STYLE_MSGBOX,"Организация",body,"Закрыть","");
+    }
+    else{
+        ShowPlayerDialog(playerid,BV_D_ORG,DIALOG_STYLE_LIST,"Заявка в организацию","Правительство\nПолиция\nБольница","Подать заявку","Закрыть");
+    }
+}
+stock bool:BVOrg_Apply(playerid,org) {
+    new current,rank;
+    BVOrg_Get(gA[playerid][aID],current,rank);
+    if(org<1 || org>3 || current>0 || !BV_Begin())return false;
+    new query[250];
+    format(query,sizeof query,"INSERT OR IGNORE INTO organisation_applications(account_id,org_id,created_at) VALUES(%d,%d,%d)",gA[playerid][aID],org,gettime());
+    new changes;
+    if(!BV_SQL(query) || !BV_Int("SELECT changes() AS value",changes) || changes!=1 || !BV_Audit(gA[playerid][aID],"org_application") || !BV_Commit()){
+        BV_Rollback();
+        return false;
+    }
+    SendClientMessage(playerid,COLOR_INFO,"Заявка сохранена. Приём выполняет лидер организации, автоматической выдачи прав нет.");
+    return true;
+}
+stock bool:BVOrg_SetLeader(accountid,org) {
+    if(org<1 || org>3 || !BV_Begin())return false;
+    new query[300],exists;
+    format(query,sizeof query,"SELECT count(*) AS value FROM accounts WHERE id=%d",accountid);
+    if(!BV_Int(query,exists) || exists!=1){
+        BV_Rollback();
+        return false;
+    }
+    format(query,sizeof query,"UPDATE organisation_members SET rank=5 WHERE org_id=%d AND rank=6",org);
+    if(!BV_SQL(query)){
+        BV_Rollback();
+        return false;
+    }
+    format(query,sizeof query,"INSERT OR IGNORE INTO organisation_members(account_id,org_id,rank,joined_at) VALUES(%d,%d,6,%d)",accountid,org,gettime());
+    if(!BV_SQL(query)){
+        BV_Rollback();
+        return false;
+    }
+    format(query,sizeof query,"UPDATE organisation_members SET org_id=%d,rank=6 WHERE account_id=%d",org,accountid);
+    if(!BV_SQL(query) || !BV_Audit(accountid,"org_leader_console") || !BV_Commit()){
+        BV_Rollback();
+        return false;
+    }
+    new id=BV2_Online(accountid);
+    if(id!=INVALID_PLAYER_ID)gOrgDuty[id]=false;
+    return true;
+}
+stock BVOrg_Applications(playerid) {
+    new org,rank;
+    BVOrg_Get(gA[playerid][aID],org,rank);
+    if(org<1 || rank!=6){
+        SendClientMessage(playerid,COLOR_INFO,"Список заявок доступен лидеру своей организации.");
+        return;
+    }
+    new query[250],body[1200]="Аккаунт\tЗаявка\n",row[80],n=0;
+    for(new i=0;i<20;i++)gStaffRows[playerid][i]=0;
+    format(query,sizeof query,"SELECT account_id FROM organisation_applications WHERE org_id=%d ORDER BY created_at LIMIT 20",org);
+    new DBResult:r=BVDB_Query(gDatabase,query);
+    if(!r)return;
+    new rows=BVDB_Rows(r);
+    for(new i=0;i<rows;i++){
+        new id=BVDB_Int(r,"account_id");
+        gStaffRows[playerid][n++]=id;
+        format(row,sizeof row,"#%d\tПринять в организацию\n",id);
+        strcat(body,row,sizeof body);
+        BVDB_Next(r);
+    }
+    BVDB_Free(r);
+    if(!n){
+        SendClientMessage(playerid,COLOR_INFO,"Заявок нет.");
+        return;
+    }
+    ShowPlayerDialog(playerid,BVStaff_NewDialog(playerid,7,org),DIALOG_STYLE_TABLIST_HEADERS,"Заявки в вашу организацию",body,"Принять","Закрыть");
+}
+stock bool:BVOrg_Accept(playerid,accountid,org) {
+    new own,rank;
+    BVOrg_Get(gA[playerid][aID],own,rank);
+    if(org!=own || rank!=6 || !BVAuth_Logged(playerid) || !BV_Begin())return false;
+    new query[350],changed;
+    format(query,sizeof query,"INSERT OR IGNORE INTO organisation_members(account_id,org_id,rank,joined_at) SELECT account_id,org_id,1,%d FROM organisation_applications WHERE account_id=%d AND org_id=%d",gettime(),accountid,org);
+    if(!BV_SQL(query) || !BV_Int("SELECT changes() AS value",changed) || changed!=1){
+        BV_Rollback();
+        return false;
+    }
+    format(query,sizeof query,"DELETE FROM organisation_applications WHERE account_id=%d AND org_id=%d",accountid,org);
+    new detail[80];
+    format(detail,sizeof detail,"target:%d org:%d",accountid,org);
+    if(!BV_SQL(query) || !BV_Audit(gA[playerid][aID],"org_accepted",detail) || !BV_Commit()){
+        BV_Rollback();
+        return false;
+    }
+    return true;
+}
+stock bool:BVOrg_Leave(playerid) {
+    new org,rank;
+    BVOrg_Get(gA[playerid][aID],org,rank);
+    if(!org || rank==6){
+        SendClientMessage(playerid,COLOR_INFO,"Лидер передаёт полномочия через владельца сервера перед выходом.");
+        return false;
+    }
+    if(!BV_Begin())return false;
+    new query[200];
+    format(query,sizeof query,"DELETE FROM organisation_members WHERE account_id=%d AND rank<6",gA[playerid][aID]);
+    if(!BV_SQL(query) || !BV_Audit(gA[playerid][aID],"org_left") || !BV_Commit()){
+        BV_Rollback();
+        return false;
+    }
+    gOrgDuty[playerid]=false;
+    BVChat_SetWork(playerid,0);
+    return true;
+}
+stock BV2_CheckGPS(playerid) {
+    new id=gGPSNext[playerid];
+    if(id>=1 && id<=sizeof gSites && GetPlayerInterior(playerid)==0 && GetPlayerVirtualWorld(playerid)==0 && IsPlayerInRangeOfPoint(playerid,6.0,gSites[id-1][sX],gSites[id-1][sY],gSites[id-1][sZ])){DisablePlayerCheckpoint(playerid);gGPSNext[playerid]=0;SendClientMessage(playerid,COLOR_INFO,"Вы прибыли к цели GPS.");if(gNativeUI[playerid])SendClientMessage(playerid,0xFFFFFFFF,"~BVU2~W|0");}
+    return 1;
+}
+stock BV2_GPS(playerid,id) {
+    if(id<0 || id>sizeof gSites)return;
+    if(id==0){
+        gGPSNext[playerid]=0;DisablePlayerCheckpoint(playerid);
+        if(gNativeUI[playerid])SendClientMessage(playerid,0xFFFFFFFF,"~BVU2~W|0");
+        return;
+    }
+    if(GetPlayerInterior(playerid)!=0 || GetPlayerVirtualWorld(playerid)!=0){
+        SendClientMessage(playerid,COLOR_INFO,"Для навигации выйдите на улицу.");
+        return;
+    }
+    new site=id-1;
+    SetPlayerCheckpoint(playerid,gSites[site][sX],gSites[site][sY],gSites[site][sZ],4.0);
+    gGPSNext[playerid]=id;
+    new line[145];
+    format(line,sizeof line,"GPS: %s. Метка установлена; это навигация к точке, не автоматический маршрут по дорогам.",gSites[site][sName]);
+    SendClientMessage(playerid,COLOR_INFO,line);
+    if(gNativeUI[playerid]){
+        format(line,sizeof line,"~BVU2~W|%d",id);
+        SendClientMessage(playerid,0xFFFFFFFF,line);
+    }
+}
+stock BV2_ExtraChat(playerid,mode,const input[]) {
+    if(!BVAuth_Logged(playerid) || !gEntered[playerid])return;
+    new n=strlen(input);
+    if(n<1 || n>100)return;
+    new text[101];
+    for(new i=0;i<n;i++){
+        if(input[i]<32)return;
+        text[i]=input[i]=='{' ? '(':input[i]=='}' ? ')':input[i];
+    }
+    new tick=GetTickCount();
+    if(gChatLast[playerid] && tick-gChatLast[playerid]<1000)return;
+    gChatLast[playerid]=tick;
+    new name[25],line[145],org,rank;
+    BVName_GetDisplay(playerid,name,sizeof name);
+    if(mode==3){
+        BVOrg_Get(gA[playerid][aID],org,rank);
+        if(!org || !gOrgDuty[playerid]){
+            SendClientMessage(playerid,COLOR_INFO,"Радио доступно сотрудникам своей организации на службе.");
+            return;
+        }
+    }
+    if(mode==0)format(line,sizeof line,"%s[%d] кричит: %s",name,playerid,text);
+    else if(mode==1)format(line,sizeof line,"* %s %s",name,text);
+    else if(mode==2)format(line,sizeof line,"* %s (( %s[%d] ))",text,name,playerid);
+    else format(line,sizeof line,"[Рация] %s[%d]: %s",name,playerid,text);
+    new Float:x,Float:y,Float:z;
+    GetPlayerPos(playerid,x,y,z);
+    for(new target=0;target<MAX_PLAYERS;target++)if(IsPlayerConnected(target) && BVAuth_Logged(target)){
+        if(mode==3){
+            new other,otherRank;
+            BVOrg_Get(gA[target][aID],other,otherRank);
+            if(other!=org || !gOrgDuty[target])continue;
+        }
+        else if(GetPlayerInterior(target)!=GetPlayerInterior(playerid) || GetPlayerVirtualWorld(target)!=GetPlayerVirtualWorld(playerid) || !IsPlayerInRangeOfPoint(target,mode==0 ? 40.0:20.0,x,y,z))continue;
+        SendClientMessage(target,mode==1 || mode==2 ? 0xD9B3FFFF:0xFFFFFFFF,line);
+    }
+}
+stock BV2_Dialog(playerid,dialogid,response,listitem,const input[]) {
+    if(dialogid>=BV_D_STAFF_LOGIN && dialogid<=BV_D_STAFF_CONFIRM){
+        if(!BVAuth_Logged(playerid) || !gStaffPhase[playerid])return 1;
+        if(!response){
+            BVStaff_Close(playerid);
+            return 1;
+        }
+        if(BVStaff_Role(gA[playerid][aID])<1){
+            BVStaff_Close(playerid);
+            return 1;
+        }
+        new encoded[65];
+        if(!BVAuth_Password(input,encoded,sizeof encoded)){
+            SendClientMessage(playerid,COLOR_INFO,"Админ-пароль: 8–32 символа. Откройте /alogin ещё раз.");
+            BVStaff_Close(playerid);
+            return 1;
+        }
+        if(dialogid==BV_D_STAFF_NEW && gStaffPhase[playerid]==1){
+            format(gStaffPending[playerid],65,"%s",encoded);
+            gStaffPhase[playerid]=2;
+            ShowPlayerDialog(playerid,BV_D_STAFF_CONFIRM,DIALOG_STYLE_PASSWORD,"Подтверждение админ-пароля","Повторите отдельный административный пароль.","Сохранить","Отмена");
+        }
+        else if(dialogid==BV_D_STAFF_CONFIRM && gStaffPhase[playerid]==2){
+            if(strcmp(encoded,gStaffPending[playerid])){
+                BVStaff_Close(playerid);
+                SendClientMessage(playerid,COLOR_INFO,"Пароли не совпали. Повторите /alogin.");
+                return 1;
+            }
+            BVStaff_Wipe(playerid);
+            gStaffPhase[playerid]=3;
+            if(!bcrypt_hash(playerid,"BVStaff_Hashed",encoded,BV_BCRYPT_COST,"dd",gStaffEpoch[playerid],gA[playerid][aID]))BVStaff_Close(playerid);
+        }
+        else if(dialogid==BV_D_STAFF_LOGIN && gStaffPhase[playerid]==4){
+            gStaffPhase[playerid]=5;
+            if(!bcrypt_verify(playerid,"BVStaff_Verified",encoded,gStaffHash[playerid],"dd",gStaffEpoch[playerid],gA[playerid][aID]))BVStaff_Close(playerid);
+        }
+        for(new i=0;i<65;i++)encoded[i]=0;
+        return 1;
+    }
+    if(!BVAuth_Logged(playerid))return 0;
+    if(dialogid==BV_D_STAFF_REPLY){
+        new reportid=gStaffReply[playerid];
+        gStaffReply[playerid]=0;
+        if(response && reportid>0){
+            SendClientMessage(playerid,COLOR_INFO,BVStaff_Reply(playerid,reportid,input) ? "Ответ сохранён, обращение закрыто.":"Ответ не отправлен: проверьте права, назначение и длину (5–200).");
+        }
+        return 1;
+    }
+    if(dialogid==BV_D_WORLD){
+        new site=gWorldSelection[playerid]-1;
+        gWorldSelection[playerid]=0;
+        if(response && site>=0 && site<3 && (BVWorld_Near(playerid,site) || BVWorld_Near(playerid,site,true))){
+            if(listitem==0)BVWorld_Move(playerid,site);
+            else if(listitem==1)BVOrg_Menu(playerid);
+        }
+        return 1;
+    }
+    if(dialogid==BV_D_ORG){
+        if(response && listitem>=0 && listitem<3)SendClientMessage(playerid,COLOR_INFO,BVOrg_Apply(playerid,listitem+1) ? "Заявка отправлена.":"Не удалось отправить: вы уже состоите в организации или у вас есть заявка.");
+        return 1;
+    }
+    if(dialogid==BV_D_GPS){
+        if(response && listitem>=0 && listitem<sizeof gSites)BV2_GPS(playerid,listitem+1);
+        return 1;
+    }
+    if(dialogid==BV_D_SPAWN){
+        if(response && (listitem==0 || listitem==1)){
+            new site=listitem==0 ? 4:5,query[240];
+            if(!BV_Begin())return 1;
+            format(query,sizeof query,"INSERT OR IGNORE INTO account_spawn(account_id,site_id) VALUES(%d,%d)",gA[playerid][aID],site);
+            if(!BV_SQL(query)){
+                BV_Rollback();
+                return 1;
+            }
+            format(query,sizeof query,"UPDATE account_spawn SET site_id=%d WHERE account_id=%d",site,gA[playerid][aID]);
+            if(!BV_SQL(query) || !BV_Audit(gA[playerid][aID],"spawn_selected") || !BV_Commit()){
+                BV_Rollback();
+                return 1;
+            }
+            SendClientMessage(playerid,COLOR_INFO,"Точка выбрана для следующего возрождения. При обычном входе восстанавливается сохранённая позиция.");
+        }
+        return 1;
+    }
+    if(dialogid<3400 || dialogid>=3800)return 0;
+    if(dialogid!=gStaffDialog[playerid])return 1;
+    new action=gStaffAction[playerid],target=gStaffTarget[playerid];
+    gStaffDialog[playerid]=0;
+    if(!response)return 1;
+    if(action==7){
+        if(listitem>=0 && listitem<20 && gStaffRows[playerid][listitem]>0)SendClientMessage(playerid,COLOR_INFO,BVOrg_Accept(playerid,gStaffRows[playerid][listitem],target) ? "Игрок принят в организацию.":"Приём отклонён: права или состояние заявки изменились.");
+        return 1;
+    }
+    if(action==8){
+        BVOrg_Leave(playerid);
+        return 1;
+    }
+    if(!BVStaff_Allowed(playerid,BV_STAFF_INFO))return 1;
+    if(action==1){
+        if(listitem==0)BVStaff_Queue(playerid);
+        else if(listitem==1)BVStaff_Players(playerid);
+        else if(listitem==2)BVStaff_OrgSummary(playerid);
+        else if(listitem==3)BVStaff_Close(playerid);
+        else if(listitem==4)ShowPlayerDialog(playerid,BVStaff_NewDialog(playerid,0),DIALOG_STYLE_MSGBOX,"Административные команды","/alogin — пароль и активация прав\n/alogout — завершить админ-сессию\n/akick ID причина — модератор и выше\n/agps 1..8 — администратор, к месту GPS\n\n1 Правительство · 2 Полиция · 3 Больница\n4 Автовокзал · 5 Метро · 6 Упаковщик\n7 МФЦ · 8 Автошкола\n\nПрава проверяет сервер при каждом действии. Сессия действует до часа.","Закрыть","");
+    }
+    else if(action==2){
+        if(listitem>=0 && listitem<20 && gStaffRows[playerid][listitem]>0){
+            new id=gStaffRows[playerid][listitem];
+            if(BVStaff_Claim(playerid,id))BVStaff_OpenReport(playerid,id);
+            else SendClientMessage(playerid,COLOR_INFO,"Обращение занято другим сотрудником или уже закрыто.");
+        }
+    }
+    else if(action==3){
+        if(BVStaff_Allowed(playerid,BV_STAFF_REPORT)){
+            gStaffReply[playerid]=target;
+            ShowPlayerDialog(playerid,BV_D_STAFF_REPLY,DIALOG_STYLE_INPUT,"Ответ игроку","Введите ответ (5–200 символов). После отправки обращение закроется.","Ответить","Отмена");
+        }
+    }
+    else if(action==4){
+        if(listitem>=0 && listitem<20){
+            new id=BV2_Online(gStaffRows[playerid][listitem]);
+            if(id!=INVALID_PLAYER_ID){
+                new body[400],name[25];
+                BVName_GetDisplay(id,name,sizeof name);
+                format(body,sizeof body,"%s · онлайн ID %d\nАккаунт #%d\nУровень %d, опыт %d\nНаличные %d, банк %d\nСкин %d\nПароли и хеши в панели не показываются.",name,id,gA[id][aID],gA[id][aLevel],gA[id][aXP],gA[id][aCash],gA[id][aBank],gA[id][aSkin]);
+                ShowPlayerDialog(playerid,BVStaff_NewDialog(playerid,0),DIALOG_STYLE_MSGBOX,"Карточка игрока",body,"Закрыть","");
+            }
+        }
+    }
+    return 1;
+}
+stock BV2_Command(playerid,const cmd[]) {
+    new cursor=0,head[32],first[25],second[25],a,b;
+    if(!BV2_Word(cmd,cursor,head,sizeof head))return 0;
+    if(!strcmp(head,"/bvui2",true)){
+        gNativeUI[playerid]=true;
+        BV2_SendPlaces(playerid);
+        ResetPlayerMoney(playerid);
+        GivePlayerMoney(playerid,gA[playerid][aCash]);
+        return 1;
+    }
+    if(!strcmp(head,"/useitem",true)){
+        if(BV2_Word(cmd,cursor,first,sizeof first) && BV2_Word(cmd,cursor,second,sizeof second) && !cmd[cursor] && BV2_Number(first,a) && BV2_Number(second,b))BV2_UseItem(playerid,a,b);
+        BV2_InventorySnapshot(playerid,false);
+        return 1;
+    }
+    if(!strcmp(head,"/alogin",true)){
+        BVStaff_Login(playerid);
+        return 1;
+    }
+    if(!strcmp(head,"/admin",true)){
+        if(BVStaff_Allowed(playerid,BV_STAFF_INFO))BVStaff_Menu(playerid);
+        else BVStaff_Login(playerid);
+        return 1;
+    }
+    if(!strcmp(head,"/alogout",true)){
+        BVStaff_Close(playerid);
+        SendClientMessage(playerid,COLOR_INFO,"Административная сессия завершена.");
+        return 1;
+    }
+    if(!strcmp(head,"/myreport",true)){
+        BV2_MyReport(playerid);
+        return 1;
+    }
+    if(!strcmp(head,"/org",true)){
+        BVOrg_Menu(playerid);
+        return 1;
+    }
+    if(!strcmp(head,"/orgcancel",true)){
+        if(!BV_Begin())return 1;
+        new query[180],changed;format(query,sizeof query,"DELETE FROM organisation_applications WHERE account_id=%d",gA[playerid][aID]);
+        if(!BV_SQL(query) || !BV_Int("SELECT changes() AS value",changed) || changed!=1 || !BV_Audit(gA[playerid][aID],"org_application_cancelled") || !BV_Commit()){BV_Rollback();SendClientMessage(playerid,COLOR_INFO,"Активной заявки нет или отмена временно недоступна.");return 1;}
+        SendClientMessage(playerid,COLOR_INFO,"Ваша заявка отменена.");return 1;
+    }
+    if(!strcmp(head,"/orgapps",true)){
+        BVOrg_Applications(playerid);
+        return 1;
+    }
+    if(!strcmp(head,"/orgleave",true)){
+        ShowPlayerDialog(playerid,BVStaff_NewDialog(playerid,8),DIALOG_STYLE_MSGBOX,"Выход из организации","Подтвердите выход. Ранг и доступ к радио будут сняты.","Выйти","Отмена");
+        return 1;
+    }
+    if(!strcmp(head,"/duty",true)){
+        new org,rank;
+        BVOrg_Get(gA[playerid][aID],org,rank);
+        if(!org){
+            SendClientMessage(playerid,COLOR_INFO,"Вы не состоите в организации.");
+            return 1;
+        }
+        if(!BVWorld_Near(playerid,org-1,true)){
+            SendClientMessage(playerid,COLOR_INFO,"Служба включается/выключается в приёмной своей организации.");
+            return 1;
+        }
+        if(BV_Audit(gA[playerid][aID],"org_duty")){
+            gOrgDuty[playerid]=!gOrgDuty[playerid];
+            BVChat_SetWork(playerid,gOrgDuty[playerid] ? org:0);
+            SendClientMessage(playerid,COLOR_INFO,gOrgDuty[playerid] ? "Служба начата. /r — радио организации.":"Служба завершена.");
+        }
+        return 1;
+    }
+    if(!strcmp(head,"/gps",true)){
+        if(BV2_Word(cmd,cursor,first,sizeof first) && BV2_Number(first,a))BV2_GPS(playerid,a);
+        else if(gNativeUI[playerid])BV2_SendPlaces(playerid,true);
+        else{
+            new body[700],line[64];
+            for(new i=0;i<sizeof gSites;i++){
+                format(line,sizeof line,"%s\n",gSites[i][sName]);
+                strcat(body,line,sizeof body);
+            }
+            ShowPlayerDialog(playerid,BV_D_GPS,DIALOG_STYLE_LIST,"GPS · места города",body,"Выбрать","Закрыть");
+        }
+        return 1;
+    }
+    if(!strcmp(head,"/enter",true)){
+        for(new i=0;i<3;i++)if(BVWorld_Near(playerid,i) || BVWorld_Near(playerid,i,true)){
+            BVWorld_Entrance(playerid,i);
+            return 1;
+        }
+        SendClientMessage(playerid,COLOR_INFO,"Подойдите к пикапу входа в организацию.");
+        return 1;
+    }
+    if(!strcmp(head,"/spawn",true)){
+        ShowPlayerDialog(playerid,BV_D_SPAWN,DIALOG_STYLE_LIST,"Точка следующего возрождения","Автовокзал · площадка\nМетро · транспортный узел","Выбрать","Закрыть");
+        return 1;
+    }
+    if(!strcmp(head,"/s",true) || !strcmp(head,"/me",true) || !strcmp(head,"/do",true) || !strcmp(head,"/r",true)){
+        BV2_ExtraChat(playerid,!strcmp(head,"/s",true) ? 0:!strcmp(head,"/me",true) ? 1:!strcmp(head,"/do",true) ? 2:3,cmd[cursor]);
+        return 1;
+    }
+    if(!strcmp(head,"/agps",true)){
+        if(!BV2_Word(cmd,cursor,first,sizeof first) || cmd[cursor] || !BV2_Number(first,a) || !BVStaff_Teleport(playerid,a))SendClientMessage(playerid,COLOR_INFO,"/agps номер_места (1–8). Нужны права администратора, /alogin и положение пешком.");
+        return 1;
+    }
+    if(!strcmp(head,"/akick",true)){
+        if(BV2_Word(cmd,cursor,first,sizeof first) && BV2_Number(first,a) && strlen(cmd[cursor])>=5 && strlen(cmd[cursor])<=100 && BVStaff_KickAllowed(playerid,a)){
+            new detail[260];
+            format(detail,sizeof detail,"target:%d reason:%s",gA[a][aID],cmd[cursor]);
+            if(BV_Audit(gA[playerid][aID],"staff_kick",detail)){
+                BVAuth_Capture(a);
+                BVAuth_Save(a);
+                BVAuth_Close(a,"Вы отключены администратором. Причина указана в журнале сервера.");
+                SendClientMessage(playerid,COLOR_INFO,"Игрок отключён, действие записано.");
+            }
+        }
+        else SendClientMessage(playerid,COLOR_INFO,"/akick ID причина (5–100 символов). Нужна авторизация модератора; равные/старшие защищены.");
+        return 1;
+    }
+    return 0;
+}
+stock BV2_Console(const cmd[]) {
+    new cursor=0,head[32],one[25],two[25],a,b;
+    if(!BV2_Word(cmd,cursor,head,sizeof head))return 0;
+    if(!strcmp(head,"staffreset",true)){
+        if(!BV2_Word(cmd,cursor,one,sizeof one) || cmd[cursor] || !BV2_Number(one,a) || a<1){print("Usage: staffreset ACCOUNT_ID");return 1;}
+        if(!BV_Begin())return 1;
+        new query[260],changed;format(query,sizeof query,"UPDATE staff_credentials SET password_hash='',scheme='bcrypt-cp1251hex-v1' WHERE account_id=%d AND role>0",a);
+        if(!BV_SQL(query) || !BV_Int("SELECT changes() AS value",changed) || changed!=1 || !BV_Audit(a,"staff_password_reset_console") || !BV_Commit()){BV_Rollback();print("[Barviha] Staff password NOT reset.");return 1;}
+        new online=BV2_Online(a);if(online!=INVALID_PLAYER_ID)BVStaff_Close(online);print("[Barviha] Staff password reset. Account owner must set a new one through /alogin.");return 1;
+    }
+    if(strcmp(head,"staffgrant",true) && strcmp(head,"orgleader",true))return 0;
+    if(!BV2_Word(cmd,cursor,one,sizeof one) || !BV2_Word(cmd,cursor,two,sizeof two) || cmd[cursor] || !BV2_Number(one,a) || !BV2_Number(two,b)){
+        print("Usage: staffgrant ACCOUNT_ID ROLE(0..4) / orgleader ACCOUNT_ID ORG(1..3)");
+        return 1;
+    }
+    if(!strcmp(head,"staffgrant",true))print(BVStaff_Grant(a,b) ? "[Barviha] Staff role saved. Account owner uses /alogin, no default password.":"[Barviha] Staff role NOT saved; check account ID/role/store.");
+    else print(BVOrg_SetLeader(a,b) ? "[Barviha] Organisation leader saved.":"[Barviha] Leader NOT saved; check account ID/org/store.");
+    return 1;
+}
+stock BV2_RespawnPoint(playerid) {
+    new query[160],site;
+    format(query,sizeof query,"SELECT site_id AS value FROM account_spawn WHERE account_id=%d",gA[playerid][aID]);
+    if(BV_Int(query,site) && (site==4 || site==5)){
+        site--;
+        gA[playerid][aX]=gSites[site][sX];
+        gA[playerid][aY]=gSites[site][sY];
+        gA[playerid][aZ]=gSites[site][sZ];
+    }
+}
+
+// === 08. STANDARD SA-MP CALLBACKS AND EXISTING DEVELOPMENT COMMANDS ===
+#if !defined BV_STAGE_TEST
+main() {}
+public OnGameModeInit() {
+    SetGameModeText("Barviha Stage 2 / 0.5");ShowPlayerMarkers(PLAYER_MARKERS_MODE_GLOBAL);ShowNameTags(true);SetWorldTime(12);SetWeather(1);
+    AddPlayerClass(BV_START_SKIN,BV_START_X,BV_START_Y,BV_START_Z,BV_START_ANGLE,WEAPON_FIST,0,WEAPON_FIST,0,WEAPON_FIST,0);
+    if(!BV_StoreOpen()) {
+        if(gDatabase)BVDB_Close(gDatabase);gDatabase=DB:0;
+        print("[Barviha] Account store unavailable. Authentication is closed, no guest fallback.");return 1;
+    }
+    BVWorld_Init();bcrypt_set_thread_limit(2);gPulseTimer=SetTimer("BV_Pulse",1000,true);
+    print("[Barviha] Stage 2 ready: native inventory/GPS, persistent staff auth, reports and organisations.");return 1;
+}
+public OnPlayerConnect(playerid) {
+    gVehicle[playerid]=INVALID_VEHICLE_ID;BVChat_Reset(playerid);
+    TogglePlayerSpectating(playerid,true);SetPlayerCameraPos(playerid,BV_START_X+10.0,BV_START_Y-18.0,BV_START_Z+12.0);SetPlayerCameraLookAt(playerid,BV_START_X,BV_START_Y,BV_START_Z);
+    BVAuth_Begin(playerid);return 1;
+}
+public BV_OnAccountReady(playerid) {
+    gEntered[playerid]=true;gSpawnAllowed[playerid]=true;BVName_SyncFor(playerid);
+    SetSpawnInfo(playerid,NO_TEAM,gA[playerid][aSkin],gA[playerid][aX],gA[playerid][aY],gA[playerid][aZ],gA[playerid][aAngle],WEAPON_FIST,0,WEAPON_FIST,0,WEAPON_FIST,0);
+    TogglePlayerSpectating(playerid,false);SpawnPlayer(playerid);return 1;
+}
+public OnDialogResponse(playerid,dialogid,response,listitem,inputtext[]) {
+    if(BVAuth_Dialog(playerid,dialogid,response,inputtext))return 1;
+    if(BV2_Dialog(playerid,dialogid,response,listitem,inputtext))return 1;
+    if(!gEntered[playerid] || !BVAuth_Logged(playerid))return 0;
+    if(BVName_Dialog(playerid,dialogid,response,listitem,inputtext))return 1;
+    if(BVStage_Dialog(playerid,dialogid,response,listitem,inputtext))return 1;
+    return dialogid==DIALOG_STATS;
+}
+public OnPlayerRequestClass(playerid,classid) {
+    #pragma unused classid
+    return BVAuth_Logged(playerid) && !gSpawned[playerid] && gSpawnAllowed[playerid];
+}
+public OnPlayerRequestSpawn(playerid) {return BVAuth_Logged(playerid) && gSpawnAllowed[playerid];}
+public OnPlayerSpawn(playerid) {
+    if(!BVAuth_Logged(playerid) || !gSpawnAllowed[playerid]){TogglePlayerSpectating(playerid,true);return 1;}
+    gSpawnAllowed[playerid]=false;gSpawned[playerid]=true;BVAuth_Apply(playerid);
+    SendClientMessage(playerid,COLOR_INFO,"Вход выполнен. /stats /wallet /inv /job /save /nick /tab /report");return 1;
+}
+public OnPlayerUpdate(playerid) {
+    if(!BVAuth_Logged(playerid) || !gEntered[playerid])return 0;
+    gLastPacket[playerid]=gettime();return 1;
+}
+forward BV_Respawn(playerid,epoch);
+public BV_Respawn(playerid,epoch) {
+    if(!IsPlayerConnected(playerid) || gAuthEpoch[playerid]!=epoch || !BVAuth_Logged(playerid))return 1;
+    gA[playerid][aHealth]=100.0;gA[playerid][aArmour]=0.0;gA[playerid][aX]=BV_START_X;gA[playerid][aY]=BV_START_Y;gA[playerid][aZ]=BV_START_Z;
+    gA[playerid][aAngle]=BV_START_ANGLE;gA[playerid][aInterior]=0;gA[playerid][aWorld]=0;
+    BV2_RespawnPoint(playerid);BVAuth_Save(playerid);gSpawnAllowed[playerid]=true;
+    SetSpawnInfo(playerid,NO_TEAM,gA[playerid][aSkin],gA[playerid][aX],gA[playerid][aY],gA[playerid][aZ],BV_START_ANGLE,WEAPON_FIST,0,WEAPON_FIST,0,WEAPON_FIST,0);SpawnPlayer(playerid);return 1;
+}
+public OnPlayerDeath(playerid,killerid,WEAPON:reason) {
+    #pragma unused killerid,reason
+    if(!BVAuth_Logged(playerid))return 1;
+    gOrgDuty[playerid]=false;BVChat_SetWork(playerid,0);
+    gA[playerid][aHealth]=0.0;gA[playerid][aArmour]=0.0;gSpawned[playerid]=false;
+    new run=BVStage_ActiveRun(gA[playerid][aID]);if(run>0)BVStage_Cancel(playerid,run);
+    BVAuth_Save(playerid);SetTimerEx("BV_Respawn",3000,false,"dd",playerid,gAuthEpoch[playerid]);return 1;
+}
+public OnPlayerCommandText(playerid,cmdtext[]) {
+    if(!BVAuth_Logged(playerid) || !gEntered[playerid])return 1;
+    if(BV2_Command(playerid,cmdtext))return 1;
+    if(BVName_Command(playerid,cmdtext) || BVStage_Command(playerid,cmdtext) || BVChat_Command(playerid,cmdtext))return 1;
+    if(!strcmp(cmdtext,"/help",true)) {
+        SendClientMessage(playerid,COLOR_INFO,"/stats /wallet /inv /job /save /nick /tab /id /report; /car — тестовый транспорт, не личная собственность.");return 1;
+    }
+    if(!strcmp(cmdtext,"/stats",true)) {
+        new name[25],body[500];BVName_GetDisplay(playerid,name,sizeof name);
+        format(body,sizeof body,"%s\nАккаунт #%d · онлайн ID %d\nУровень: %d\nОпыт: %d / %d\nНаличные: %d руб.\nБанк: %d руб.\nВремя в игре: %d мин.\nСкин: %d\n\nПолный RP-мод разрабатывается по этапам.",name,gA[playerid][aID],playerid,gA[playerid][aLevel],gA[playerid][aXP],BV_XP_PER_LEVEL,gA[playerid][aCash],gA[playerid][aBank],gA[playerid][aPlaySeconds]/60,gA[playerid][aSkin]);
+        ShowPlayerDialog(playerid,DIALOG_STATS,DIALOG_STYLE_MSGBOX,"Персонаж и прогресс",body,"Закрыть","");return 1;
+    }
+    if(!strcmp(cmdtext,"/pos",true)) {
+        new Float:x,Float:y,Float:z,line[100];GetPlayerPos(playerid,x,y,z);format(line,sizeof line,"Position: %.2f %.2f %.2f",x,y,z);SendClientMessage(playerid,COLOR_INFO,line);return 1;
+    }
+    if(!strcmp(cmdtext,"/car",true)) {
+        new Float:x,Float:y,Float:z;GetPlayerPos(playerid,x,y,z);
+        if(gVehicle[playerid]!=INVALID_VEHICLE_ID)DestroyVehicle(gVehicle[playerid]);
+        gVehicle[playerid]=CreateVehicle(411,x+3.0,y,z+0.8,90.0,0,1,-1);
+        if(gVehicle[playerid]!=INVALID_VEHICLE_ID)PutPlayerInVehicle(playerid,gVehicle[playerid],0);return 1;
+    }
+    return 0;
+}
+public OnPlayerText(playerid,text[]) {if(BVAuth_Logged(playerid))BVChat_Send(playerid,BV_CHAT_NEAR,text);return 0;}
+public OnRconCommand(cmd[]) {if(BV2_Console(cmd))return 1;return BVChat_Console(cmd);}
+public OnPlayerPickUpPickup(playerid,pickupid) {
+    if(!BVAuth_Logged(playerid))return 1;
+    for(new i=0;i<3;i++){if(pickupid==gSitePickups[i][0] || pickupid==gSitePickups[i][1]){BVWorld_Entrance(playerid,i);return 1;}}
+    return 1;
+}
+public OnPlayerEnterCheckpoint(playerid) {return BV2_CheckGPS(playerid);}
+public OnPlayerDisconnect(playerid,reason) {
+    #pragma unused reason
+    BVAuth_Disconnect(playerid);BVName_Disconnect(playerid);BVChat_Reset(playerid);gReportPrompt[playerid]=false;
+    if(gVehicle[playerid]!=INVALID_VEHICLE_ID)DestroyVehicle(gVehicle[playerid]);gVehicle[playerid]=INVALID_VEHICLE_ID;return 1;
+}
+public OnGameModeExit() {
+    if(gPulseTimer)KillTimer(gPulseTimer);
+    for(new id=0;id<MAX_PLAYERS;id++)if(BVAuth_Logged(id)){if(IsPlayerConnected(id))BVAuth_Capture(id);BVAuth_Disconnect(id);}
+    if(gDatabase)BVDB_Close(gDatabase);gDatabase=DB:0;return 1;
+}
+
+
+#endif // BV_STAGE_TEST

@@ -1,8 +1,9 @@
 echo Barvikha Live foundation
 lanmode 0
 hostname Barvikha Live | Foundation
-gamemode0 barvikha 1
+gamemode0 barviha 1
 filterscripts bv_console
+plugins samp_bcrypt.so
 maxplayers 50
 port 5125
 announce 0
@@ -11,3 +12,4 @@ language Russian
 weburl github.com/kup3r/barvikha-live
 rcon 0
 # Keep the port/RCON password supplied by the hosting panel.
+# Linux: samp_bcrypt.so. Windows: samp_bcrypt (DLL in plugins).

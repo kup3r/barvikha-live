@@ -1,20 +1,40 @@
-"""Create an upload package with the compiled mode; never include runtime secrets."""
+"""Create a local review package, without databases, runtime config or secrets."""
 from pathlib import Path
-import argparse,zipfile,hashlib,json,struct
-p=argparse.ArgumentParser(description=__doc__);p.add_argument('--amx',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
-a=p.parse_args();source=Path(__file__).resolve().parent;data=a.amx.read_bytes()
-assert struct.unpack_from('<H',data,4)[0]==0xF1E0,'Invalid AMX magic'
-a.output.parent.mkdir(parents=True,exist_ok=True)
-with zipfile.ZipFile(a.output,'w',compression=zipfile.ZIP_DEFLATED) as z:
- z.writestr('gamemodes/barvikha.amx',data)
- bridge=a.amx.resolve().parents[1]/'filterscripts/bv_console.amx'
- assert struct.unpack_from('<H',bridge.read_bytes(),4)[0]==0xF1E0
- z.write(bridge,'filterscripts/bv_console.amx')
- z.write(source/'filterscripts/bv_console.pwn','filterscripts/bv_console.pwn')
- for name in ['README.txt','config.openmp.example.json','server.cfg.example','gamemodes/barvikha.pwn']:
-  z.write(source/name,name)
- for inc in (source/'include').glob('*.inc'):z.write(inc,'include/'+inc.name)
- z.writestr('scriptfiles/bv_names/README.txt','Display name preferences live here. Keep this directory when updating the mode.\n')
- z.writestr('build.json',json.dumps({'gamemode':'Barvikha Foundation 0.3','runtime':'open.mp v1.6.7.3218','amxSHA256':hashlib.sha256(data).hexdigest(),'persistentAccounts':False,'persistentDisplayNames':True,'chatChannels':['ordinary','nrp','family','vip','admin','work'],'sourceEncoding':'UTF-8; compile as Windows-1251 using prepare.py'},indent=2))
-with zipfile.ZipFile(a.output) as z:assert z.testzip() is None
-print(a.output,hashlib.sha256(a.output.read_bytes()).hexdigest())
+import argparse,zipfile,hashlib,json,struct,tempfile
+from bcrypt_dependency import install,VERSION,COMMIT,ASSETS
+
+def package(amx:Path,output:Path):
+    source=Path(__file__).resolve().parent;data=amx.read_bytes()
+    assert amx.name=='barviha.amx' and struct.unpack_from('<H',data,4)[0]==0xF1E0
+    root=amx.resolve().parents[1];bridge=root/'filterscripts/bv_console.amx'
+    assert struct.unpack_from('<H',bridge.read_bytes(),4)[0]==0xF1E0
+    assert (root/'gamemodes/barviha.pwn').read_text(encoding='cp1251')==(source/'gamemodes/barviha.pwn').read_text(encoding='utf-8')
+    output.parent.mkdir(parents=True,exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='barviha-package-') as temp:
+        dependencies=Path(temp);cache=root.parent/'bcrypt-cache'
+        for platform in ['windows','linux']:install(dependencies,cache,platform)
+        linux=(dependencies/'plugins/samp_bcrypt.so').read_bytes()
+        assert linux[:5]==b'\x7fELF\x01','Expected x86 Linux ELF32 plugin'
+        with zipfile.ZipFile(output,'w',compression=zipfile.ZIP_DEFLATED) as z:
+            z.writestr('gamemodes/barviha.amx',data)
+            z.write(bridge,'filterscripts/bv_console.amx')
+            for name in ['README.txt','STAGE1.md','STAGE2.md','NATIVE-UI-PROTOCOL.md','config.openmp.example.json','server.cfg.example','gamemodes/barviha.pwn','filterscripts/bv_console.pwn','prepare.py','bcrypt_dependency.py','make_package.py','stage1_test.py','migration_test.py','smoke_test.py','tests/stage1_test.pwn','tests/stage2_prefix.pwn','tests/stage2_checks.pwn','tests/stage1-schema.sql','tests/stage2_migration.pwn']:
+                z.write(source/name,name)
+            for name in ['plugins/samp_bcrypt.dll','plugins/samp_bcrypt.so','barvikha-includes/samp_bcrypt.inc','bcrypt-LICENSE.txt']:
+                z.write(dependencies/name,name)
+            docs=source.parent if (source.parent/'COVERAGE.md').exists() else source
+            for name in ['COVERAGE.md','DECISIONS.md']:z.write(docs/name,name)
+            reports=docs/'research' if (docs/'research').exists() else docs/'validation'
+            for name in ['stage2-server-validation.json','stage2-server-smoke.json','stage2-migration-validation.json','stage2-map-validation.json','stage2-client-source-validation.json']:
+                z.write(reports/name,'validation/'+name)
+            z.writestr('scriptfiles/bv_names/README.txt','Optional legacy name preferences: preserve existing files. Accounts now live in scriptfiles/barviha_accounts.sqlite3, created by the server. No database is distributed.\n')
+            manifest={'gamemode':'Barviha Stage 2 / 0.5','schemaVersion':2,'nativeUIRequires':'iOS 0.18.0(25), source prepared; IPA build pending','runtimeTested':'open.mp v1.6.7.3218 Windows x86, loopback only','linuxPlugin':'ELF32 verified, not executed','amxSHA256':hashlib.sha256(data).hexdigest(),'sourceSHA256':hashlib.sha256((source/'gamemodes/barviha.pwn').read_bytes()).hexdigest(),'persistentAccounts':True,'sourceEncoding':'UTF-8; prepare.py compiles Windows-1251 copy','bcrypt':{'version':VERSION,'commit':COMMIT,'archiveSHA256':ASSETS},'databaseIncluded':False,'pushed':False,'deployed':False}
+            z.writestr('build.json',json.dumps(manifest,indent=2))
+        with zipfile.ZipFile(output) as z:
+            assert z.testzip() is None
+            assert not any(name.endswith(('.sqlite3','.db')) or name in ['server.cfg','config.json'] for name in z.namelist())
+    print(output,hashlib.sha256(output.read_bytes()).hexdigest())
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--amx',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
+    a=p.parse_args();package(a.amx,a.output)

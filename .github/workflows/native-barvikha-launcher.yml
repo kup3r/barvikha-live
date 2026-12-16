@@ -67,6 +67,8 @@ jobs:
         run: python3 launcher/experiments/alternative-ios/check_native_chat.py candidate chat-evidence
       - name: Test server display names, self-chat and Cyrillic tag projection
         run: python3 launcher/experiments/alternative-ios/check_native_names.py candidate names-evidence
+      - name: Test money, inventory and GPS with real server snapshot fixtures
+        run: python3 launcher/experiments/alternative-ios/check_stage2_native.py candidate stage2-evidence
       - name: Check real Barvikha skeletal poses and independent touch camera
         run: python3 launcher/experiments/alternative-ios/check_mobile_core.py candidate mobile-core-evidence
       - name: Build native CPU physics for the real cache regression
@@ -97,5 +99,6 @@ jobs:
             mobile-core-evidence/mobile-core-validation.json
             chat-evidence/chat-wire-validation.json
             names-evidence/player-names-validation.json
+            stage2-evidence/stage2-native-validation.json
             physical-cell-evidence/physical-cell-validation.json
           if-no-files-found: warn

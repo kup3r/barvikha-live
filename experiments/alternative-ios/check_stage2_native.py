@@ -1,0 +1,59 @@
+"""Run the actual Swift money decoder, inventory/GPS store and pickup codec.
+
+Requires Apple's Swift compiler. A source/syntax check is not this runtime test.
+"""
+from pathlib import Path
+import argparse,subprocess,json
+
+def run(engine:Path,output:Path):
+    here=Path(__file__).resolve().parent;output.mkdir(parents=True,exist_ok=True);app=engine/'ios/App'
+    sources=[]
+    for name,path in [('Protocol',app/'NativeSAMPProtocol.swift'),('ClientState',here/'NativeBarvikhaClientState.swift')]:
+        dest=output/(name+'.swift');dest.write_bytes(path.read_bytes());sources.append(str(dest.resolve()))
+    pickup=(here/'NativeBarvikhaPickups.swift').read_text(encoding='utf-8').split('final class BarvikhaPickupOverlay',1)[0].replace('import UIKit','import Foundation')
+    dest=output/'Pickup.swift';dest.write_text(pickup,encoding='utf-8');sources.append(str(dest.resolve()))
+    frames=json.loads((here.parents[1]/'research/stage2-server-validation.json').read_text())['nativeUIFrames']
+    main='''import Foundation
+import simd
+var checks=0
+func check(_ value:Bool,_ label:String){precondition(value,label);checks+=1}
+func signed(_ amount:Int32)->Data{var w=NativeSAMPProtocol.Writer();w.integer(UInt32(bitPattern:amount),size:4);return w.data}
+func badMoney(_ data:Data,bits:Int,current:Int=0){do{_ = try BarvikhaMoneyRPC.amount(id:18,data:data,bits:bits,current:current);preconditionFailure("Invalid cash accepted")}catch{checks+=1}}
+check(try BarvikhaMoneyRPC.amount(id:18,data:signed(1000),bits:32,current:0)==1000,"starter balance reaches actual money reducer")
+check(try BarvikhaMoneyRPC.amount(id:18,data:signed(-150),bits:32,current:1000)==850,"signed delta")
+check(try BarvikhaMoneyRPC.amount(id:20,data:Data(),bits:0,current:999)==0,"real reset RPC20")
+check(try BarvikhaMoneyRPC.amount(id:77,data:Data(),bits:0,current:10)==nil,"unrelated RPC ignored")
+badMoney(Data([1,2]),bits:32);badMoney(signed(1),bits:8);badMoney(signed(1),bits:32,current:Int(Int32.max))
+let model=BarvikhaClientState()
+let frames:[String]=FRAMES
+var snapshots=0,catalogues=0,opens=[Bool]()
+for frame in frames{if let event=model.consume(frame){switch event{case .inventory(_,let open):snapshots+=1;opens.append(open);case .places:catalogues+=1;default:break}}}
+check(snapshots==2 && catalogues==1,"actual Pawn VM snapshots commit at their end frames")
+check(opens==[true,false],"operation ACK refresh does not request reopening a closed inventory")
+check(model.inventory?.capacity==8 && model.inventory?.items.first?.name=="Хлеб","real CP1251 item title decoded losslessly")
+check(model.places.count==8 && Set(model.places.map(\\.category)).count==5,"all configured GPS groups admitted")
+check(model.places.first?.name=="Правительство","real Cyrillic GPS label")
+if case .waypoint(let value)?=model.consume("~BVU2~W|1"){check(value?.id==1,"server-confirmed GPS target")}else{preconditionFailure("missing waypoint")}
+check(model.consume("~BVU2~W|900")==nil,"unknown target denied")
+let original=model.inventory
+check(model.consume("~BVU2~E|1")==nil && model.inventory==original,"stale end cannot reapply a snapshot")
+_ = model.consume("~BVU2~B|99|8|1|1");check(model.inventory==original,"begin does not erase current items")
+_ = model.consume("~BVU2~I|99|0|1|1|zz");check(model.consume("~BVU2~E|99")==nil,"malformed hex cannot complete inventory")
+_ = model.consume("~BVU2~B|100|8|1|1");_ = model.consume("~BVU2~I|100|0|1|2|d5ebe5e1")
+if case .inventory(let value,_)?=model.consume("~BVU2~E|100"){check(value.items.first?.quantity==2,"valid refreshed inventory")}else{preconditionFailure("no refreshed snapshot")}
+check(model.consume("~BVU2~B|99|8|1|1")==nil,"old revision denied")
+check(model.consume("~BVU2~B|101|999|1|1")==nil,"unbounded slots denied")
+_ = model.consume("~BVU2~B|101|8|2|1");_ = model.consume("~BVU2~I|101|0|1|1|d5ebe5e1");_ = model.consume("~BVU2~I|101|1|1|1|d5ebe5e1");check(model.consume("~BVU2~E|101")==nil,"duplicate item IDs cannot become actionable slots")
+model.reset();check(model.inventory==nil && model.places.isEmpty && model.latestInventoryToken==0,"disconnect clears account-specific UI state")
+var w=NativeSAMPProtocol.Writer();w.integer(3,size:4);w.integer(1318,size:4);w.integer(1,size:4);w.vector(SIMD3(1,2,3))
+if case .create(let value)?=try BarvikhaEntrancePickup.decode(.init(id:95,data:w.data,bits:w.bits)){check(value.id==3 && value.position==SIMD3(1,2,3),"actual standard CreatePickup payload")}else{preconditionFailure("no entrance")}
+let collected=try NativeSAMPProtocol.rpc(BarvikhaEntrancePickup.collect(3));check(collected.id==131 && collected.bits==32,"pickup collect is standard RPC131")
+let report:[String:Any]=["status":"PASS","checks":checks,"scope":"Actual Swift money/UI-state/pickup codecs; real Pawn VM metadata fixtures. No UIKit rendering, Metal or physical iPhone test."]
+try JSONSerialization.data(withJSONObject:report,options:[.prettyPrinted,.sortedKeys]).write(to:URL(fileURLWithPath:CommandLine.arguments[1]));print("Stage2 native checks:",checks)
+'''.replace('FRAMES',json.dumps(frames,ensure_ascii=True))
+    dest=output/'main.swift';dest.write_text(main,encoding='utf-8');exe=output/'check-stage2'
+    subprocess.run(['xcrun','swiftc','-swift-version','5',*sources,str(dest.resolve()),'-o',str(exe.resolve())],check=True)
+    subprocess.run([str(exe.resolve()),str((output/'stage2-native-validation.json').resolve())],check=True)
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser();p.add_argument('engine',type=Path);p.add_argument('output',type=Path);a=p.parse_args();run(a.engine,a.output)
