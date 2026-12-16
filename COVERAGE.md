@@ -10,7 +10,7 @@
 
 # Матрица покрытия — 16.12.2026
 
-Исследовательская база — пользовательский codex-pack/CODEX_START.md. Разрешены изменения админки/карты/работ и push отдельной ветки с Actions; деплой Maze Host не разрешён. Сервер0.6/schema3 в одном barviha.pwn, локальные доказательства stage3-server-validation (195 проверок), stage3-migration-validation (21), stage3-server-smoke. Карта:11 реальных SCL2 точек, stage3-map-validation. Это VM с фикстурами игроков, не живой вход.
+Исследовательская база — пользовательский codex-pack/CODEX_START.md. Разрешены изменения админки/карты/работ и push отдельной ветки с Actions; деплой Maze Host не разрешён. Сервер0.6/schema3 в одном barviha.pwn, локальные доказательства stage3-server-validation (197 проверок), stage3-migration-validation (21), stage3-server-smoke. Карта:11 реальных SCL2 точек, stage3-map-validation. Это VM с фикстурами игроков, не живой вход.
 
 Предыдущая IPA0.18 собрана на Mac и проверена на UIKit; пользовательский отчёт с iPhone подтвердил spectator-баг сервера. Для нового золотого рюкзака подготовлен клиент0.19.0(26); его Apple build/preview пока ожидаются. Полноэкранные GPS, красные серверные диалоги, чат и деньги на HUD предыдущего этапа сохранены.
 

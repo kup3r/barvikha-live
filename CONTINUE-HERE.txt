@@ -90,3 +90,31 @@ Immediate next: review diff/secrets, sync/push all .6/.19 in same separatebranch
 then whileMacbuild createprivateDesktopserver0.6package with uniqueownerkey andinstructions
 (no serverdeploy). CollectWin/Linuxreports278, confirmAMXidentical, updateciJSON/repackmetadata.
 Fix actualCI failures; oncepasses stop broadeningtests. Finish source/delivery/docs andfinalselfcontainedRussian.
+
+LATEST after initial stage3 push:
+Initial .6/.19 implementation commit4f49332; serverCI49895278770 SUCCESS278each,
+build49895285198 andinterface49895291602 are CURRENT Mac jobs (do not cancel).
+App source frozen4f49332 remains .19.0(26), unchanged by laterbackend-only auditfix.
+Private bootstrap generated work/private/owner-bootstrap.key; DO NOT PRINT VALUE.
+Already delivered local Desktop/барвиха-ios/Barviha-stage3-local/Barviha-server-0.6-private.zip
+and КОД-ВЛАДЕЛЬЦА.txt to user in commentary. ZIP initially305560d23f00535eda1843006dc6903d518286f42afd7407bb959d3c39dd2b71.
+Contains keyfile, source/binary/deps/instructions; not pushed or uploaded toActions.
+All trackedrepo files scanned: actual private code absent. Keep samekey forrepack.
+New material safetyfix AFTERinitialCI: in-game /setadmin cannot remove lastowner6,
+fresh issuer role6 required in Grant helper; auditkind staff_grant_owner vsconsole.
+2real regression checks added. Local197VM+21migration=218PASS, production0warnings,
+sourceSHA3883322b072710d378dfb65623f1bf55b5de8ba712933d6cb941b4021eaccb2d.
+Do not addmorefeatures/tests after these pass; no broader speculative polishing.
+NextpushONLYserver/docs/reports guardfix then dispatchONLYserverCIexpected280each.
+Macjobscontinueagainst4f appsource; servercanbe latercommit. They neednotsharehead.
+Regenerate stage3mapreport againstfinalsource only to keep hashes consistent,
+then downloadfinalserverCI280 and create research/stage3-ci-server-validation.json
+(similarstage2CI JSON; perplatform AMX/rawSHA/counts; exactsourcebranch/run). RepacksameprivateZIP
+samebootstrapkey, updateDesktop AMX/source/README with finalCIproof. No serverdeploy.
+Old .18 artifacts ALLdownloaded work/stage2-ci/native-0180-final + interface-final,
+no deliveryscript run (would copybrokenoldserver0.5). Need .19 final script adapted.
+Current.19macwire tests have progressed into CPUcamera/physics, UIrender active.
+Expected native57chat,24names,24stage2 codecs (48cap), core/physicsPASS.
+NewemptyinventoryUI newleft12slots/right48, inactivefuturetabs; not yetvisuallyinspected.
+Afteractual.19UI success downloadandview inventory/map/chatreg. Finishreleaseonly
+onceIPAcompile+ZIPMachO/manifest/version/artwork hashes checked. Desktopnewfolder0.19.

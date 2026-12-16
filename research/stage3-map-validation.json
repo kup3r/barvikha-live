@@ -2,7 +2,7 @@
   "status": "PASS",
   "checks": 11,
   "scope": "Actual SCL2 floor ray intersections, point headroom and four nearby floor probes. Not full capsule movement, doorway/signage or physical iPhone acceptance.",
-  "sourceSHA256": "04cb29a5a8feb0c504d47aa563f5cc776bebe23693725f18f7c5a4be071a3ab6",
+  "sourceSHA256": "3883322b072710d378dfb65623f1bf55b5de8ba712933d6cb941b4021eaccb2d",
   "points": [
     {
       "id": 1,

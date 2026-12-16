@@ -1366,6 +1366,13 @@ stock bool:BVStaff_Grant(accountid,role,issuer=0) {
         BV_Rollback();
         return false;
     }
+    if(issuer>0){
+        if(BVStaff_Role(issuer)!=6){BV_Rollback();return false;}
+        if(role<6 && BVStaff_Role(accountid)==6){
+            new owners;
+            if(!BV_Int("SELECT count(*) AS value FROM staff_credentials WHERE role=6",owners) || owners<=1){BV_Rollback();return false;}
+        }
+    }
     format(query,sizeof query,"INSERT OR IGNORE INTO staff_credentials(account_id,role,granted_at) VALUES(%d,%d,%d)",accountid,role,gettime());
     if(!BV_SQL(query)){
         BV_Rollback();
@@ -1374,7 +1381,7 @@ stock bool:BVStaff_Grant(accountid,role,issuer=0) {
     format(query,sizeof query,"UPDATE staff_credentials SET role=%d,granted_at=%d WHERE account_id=%d",role,gettime(),accountid);
     new detail[80];
     format(detail,sizeof detail,"issuer:%d target:%d role:%d",issuer,accountid,role);
-    if(!BV_SQL(query) || !BV_Audit(accountid,"staff_grant_console",detail) || !BV_Commit()){
+    if(!BV_SQL(query) || !BV_Audit(accountid,issuer>0 ? "staff_grant_owner":"staff_grant_console",detail) || !BV_Commit()){
         BV_Rollback();
         return false;
     }
@@ -1904,7 +1911,7 @@ stock BV2_Command(playerid,const cmd[]) {
     if(!strcmp(head,"/setadmin",true)){
         if(!BVStaff_Allowed(playerid,BV_STAFF_MANAGE)){SendClientMessage(playerid,COLOR_INFO,"Назначать уровни может только авторизованный владелец6.");return 1;}
         if(!BV2_Word(cmd,cursor,first,sizeof first) || !BV2_Word(cmd,cursor,second,sizeof second) || cmd[cursor] || !BV2_Number(first,a) || !BV2_Number(second,b) || b>6){SendClientMessage(playerid,COLOR_INFO,"/setadmin ID_АККАУНТА УРОВЕНЬ(0..6)");return 1;}
-        SendClientMessage(playerid,COLOR_INFO,BVStaff_Grant(a,b,gA[playerid][aID]) ? "Уровень сохранён. Сотрудник активирует функции через /alogin.":"Уровень не изменён. Проверьте ID аккаунта.");return 1;
+        SendClientMessage(playerid,COLOR_INFO,BVStaff_Grant(a,b,gA[playerid][aID]) ? "Уровень сохранён. Сотрудник активирует функции через /alogin.":"Уровень не изменён: проверьте ID и сохраните хотя бы одного владельца6.");return 1;
     }
     if(!strcmp(head,"/alogin",true)){
         BVStaff_Login(playerid);
