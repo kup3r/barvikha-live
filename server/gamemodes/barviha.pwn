@@ -1959,11 +1959,24 @@ stock BV2_RespawnPoint(playerid) {
     }
 }
 
+// One completion path shared by the real callback and regression fixtures.
+// Disabling spectating already initiates the standard spawn transaction.
+// A duplicate PlayerSpawn52 must never put an authenticated player back in spec.
+stock BVAuth_FinishSpawn(playerid) {
+    if(!BVAuth_Logged(playerid)){TogglePlayerSpectating(playerid,true);return 0;}
+    if(!gSpawnAllowed[playerid]){
+        if(gSpawned[playerid])return 1;
+        TogglePlayerSpectating(playerid,true);return 0;
+    }
+    gSpawnAllowed[playerid]=false;gSpawned[playerid]=true;
+    BVAuth_Apply(playerid);TogglePlayerControllable(playerid,true);return 2;
+}
+
 // === 08. STANDARD SA-MP CALLBACKS AND EXISTING DEVELOPMENT COMMANDS ===
 #if !defined BV_STAGE_TEST
 main() {}
 public OnGameModeInit() {
-    SetGameModeText("Barviha Stage 2 / 0.5");ShowPlayerMarkers(PLAYER_MARKERS_MODE_GLOBAL);ShowNameTags(true);SetWorldTime(12);SetWeather(1);
+    SetGameModeText("Barviha Stage 2 / 0.5.1");ShowPlayerMarkers(PLAYER_MARKERS_MODE_GLOBAL);ShowNameTags(true);SetWorldTime(12);SetWeather(1);
     AddPlayerClass(BV_START_SKIN,BV_START_X,BV_START_Y,BV_START_Z,BV_START_ANGLE,WEAPON_FIST,0,WEAPON_FIST,0,WEAPON_FIST,0);
     if(!BV_StoreOpen()) {
         if(gDatabase)BVDB_Close(gDatabase);gDatabase=DB:0;
@@ -1980,7 +1993,7 @@ public OnPlayerConnect(playerid) {
 public BV_OnAccountReady(playerid) {
     gEntered[playerid]=true;gSpawnAllowed[playerid]=true;BVName_SyncFor(playerid);
     SetSpawnInfo(playerid,NO_TEAM,gA[playerid][aSkin],gA[playerid][aX],gA[playerid][aY],gA[playerid][aZ],gA[playerid][aAngle],WEAPON_FIST,0,WEAPON_FIST,0,WEAPON_FIST,0);
-    TogglePlayerSpectating(playerid,false);SpawnPlayer(playerid);return 1;
+    TogglePlayerSpectating(playerid,false);return 1;
 }
 public OnDialogResponse(playerid,dialogid,response,listitem,inputtext[]) {
     if(BVAuth_Dialog(playerid,dialogid,response,inputtext))return 1;
@@ -1996,9 +2009,9 @@ public OnPlayerRequestClass(playerid,classid) {
 }
 public OnPlayerRequestSpawn(playerid) {return BVAuth_Logged(playerid) && gSpawnAllowed[playerid];}
 public OnPlayerSpawn(playerid) {
-    if(!BVAuth_Logged(playerid) || !gSpawnAllowed[playerid]){TogglePlayerSpectating(playerid,true);return 1;}
-    gSpawnAllowed[playerid]=false;gSpawned[playerid]=true;BVAuth_Apply(playerid);
-    SendClientMessage(playerid,COLOR_INFO,"Вход выполнен. /stats /wallet /inv /job /save /nick /tab /report");return 1;
+    new completion=BVAuth_FinishSpawn(playerid);
+    if(completion==2)SendClientMessage(playerid,COLOR_INFO,"Вход выполнен. /stats /wallet /inv /job /save /nick /tab /report");
+    return 1;
 }
 public OnPlayerUpdate(playerid) {
     if(!BVAuth_Logged(playerid) || !gEntered[playerid])return 0;

@@ -10,3 +10,8 @@ stock QDisableCheckpoint(id){
 }
 #define SetPlayerCheckpoint QCheckpoint
 #define DisablePlayerCheckpoint QDisableCheckpoint
+new bool:qSpectating[3],bool:qControllable[3],qSpecChanges,qControlChanges;
+stock QSpectator(id,bool:enabled){qSpectating[id]=enabled;qSpecChanges++;return 1;}
+stock QControllable(id,bool:enabled){qControllable[id]=enabled;qControlChanges++;return 1;}
+#define TogglePlayerSpectating QSpectator
+#define TogglePlayerControllable QControllable

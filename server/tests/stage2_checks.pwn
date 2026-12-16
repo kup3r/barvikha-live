@@ -8,6 +8,16 @@ stock QStage2Record(id,const text[]) {
     return 1;
 }
 stock QStage2Start() {
+    gSpawned[0]=false;gSpawnAllowed[0]=true;qSpectating[0]=false;qControllable[0]=false;
+    Check(BVAuth_FinishSpawn(0)==2 && gSpawned[0] && !gSpawnAllowed[0] && qControllable[0],"first authorised spawn applies profile and explicitly enables input");
+    new specBefore=qSpecChanges,controlBefore=qControlChanges,cashBefore=qCash[0];
+    Check(BVAuth_FinishSpawn(0)==1 && !qSpectating[0] && qSpecChanges==specBefore,"duplicate spawn callback never re-enters spectator mode");
+    Check(qControlChanges==controlBefore && qCash[0]==cashBefore,"duplicate spawn does not reapply profile, cash or controls");
+    Check(BVAuth_FinishSpawn(2)==0 && qSpectating[2],"unauthenticated spawn is still rejected");
+    gSpawned[0]=false;gSpawnAllowed[0]=false;
+    Check(BVAuth_FinishSpawn(0)==0 && qSpectating[0],"dead or non-authorised spawn cannot bypass spawn permission");
+    qSpectating[0]=false;gSpawnAllowed[0]=true;
+    Check(BVAuth_FinishSpawn(0)==2 && !qSpectating[0] && qControllable[0],"next permitted respawn restores a playable player");
     Check(!BVStaff_Allowed(0,BV_STAFF_INFO),"ordinary player has no staff rights");
     Check(!BVStaff_Grant(999999,4) && !BVStaff_Grant(gA[0][aID],5),"invalid console grants cannot create roles");
     Check(BVStaff_Grant(gA[0][aID],4) && !gStaffUnlocked[0],"console grant persists role without unlocking session");
