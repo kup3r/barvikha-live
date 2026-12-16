@@ -33,7 +33,7 @@ def verify(runtime:Path):
         assert 'Barvikha' in info['hostname'] and info['gamemode']=='Barviha Stage 2 / 0.5',info
         log=log_file.read_bytes()[log_offset:].decode(errors='replace');assert 'Stage 2 ready:' in log
         assert all(error not in log for error in ['Run time error','Failed to load script','Could not find:','Account store unavailable'])
-        result={'runtimeStarted':True,'queryVerified':True,'gamemodeInitialized':True,'bcryptLoaded':'[SampBcrypt]' in log,'gamemode':info['gamemode'],'maxPlayers':info['max_players'],'clientLoginTested':False,'scope':'Unmodified production AMX on loopback Windows open.mp; no live Maze Host or iPhone test'}
+        result={'runtimeStarted':True,'queryVerified':True,'gamemodeInitialized':True,'bcryptLoaded':'[SampBcrypt]' in log,'gamemode':info['gamemode'],'maxPlayers':info['max_players'],'clientLoginTested':False,'scope':'Unmodified production AMX on loopback open.mp; no live Maze Host or iPhone test'}
         print(json.dumps(result,indent=2));return result
     finally:
         process.terminate()

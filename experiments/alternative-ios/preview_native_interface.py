@@ -3,7 +3,7 @@
 The profile is a labeled UI fixture, not evidence of real server gameplay.
 """
 from pathlib import Path
-import argparse,json,os,plistlib,re,shutil,subprocess,time
+import argparse,json,os,platform,plistlib,re,shutil,subprocess,time
 
 def run(engine,output):
     output=output.resolve();output.mkdir(parents=True,exist_ok=True)
@@ -102,8 +102,12 @@ final class LoadingPreview:UIViewController {
   }
   else {controller=NativeBarvikhaPauseController(profile:.init(nickname:"Kuper_Test",id:"0",cash:"0",health:100,armour:0))}
   let window=UIWindow(frame:UIScreen.main.bounds);window.rootViewController=controller;window.makeKeyAndVisible();self.window=window
-  DispatchQueue.main.asyncAfter(deadline:.now()+3) {
+  func capture(_ attempt:Int=0) {
    let bounds=controller.view.bounds
+   if screen=="chat" || screen=="registration" {
+    let height=controller.view.keyboardLayoutGuide.layoutFrame.height
+    if height<100 && attempt<40 {DispatchQueue.main.asyncAfter(deadline:.now()+0.25){capture(attempt+1)};return}
+   }
    guard controller.view.window != nil,bounds.width>bounds.height else{return}
    controller.view.layoutIfNeeded()
    let picture=UIGraphicsImageRenderer(bounds:bounds).image{_ in
@@ -127,6 +131,7 @@ final class LoadingPreview:UIViewController {
     try JSONSerialization.data(withJSONObject:info).write(to:directory.appendingPathComponent(screen+".json"),options:.atomic)
    } catch {print("Preview capture failed:",error)}
   }
+  DispatchQueue.main.asyncAfter(deadline:.now()+3){capture()}
   return true
  }
 }
@@ -176,7 +181,7 @@ targets:
     subprocess.run(['xcodegen','generate','--spec',str(output/'project.yml')],check=True)
     with (output/'build.log').open('w') as log:
         subprocess.run(['xcodebuild','-project',str(output/'BarvikhaPreview.xcodeproj'),'-scheme','BarvikhaPreview','-sdk','iphonesimulator',
-            '-configuration','Debug','-derivedDataPath',str(output/'build'),'CODE_SIGNING_ALLOWED=NO','build'],stdout=log,stderr=subprocess.STDOUT,check=True)
+            '-configuration','Debug','-jobs','2','ONLY_ACTIVE_ARCH=YES','ARCHS='+platform.machine(),'-derivedDataPath',str(output/'build'),'CODE_SIGNING_ALLOWED=NO','build'],stdout=log,stderr=subprocess.STDOUT,check=True)
     runtimes=json.loads(subprocess.check_output(['xcrun','simctl','list','runtimes','--json']))['runtimes']
     choices=[r for r in runtimes if r.get('isAvailable') and r['identifier'].startswith('com.apple.CoreSimulator.SimRuntime.iOS-')]
     runtime=max(choices,key=lambda r:tuple(map(int,r['version'].split('.'))))
@@ -195,14 +200,17 @@ targets:
             for suffix in ['.png','.json']:shutil.copy2(container/(screen+suffix),output/(screen+suffix))
             if screen in ['chat','registration']:
                 evidence=json.loads((output/(screen+'.json')).read_text())
-                assert evidence['nativeTextFieldFirstResponder'],evidence
+                assert evidence['nativeTextFieldFirstResponder'] and evidence['keyboardHeight']>100,evidence
                 subprocess.run(['xcrun','simctl','io',device,'screenshot',str(output/(screen+'-system.png'))],check=True)
             subprocess.run(['xcrun','simctl','terminate',device,'com.barvikha.interface.preview'],check=True)
     finally:
         for path in (Path.home()/'Library/Logs/DiagnosticReports').glob('BarvikhaPreview*'):
             if path.is_file():shutil.copy2(path,output/path.name)
         with (output/'runtime.log').open('w') as log:
-            subprocess.run(['xcrun','simctl','spawn',device,'log','show','--last','2m','--style','compact','--predicate','process == "BarvikhaPreview"'],stdout=log,stderr=subprocess.STDOUT)
+            try:
+                subprocess.run(['xcrun','simctl','spawn',device,'log','show','--last','2m','--style','compact','--predicate','process == "BarvikhaPreview"'],stdout=log,stderr=subprocess.STDOUT,timeout=30)
+            except subprocess.TimeoutExpired:
+                print('Simulator log collection exceeded 30 seconds; rendered screen evidence is preserved.',flush=True)
     (output/'scope.json').write_text(json.dumps(dict(scope='Actual UIKit interface, native secure registration/chat fields, inventory and map on iPhone simulator; fixture profile; no engine, live messages or device gameplay',screens=['pause','settings','loading','hud','chat','names','dialog','registration','inventory','map']),indent=2))
 
 if __name__=='__main__':

@@ -29,6 +29,15 @@ def package(amx:Path,output:Path):
                 z.write(reports/name,'validation/'+name)
             z.writestr('scriptfiles/bv_names/README.txt','Optional legacy name preferences: preserve existing files. Accounts now live in scriptfiles/barviha_accounts.sqlite3, created by the server. No database is distributed.\n')
             manifest={'gamemode':'Barviha Stage 2 / 0.5','schemaVersion':2,'nativeUIRequires':'iOS 0.18.0(25), source prepared; IPA build pending','runtimeTested':'open.mp v1.6.7.3218 Windows x86, loopback only','linuxPlugin':'ELF32 verified, not executed','amxSHA256':hashlib.sha256(data).hexdigest(),'sourceSHA256':hashlib.sha256((source/'gamemodes/barviha.pwn').read_bytes()).hexdigest(),'persistentAccounts':True,'sourceEncoding':'UTF-8; prepare.py compiles Windows-1251 copy','bcrypt':{'version':VERSION,'commit':COMMIT,'archiveSHA256':ASSETS},'databaseIncluded':False,'pushed':False,'deployed':False}
+            ci_report=reports/'stage2-ci-server-validation.json'
+            if ci_report.exists():
+                ci=json.loads(ci_report.read_text(encoding='utf-8'))
+                assert ci['status']=='PASS' and ci['binaryIdenticalAcrossPlatforms']
+                assert all(row['amxSHA256']==manifest['amxSHA256'] for row in ci['results'])
+                assert manifest['sourceSHA256'] in [row['rawSourceSHA256'] for row in ci['results']]
+                z.write(ci_report,'validation/'+ci_report.name)
+                manifest.update(runtimeTested='open.mp v1.6.7.3218 Windows x86 and Linux x86 in GitHub Actions; loopback only',linuxPlugin='ELF32 loaded and exercised by real Linux server tests',verificationRun=ci['runURL'])
+                manifest.pop('pushed',None) # Packaging should not infer source publication state.
             z.writestr('build.json',json.dumps(manifest,indent=2))
         with zipfile.ZipFile(output) as z:
             assert z.testzip() is None

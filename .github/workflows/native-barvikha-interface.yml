@@ -12,7 +12,7 @@ permissions:
 jobs:
   preview:
     runs-on: ${{ inputs.runner }}
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       HOMEBREW_NO_AUTO_UPDATE: '1'
     steps:
@@ -39,6 +39,7 @@ jobs:
           PY
           python3 launcher/scripts/install_xcodegen.py
       - name: Render actual pause, settings and loading views
+        timeout-minutes: 25
         run: python3 launcher/experiments/alternative-ios/preview_native_interface.py candidate interface-preview
       - uses: actions/upload-artifact@v4
         if: always()
