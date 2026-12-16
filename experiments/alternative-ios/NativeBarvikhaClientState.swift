@@ -6,7 +6,7 @@ import Foundation
 /// become actionable items. The server still owns every item and permission.
 struct BarvikhaItem:Equatable {
     let id:Int,quantity:Int,name:String
-    var symbol:String {switch id {case 1:return "takeoutbag.and.cup.and.straw.fill";case 2:return "shippingbox";case 3:return "shippingbox.fill";default:return "cube.box"}}
+    var symbol:String {switch id {case 1:return "takeoutbag.and.cup.and.straw.fill";case 2:return "shippingbox";case 3:return "shippingbox.fill";case 4:return "envelope.fill";case 5:return "wrench.and.screwdriver.fill";default:return "cube.box"}}
     var usable:Bool {id==1}
 }
 struct BarvikhaInventory:Equatable {let token:Int,capacity:Int,items:[BarvikhaItem]}

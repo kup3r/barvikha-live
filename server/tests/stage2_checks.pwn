@@ -19,7 +19,7 @@ stock QStage2Start() {
     qSpectating[0]=false;gSpawnAllowed[0]=true;
     Check(BVAuth_FinishSpawn(0)==2 && !qSpectating[0] && qControllable[0],"next permitted respawn restores a playable player");
     Check(!BVStaff_Allowed(0,BV_STAFF_INFO),"ordinary player has no staff rights");
-    Check(!BVStaff_Grant(999999,4) && !BVStaff_Grant(gA[0][aID],5),"invalid console grants cannot create roles");
+    Check(!BVStaff_Grant(999999,4) && !BVStaff_Grant(gA[0][aID],7),"invalid console grants cannot create roles");
     Check(BVStaff_Grant(gA[0][aID],4) && !gStaffUnlocked[0],"console grant persists role without unlocking session");
     qConnected[1]=true;BVAuth_Begin(1);BVAuth_Dialog(1,BV_D_REGISTER,1,qPassword);BVAuth_Dialog(1,BV_D_CONFIRM,1,qPassword);
     qPhase=7;qSPhase=1;return 1;
@@ -93,6 +93,19 @@ stock QStage2Tick() {
         if(BVStage_ActiveRun(gA[0][aID])==0){BVStage_Start(0);gLastPacket[0]=gettime();BVStage_TickJob(0);}
         Check(Scalar("SELECT seconds AS value FROM job_runs WHERE account_id=1 AND active_key=1")==1,"unfinished work remains for real restart test");
         Check(Scalar("SELECT count(*) AS value FROM accounts")==2 && Scalar("SELECT count(*) AS value FROM staff_credentials WHERE role=4")==1,"stage two does not invent extra accounts or owners");
+        Check(BVStaff_Permissions(5)!=0 && (BVStaff_Permissions(6)&BV_STAFF_MANAGE)!=0 && (BVStaff_Permissions(5)&BV_STAFF_MANAGE)==0,"six staff levels reserve staff assignment for owner6");
+        new File:key=fopen(BV_OWNER_KEY_PATH,io_write);fwrite(key,"0123456789abcdef0123456789abcdef0123456789abcdef\n");fclose(key);BVStaff_LoadOwnerCode();
+        Check(strlen(gOwnerCode)==48,"private per-installation bootstrap key loads only without existing owner");
+        Check(!BVStaff_ClaimOwner(1,"ffffffffffffffffffffffffffffffffffffffffffffffff") && BVStaff_Role(gA[1][aID])==1,"wrong bootstrap secret cannot grant any staff rights");
+        new failureQuery[320];format(failureQuery,sizeof failureQuery,"CREATE TEMP TRIGGER qa_owner_fail BEFORE INSERT ON server_security BEGIN SELECT RAISE(ABORT,'fixture'); END");BV_SQL(failureQuery);
+        Check(!BVStaff_ClaimOwner(1,"0123456789abcdef0123456789abcdef0123456789abcdef") && BVStaff_Role(gA[1][aID])==1 && strlen(gOwnerCode)==48,"failed bootstrap transaction preserves previous role and reusable secret");
+        BV_SQL("DROP TRIGGER qa_owner_fail");
+        Check(BVStaff_ClaimOwner(1,"0123456789abcdef0123456789abcdef0123456789abcdef") && BVStaff_Role(gA[1][aID])==6 && !gStaffUnlocked[1],"correct private code grants owner6 without bypassing separate admin password");
+        Check(!gOwnerCode[0] && !fexist(BV_OWNER_KEY_PATH) && Scalar("SELECT count(*) AS value FROM server_security WHERE name='owner_bootstrap'")==1,"successful owner claim consumes file and persists one-time marker");
+        Check(!BVStaff_ClaimOwner(0,"0123456789abcdef0123456789abcdef0123456789abcdef") && BVStaff_Role(gA[0][aID])==4,"used bootstrap code cannot assign another account");
+        BVStaff_LoadOwnerCode();Check(!gOwnerCode[0],"bootstrap remains closed while owner exists");
+        Check(!BVStaff_Allowed(0,BV_STAFF_MANAGE) && !BVStaff_Allowed(1,BV_STAFF_MANAGE),"lower rank and locked owner cannot use staff-management commands");
+        QStage3Jobs();
         printf("STAGE_TEST_RESULT_NONCE checks=%d failures=%d",qChecks,qFailures);qPhase=99;qSPhase=99;
     }
     return 1;

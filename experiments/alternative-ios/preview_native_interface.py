@@ -92,7 +92,7 @@ final class LoadingPreview:UIViewController {
    controller=chat
   }
   else if screen=="names" {controller=NamesPreview()}
-  else if screen=="inventory" {controller=NativeBarvikhaInventoryController(snapshot:.init(token:1,capacity:8,items:[.init(id:1,quantity:2,name:"Хлеб"),.init(id:3,quantity:1,name:"Упакованный заказ")]),name:"Тестовый_Игрок")}
+  else if screen=="inventory" {controller=NativeBarvikhaInventoryController(snapshot:.init(token:1,capacity:48,items:[]),name:"Тестовый_Игрок")}
   else if screen=="dialog" {controller=NativeSAMPDialogController(dialog:.init(id:100,style:.list,title:"Анимации",button1:"Выбрать",button2:"Закрыть",message:"Помахать рукой\\nПрисесть\\nСесть\\nСесть на корточки\\nСесть на землю\\nЛечь"),onResponse:{_ in true})}
   else if screen=="registration" {controller=NativeSAMPDialogController(dialog:.init(id:1501,style:.password,title:"Регистрация",button1:"Продолжить",button2:"Выход",message:"Новый аккаунт: Kuper_Test\\nПридумайте пароль: 8–32 символа.\\nПовторите пароль на следующем шаге."),onResponse:{_ in false})}
   else if screen=="map" {

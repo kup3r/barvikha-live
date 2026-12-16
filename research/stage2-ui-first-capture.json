@@ -1,0 +1,19 @@
+{
+  "scope": "All ten actual UIKit screens captured on iPhone 13 simulator; fixture profiles, no game world or interaction test. Workflow manually cancelled to obtain logs after long delay.",
+  "runURL": "https://github.com/kup3r/barvikha-live/actions/runs/49839702425",
+  "workflowConclusion": "cancelled",
+  "UIBuildSucceeded": true,
+  "screens": [
+    "pause",
+    "settings",
+    "loading",
+    "hud",
+    "chat",
+    "names",
+    "dialog",
+    "registration",
+    "inventory",
+    "map"
+  ],
+  "note": "Registration first screenshot had keyboard layout guide height20; later system screenshot contained keyboard. Updated capture must wait for keyboardHeight>100; final rerun pending."
+}

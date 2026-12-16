@@ -15,3 +15,4 @@ stock QSpectator(id,bool:enabled){qSpectating[id]=enabled;qSpecChanges++;return 
 stock QControllable(id,bool:enabled){qControllable[id]=enabled;qControlChanges++;return 1;}
 #define TogglePlayerSpectating QSpectator
 #define TogglePlayerControllable QControllable
+#define BV_OWNER_KEY_PATH "qa_owner_NONCE.key"

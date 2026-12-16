@@ -12,7 +12,7 @@ def run(engine:Path,output:Path):
         dest=output/(name+'.swift');dest.write_bytes(path.read_bytes());sources.append(str(dest.resolve()))
     pickup=(here/'NativeBarvikhaPickups.swift').read_text(encoding='utf-8').split('final class BarvikhaPickupOverlay',1)[0].replace('import UIKit','import Foundation')
     dest=output/'Pickup.swift';dest.write_text(pickup,encoding='utf-8');sources.append(str(dest.resolve()))
-    frames=json.loads((here.parents[1]/'research/stage2-server-validation.json').read_text())['nativeUIFrames']
+    frames=json.loads((here.parents[1]/'research/stage3-server-validation.json').read_text())['nativeUIFrames']
     main='''import Foundation
 import simd
 var checks=0
@@ -30,7 +30,7 @@ var snapshots=0,catalogues=0,opens=[Bool]()
 for frame in frames{if let event=model.consume(frame){switch event{case .inventory(_,let open):snapshots+=1;opens.append(open);case .places:catalogues+=1;default:break}}}
 check(snapshots==2 && catalogues==1,"actual Pawn VM snapshots commit at their end frames")
 check(opens==[true,false],"operation ACK refresh does not request reopening a closed inventory")
-check(model.inventory?.capacity==8 && model.inventory?.items.first?.name=="Хлеб","real CP1251 item title decoded losslessly")
+check(model.inventory?.capacity==48 && model.inventory?.items.first?.name=="Хлеб","real CP1251 item title decoded losslessly")
 check(model.places.count==8 && Set(model.places.map(\\.category)).count==5,"all configured GPS groups admitted")
 check(model.places.first?.name=="Правительство","real Cyrillic GPS label")
 if case .waypoint(let value)?=model.consume("~BVU2~W|1"){check(value?.id==1,"server-confirmed GPS target")}else{preconditionFailure("missing waypoint")}

@@ -13,7 +13,7 @@ main(){}
 public OnGameModeInit(){
     QMCheck(BV_StoreOpen(),"existing v1 database migrates in actual VM");
     if(!gDatabase){print("MIGRATION_TEST_FATAL database");return 1;}
-    new DBResult:r=BVDB_Query(gDatabase,"PRAGMA user_version");QMCheck(r!=DBResult:0 && BVDB_Int(r,"user_version")==2,"schema version advanced to two");if(r)BVDB_Free(r);
+    new DBResult:r=BVDB_Query(gDatabase,"PRAGMA user_version");QMCheck(r!=DBResult:0 && BVDB_Int(r,"user_version")==3,"schema version advanced to three");if(r)BVDB_Free(r);
     QMCheck(QMScalar("SELECT cash AS value FROM accounts WHERE id=101")==54321,"cash preserved");
     QMCheck(QMScalar("SELECT bank AS value FROM accounts WHERE id=101")==1234,"bank preserved");
     QMCheck(QMScalar("SELECT level AS value FROM accounts WHERE id=101")==9 && QMScalar("SELECT xp AS value FROM accounts WHERE id=101")==17,"progression preserved");
@@ -24,6 +24,13 @@ public OnGameModeInit(){
     QMCheck(QMScalar("SELECT count(*) AS value FROM reports WHERE id=7 AND status='open'")==1,"open report preserved");
     QMCheck(QMScalar("SELECT count(*) AS value FROM staff_credentials")==0,"migration never auto-assigns administrators");
     QMCheck(QMScalar("SELECT count(*) AS value FROM report_work")==0,"staff workflow added without rewriting player report");
+    QMCheck(BV_SQL("DROP TABLE staff_credentials"),"private fixture can model old staff table constraint");
+    QMCheck(BV_SQL("CREATE TABLE staff_credentials(account_id INTEGER PRIMARY KEY REFERENCES accounts(id),role INTEGER NOT NULL CHECK(role BETWEEN 0 AND 4),password_hash TEXT NOT NULL DEFAULT '',scheme TEXT NOT NULL DEFAULT 'bcrypt-cp1251hex-v1',granted_at INTEGER NOT NULL)"),"old version2 staff table created independently");
+    QMCheck(BV_SQL("INSERT INTO staff_credentials VALUES(101,4,'staff-fixture-hash-unchanged','bcrypt-cp1251hex-v1',123)"),"old owner credential fixture inserted");
+    BV_SQL("PRAGMA user_version=2");BVDB_Close(gDatabase);gDatabase=DB:0;
+    QMCheck(BV_StoreOpen(),"existing v2 staff credentials migrate in actual VM");
+    QMCheck(BVStaff_Role(101)==6 && QMScalar("SELECT count(*) AS value FROM staff_credentials WHERE account_id=101 AND password_hash='staff-fixture-hash-unchanged'")==1,"old owner4 becomes owner6 without changing password hash");
+    QMCheck(!gOwnerCode[0],"existing owner prevents bootstrap reopening during migration");
     BV_SQL("PRAGMA user_version=99");BVDB_Close(gDatabase);gDatabase=DB:0;
     QMCheck(!BV_StoreOpen(),"unknown future schema is rejected");
     QMCheck(QMScalar("SELECT cash AS value FROM accounts WHERE id=101")==54321,"future-schema rejection preserves balances");

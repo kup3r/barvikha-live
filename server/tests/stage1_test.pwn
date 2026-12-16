@@ -140,7 +140,10 @@ public QStep() {
         Check(Scalar("SELECT count(*) AS value FROM accounts")==1,"duplicate form did not create duplicate account");
         Check(qCash[0]==BV_START_CASH && qScore[0]==BV_START_LEVEL && qSkin[0]==BV_START_SKIN,"starter progress applied");
         BVAuth_Hashed(0,gAuthEpoch[0]);Check(Scalar("SELECT count(*) AS value FROM accounts")==1 && qReady[0]==1,"duplicate hash callback ignored");
-        Check(BVStage_Qty(gA[0][aID],BV_ITEM_BREAD)==2,"starter inventory issued once");
+        Check(BVStage_CountItems(gA[0][aID])==0,"new character backpack starts empty");
+        // Explicit QA-only food grant to exercise use/rollback without starter items.
+        new seedQuery[180];format(seedQuery,sizeof seedQuery,"INSERT INTO inventory(account_id,item_id,qty) VALUES(%d,1,2)",gA[0][aID]);
+        Check(BV_SQL(seedQuery),"test fixture creates owned food for item-operation checks");
         Check(!BVStage_UseBread(0) && BVStage_Qty(gA[0][aID],BV_ITEM_BREAD)==2,"full health cannot destroy food");
         qHealth[0]=90.0;BVStage_Inventory(0);new invDialog=gStageDialog[0];BVStage_Dialog(0,invDialog,1,0,"");new useDialog=gStageDialog[0];
         BVStage_Dialog(0,useDialog,1,0,"");BVStage_Dialog(0,useDialog,1,0,"");
@@ -155,7 +158,7 @@ public QStep() {
         Check(BVStage_Qty(gA[0][aID],BV_ITEM_BREAD)==1,"forged inventory index cannot consume an item");
         Check(!BVWallet_InTxCredit(gA[0][aID],-1,"qa:negative","starter"),"negative grant rejected before mutation");
         Check(!BVWallet_InTxCredit(gA[0][aID],2147483647,"qa:overflow","starter"),"oversized/out-of-transaction grant rejected");
-        for(new item=100;item<107;item++) {
+        for(new item=100;item<100+BV_INVENTORY_SLOTS-1;item++) {
             new query[160];format(query,sizeof query,"INSERT INTO inventory(account_id,item_id,qty) VALUES(%d,%d,1)",gA[0][aID],item);BV_SQL(query);
         }
         Check(!BVStage_Start(0) && BVStage_ActiveRun(gA[0][aID])==0,"full inventory refuses job without lost reward");

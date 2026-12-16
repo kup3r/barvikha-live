@@ -30,8 +30,8 @@ def verify(runtime:Path):
                 except OSError:time.sleep(0.2)
         assert packet and packet[:11]==header,'No valid server response'
         info=parse_info(packet,header)
-        assert 'Barvikha' in info['hostname'] and info['gamemode']=='Barviha Stage 2 / 0.5.1',info
-        log=log_file.read_bytes()[log_offset:].decode(errors='replace');assert 'Stage 2 ready:' in log
+        assert 'Barvikha' in info['hostname'] and info['gamemode']=='Barviha Stage 3 / 0.6',info
+        log=log_file.read_bytes()[log_offset:].decode(errors='replace');assert 'Stage 3 ready:' in log
         assert all(error not in log for error in ['Run time error','Failed to load script','Could not find:','Account store unavailable'])
         result={'runtimeStarted':True,'queryVerified':True,'gamemodeInitialized':True,'bcryptLoaded':'[SampBcrypt]' in log,'gamemode':info['gamemode'],'maxPlayers':info['max_players'],'clientLoginTested':False,'scope':'Unmodified production AMX on loopback open.mp; no live Maze Host or iPhone test'}
         print(json.dumps(result,indent=2));return result

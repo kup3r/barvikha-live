@@ -1,0 +1,48 @@
+{
+  "status": "PASS",
+  "scope": "Source composition on pinned engine and tree-sitter syntax for seven authored Swift files. Static cash/UI wiring checks only; not Apple type checking, UIKit rendering, Metal, IPA or iPhone testing.",
+  "swiftFiles": [
+    {
+      "file": "NativeBarvikhaClientState.swift",
+      "sha256": "18100dcf29d3c3b67ab13edb0af46873fa0e6b460145b92141371456822e4e71",
+      "syntaxErrors": 0
+    },
+    {
+      "file": "NativeBarvikhaDialogs.swift",
+      "sha256": "19fc4c62b2f2e17e18f2bf33b4a72e28c2685a915863bb1369f39bd5400e7d60",
+      "syntaxErrors": 0
+    },
+    {
+      "file": "NativeBarvikhaInventory.swift",
+      "sha256": "c0700b17b8fffddc3c4e4a9c71fae7c6ae8c3c1b7f9d50ec32caa94d42f9d5df",
+      "syntaxErrors": 0
+    },
+    {
+      "file": "NativeBarvikhaPickups.swift",
+      "sha256": "b5967d90a1c9a764687e82b82d90b3b269b555b6ee093d7190fc87fb9ff9fdb7",
+      "syntaxErrors": 0
+    },
+    {
+      "file": "NativeBarvikhaChatRouting.swift",
+      "sha256": "444da8c6222437c720621328a66ebad0c61d1c6229a2b4c3d266dcd152947910",
+      "syntaxErrors": 0
+    },
+    {
+      "file": "NativeBarvikhaChatPanel.swift",
+      "sha256": "568ef5c8ba40666ad9f671d0bb03a85e6a50ef76492c12b3170061e75c7fef0a",
+      "syntaxErrors": 0
+    },
+    {
+      "file": "NativeBarvikhaCityMap.swift",
+      "sha256": "fdb6bdc88e83d23eb153017e5d78f16095e5605219b3655ef92ae16e4cb8988f",
+      "syntaxErrors": 0
+    }
+  ],
+  "sourceWiringChecked": true,
+  "appleSwiftTestsExecuted": false,
+  "UIKitPreviewExecuted": false,
+  "IPACompiled": false,
+  "deviceGameplayTested": false,
+  "version": "0.19.0",
+  "build": 26
+}

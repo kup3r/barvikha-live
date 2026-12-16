@@ -40,8 +40,13 @@ def run(runtime:Path,report:Path,stage2=False):
                 text=text.replace(f'        printf("STAGE_TEST_RESULT_{token} checks=%d failures=%d",qChecks,qFailures);qPhase=99;', '        QStage2Start();')
                 text=text.replace(f'        printf("STAGE_RESTART_RESULT_{token}', '''        Check(BVStaff_Role(gA[0][aID])==4 && !gStaffUnlocked[0],"role persists but staff login is required after real restart");
         new org,rank;BVOrg_Get(gA[0][aID],org,rank);Check(org==1 && rank==6 && !gOrgDuty[0],"membership persists but duty does not survive reconnect/restart");
+        Check(Scalar("SELECT role AS value FROM staff_credentials WHERE account_id=2")==6 && !gStaffUnlocked[1],"owner6 persists but never stays authenticated after restart");
+        Check(Scalar("SELECT seconds AS value FROM route_runs WHERE account_id=2 AND active_key=1")==1 && Scalar("SELECT step AS value FROM route_runs WHERE account_id=2 AND active_key=1")==0,"real restart preserves incomplete route exactly once");
+        Check(Scalar("SELECT completed AS value FROM job_skills WHERE account_id=2 AND kind=1")==3 && Scalar("SELECT completed AS value FROM job_skills WHERE account_id=2 AND kind=2")==1,"real restart preserves both job progression records");
+        Check(Scalar("SELECT count(*) AS value FROM server_security WHERE name='owner_bootstrap'")==1 && !gOwnerCode[0],"consumed owner bootstrap stays closed after process restart");
         printf("STAGE_RESTART_RESULT_'''+token)
                 text+='\n'+(source/'tests/stage2_checks.pwn').read_text(encoding='utf-8').replace('NONCE',token)
+                text+='\n'+(source/'tests/stage3_jobs.pwn').read_text(encoding='utf-8')
             if restart:text='#define BV_TEST_RESTART\n'+text
             fixture.write_bytes(text.encode('cp1251'))
             subprocess.run([str(compiler),str(fixture),'-i'+str(compiler.parent/'include'),'-i'+str(root/'barvikha-includes'),'-o'+str(fixture.with_suffix('.amx')),'-d0'],cwd=compiler.parent,check=True)
@@ -77,6 +82,7 @@ def run(runtime:Path,report:Path,stage2=False):
         if stage2:
             admin_password='Админ_456!'.encode('cp1251')
             assert admin_password not in raw and admin_password.hex().encode('ascii') not in raw
+            assert b'0123456789abcdef0123456789abcdef0123456789abcdef' not in raw
             lines=(root/'scriptfiles'/('qa_ui_'+token+'.txt')).read_text().splitlines()
             assert any(line.startswith('~BVU2~B|') for line in lines) and any(line.startswith('~BVU2~NE|') for line in lines)
             assert all(len(line.encode('ascii'))<=144 for line in lines)
@@ -94,6 +100,7 @@ def run(runtime:Path,report:Path,stage2=False):
         ui_fixture=root/'scriptfiles'/('qa_ui_'+token+'.txt')
         assert ui_fixture.resolve().is_relative_to((root/'scriptfiles').resolve())
         ui_fixture.unlink(missing_ok=True)
+        (root/'scriptfiles'/('qa_owner_'+token+'.key')).unlink(missing_ok=True)
         for suffix in ['', '-wal','-shm','-journal']:
             path=Path(str(database)+suffix)
             assert path.resolve().is_relative_to((root/'scriptfiles').resolve())

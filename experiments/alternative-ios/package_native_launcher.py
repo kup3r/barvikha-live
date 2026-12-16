@@ -4,6 +4,10 @@ import hashlib,json,plistlib,subprocess,sys,zipfile,shutil
 
 root=Path(sys.argv[1]).resolve();out=Path(sys.argv[2]).resolve();out.mkdir(parents=True,exist_ok=True)
 report=json.loads((root/'barvikha-native-patch.json').read_text())
+launcher_root=Path(__file__).resolve().parents[2]
+launcher_commit=subprocess.check_output(['git','-C',str(launcher_root),'rev-parse','HEAD'],text=True).strip()
+report['launcherCommit']=launcher_commit
+report['launcherSourceURL']='https://github.com/kup3r/barvikha-live/tree/'+launcher_commit
 app=root/'local-only/native-build/Build/Products/Release-iphoneos/ZGTASA.app'
 info=plistlib.loads((app/'Info.plist').read_bytes())
 assert info['CFBundleIdentifier']=='com.barvikha.revival.ios'
@@ -36,6 +40,6 @@ source=out/'source-changes';source.mkdir(exist_ok=True)
 for folder in ['BarvikhaLauncher']:
     shutil.copytree(root/'ios/App'/folder,source/folder,dirs_exist_ok=True)
 (out/'SOURCE.txt').write_text('Engine: https://github.com/zemabinks/ZGTA-SA/tree/'+report['engineCommit']+
-    '\nLauncher and integration: https://github.com/kup3r/barvikha-live\nAGPL-3.0; engine-source.patch and source-changes contain the adaptation.\n'+
+    '\nLauncher and integration: '+report['launcherSourceURL']+'\nAGPL-3.0; engine-source.patch and source-changes contain the adaptation.\n'+
     'Cache converted separately from the owner-provided Android resources. No Mac HTTP backend or ZGTA website account is required.\n',encoding='utf-8')
 print('Packaged integrated native launcher',ipa.stat().st_size,'bytes',report['sha256'])

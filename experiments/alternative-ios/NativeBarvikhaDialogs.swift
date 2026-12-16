@@ -45,7 +45,7 @@ final class NativeSAMPDialogController:UIViewController,UITableViewDataSource,UI
         let header=UIStackView(),titles=UIStackView(),footer=UIStackView()
         let title=BarvikhaArt.label(NativeSAMPTextCodec.stripColors(dialog.title),size:22,bold:true)
         title.numberOfLines=2;let hint=BarvikhaArt.label(dialog.style.isList ? "Выберите пункт из списка":"Барвиха Live · вход в аккаунт сервера",size:12);hint.textColor = .lightGray
-        if dialog.style == .password{hint.text=dialog.title.lowercased().contains("админ") ? "Отдельный пароль администратора":"Пароль: 8–32 символа"}
+        if dialog.style == .password{hint.text=dialog.id==1604 ? "Одноразовый код владельца":dialog.title.lowercased().contains("админ") ? "Отдельный пароль администратора":"Пароль: 8–32 символа"}
         else{hint.text=dialog.style.isList ? "Выберите пункт из списка":"Сообщение сервера"}
         titles.axis = .vertical;titles.spacing=2;titles.addArrangedSubview(title);titles.addArrangedSubview(hint)
         let icon=UIImageView(image:BarvikhaTheme.symbol(dialog.style == .password ? "lock.shield":"list.bullet.rectangle"));icon.tintColor=BarvikhaTheme.red;icon.contentMode = .scaleAspectFit;icon.widthAnchor.constraint(equalToConstant:32).isActive=true
