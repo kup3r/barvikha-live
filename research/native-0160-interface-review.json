@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "run": "https://github.com/kup3r/barvikha-live/actions/runs/49651201114",
+  "sourceCommit": "bae9cf2b4c0545fa48ce97ccce0b7bd890b68e41",
+  "scope": "Actual UIKit app views in iPhone 13 simulator; fixture world/profile, no real server messages or physical touch/gameplay test",
+  "screens": [
+    "pause",
+    "settings",
+    "loading",
+    "hud",
+    "chat"
+  ],
+  "chat": {
+    "keyboardHeight": 209,
+    "screen": "chat",
+    "height": 390,
+    "scope": "Actual UIKit view rendered in the running iPhone simulator; no game world or touch test",
+    "width": 844,
+    "channels": [
+      "Обычный",
+      "NRP",
+      "Семья",
+      "VIP",
+      "Админы",
+      "Работа"
+    ],
+    "windowAttached": true,
+    "nativeTextFieldFirstResponder": true
+  },
+  "review": "Chat layout inspected visually: readable Russian history, native UITextField, six menu channels configured, composer above 209pt keyboard layout guide. View snapshot omits system keyboard window; no physical iPhone input test claimed.",
+  "constraintConflicts": false
+}

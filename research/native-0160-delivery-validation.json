@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "buildRun": "https://github.com/kup3r/barvikha-live/actions/runs/49651207211",
+  "launcherCommit": "bae9cf2b4c0545fa48ce97ccce0b7bd890b68e41",
+  "ipaBytes": 30918717,
+  "ipaSHA256": "749f14c949d6eb185f42e399195c3bbeed451fa88d0802c61c07722b0a5c12f1",
+  "executableSHA256": "4a2204cf365ec52cec8a7ca3ad7d0a3889428dbc9707b092fb24ee7e77622867",
+  "nativeChatWireChecks": 42,
+  "nativePhysicalCellRegression": true,
+  "packageModifiedAfterCI": false,
+  "version": "0.16.0",
+  "build": 23,
+  "fullSourceCacheBytes": 5553412498,
+  "preparedRuntimeBytes": 1230503524,
+  "downloadRequiresPC": false,
+  "rawSourceCatalog": {
+    "vehicles": 405,
+    "skinSlots": 302
+  },
+  "installedNativeProfile": {
+    "skinSlots": [
+      7,
+      8
+    ],
+    "vehicleSlots": [
+      411,
+      420
+    ]
+  },
+  "physicalIPhoneTested": false,
+  "checks": [
+    "arm64 iPhoneOS bundle",
+    "bundled public manifests and original artwork",
+    "no LAN cache origin",
+    "ZIPFoundation license",
+    "real pose/camera CPU checks"
+  ]
+}

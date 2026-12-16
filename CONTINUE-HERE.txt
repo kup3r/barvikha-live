@@ -3,11 +3,15 @@
 Последняя подтверждённая на iPhone 13 / iOS 26.3 версия — 0.15.1-cachefix.
 Пользователь: «вот теперь работает все». НЕ спрашивать снова про 71%.
 
-Новая IPA ещё собирается:
+Новая IPA0.16.0(23) собрана и проверена, Desktop/барвиха-ios/Barvikha-native-0.16.0.
+Поставка и SHA: research/native-0160-delivery-validation.json.
+Пользователю ещё нужно установить IPA и серверный ZIP, проверить чат.
+Сборка:
 https://github.com/kup3r/barvikha-live/actions/runs/49651207211
 UIKit preview: https://github.com/kup3r/barvikha-live/actions/runs/49651201114
 Коммит приложения bae9cf2. Не выдавать старую IPA как новую с чатом.
-Проверить реальные результаты wire tests, UIKit keyboard, полный iPhone build.
+Wire tests, UIKit keyboard guide и полный iPhone build прошли. Не считать
+это физическим тестом нового чата, пока пользователь не проверит.
 
 Изменения чата:
 - NativeBarvikhaChatPanel.swift заменяет NativeChatPanel.swift движка.
@@ -32,8 +36,9 @@ SA-MP 0.3.7 требует filterscripts/bv_console.amx, filterscripts bv_consol
 Desktop/барвиха-ios/Barvikha-server-0.2-chat.zip готов, AMX + bridge + исходники.
 Локальный runtime work/barvikha-server-dev/Server. 26 проверок реального Pawn
 модуля с фикстурами игроков/транспорта прошли, также boot + реальный UDP query.
-Первый CI bae9cf2 Windows/Linux прошёл 25 checks до bridge; обновлённый запуск
-будет записан после проверки bridge. Это не live-тест двух iPhone.
+CI95377ec: https://github.com/kup3r/barvikha-live/actions/runs/49652184720
+26 checks на каждой Windows/Linux, включая настоящий console callback.
+AMX из Desktop ZIP совпадает с обоими CI. Не live-тест двух iPhone.
 Полный мод/аккаунты/ZIP функций пользователя — после завершения клиента.
 
 Кэш / исправленная физика:
