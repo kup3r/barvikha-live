@@ -1,11 +1,17 @@
 name: Build Barvikha with native source engine
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: 'Hosted Mac image (alternate Intel image for runner capacity shortages)'
+        type: choice
+        default: macos-15-intel
+        options: [macos-15-intel, macos-26-intel]
 permissions:
   contents: read
 jobs:
   candidate:
-    runs-on: macos-15-intel
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 75
     env:
       HOMEBREW_NO_AUTO_UPDATE: '1'
