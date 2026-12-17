@@ -411,3 +411,14 @@
 ## Ограничения приёмки
 
 Проверки подтверждают операции серверной логики, а не пиксельное соответствие исследовательским скриншотам. Код авторизации и основные финансовые/предметные переходы выполнялись в настоящей VM; тестовые native-фикстуры заменяли подключение игрока, мир и доставку UI. На живом клиенте/хостинге после отдельного разрешения останется пройти сценарии STAGE1.md. Бизнесы, изменения карты, админка и развёртывание не выполнялись.
+
+
+## Stage4 · user scope of17December2026
+
+| Reference | Implementation in barviha.pwn | Interface | Evidence / remaining integration |
+|---|---|---|---|
+|F-017, explicit request|Six staff names/colours, login notice, scoped /a and rank3+ /ao, rank5+ /makeleader and /setleader, audited temporary vehicles/skins|Existing server dialogs and native coloured chat|Real VM/bcrypt/SQLite role, revocation, colour, temporary save and rollback tests; device check pending|
+|Own player menu|/mm statistics, real account password change, inventory/jobs/GPS/org/garage links|Existing native server-dialog renderer and iPhone keyboard|Real bcrypt old-password rejection/new-hash verification; stale callback rejected|
+|F-140, own configuration|Owner-only promo creation, per-account redemption, finite quota and atomic ledger payout|/mm → promo input|Real SQLite failure rollback and replay rejection; no presumed original default codes|
+|F-042, R01 historical price sample|13 listed prices; six verified named vehicles sold, maximum3 per account, persisted ownership and /mycars|/dealer, confirmation, garage; temporary showroom at /gps4|Real SQLite funds/ownership/ledger rollback, duplicate response and real restart; car handling on iPhone not tested|
+|Source models, explicit request|300 skin IDs accepted by native Swift idle/walk/run/floor tests;298 additional models bundled as verified delta|IPA0.21 launcher cache installer; temporary staff skin commands|Slots0 and221 excluded explicitly. Five new source-native vehicle families use own stock runtime aliases. Metal admission runs on device before activation, not claimed as performed here|

@@ -5,7 +5,7 @@
    два OnPlayerSpawn, второй старыйguard включал spectator. Исправлено.
 2) Админов6 уровней. Нужна команда назначения высшего без консоли.
 3) Инвентарь как новый золотой screenshot, НО ПУСТОЙ, аксессуары позже.
-4) Продолжать мод: новые работы. Выполняем сервер0.6 / IPA0.19.0(26).
+4) Продолжать мод: новые работы. Выполняем сервер0.6 / IPA0.19.0(27).
 
 Разрешение пользователя: отдельная ветка + push + Actions дано явно ранее;
 работать дальше без повторного вопроса. Деплой Maze Host и merge/main запрещены.
@@ -118,3 +118,96 @@ Expected native57chat,24names,24stage2 codecs (48cap), core/physicsPASS.
 NewemptyinventoryUI newleft12slots/right48, inactivefuturetabs; not yetvisuallyinspected.
 Afteractual.19UI success downloadandview inventory/map/chatreg. Finishreleaseonly
 onceIPAcompile+ZIPMachO/manifest/version/artwork hashes checked. Desktopnewfolder0.19.
+
+CURRENT FINAL MAC RUNS, superseding previous:
+App build27 commit0504b3eb1409b94b9edebc325e08f4e4b5ce3032.
+Build49899039343 + interface49899033363, macos26intel both acquired host.
+Prior .19 build26 native49895285198 cancelled because actualUIreview revealed
+truncated inventory sidebar label and oversizedrightcells. UI26 completed
+49895291602 SUCCESS all10, downloadedwork/stage3-ci/interface-0190-final.
+NewUI27: labelautoshrink, right5colcellssame leftgearsize withwidegaps; actualphoto
+comparison motivatedthese2smallfixes. DoNOTmakefurthercosmeticchangesafterpass.
+0.19 finaldeliver script work/deliver_native_0190.py now expects build27,0504,
+newruns, downloadALLartifacts to work/stage3-ci/native-0190-build27 and
+work/stage3-ci/interface-0190-build27 (old26folderexists! don'tmix).
+Finalserver280 CI49897494874 SUCCESS; sourcecommitcd1a07b6f392edb3ae1c6b5c197ebc5d36f0c32a,
+source3883322b072710d378dfb65623f1bf55b5de8ba712933d6cb941b4021eaccb2d,
+AMX602cd49a8ebb58b686e21d01dc94ac3cc54120d0bd2827831d0e54123e29e8d1.
+Report research/stage3-ci-server-validation.json pushed in0504. Win/LinuxsameAMX,
+197core+21migration+26chat+36names=280 each. No need rerunserver.
+FinalprivateZIP repackedwithCIproof Desktopstage3-local same filename,
+SHA43cb839b1b5487faf1469392758db3cdaf002cc321ba09c36374440b09370993.
+One latermetadataonlychange UIrequiresbuild27 inpacker/docs; repackonceafterIPA
+success ifneeded. Samekeywork/private/owner-bootstrap.key, NEVERprint/pushvalue.
+Source/AMX/instructionswereupdatedinDesktopstage3-local; codefilepreserved.
+Allotherprevious instructions remain; finishactualIPA and source delivery.
+
+
+LATEST STAGE4, supersedes old .19 delivery instructions:
+User now authorised leaders/admin ranks/chat, /mm, dealership and remaining skins.
+Implemented server0.7/schema4 in SAME barviha.pwn. New /mm with real account password
+change(old bcrypt verify/new confirm/hash/CAS), owner-configured finite promos,
+leader commands /makeleader ONLINE_ID ORG and /setleader ACCOUNT_ID ORG (rank5+),
+6named/coloured staff ranks, login notice, /a prefix, /ao rank3 global, temporary
+/car rank3+, /skin /setskin rank3+ with canonical skin excluded from autosave.
+Dealer13historicalR01prices (2025-05-15); six sellable exact joins,3car limit,
+atomic funds/ownership/ledger and /mycars. Own showroom /gps4, no original interiorclaim.
+Runtime models400Oka,401VAZ2101,402Leaf,404M5F90,405Urus,411Divo,420taxi(notforsale).
+Seven unverifiedprice rows inclCamryXV70 remainclosed. Oldclients receiveDivoonly.
+Native.21.0(29) sends capability /bvprofile4 ONLYwith active admitted bundled modelCID.
+300skinIDs allowed then (0missingDFF and221Chuckybadpose excluded). Keep7male01/8current.
+Inventorynewaccounts EMPTY, accessorieslater, no fake reference items.
+Source0.7SHA5878d8ab0c3f7bb14e90dea3c8b09fb90b36afa7e69874d72e42d08bf7a9de99;
+AMXb3fd3f076bf5c3b03479fd28212075097b7332da83bda3722784540369f2fb33.
+Production0warnings. RealVM271checks+24migration(v1/v2/v3)+26chat+36names=357
+EACH Windows/Linux CI50051952790 SUCCESS, byte-identicalAMX. Exactsourcea474f94.
+Proof research/stage4-ci-server-validation.json; artifacts work/stage4-ci/server-final-models.
+Already delivered commentary Desktop/барвиха-ios/Barviha-stage4-local/Barviha-server-0.7-private.zip
+SHAe07aa2c359b996cb086b67660e7776fc8917654b16744bad826609eca341bff0.
+Includes oldsameprivatekey, NOTnewcode. Secretwork/private/owner-bootstrap.key NEVERPRINT/PUSH.
+КОД-ВЛАДЕЛЬЦА.txt copied fromoldstage3local. NoMazeHostdeployment.
+
+Final .21 sourcecommit a474f94(branchcodex/stage2-client-0.18). Nativebuild50051942853
+CURRENT, models/sources+models/native SUCCEEDED; candidate acquiredMac and passed
+nativewire57, names/colors28, codecs24 beforephysics/devicecompile. DoNOTcancelforslowness.
+This workflow now calls reusable native-barvikha-skins.yml to regenerate source
+skins and5exactdealerfamilies, exercise actualSwiftidle/walk/runpermodel, mesh/atlas/
+SKN1bind+vehiclerest, then produces barvikha-model-expansion artifact. Nativeappbuild
+downloadsthatdeltaand includesZIP+model-expansion.json asresources. NotnewGitHubrelease.
+NewNativeResourceStore.installBundled uses existing privateinstall() atomicadmission,
+reusesbaseblobs and runs fullnativeMetalverifier BEFOREcommitting receipt. NativeHost
+installscloudbaseifneeded thenbundleddelta; expectedCID isdelta; oldgamefilesretained.
+Defaultfullsourcecache5,553,412,498bytes andpublicnativebase58906818... unchanged.
+Localdelta74,392,348bytes(74MB), expandedprofile1,386,521,373bytes,300skins/7vehicles,
+CID56fbbe81fd1647898abafe4c6792ee0ab314ed23d19bc75bdb1cb7ff519376b9.
+LocalZIPsha6e1b758cd5fc6092fa12faa85d571320cccf1ebf6f20f31d5f92f60e35c36b8b
+butCIarchiveSHAcanvaryZIPtimestamps; finalaccept actualCI metadata insideIPA.
+Localwork/stage4-model-expansion, inputs work/stage4-ci/full-skins andfull-vehicles-316.
+Fullskinproofsource run50048094091 accepted300/rejected0,221. Newbuildrerunscompleteproof.
+Own NativeBarvikhaChatStyle preservesRPC93RGBA via newonChatColored callback;
+HUD+keyboardhistory attributedtext, colourspansCPUtested4newchecks. Actor/physicscameraunchanged.
+Currentcomposition work/engine-candidates/zgtasa-stage2-compose has.21+localmodelZIP
+viaenv BARVIKHA_EXPANSION_PATH=work/stage4-model-expansion. Ownedcomposeonlyrestoreios.
+Originalzgtasa-source was.19, doNOTblindresetit. Mainauthoroutputs/barvikha-launcher.
+
+FinalUI50051947748 SUCCESS samea474, all10screens+nativekeyboard. Downloadstarted
+session58123 towork/stage4-ci/interface-0210, completed. Old.20UI50049695737 SUCCESS
+samewidgetcode inspectedinventory(emptygold) andchat(colour), ininterface-0200-baseline.
+Old.20native50049400285 cancelled onlybecause supersededby.21withmodels. DoNOTrestartit.
+Old.19native49899039343 SUCCESSbutUI27failedcoldsimactivation; superseded/notdelivered.
+Previewcapture now bounded120slandscapeactivation, Python150sdeadline, workflow45m.
+
+Download finalIPA/evidence after50051942853 success:
+ gh run download ... -nbarvikha-native-ios -Dwork/stage4-ci/native-0210/barvikha-native-ios
+ gh run download ... -nbarvikha-native-build-evidence -Dwork/stage4-ci/native-0210/barvikha-native-build-evidence
+Modelsartifactdownloadsession34547 active towork/stage4-ci/native-0210/barvikha-model-expansion;
+full-skin-native-admission alreadydownloaded. NeedactualnewCIproofinspect300/7metadata.
+Finaldeliveryvalidator READY work/deliver_native_0210.py (NOTRUN). Expectsa474,
+run50051942853,UI50051947748,0.21build29,modeldelta300/7, worldresourcesunchanged,
+357serverchecks, copiedprivateZIP .7 +README/STAGE4/codefile. TargetnewDesktop
+Barvikha-native-0.21.0. It verifiesIPAarm64/SHA, ALLdelta blobs/manifest/index,
+originalworldSHAunchanged, keyboard10screens. No deviceplayclaim. Preserveolderfolders.
+Need aftersuccessdownload, actualUIview, runvalidator, finalsource/docs/privatekeyscan,
+sync &pushONLYdocs/reports inexistingbranch (authorisationpersists), nohostdeploy/release/merge.
+DocsSTAGE4/COVERAGE/DECISIONS/make_package.py alreadyupdatedauthor; notyetsyncedafterlastCI.
+DoNOT addmorefeatureswhilefinalbuildrunning. FixactualCIbugs, finishdelivery.
