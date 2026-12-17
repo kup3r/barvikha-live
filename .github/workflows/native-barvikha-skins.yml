@@ -28,6 +28,7 @@ jobs:
           python launcher/experiments/alternative-ios/prepare_barvikha_actors.py --cache cache --decoded decoded --zgta candidate --texture-plan texture-plan.json --out base
           python launcher/experiments/alternative-ios/prepare_full_actor_inputs.py --cache cache --decoded decoded --engine candidate --plan texture-plan.json --out stage --base base
           python launcher/experiments/alternative-ios/prepare_full_skin_poses.py --root stage --engine candidate --base base
+          python launcher/experiments/alternative-ios/prepare_dealer_inputs.py stage
       - name: Supply the installed gait definitions for native tests
         run: |
           python - <<'PY'
@@ -51,6 +52,7 @@ jobs:
             stage/game/world/peds.json
             stage/full-actor-report.json
             stage/full-skin-pose-report.json
+            stage/dealer/
   native:
     needs: sources
     runs-on: macos-26-intel
@@ -70,6 +72,20 @@ jobs:
         run: python3 launcher/experiments/alternative-ios/apply_native_launcher.py candidate
       - name: Exercise actual native decoders and walking poses per model
         run: python3 launcher/experiments/alternative-ios/check_full_skins.py --engine candidate --stage stage --output evidence
+      - name: Convert the five exactly named dealer cars with native decoders
+        run: |
+          python3 launcher/experiments/alternative-ios/build_vehicle_converter.py candidate converter
+          python3 launcher/experiments/alternative-ios/convert_full_vehicle_catalog.py --converter converter/barvikha-vehicle-converter --game stage/dealer/game --inputs stage/dealer/inputs --out dealer-evidence
+      - name: Prepare an atomic bundled delta over the unchanged public cache
+        run: |
+          python3 -m venv "$RUNNER_TEMP/model-python"
+          "$RUNNER_TEMP/model-python/bin/pip" install 'numpy<2' pillow
+          "$RUNNER_TEMP/model-python/bin/python" launcher/experiments/alternative-ios/prepare_model_expansion.py --stage stage --admission evidence/full-skins-validation.json --base-archive base-cache.zip --output expansion --vehicles stage/dealer/game/native
+      - uses: actions/upload-artifact@v4
+        with:
+          name: barvikha-model-expansion
+          retention-days: 7
+          path: expansion/
       - uses: actions/upload-artifact@v4
         if: always()
         with:

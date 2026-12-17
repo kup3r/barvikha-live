@@ -31,6 +31,10 @@ public OnGameModeInit(){
     QMCheck(BV_StoreOpen(),"existing v2 staff credentials migrate in actual VM");
     QMCheck(BVStaff_Role(101)==6 && QMScalar("SELECT count(*) AS value FROM staff_credentials WHERE account_id=101 AND password_hash='staff-fixture-hash-unchanged'")==1,"old owner4 becomes owner6 without changing password hash");
     QMCheck(!gOwnerCode[0],"existing owner prevents bootstrap reopening during migration");
+    QMCheck(BV_SQL("INSERT INTO owned_vehicles(account_id,catalog_row,source_model,runtime_model,price,created_at) VALUES(101,12,15145,411,200000000,123)"),"fixture owns a persisted vehicle before reopening");
+    BV_SQL("PRAGMA user_version=3");BVDB_Close(gDatabase);gDatabase=DB:0;
+    QMCheck(BV_StoreOpen(),"existing version3 database upgrades without resetting progress");
+    QMCheck(QMScalar("SELECT count(*) AS value FROM owned_vehicles WHERE account_id=101")==1 && BVStaff_Role(101)==6,"version3 upgrade retains vehicle ownership and owner credentials");
     BV_SQL("PRAGMA user_version=99");BVDB_Close(gDatabase);gDatabase=DB:0;
     QMCheck(!BV_StoreOpen(),"unknown future schema is rejected");
     QMCheck(QMScalar("SELECT cash AS value FROM accounts WHERE id=101")==54321,"future-schema rejection preserves balances");

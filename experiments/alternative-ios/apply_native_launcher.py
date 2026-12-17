@@ -46,6 +46,13 @@ def apply(candidate):
     ui.write_text(text,encoding='utf-8')
     shutil.copy2(here/'NativeBarvikhaHost.swift',target/'NativeBarvikhaHost.swift')
     resources=app/'BarvikhaResources';resources.mkdir(exist_ok=True)
+    expansion=os.environ.get('BARVIKHA_EXPANSION_PATH')
+    if expansion:
+        folder=Path(expansion).resolve();meta=json.loads((folder/'model-expansion.json').read_text())
+        bundle=folder/meta['filename']
+        assert meta['schema']==1 and meta['filename']=='Barvikha-model-expansion.zip'
+        assert bundle.stat().st_size==meta['bytes'] and hashlib.sha256(bundle.read_bytes()).hexdigest()==meta['sha256']
+        for name in ['model-expansion.json',meta['filename']]:shutil.copy2(folder/name,resources/name)
     for name in ['LauncherAssets.xcassets','Fonts']:
         if (launcher/'ios/Resources'/name).exists():shutil.copytree(launcher/'ios/Resources'/name,resources/name,dirs_exist_ok=True)
     shutil.copy2(launcher/'config/launcher.json',resources/'launcher.json')
@@ -118,13 +125,13 @@ targets:
     replace(project,'PRODUCT_BUNDLE_IDENTIFIER: com.zema.zgtasa','PRODUCT_BUNDLE_IDENTIFIER: com.barvikha.revival.ios')
     replace(project,'    dependencies:\n','    dependencies:\n      - package: ZIPFoundation\n')
     info=app/'Info.plist';p=plistlib.loads(info.read_bytes())
-    p.update(CFBundleDisplayName='Барвиха Live',CFBundleShortVersionString='0.20.0',CFBundleVersion='28',
+    p.update(CFBundleDisplayName='Барвиха Live',CFBundleShortVersionString='0.21.0',CFBundleVersion='29',
         NSLocalNetworkUsageDescription='Подключение к локальному тестовому серверу, если его адрес задан в настройках.',
         UIAppFonts=['ttnorms_bold.ttf','ttnorms_extralight.ttf','ttnorms_bolditalic.ttf','ttnorms_blackitalic.ttf'])
     info.write_bytes(plistlib.dumps(p))
     # Raw file hashes include private bootstrap endpoints. Do not print its contents.
     changed=subprocess.check_output(['git','-C',str(candidate),'diff','--name-only'],text=True).splitlines()
-    report={'engineCommit':PIN,'version':'0.20.0','build':28,'bundleID':p['CFBundleIdentifier'],
+    report={'engineCommit':PIN,'version':'0.21.0','build':29,'bundleID':p['CFBundleIdentifier'],
         'launcherIntegrated':True,'resourceProfile':'barvikha-mobile-v16','firstInstall':'public HTTPS full source cache, then verified prepared runtime',
         'sourceFiles':{name:hashlib.sha256((candidate/name).read_bytes()).hexdigest() for name in changed},
         'deviceGameplayValidated':False}

@@ -27,6 +27,10 @@ stock QStage4Start() {
     Check(!BVStaff_Leader(1,gA[1][aID],3),"leader appointment rejects real audit write failure");BV_SQL("DROP TRIGGER qa_leader_fail");
     BVOrg_Get(gA[1][aID],org,orgRank);Check(org==2 && orgRank==6,"failed leader handover restores all membership changes");
     new baseSkin=gA[1][aSkin];
+    Check(!BVStaff_TempSkin(1,1,10),"base clients never receive a skin missing from their admitted profile");
+    BV4_Command(1,"/bvprofile 4");Check(gExpandedProfile[1] && BVStaff_TempSkin(1,1,10),"expanded profile permits a CPU-admitted Barvikha skin");
+    Check(!BVStaff_TempSkin(1,1,221) && !BVStaff_TempSkin(1,1,0),"rejected Chucky and missing composite player stay unavailable");
+
     Check(BVStaff_TempSkin(1,1,7) && qSkin[1]==7,"temporary skin changes the live actor");
     BVAuth_Capture(1);BVAuth_Save(1);format(query,sizeof query,"SELECT skin AS value FROM accounts WHERE id=%d",gA[1][aID]);
     Check(gA[1][aSkin]==baseSkin && Scalar(query)==baseSkin,"autosave never persists an administrator's temporary skin");
@@ -43,6 +47,8 @@ stock QStage4Start() {
     BV_SQL("DROP TRIGGER qa_promo_fail");
     Check(BV4_Redeem(1,"QA_CODE") && qCash[1]==before+500 && !BV4_Redeem(1,"QA_CODE"),"promo rewards exactly once per account");
     Check(Scalar("SELECT uses_left AS value FROM promo_codes WHERE code='QA_CODE'")==1 && Scalar("SELECT count(*) AS value FROM promo_claims")==1,"replayed redemption never consumes another activation");
+    gExpandedProfile[1]=false;Check(!BVDealer_Ready(1,4) && BVDealer_Ready(1,12),"old clients retain Divo support but cannot buy an unavailable expanded car");
+    gExpandedProfile[1]=true;Check(BVDealer_Ready(1,4) && !BVDealer_Ready(1,9),"expanded profile exposes verified Oka and keeps ambiguous Camry generation closed");
     Check(!BVDealer_Buy(1,0) && !BVDealer_Buy(1,-1) && !BVDealer_Buy(1,13),"catalogued price alone cannot sell an unadmitted or invalid model");
     QJobPlace(1,7);Check(!BVDealer_Buy(1,12),"vehicle purchase requires presence at showroom");QJobPlace(1,4);
     Check(!BVDealer_Buy(1,12),"insufficient funds cannot create ownership");

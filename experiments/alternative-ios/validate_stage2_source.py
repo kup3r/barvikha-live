@@ -30,9 +30,9 @@ def run(engine:Path,report:Path,modules:Path|None=None):
     assert 'case "cash":if let amount=message["amount"]as?Int{self.cash=amount}' in network
     assert 'hasPrefix(BarvikhaClientState.prefix)' in client
     assert '/bvui2' in client and 'barvikhaUIAnnounced' in client
-    plist=plistlib.loads((app/'Info.plist').read_bytes());assert plist['CFBundleShortVersionString']=='0.20.0' and plist['CFBundleVersion']=='28'
+    plist=plistlib.loads((app/'Info.plist').read_bytes());assert plist['CFBundleShortVersionString']=='0.21.0' and plist['CFBundleVersion']=='29'
     assert 'NativeSAMPDialogController' not in (app/'NativeSAMPServerUI.swift').read_text(encoding='utf-8')
-    result=dict(status='PASS',scope='Source composition on pinned engine and tree-sitter syntax for eight authored Swift files. Static cash/UI wiring checks only; not Apple type checking, UIKit rendering, Metal, IPA or iPhone testing.',swiftFiles=checked,sourceWiringChecked=True,appleSwiftTestsExecuted=False,UIKitPreviewExecuted=False,IPACompiled=False,deviceGameplayTested=False,version='0.20.0',build=28)
+    result=dict(status='PASS',scope='Source composition on pinned engine and tree-sitter syntax for eight authored Swift files. Static cash/UI wiring checks only; not Apple type checking, UIKit rendering, Metal, IPA or iPhone testing.',swiftFiles=checked,sourceWiringChecked=True,appleSwiftTestsExecuted=False,UIKitPreviewExecuted=False,IPACompiled=False,deviceGameplayTested=False,version='0.21.0',build=29)
     report.parent.mkdir(parents=True,exist_ok=True);report.write_text(json.dumps(result,indent=2),encoding='utf-8');print('PASS: eight Swift source files and static wiring; Xcode build pending')
 
 if __name__=='__main__':

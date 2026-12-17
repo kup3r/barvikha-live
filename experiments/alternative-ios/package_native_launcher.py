@@ -28,6 +28,11 @@ with zipfile.ZipFile(ipa) as z:assert z.testzip() is None
 report.update(bytes=ipa.stat().st_size,sha256=hashlib.sha256(ipa.read_bytes()).hexdigest(),
     bundleID=info['CFBundleIdentifier'],minimumIOS=info['MinimumOSVersion'],ReSAIncluded=False,gameCacheBundled=False,
     runtimeValidationRequired=True,physicalIPhoneTested=False)
+expansion=app/'model-expansion.json'
+if expansion.exists():
+    models=json.loads(expansion.read_text());blob=app/models['filename']
+    assert blob.stat().st_size==models['bytes'] and hashlib.sha256(blob.read_bytes()).hexdigest()==models['sha256']
+    report.update(gameCacheBundled=True,bundledModelExpansion=models,rawSourceCacheBundled=False)
 (out/'native-launcher-validation.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
 for file in ['LICENSE','NOTICE.md','native-samp/LICENSE','native-samp/LICENSE-GO.md','native-samp/NOTICE.md',
     'native-samp/PROVENANCE.md','native-installer/NOTICE.md','native-installer/vendor/unshield/LICENSE',

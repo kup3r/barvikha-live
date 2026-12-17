@@ -10,7 +10,10 @@ on:
 permissions:
   contents: read
 jobs:
+  models:
+    uses: ./.github/workflows/native-barvikha-skins.yml
   candidate:
+    needs: models
     runs-on: ${{ inputs.runner }}
     timeout-minutes: 75
     env:
@@ -62,9 +65,12 @@ jobs:
       - name: Prepare the candidate's isolated Rust toolchain
         working-directory: candidate
         run: zsh native-physics/setup.sh
+      - uses: actions/download-artifact@v4
+        with: {name: barvikha-model-expansion, path: model-expansion}
       - name: Integrate the Barvikha launcher and real prepared-resource entry
         env:
           BARVIKHA_TEST_ENDPOINT: ${{ secrets.BARVIKHA_TEST_ENDPOINT }}
+          BARVIKHA_EXPANSION_PATH: model-expansion
         run: python3 launcher/experiments/alternative-ios/apply_native_launcher.py candidate
       - name: Test the independent SA-MP transport and Apple C ABI
         working-directory: candidate

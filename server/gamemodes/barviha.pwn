@@ -51,6 +51,7 @@
 #define BV_MAINTENANCE_PAY (220)
 
 forward bool:BVStaff_Level(playerid,minimum);
+forward bool:BVDealer_Model(model);
 
 // === 02. SESSION STATE AND LEGACY SQLITE NATIVES ===
 // Deliberately import legacy native names: compatible with SA-MP 0.3.7 too.
@@ -78,6 +79,7 @@ new gJobsDialog[MAX_PLAYERS],gJobsSerial[MAX_PLAYERS],gJobsAction[MAX_PLAYERS],g
 #define BV_D_PASS_OLD (1605)
 #define BV_D_PASS_NEW (1606)
 #define BV_D_PASS_CONFIRM (1607)
+new bool:gExpandedProfile[MAX_PLAYERS];
 new bool:gTempSkin[MAX_PLAYERS],gTempSkinIssuer[MAX_PLAYERS],gAdminCarLast[MAX_PLAYERS];
 new gMenuSerial[MAX_PLAYERS],gMenuDialog[MAX_PLAYERS],gMenuAction[MAX_PLAYERS],gMenuTarget[MAX_PLAYERS];
 new gPassEpoch[MAX_PLAYERS],gPassPhase[MAX_PLAYERS],gPassStarted[MAX_PLAYERS],gPassPending[MAX_PLAYERS][65],gPassOldHash[MAX_PLAYERS][61];
@@ -2259,10 +2261,10 @@ enum BV_DEALER_ROW {dName[32],dPrice,dSource,dRuntime}
 new const gDealer[][BV_DEALER_ROW]={
     {"Вятка (мопед)",15000,0,0},{"Восход",100000,0,0},
     {"Kawasaki KX450F",280000,0,0},{"Yamaha R1",2000000,0,0},
-    {"Ока",50000,0,0},{"ВАЗ 2101",100000,0,0},{"ВАЗ 2114",200000,0,0},
-    {"ЛАДА 2170",350000,0,0},{"Nissan Leaf",700000,0,0},
-    {"Toyota Camry XV70",2500000,0,0},{"BMW M5 F90",8000000,0,0},
-    {"Lamborghini Urus",20000000,0,0},{"Bugatti Divo 2020",200000000,15145,411}
+    {"Ока",50000,15091,400},{"ВАЗ 2101",100000,15055,401},{"ВАЗ 2114",200000,0,0},
+    {"ЛАДА 2170",350000,0,0},{"Nissan Leaf",700000,15110,402},
+    {"Toyota Camry XV70",2500000,0,0},{"BMW M5 F90",8000000,15021,404},
+    {"Lamborghini Urus",20000000,15115,405},{"Bugatti Divo 2020",200000000,15145,411}
 };
 
 stock BVStaff_Rank(role,dest[],size,bool:shortName=false) {
@@ -2322,12 +2324,15 @@ stock bool:BVStaff_Leader(playerid,account,org) {
     if(!BVStaff_Level(playerid,5))return false;
     return BVOrg_SetLeader(account,org,gA[playerid][aID]);
 }
+stock bool:BV4_ExpandedSkin(skin) {
+    static const ids[]={1,2,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,66,67,68,69,70,71,72,73,75,76,77,78,79,80,81,82,83,84,85,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,209,210,211,212,213,214,215,216,217,218,219,220,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,274,275,276,277,278,279,280,281,282,283,284,285,286,287,288,290,291,292,293,294,295,296,297,298,299,300,301,302,303,304,305,306,307,308,309,310,311};
+    for(new k=0;k<sizeof ids;k++)if(ids[k]==skin)return true;return false;
+}
 stock bool:BVStaff_TempSkin(playerid,target,skin) {
     if(!BVStaff_Level(playerid,3) || target<0 || target>=MAX_PLAYERS || !IsPlayerConnected(target) || !BVAuth_Logged(target) || !gSpawned[target] || gA[target][aHealth]<=0.0)return false;
     if(target!=playerid && BVStaff_Role(gA[target][aID])>=BVStaff_Role(gA[playerid][aID]))return false;
-    // Current published native profile admits these exact Barvikha skins only.
-    // The full converted catalogue must pass runtime admission before enabling IDs.
-    if(skin!=7 && skin!=8 && skin!=-1)return false;
+    // Expanded IDs require the target's admitted model profile, never admin rights alone.
+    if(skin!=7 && skin!=8 && skin!=-1 && (!gExpandedProfile[target] || !BV4_ExpandedSkin(skin)))return false;
     new detail[80];format(detail,sizeof detail,"target:%d skin:%d",gA[target][aID],skin);
     if(!BV_Audit(gA[playerid][aID],"staff_temp_skin",detail))return false;
     SetPlayerSkin(target,skin==-1 ? gA[target][aSkin]:skin);
@@ -2344,7 +2349,7 @@ stock BV4_ResetTemporary(playerid) {
 }
 stock bool:BVStaff_Car(playerid,model) {
     if(!BVStaff_Level(playerid,3) || !gSpawned[playerid] || gA[playerid][aHealth]<=0.0 || GetPlayerState(playerid)!=PLAYER_STATE_ONFOOT || GetPlayerInterior(playerid)!=0 || GetPlayerVirtualWorld(playerid)!=0)return false;
-    if(model!=411 && model!=420)return false;
+    if(!BVDealer_Model(model) || (model!=411 && model!=420 && !gExpandedProfile[playerid]))return false;
     if(gAdminCarLast[playerid] && gettime()-gAdminCarLast[playerid]<5)return false;
     new Float:x,Float:y,Float:z;GetPlayerPos(playerid,x,y,z);
     new detail[64];format(detail,sizeof detail,"model:%d",model);
@@ -2427,18 +2432,20 @@ stock bool:BV4_Redeem(playerid,const code[]) {
     gA[playerid][aCash]=cash+reward;ResetPlayerMoney(playerid);GivePlayerMoney(playerid,gA[playerid][aCash]);return true;
 }
 
+public bool:BVDealer_Model(model) {return model==400 || model==401 || model==402 || model==404 || model==405 || model==411 || model==420;}
+stock bool:BVDealer_Ready(playerid,row) {return gDealer[row][dRuntime]>0 && (gDealer[row][dRuntime]==411 || gExpandedProfile[playerid]);}
 stock bool:BVDealer_Near(playerid) {
     return BVAuth_Logged(playerid) && gSpawned[playerid] && gA[playerid][aHealth]>0.0 && GetPlayerState(playerid)==PLAYER_STATE_ONFOOT && GetPlayerInterior(playerid)==0 && GetPlayerVirtualWorld(playerid)==0 && gettime()-gLastPacket[playerid]<=3 && IsPlayerInRangeOfPoint(playerid,15.0,806.25,2422.25,8.128);
 }
 stock BVDealer_Menu(playerid) {
     new body[1800],line[150];strcat(body,"Модель\tЦена, руб.\tДоступность\n",sizeof body);
     for(new k=0;k<sizeof gDealer;k++){
-        format(line,sizeof line,"%s\t%d\t%s\n",gDealer[k][dName],gDealer[k][dPrice],gDealer[k][dRuntime]>0 ? "Купить":"Модель адаптируется");strcat(body,line,sizeof body);
+        format(line,sizeof line,"%s\t%d\t%s\n",gDealer[k][dName],gDealer[k][dPrice],BVDealer_Ready(playerid,k) ? "Купить":gDealer[k][dRuntime]>0 ? "Нужен новый пакет моделей":"Модель адаптируется");strcat(body,line,sizeof body);
     }
     ShowPlayerDialog(playerid,BV4_DialogID(playerid,10),DIALOG_STYLE_TABLIST_HEADERS,"Автосалон · базовые цены R01, 15.05.2025",body,"Выбрать","Закрыть");
 }
 stock bool:BVDealer_Buy(playerid,row) {
-    if(row<0 || row>=sizeof gDealer || gDealer[row][dRuntime]==0 || !BVDealer_Near(playerid) || !BV_Begin())return false;
+    if(row<0 || row>=sizeof gDealer || !BVDealer_Ready(playerid,row) || !BVDealer_Near(playerid) || !BV_Begin())return false;
     new account=gA[playerid][aID],query[450],cash,count,changes,vehicle;
     format(query,sizeof query,"SELECT count(*) AS value FROM owned_vehicles WHERE account_id=%d",account);
     if(!BV_Int(query,count) || count>=3){BV_Rollback();return false;}
@@ -2468,7 +2475,7 @@ stock bool:BVDealer_Call(playerid,owned) {
     if(!BVAuth_Logged(playerid) || !gSpawned[playerid] || gA[playerid][aHealth]<=0.0 || GetPlayerState(playerid)!=PLAYER_STATE_ONFOOT || GetPlayerInterior(playerid)!=0 || GetPlayerVirtualWorld(playerid)!=0 || gettime()-gLastPacket[playerid]>3)return false;
     if(gGarageLast[playerid] && gettime()-gGarageLast[playerid]<10)return false;
     new query[250],model;format(query,sizeof query,"SELECT runtime_model AS value FROM owned_vehicles WHERE account_id=%d AND id=%d",gA[playerid][aID],owned);
-    if(!BV_Int(query,model) || model!=411)return false;
+    if(!BV_Int(query,model) || !BVDealer_Model(model) || (model!=411 && !gExpandedProfile[playerid]))return false;
     // Repeated calls never clone a car or delete an occupied world vehicle.
     if(gOwnedWorld[playerid]!=0 && gOwnedWorld[playerid]!=INVALID_VEHICLE_ID){
         if(IsValidVehicle(gOwnedWorld[playerid]))return false;
@@ -2480,6 +2487,7 @@ stock bool:BVDealer_Call(playerid,owned) {
     gOwnedWorld[playerid]=world;gGarageLast[playerid]=gettime();return true;
 }
 stock BV4_Cleanup(playerid) {
+    gExpandedProfile[playerid]=false;
     BV4_ClearSecurity(playerid);gMenuDialog[playerid]=0;gMenuAction[playerid]=0;
     if(gOwnedWorld[playerid]!=0 && gOwnedWorld[playerid]!=INVALID_VEHICLE_ID)DestroyVehicle(gOwnedWorld[playerid]);gOwnedWorld[playerid]=INVALID_VEHICLE_ID;
     gGarageLast[playerid]=0;gAdminCarLast[playerid]=0;
@@ -2533,6 +2541,7 @@ stock BV4_Dialog(playerid,dialogid,response,listitem,const input[]) {
     else if(action==4)SendClientMessage(playerid,COLOR_INFO,BV4_Redeem(playerid,input) ? "Промокод активирован. Деньги зачислены и сохранены.":"Код не найден, уже использован, исчерпан или выплата недоступна.");
     else if(action==10 && listitem>=0 && listitem<sizeof gDealer){
         if(!gDealer[listitem][dRuntime])SendClientMessage(playerid,COLOR_INFO,"Цена перенесена в каталог. Продажа этой модели откроется после адаптации её геометрии и физики.");
+        else if(!BVDealer_Ready(playerid,listitem))SendClientMessage(playerid,COLOR_INFO,"Установите IPA0.21 с пакетом моделей. Текущий клиент не поддерживает эту машину.");
         else {
             new body[420];format(body,sizeof body,"%s\nЦена: %d руб.\nБазовая цена из исторической выборки R01 от 15.05.2025; скидки не применяются.\nЛимит: 3 машины. Покупка у транспортного узла (/gps).\nСредства и право собственности сохраняются одной операцией.",gDealer[listitem][dName],gDealer[listitem][dPrice]);
             ShowPlayerDialog(playerid,BV4_DialogID(playerid,11,listitem),DIALOG_STYLE_MSGBOX,"Подтверждение покупки",body,"Купить","Отмена");
@@ -2545,6 +2554,7 @@ stock BV4_Dialog(playerid,dialogid,response,listitem,const input[]) {
 stock BV4_Command(playerid,const cmd[]) {
     new cursor=0,head[32],one[32],two[32],three[32],a,b;
     if(!BV2_Word(cmd,cursor,head,sizeof head))return 0;
+    if(!strcmp(head,"/bvprofile",true)){gExpandedProfile[playerid]=!strcmp(cmd[cursor],"4");return 1;}
     if(!strcmp(head,"/mm",true)){if(!cmd[cursor])BV4_Menu(playerid);return 1;}
     if(!strcmp(head,"/stats",true)){BV4_Stats(playerid);return 1;}
     if(!strcmp(head,"/dealer",true) || !strcmp(head,"/autoshop",true)){BVDealer_Menu(playerid);return 1;}
@@ -2560,14 +2570,14 @@ stock BV4_Command(playerid,const cmd[]) {
     }
     if(!strcmp(head,"/car",true)){
         a=411;new bool:ok=true;if(cmd[cursor])ok=BV2_Word(cmd,cursor,one,sizeof one) && !cmd[cursor] && BV2_Number(one,a);
-        SendClientMessage(playerid,COLOR_INFO,ok && BVStaff_Car(playerid,a) ? "Временный транспорт создан. Удаляется при завершении админ-сессии.":"/car 411 или 420. Нужны /alogin, уровень 3+, положение пешком на улице и пауза 5 секунд.");return 1;
+        SendClientMessage(playerid,COLOR_INFO,ok && BVStaff_Car(playerid,a) ? "Временный транспорт создан. Удаляется при завершении админ-сессии.":"/car 400|401|402|404|405|411|420. /alogin, уровень3+, пешком на улице, пауза5с. Новые модели требуют IPA0.21.");return 1;
     }
     if(!strcmp(head,"/skin",true) || !strcmp(head,"/setskin",true)){
         new target=playerid,bool:ok=BV2_Word(cmd,cursor,one,sizeof one);
         if(ok && !strcmp(head,"/setskin",true)){ok=BV2_Number(one,target) && BV2_Word(cmd,cursor,one,sizeof one);}
         ok=ok && !cmd[cursor];
         if(ok && !strcmp(one,"reset",true))a=-1;else ok=ok && BV2_Number(one,a);
-        SendClientMessage(playerid,COLOR_INFO,ok && BVStaff_TempSkin(playerid,target,a) ? "Временный скин применён. Постоянный скин аккаунта не изменён.":"/skin 7|8|reset или /setskin ID 7|8|reset. Нужны /alogin и уровень 3+. Остальные скины проходят адаптацию.");return 1;
+        SendClientMessage(playerid,COLOR_INFO,ok && BVStaff_TempSkin(playerid,target,a) ? "Временный скин применён. Постоянный скин аккаунта не изменён.":"/skin ID|reset или /setskin игрок ID|reset. /alogin, уровень3+. Дополнительные скины требуют новый пакет моделей; 0 и 221 исключены.");return 1;
     }
     if(!strcmp(head,"/createpromo",true)){
         new bool:ok=BV2_Word(cmd,cursor,one,sizeof one) && BV2_Word(cmd,cursor,two,sizeof two) && BV2_Word(cmd,cursor,three,sizeof three) && !cmd[cursor] && BV2_Number(two,a) && BV2_Number(three,b);
