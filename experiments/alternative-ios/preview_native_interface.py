@@ -108,7 +108,10 @@ final class LoadingPreview:UIViewController {
     let height=controller.view.keyboardLayoutGuide.layoutFrame.height
     if height<100 && attempt<40 {DispatchQueue.main.asyncAfter(deadline:.now()+0.25){capture(attempt+1)};return}
    }
-   guard controller.view.window != nil,bounds.width>bounds.height else{return}
+   guard controller.view.window != nil,bounds.width>bounds.height else{
+    if attempt<120 {DispatchQueue.main.asyncAfter(deadline:.now()+0.25){capture(attempt+1)}}
+    return
+   }
    controller.view.layoutIfNeeded()
    let picture=UIGraphicsImageRenderer(bounds:bounds).image{_ in
     controller.view.drawHierarchy(in:bounds,afterScreenUpdates:true)
