@@ -2910,8 +2910,10 @@ stock bool:BV5_Control(playerid,target,kind,value,const input[]) {
         case 4:{SetPlayerArmour(target,float(value));gA[target][aArmour]=float(value);}
         case 5,6:{
             new mover=kind==5 ? playerid:target,destination=kind==5 ? target:playerid;new Float:x,Float:y,Float:z;GetPlayerPos(destination,x,y,z);
-            new run=BVStage_ActiveRun(gA[mover][aID]);if(run>0)BVStage_Cancel(mover,run);BVJobs_Stop(mover);
+            new run=BVStage_ActiveRun(gA[mover][aID]);if(run>0 && !BVStage_Cancel(mover,run))return false;
+            if(!BVJobs_Stop(mover))return false;
             SetPlayerInterior(mover,GetPlayerInterior(destination));SetPlayerVirtualWorld(mover,GetPlayerVirtualWorld(destination));SetPlayerPos(mover,x,y,z);SetCameraBehindPlayer(mover);
+            BVAuth_Capture(mover);BVAuth_Save(mover);
         }
         default:return false;
     }

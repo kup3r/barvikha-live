@@ -4,7 +4,7 @@
   "rootCause": "Previous stage2 GPS used retired empire placements from older cache-smoke; empire IPLs are commented out in complete-cache gta.dat.",
   "placementsRead": 19597,
   "gtaDatSHA256": "741b8d9324cf21ca6368c8cfce8eecf229d7e8aa47e5c8e12458d2d57779362a",
-  "sourceSHA256": "cc4ec8fe1d5179a360c2f17c95c684d5694d4c228af6dbbd7d231586451f6a78",
+  "sourceSHA256": "7e01682f003d60ba602d62131e89a5f1cda67c3977c1f8949e47c6749b386996",
   "rejectedBusTerminal": "msc_avts: missing brvx_avtos_bl01 in installed map, therefore not used as GPS destination",
   "sites": [
     {

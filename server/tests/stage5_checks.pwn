@@ -78,7 +78,10 @@ stock QStage5() {
     Check(!BV5_Control(1,0,4,101,"Проверка брони") && BV5_Control(1,0,4,75,"Проверка брони") && qArmour[0]==75.0,"armour tool enforces bounds and updates actor");
     qHealth[0]=30.0;gA[0][aHealth]=30.0;Check(BV5_Control(1,0,3,0,"Проверка лечения") && qHealth[0]==100.0,"heal updates canonical health and native actor");
     QJobPlace(0,3);gLastPacket[0]=gettime()-10;Check(!BV5_Control(1,0,5,0,"Проверка перехода"),"player teleport refuses stale destination sync");
-    gLastPacket[0]=gettime();gLastPacket[1]=gettime();Check(BV5_Control(1,0,5,0,"Проверка перехода") && QRange(1,0.1,380.0,1515.0,4.079),"goto follows live target position and world");
+    gLastPacket[0]=gettime();gLastPacket[1]=gettime();
+    BV_SQL("CREATE TEMP TRIGGER qa_teleport_job_fail BEFORE UPDATE ON route_runs WHEN NEW.status=3 BEGIN SELECT RAISE(ABORT,'fixture'); END");
+    Check(!BV5_Control(1,0,5,0,"Проверка перехода") && !QRange(1,0.1,380.0,1515.0,4.079) && BVJobs_Active(account)>0,"failed work cancellation prevents administrator teleport without losing active order");BV_SQL("DROP TRIGGER qa_teleport_job_fail");
+    Check(BV5_Control(1,0,5,0,"Проверка перехода") && QRange(1,0.1,380.0,1515.0,4.079),"goto follows live target position and world");
     Check(!BV5_SaveGPS(0,1,false,"Новая точка GPS"),"GPS configuration is restricted to owner");
     QPos(1,605.0,2001.0,14.2);qInterior[1]=1;Check(!BV5_SaveGPS(1,1,false,"Новая точка GPS"),"GPS override refuses interior positions");qInterior[1]=0;
     BV_SQL("CREATE TEMP TRIGGER qa_gps_fail BEFORE INSERT ON audit WHEN NEW.kind='gps_config' BEGIN SELECT RAISE(ABORT,'fixture'); END");

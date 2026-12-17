@@ -5,7 +5,7 @@
   "results": [
     {
       "process": "initial",
-      "checks": 396,
+      "checks": 397,
       "failures": 0
     },
     {
@@ -14,13 +14,13 @@
       "failures": 0
     }
   ],
-  "checks": 416,
+  "checks": 417,
   "restartTested": true,
   "sqliteIntegrity": "ok",
   "plainPasswordAbsent": true,
   "passwordScheme": "bcrypt-cp1251hex-v1",
   "legacySQLiteNativeImports": true,
-  "sourceSHA256": "cc4ec8fe1d5179a360c2f17c95c684d5694d4c228af6dbbd7d231586451f6a78",
+  "sourceSHA256": "7e01682f003d60ba602d62131e89a5f1cda67c3977c1f8949e47c6749b386996",
   "nativeUIFrames": [
     "~BVU2~NB|1|8",
     "~BVU2~N|1|1|0|607.500|2000.000|14.199|c3eef1e4f3ece020b720cff0e0e2e8f2e5ebfcf1f2e2ee",
