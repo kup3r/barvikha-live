@@ -13,7 +13,7 @@ main(){}
 public OnGameModeInit(){
     QMCheck(BV_StoreOpen(),"existing v1 database migrates in actual VM");
     if(!gDatabase){print("MIGRATION_TEST_FATAL database");return 1;}
-    new DBResult:r=BVDB_Query(gDatabase,"PRAGMA user_version");QMCheck(r!=DBResult:0 && BVDB_Int(r,"user_version")==3,"schema version advanced to three");if(r)BVDB_Free(r);
+    new DBResult:r=BVDB_Query(gDatabase,"PRAGMA user_version");QMCheck(r!=DBResult:0 && BVDB_Int(r,"user_version")==4,"schema version advanced to four");if(r)BVDB_Free(r);
     QMCheck(QMScalar("SELECT cash AS value FROM accounts WHERE id=101")==54321,"cash preserved");
     QMCheck(QMScalar("SELECT bank AS value FROM accounts WHERE id=101")==1234,"bank preserved");
     QMCheck(QMScalar("SELECT level AS value FROM accounts WHERE id=101")==9 && QMScalar("SELECT xp AS value FROM accounts WHERE id=101")==17,"progression preserved");

@@ -1,0 +1,90 @@
+stock QStage4Start() {
+    new rank[40],query[400],org,orgRank;
+    for(new role=1;role<=6;role++){
+        BVStaff_Rank(role,rank,sizeof rank);Check(rank[0]!=0,"each of six staff ranks has a visible name");
+        for(new previous=1;previous<role;previous++)Check(BVStaff_Color(role)!=BVStaff_Color(previous),"staff colours are distinct per rank");
+    }
+    Check(!BVStaff_Announce(1,"Locked owner") && !BVStaff_Leader(0,gA[1][aID],2),"locked owner and lower administrator cannot announce or appoint leaders");
+    Check(!BVStaff_TempSkin(1,1,7) && !BVStaff_Car(1,411),"temporary world tools require separate administrative login");
+    Check(BVStaff_Unlock(1),"fixture opens a fresh owner session through production transaction");
+    Check(strfind(qSLast[0],"авторизовался как Основатель")>=0 && qSColor[0]==BVStaff_Color(6),"admin login announces real display name and rank only to authorised staff");
+    Check(BVStaff_Leader(1,gA[1][aID],2),"authenticated senior administrator appoints leader by stable account ID");
+    BVOrg_Get(gA[1][aID],org,orgRank);Check(org==2 && orgRank==6 && !gOrgDuty[1],"leader assignment changes organisation and clears duty");
+    Check(!BVStaff_Leader(1,999999,1) && !BVStaff_Leader(1,gA[1][aID],4),"invalid leader target and organisation leave memberships untouched");
+    gChatLast[0]=0;BVChat_Send(0,BV_CHAT_ADMIN,"Привет всем");
+    Check(strfind(qSLast[1],"[A] [Администратор]")==0 && strfind(qSLast[1],"Привет всем")>0,"admin channel includes prefix, rank, display name and message");
+    gChatLast[0]=0;Check(BVStaff_Announce(0,"Всем {FF0000} привет"),"rank4 can use global announcement after login");
+    Check(strfind(qSLast[1],"[Администратор]")==0 && strfind(qSLast[1],"{FF0000}")==-1,"global announcement strips injected colour markup");
+    Check(!BVStaff_Announce(0,"Flood"),"global announcement shares chat flood protection");
+    BV_SQL("CREATE TEMP TRIGGER qa_announce_fail BEFORE INSERT ON audit WHEN NEW.kind='staff_announce' BEGIN SELECT RAISE(ABORT,'fixture'); END");
+    gChatLast[0]=0;new sent=qSCount[1];Check(!BVStaff_Announce(0,"Store failed") && qSCount[1]==sent,"failed announcement audit never broadcasts");BV_SQL("DROP TRIGGER qa_announce_fail");
+    Check(BVStaff_Grant(gA[0][aID],2) && BVStaff_Unlock(0),"rank2 test uses production role and authentication state");
+    gChatLast[0]=0;Check(!BVStaff_Announce(0,"rank2 denied"),"global administrative channel is unavailable below level3");
+    Check(BVStaff_Grant(gA[0][aID],3) && BVStaff_Unlock(0),"rank3 unlocks through production role state");
+    gChatLast[0]=0;Check(BVStaff_Announce(0,"rank3 allowed") && strfind(qSLast[1],"[Ст.Модератор]")==0,"rank3 uses its configured short name in global chat");
+    Check(BVStaff_Grant(gA[0][aID],4) && BVStaff_Unlock(0),"fixture restores original persisted administrator rank");
+    BV_SQL("CREATE TEMP TRIGGER qa_leader_fail BEFORE INSERT ON audit WHEN NEW.kind='org_leader_admin' BEGIN SELECT RAISE(ABORT,'fixture'); END");
+    Check(!BVStaff_Leader(1,gA[1][aID],3),"leader appointment rejects real audit write failure");BV_SQL("DROP TRIGGER qa_leader_fail");
+    BVOrg_Get(gA[1][aID],org,orgRank);Check(org==2 && orgRank==6,"failed leader handover restores all membership changes");
+    new baseSkin=gA[1][aSkin];
+    Check(BVStaff_TempSkin(1,1,7) && qSkin[1]==7,"temporary skin changes the live actor");
+    BVAuth_Capture(1);BVAuth_Save(1);format(query,sizeof query,"SELECT skin AS value FROM accounts WHERE id=%d",gA[1][aID]);
+    Check(gA[1][aSkin]==baseSkin && Scalar(query)==baseSkin,"autosave never persists an administrator's temporary skin");
+    Check(!BVStaff_TempSkin(0,1,8) && !BVStaff_TempSkin(1,1,500),"lower rank cannot change owner and unadmitted skins are rejected");
+    QJobPlace(1,4);Check(BVStaff_Car(1,411) && qVehiclesCreated==1,"authenticated staff can create admitted temporary transport");
+    Check(!BVStaff_Car(1,411) && !BVStaff_Car(1,600),"vehicle flood and unsupported models cannot create world objects");
+    Check(BVStaff_TempSkin(1,0,8),"senior staff can temporarily change a lower ranked player");
+    BVStaff_Close(1);Check(qSkin[0]==gA[0][aSkin] && !gTempSkin[0],"issuer logout restores temporary skins of other players too");Check(qSkin[1]==baseSkin && !gTempSkin[1] && !qVehicleAlive[1],"staff logout restores canonical skin and destroys temporary transport");
+    Check(BVStaff_Unlock(1),"staff can reopen session for catalog administration");
+    Check(!BV4_CreatePromo(0,"QA_CODE",100,2) && !BV4_CreatePromo(1,"BAD'CODE",100,2),"promo creation requires owner role and bounded identifier");
+    Check(BV4_CreatePromo(1,"QA_CODE",500,2) && !BV4_CreatePromo(1,"QA_CODE",999,9),"promo configuration persists once with immutable unique code");
+    BV_SQL("CREATE TEMP TRIGGER qa_promo_fail BEFORE INSERT ON wallet_ledger WHEN NEW.cause='promo_pay' BEGIN SELECT RAISE(ABORT,'fixture'); END");
+    new before=qCash[1];Check(!BV4_Redeem(1,"QA_CODE") && qCash[1]==before && Scalar("SELECT uses_left AS value FROM promo_codes WHERE code='QA_CODE'")==2,"failed promo reward restores code quota and money");
+    BV_SQL("DROP TRIGGER qa_promo_fail");
+    Check(BV4_Redeem(1,"QA_CODE") && qCash[1]==before+500 && !BV4_Redeem(1,"QA_CODE"),"promo rewards exactly once per account");
+    Check(Scalar("SELECT uses_left AS value FROM promo_codes WHERE code='QA_CODE'")==1 && Scalar("SELECT count(*) AS value FROM promo_claims")==1,"replayed redemption never consumes another activation");
+    Check(!BVDealer_Buy(1,0) && !BVDealer_Buy(1,-1) && !BVDealer_Buy(1,13),"catalogued price alone cannot sell an unadmitted or invalid model");
+    QJobPlace(1,7);Check(!BVDealer_Buy(1,12),"vehicle purchase requires presence at showroom");QJobPlace(1,4);
+    Check(!BVDealer_Buy(1,12),"insufficient funds cannot create ownership");
+    new balance=qCash[1];format(query,sizeof query,"UPDATE accounts SET cash=%d WHERE id=%d",balance+200000000,gA[1][aID]);BV_SQL(query);gA[1][aCash]=balance+200000000;qCash[1]=gA[1][aCash];
+    BV_SQL("CREATE TEMP TRIGGER qa_dealer_fail BEFORE INSERT ON wallet_ledger WHEN NEW.cause='vehicle_buy' BEGIN SELECT RAISE(ABORT,'fixture'); END");
+    Check(!BVDealer_Buy(1,12) && qCash[1]==balance+200000000 && Scalar("SELECT count(*) AS value FROM owned_vehicles")==0,"real purchase write failure restores money and removes uncommitted ownership");BV_SQL("DROP TRIGGER qa_dealer_fail");
+    gMenuDialog[1]=BV4_DialogID(1,11,12);new dialog=gMenuDialog[1];BV4_Dialog(1,dialog,1,0,"");
+    Check(qCash[1]==balance && Scalar("SELECT count(*) AS value FROM owned_vehicles")==1,"confirmed dealership purchase commits exact historic base price and ownership");
+    Check(!BV4_Dialog(1,dialog,1,0,"") && Scalar("SELECT count(*) AS value FROM owned_vehicles")==1,"same purchase dialog response cannot buy a second vehicle");
+    new owned=Scalar("SELECT id AS value FROM owned_vehicles LIMIT 1");
+    Check(!BVDealer_Call(0,owned) && BVDealer_Call(1,owned),"garage call verifies account ownership");gGarageLast[1]=0;
+    Check(!BVDealer_Call(1,owned),"existing world vehicle cannot be cloned by repeated garage calls");
+    BV4_Cleanup(1);BVDealer_Garage(1);Check(gGarageRows[1][0]==owned,"cleanup removes world instance while persistent garage ownership remains");
+    BV4_Menu(1);dialog=gMenuDialog[1];BV4_Dialog(1,dialog,1,0,"");Check(gMenuAction[1]==2,"player menu opens statistics through existing server dialogs");
+    Check(!BV4_Dialog(1,dialog,1,0,""),"expired menu response cannot run another action");
+    gAuthLastAttempt[1]=0;BV4_PasswordStart(1);gAuthLastAttempt[1]=0;BV4_Dialog(1,BV_D_PASS_OLD,1,0,"Неверный_123!");qSPhase=6;
+    return 1;
+}
+new qPassVerified;
+forward QNewPassword(playerid,bool:success);
+public QNewPassword(playerid,bool:success){
+    #pragma unused playerid
+    qPassVerified=success ? 1:-1;return 1;
+}
+stock QStage4Tick() {
+    if(qSPhase==6 && gPassPhase[1]==0){
+        Check(!gPassPending[1][0],"wrong current password ends change flow without retaining password input");
+        gAuthLastAttempt[1]=0;BV4_PasswordStart(1);gAuthLastAttempt[1]=0;BV4_Dialog(1,BV_D_PASS_OLD,1,0,qPassword);qSPhase=7;
+    }
+    if(qSPhase==7 && gPassPhase[1]==3){
+        BV4_Dialog(1,BV_D_PASS_NEW,1,0,"Новый_789!");BV4_Dialog(1,BV_D_PASS_CONFIRM,1,0,"Новый_789!");qSPhase=8;
+    }
+    if(qSPhase==8 && gPassPhase[1]==0){
+        Check(!gPassPending[1][0] && !gPassOldHash[1][0] && !gStaffUnlocked[1],"password change wipes buffers and ends administrative session");
+        new hex[65],hash[61],DBResult:r=BVDB_Query(gDatabase,"SELECT password_hash FROM accounts WHERE id=2");BVDB_String(r,"password_hash",hash,sizeof hash);BVDB_Free(r);BVAuth_Password("Новый_789!",hex,sizeof hex);
+        bcrypt_verify(1,"QNewPassword",hex,hash);qSPhase=9;
+    }
+    if(qSPhase==9 && qPassVerified!=0){
+        Check(qPassVerified==1,"new account password is verified by real bcrypt against persisted hash");
+        new epoch=gPassEpoch[1];BV4_PasswordVerified(1,true,epoch-1,gAuthEpoch[1],gA[1][aID]);
+        Check(gPassPhase[1]==0,"stale password callback cannot reopen credentials flow");
+        BV4_Cleanup(1);printf("STAGE_TEST_RESULT_NONCE checks=%d failures=%d",qChecks,qFailures);qPhase=99;qSPhase=99;
+    }
+    return 1;
+}

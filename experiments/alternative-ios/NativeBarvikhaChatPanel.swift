@@ -23,7 +23,7 @@ final class NativeChatPanel:UIViewController,UITextFieldDelegate {
         updateTabs();update(lines)
     }
     override func viewDidAppear(_ animated:Bool){super.viewDidAppear(animated);input.becomeFirstResponder()}
-    func update(_ values:[String]){lines=values;guard isViewLoaded else{return};history.text=values.suffix(40).map{NativeSAMPTextCodec.stripColors($0)}.joined(separator:"\n");if !history.text.isEmpty{history.scrollRangeToVisible(NSRange(location:history.text.utf16.count-1,length:1))}}
+    func update(_ values:[String]){lines=values;guard isViewLoaded else{return};history.attributedText=BarvikhaChatStyle.attributed(Array(values.suffix(40)),font:BarvikhaArt.font(13,bold:true));if !history.text.isEmpty{history.scrollRangeToVisible(NSRange(location:history.text.utf16.count-1,length:1))}}
     private func updateTabs(){for (value,b) in buttons{b.backgroundColor=value==channel ? BarvikhaTheme.red.withAlphaComponent(0.9):UIColor(red:0.14,green:0.17,blue:0.24,alpha:0.8);b.layer.borderWidth=1;b.layer.borderColor=UIColor.white.withAlphaComponent(0.55).cgColor};updateHint()}
     @objc private func updateHint(){let text=input.text ?? "";hint.textColor = .lightGray;do{if !text.isEmpty{_ = try BarvikhaChatRouting.wireText(text,channel:channel)};hint.text=text.hasPrefix("/") ? "Команда серверу":channel.hint+" · \(text.count)/100"}catch let error as BarvikhaChatRouting.Failure{hint.text=error.rawValue;hint.textColor = .systemOrange}catch{hint.text="Проверьте текст"}}
     func textFieldShouldReturn(_ textField:UITextField)->Bool{sendChat();return false}

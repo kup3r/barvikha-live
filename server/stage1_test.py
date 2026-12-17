@@ -34,8 +34,8 @@ def run(runtime:Path,report:Path,stage2=False):
             text=(source/'tests/stage1_test.pwn').read_text(encoding='utf-8').replace('NONCE',token)
             if stage2:
                 prefix=(source/'tests/stage2_prefix.pwn').read_text(encoding='utf-8').replace('NONCE',token)
-                text=text.replace('#include "barviha.pwn"',prefix+'\n#include "barviha.pwn"')
-                text=text.replace('    if(strfind(text,qPassword)>=0)', '    QStage2Record(id,text);\n    if(strfind(text,qPassword)>=0)')
+                text=text.replace('#include <open.mp>','#include <open.mp>\n'+prefix,1)
+                text=text.replace('    if(strfind(text,qPassword)>=0)', '    if(id>=0 && id<3){format(qSLast[id],145,"%s",text);qSColor[id]=color;qSCount[id]++;}\n    QStage2Record(id,text);\n    if(strfind(text,qPassword)>=0)')
                 text=text.replace('    if(qPhase==0) {','    if(qPhase==7){QStage2Tick();return 1;}\n    if(qPhase==0) {')
                 text=text.replace(f'        printf("STAGE_TEST_RESULT_{token} checks=%d failures=%d",qChecks,qFailures);qPhase=99;', '        QStage2Start();')
                 text=text.replace(f'        printf("STAGE_RESTART_RESULT_{token}', '''        Check(BVStaff_Role(gA[0][aID])==4 && !gStaffUnlocked[0],"role persists but staff login is required after real restart");
@@ -47,6 +47,7 @@ def run(runtime:Path,report:Path,stage2=False):
         printf("STAGE_RESTART_RESULT_'''+token)
                 text+='\n'+(source/'tests/stage2_checks.pwn').read_text(encoding='utf-8').replace('NONCE',token)
                 text+='\n'+(source/'tests/stage3_jobs.pwn').read_text(encoding='utf-8')
+                text+='\n'+(source/'tests/stage4_checks.pwn').read_text(encoding='utf-8').replace('NONCE',token)
             if restart:text='#define BV_TEST_RESTART\n'+text
             fixture.write_bytes(text.encode('cp1251'))
             subprocess.run([str(compiler),str(fixture),'-i'+str(compiler.parent/'include'),'-i'+str(root/'barvikha-includes'),'-o'+str(fixture.with_suffix('.amx')),'-d0'],cwd=compiler.parent,check=True)
@@ -83,6 +84,10 @@ def run(runtime:Path,report:Path,stage2=False):
             admin_password='Админ_456!'.encode('cp1251')
             assert admin_password not in raw and admin_password.hex().encode('ascii') not in raw
             assert b'0123456789abcdef0123456789abcdef0123456789abcdef' not in raw
+            assert 'Новый_789!'.encode('cp1251') not in raw and 'Новый_789!'.encode('cp1251').hex().encode('ascii') not in raw
+            with closing(sqlite3.connect(database)) as db:
+                assert db.execute('SELECT count(*) FROM owned_vehicles WHERE account_id=2').fetchone()[0]==1
+                assert db.execute('SELECT count(*) FROM promo_claims WHERE account_id=2').fetchone()[0]==1
             lines=(root/'scriptfiles'/('qa_ui_'+token+'.txt')).read_text().splitlines()
             assert any(line.startswith('~BVU2~B|') for line in lines) and any(line.startswith('~BVU2~NE|') for line in lines)
             assert all(len(line.encode('ascii'))<=144 for line in lines)

@@ -25,6 +25,7 @@ stock QStage2Start() {
     qPhase=7;qSPhase=1;return 1;
 }
 stock QStage2Tick() {
+    if(qSPhase>=6 && qSPhase<=9)return QStage4Tick();
     if(qSPhase==1 && gAuth[1]==AUTH_OK){
         Check(BVStaff_Grant(gA[1][aID],1),"support role granted to second real registered account");
         gAuthLastAttempt[0]=0;BVStaff_Login(0);Check(gStaffPhase[0]==1,"first staff login requires own password, no default");
@@ -108,7 +109,7 @@ stock QStage2Tick() {
         BV2_Command(1,"/setadmin 1 5");Check(BVStaff_Role(gA[0][aID])==4,"locked owner cannot assign staff through the actual chat command");
         Check(!BVStaff_Grant(gA[1][aID],0,gA[1][aID]) && BVStaff_Role(gA[1][aID])==6,"in-game staff assignment cannot remove the last owner");
         QStage3Jobs();
-        printf("STAGE_TEST_RESULT_NONCE checks=%d failures=%d",qChecks,qFailures);qPhase=99;qSPhase=99;
+        QStage4Start();
     }
     return 1;
 }

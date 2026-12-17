@@ -7,7 +7,7 @@ def run(engine:Path,report:Path,modules:Path|None=None):
     import tree_sitter,tree_sitter_swift
     parser=tree_sitter.Parser(tree_sitter.Language(tree_sitter_swift.language()))
     here=Path(__file__).resolve().parent;app=engine/'ios/App'
-    mapping={name:'BarvikhaLauncher/'+name for name in ['NativeBarvikhaClientState.swift','NativeBarvikhaDialogs.swift','NativeBarvikhaInventory.swift','NativeBarvikhaPickups.swift','NativeBarvikhaChatRouting.swift']}
+    mapping={name:'BarvikhaLauncher/'+name for name in ['NativeBarvikhaClientState.swift','NativeBarvikhaDialogs.swift','NativeBarvikhaInventory.swift','NativeBarvikhaPickups.swift','NativeBarvikhaChatRouting.swift','NativeBarvikhaChatStyle.swift']}
     mapping.update({'NativeBarvikhaChatPanel.swift':'NativeChatPanel.swift','NativeBarvikhaCityMap.swift':'NativeCityMapViewController.swift'})
     checked=[]
     for name,destination in mapping.items():
@@ -30,10 +30,10 @@ def run(engine:Path,report:Path,modules:Path|None=None):
     assert 'case "cash":if let amount=message["amount"]as?Int{self.cash=amount}' in network
     assert 'hasPrefix(BarvikhaClientState.prefix)' in client
     assert '/bvui2' in client and 'barvikhaUIAnnounced' in client
-    plist=plistlib.loads((app/'Info.plist').read_bytes());assert plist['CFBundleShortVersionString']=='0.19.0' and plist['CFBundleVersion']=='27'
+    plist=plistlib.loads((app/'Info.plist').read_bytes());assert plist['CFBundleShortVersionString']=='0.20.0' and plist['CFBundleVersion']=='28'
     assert 'NativeSAMPDialogController' not in (app/'NativeSAMPServerUI.swift').read_text(encoding='utf-8')
-    result=dict(status='PASS',scope='Source composition on pinned engine and tree-sitter syntax for seven authored Swift files. Static cash/UI wiring checks only; not Apple type checking, UIKit rendering, Metal, IPA or iPhone testing.',swiftFiles=checked,sourceWiringChecked=True,appleSwiftTestsExecuted=False,UIKitPreviewExecuted=False,IPACompiled=False,deviceGameplayTested=False,version='0.19.0',build=27)
-    report.parent.mkdir(parents=True,exist_ok=True);report.write_text(json.dumps(result,indent=2),encoding='utf-8');print('PASS: seven Swift source files and static wiring; Xcode build pending')
+    result=dict(status='PASS',scope='Source composition on pinned engine and tree-sitter syntax for eight authored Swift files. Static cash/UI wiring checks only; not Apple type checking, UIKit rendering, Metal, IPA or iPhone testing.',swiftFiles=checked,sourceWiringChecked=True,appleSwiftTestsExecuted=False,UIKitPreviewExecuted=False,IPACompiled=False,deviceGameplayTested=False,version='0.20.0',build=28)
+    report.parent.mkdir(parents=True,exist_ok=True);report.write_text(json.dumps(result,indent=2),encoding='utf-8');print('PASS: eight Swift source files and static wiring; Xcode build pending')
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('engine',type=Path);p.add_argument('report',type=Path);p.add_argument('--modules',type=Path);a=p.parse_args();run(a.engine,a.report,a.modules)

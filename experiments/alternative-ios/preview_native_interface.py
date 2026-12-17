@@ -88,7 +88,7 @@ final class LoadingPreview:UIViewController {
   else if screen=="loading" {controller=LoadingPreview()}
   else if screen=="chat" {
    let chat=NativeChatPanel()
-   chat.update(["Предпросмотр чата · сервер не подключён", "Тестовый_Игрок: Привет, Барвиха!", "(( Тестовый_Игрок[0]: Проверка русского текста ))"])
+   chat.update(["Предпросмотр чата · сервер не подключён", "{FFC35C}[A] [Ст.Модератор] Анатолий_Барвин[1]: Привет всем", "(( Тестовый_Игрок[0]: Проверка русского текста ))"])
    controller=chat
   }
   else if screen=="names" {controller=NamesPreview()}
