@@ -1,6 +1,7 @@
 name: Admit full Barvikha skin catalogue with native animation code
 on:
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
