@@ -8,7 +8,7 @@ import argparse,subprocess,json
 def run(engine:Path,output:Path):
     here=Path(__file__).resolve().parent;output.mkdir(parents=True,exist_ok=True);app=engine/'ios/App'
     sources=[]
-    for name,path in [('Protocol',app/'NativeSAMPProtocol.swift'),('ClientState',here/'NativeBarvikhaClientState.swift')]:
+    for name,path in [('Protocol',app/'NativeSAMPProtocol.swift'),('ClientState',here/'NativeBarvikhaClientState.swift'),('MapIntent',here/'NativeBarvikhaMapIntent.swift'),('WorldCollision',app/'WorldCollision.swift')]:
         dest=output/(name+'.swift');dest.write_bytes(path.read_bytes());sources.append(str(dest.resolve()))
     pickup=(here/'NativeBarvikhaPickups.swift').read_text(encoding='utf-8').split('final class BarvikhaPickupOverlay',1)[0].replace('import UIKit','import Foundation')
     dest=output/'Pickup.swift';dest.write_text(pickup,encoding='utf-8');sources.append(str(dest.resolve()))
@@ -48,7 +48,29 @@ model.reset();check(model.inventory==nil && model.places.isEmpty && model.latest
 var w=NativeSAMPProtocol.Writer();w.integer(3,size:4);w.integer(1318,size:4);w.integer(1,size:4);w.vector(SIMD3(1,2,3))
 if case .create(let value)?=try BarvikhaEntrancePickup.decode(.init(id:95,data:w.data,bits:w.bits)){check(value.id==3 && value.position==SIMD3(1,2,3),"actual standard CreatePickup payload")}else{preconditionFailure("no entrance")}
 let collected=try NativeSAMPProtocol.rpc(BarvikhaEntrancePickup.collect(3));check(collected.id==131 && collected.bits==32,"pickup collect is standard RPC131")
-let report:[String:Any]=["status":"PASS","checks":checks,"scope":"Actual Swift money/UI-state/pickup codecs; real Pawn VM metadata fixtures. No UIKit rendering, Metal or physical iPhone test."]
+var intent=BarvikhaMapIntent()
+check(intent.take()==nil,"unchanged map close has no teleport intent")
+intent.gps(8);check(intent.take() == .gps(8),"GPS selection survives until close")
+check(intent.take()==nil,"same map close is consumed once")
+intent.gps(2);intent.personal(SIMD2(10,20));check(intent.hasPersonal && intent.take() == .personal(SIMD2(10,20)),"new personal marker replaces old GPS intent")
+intent.personal(SIMD2(10,20));intent.gps(3);check(!intent.hasPersonal && intent.take() == .gps(3),"new GPS replaces personal marker")
+intent.gps(1);intent.clear();check(intent.take()==nil,"cleared marker never requests teleport")
+intent.personal(SIMD2(Float.nan,20));check(intent.take()==nil,"nonfinite map position rejected")
+check(BarvikhaMapIntent.cell(SIMD2(3000,3000))==255 && BarvikhaMapIntent.cell(SIMD2(-3000,-3000))==0,"boundary cells stay inside grid")
+check(BarvikhaMapIntent.cell(SIMD2(3001,0))==nil,"outside map rejected before integer conversion")
+check(BarvikhaMapIntent.command(point:SIMD3(-32,2717,4.05))=="/bvmapclosed 0 -32.000 2717.000 4.050","personal marker wire uses POSIX decimals")
+check(BarvikhaMapIntent.command(point:SIMD3(0,0,Float.infinity))==nil,"nonfinite marker height never sent")
+// Actual SCL2 decoder/height query used by map closure, with synthetic floors.
+var cell=Data()
+func u32(_ value:UInt32){var le=value.littleEndian;withUnsafeBytes(of:&le){cell.append(contentsOf:$0)}}
+func f32(_ value:Float){u32(value.bitPattern)}
+u32(0x324c4353);u32(6);u32(2);u32(0)
+for z in [Float(3),Float(12)]{for p in [SIMD2<Float>(-2,-2),SIMD2<Float>(2,-2),SIMD2<Float>(0,2)]{f32(p.x);f32(p.y);f32(z)}}
+for index in [UInt32(0),1,2,3,4,5]{u32(index)}
+let collision=try WorldCollision(data:cell)
+check(collision.height(x:0,y:0,near:1400,maxDrop:1450)==12,"marker picks upper physical surface from decoded installed collision format")
+check(collision.height(x:10,y:10,near:1400,maxDrop:1450)==nil,"empty map tile does not invent a floor")
+let report:[String:Any]=["status":"PASS","checks":checks,"scope":"Actual Swift money/UI-state/pickup codecs, map selection and SCL2 decoder; real Pawn VM metadata fixtures, synthetic floor fixture. No UIKit rendering, Metal or physical iPhone test."]
 try JSONSerialization.data(withJSONObject:report,options:[.prettyPrinted,.sortedKeys]).write(to:URL(fileURLWithPath:CommandLine.arguments[1]));print("Stage2 native checks:",checks)
 '''.replace('FRAMES',json.dumps(frames,ensure_ascii=True))
     dest=output/'main.swift';dest.write_text(main,encoding='utf-8');exe=output/'check-stage2'

@@ -50,7 +50,7 @@ stock QStage4Start() {
     gExpandedProfile[1]=false;Check(!BVDealer_Ready(1,4) && BVDealer_Ready(1,12),"old clients retain Divo support but cannot buy an unavailable expanded car");
     gExpandedProfile[1]=true;Check(BVDealer_Ready(1,4) && !BVDealer_Ready(1,9),"expanded profile exposes verified Oka and keeps ambiguous Camry generation closed");
     Check(!BVDealer_Buy(1,0) && !BVDealer_Buy(1,-1) && !BVDealer_Buy(1,13),"catalogued price alone cannot sell an unadmitted or invalid model");
-    QJobPlace(1,7);Check(!BVDealer_Buy(1,12),"vehicle purchase requires presence at showroom");QJobPlace(1,4);
+    QJobPlace(1,7);Check(!BVDealer_Buy(1,12),"vehicle purchase requires presence at showroom");QJobPlace(1,8);
     Check(!BVDealer_Buy(1,12),"insufficient funds cannot create ownership");
     new balance=qCash[1];format(query,sizeof query,"UPDATE accounts SET cash=%d WHERE id=%d",balance+200000000,gA[1][aID]);BV_SQL(query);gA[1][aCash]=balance+200000000;qCash[1]=gA[1][aCash];
     BV_SQL("CREATE TEMP TRIGGER qa_dealer_fail BEFORE INSERT ON wallet_ledger WHEN NEW.cause='vehicle_buy' BEGIN SELECT RAISE(ABORT,'fixture'); END");
@@ -90,7 +90,7 @@ stock QStage4Tick() {
         Check(qPassVerified==1,"new account password is verified by real bcrypt against persisted hash");
         new epoch=gPassEpoch[1];BV4_PasswordVerified(1,true,epoch-1,gAuthEpoch[1],gA[1][aID]);
         Check(gPassPhase[1]==0,"stale password callback cannot reopen credentials flow");
-        BV4_Cleanup(1);printf("STAGE_TEST_RESULT_NONCE checks=%d failures=%d",qChecks,qFailures);qPhase=99;qSPhase=99;
+        BV4_Cleanup(1);QStage5();QStage5Bank();printf("STAGE_TEST_RESULT_NONCE checks=%d failures=%d",qChecks,qFailures);qPhase=99;qSPhase=99;
     }
     return 1;
 }

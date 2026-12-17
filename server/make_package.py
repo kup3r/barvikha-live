@@ -18,18 +18,18 @@ def package(amx:Path,output:Path,owner_key:Path|None=None):
         with zipfile.ZipFile(output,'w',compression=zipfile.ZIP_DEFLATED) as z:
             z.writestr('gamemodes/barviha.amx',data)
             z.write(bridge,'filterscripts/bv_console.amx')
-            for name in ['README.txt','STAGE1.md','STAGE2.md','STAGE3.md','STAGE4.md','NATIVE-UI-PROTOCOL.md','config.openmp.example.json','server.cfg.example','gamemodes/barviha.pwn','filterscripts/bv_console.pwn','prepare.py','bcrypt_dependency.py','make_package.py','stage1_test.py','migration_test.py','smoke_test.py','tests/stage1_test.pwn','tests/stage2_prefix.pwn','tests/stage2_checks.pwn','tests/stage3_jobs.pwn','tests/stage4_checks.pwn','tests/stage1-schema.sql','tests/stage2_migration.pwn']:
+            for name in ['README.txt','STAGE1.md','STAGE2.md','STAGE3.md','STAGE4.md','STAGE5.md','NATIVE-UI-PROTOCOL.md','config.openmp.example.json','server.cfg.example','gamemodes/barviha.pwn','filterscripts/bv_console.pwn','prepare.py','bcrypt_dependency.py','make_package.py','stage1_test.py','migration_test.py','smoke_test.py','tests/stage1_test.pwn','tests/stage2_prefix.pwn','tests/stage2_checks.pwn','tests/stage3_jobs.pwn','tests/stage4_checks.pwn','tests/stage5_checks.pwn','tests/stage5_bank.pwn','tests/stage1-schema.sql','tests/stage2_migration.pwn']:
                 z.write(source/name,name)
             for name in ['plugins/samp_bcrypt.dll','plugins/samp_bcrypt.so','barvikha-includes/samp_bcrypt.inc','bcrypt-LICENSE.txt']:
                 z.write(dependencies/name,name)
             docs=source.parent if (source.parent/'COVERAGE.md').exists() else source
             for name in ['COVERAGE.md','DECISIONS.md']:z.write(docs/name,name)
             reports=docs/'research' if (docs/'research').exists() else docs/'validation'
-            for name in ['stage4-server-validation.json','stage4-server-smoke.json','stage4-migration-validation.json','stage3-map-validation.json','stage4-client-source-validation.json']:
+            for name in ['stage5-server-validation.json','stage5-server-smoke.json','stage5-migration-validation.json','stage5-gps-validation.json']:
                 z.write(reports/name,'validation/'+name)
             z.writestr('scriptfiles/bv_names/README.txt','Optional legacy name preferences: preserve existing files. Accounts now live in scriptfiles/barviha_accounts.sqlite3, created by the server. No database is distributed.\n')
-            manifest={'gamemode':'Barviha Stage 4 / 0.7','schemaVersion':4,'nativeUIRequires':'iOS 0.21.0(29) for expanded models and coloured chat; basic dialogs and Divo also support 0.18','runtimeTested':'open.mp v1.6.7.3218 Windows x86, loopback only','linuxPlugin':'ELF32 verified, not executed','amxSHA256':hashlib.sha256(data).hexdigest(),'sourceSHA256':hashlib.sha256((source/'gamemodes/barviha.pwn').read_bytes()).hexdigest(),'persistentAccounts':True,'sourceEncoding':'UTF-8; prepare.py compiles Windows-1251 copy','bcrypt':{'version':VERSION,'commit':COMMIT,'archiveSHA256':ASSETS},'databaseIncluded':False,'deployed':False}
-            ci_report=reports/'stage4-ci-server-validation.json'
+            manifest={'gamemode':'Barviha Stage 5 / 0.8','schemaVersion':5,'nativeUIRequires':'iOS 0.22.0(30) for map-close teleport; 0.21 supports expanded models/coloured chat, basic dialogs and Divo also support 0.18','runtimeTested':'open.mp v1.6.7.3218 Windows x86, loopback only','linuxPlugin':'ELF32 verified, not executed','amxSHA256':hashlib.sha256(data).hexdigest(),'sourceSHA256':hashlib.sha256((source/'gamemodes/barviha.pwn').read_bytes()).hexdigest(),'persistentAccounts':True,'sourceEncoding':'UTF-8; prepare.py compiles Windows-1251 copy','bcrypt':{'version':VERSION,'commit':COMMIT,'archiveSHA256':ASSETS},'databaseIncluded':False,'deployed':False}
+            ci_report=reports/'stage5-ci-server-validation.json'
             if ci_report.exists():
                 ci=json.loads(ci_report.read_text(encoding='utf-8'))
                 assert ci['status']=='PASS' and ci['binaryIdenticalAcrossPlatforms']

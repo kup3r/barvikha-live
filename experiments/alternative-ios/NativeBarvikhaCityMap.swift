@@ -9,6 +9,8 @@ final class NativeCityMapViewController:UIViewController,UITableViewDataSource,U
     private let location:SIMD2<Float>
     private let onWaypoint:((SIMD2<Float>?)->Void)?
     var onGPS:((Int)->Void)?
+    var onClosed:((BarvikhaMapIntent.Selection)->Void)?
+    private var intent=BarvikhaMapIntent()
     private var places=[BarvikhaPlace](),expanded=Set([0]),panStart=SIMD2<Float>.zero,pinchStart:CGFloat=6000,initialLayout=true
     private let titleLabel=BarvikhaArt.label("Карта · GPS",size:21,bold:true),info=BarvikhaArt.label("Сведите пальцы для масштаба",size:12)
     private let close=BarvikhaTheme.button("Закрыть"),gps=BarvikhaTheme.button("☰ GPS"),centre=BarvikhaTheme.button("Я"),clear=BarvikhaTheme.button("Снять метку"),zoomIn=BarvikhaTheme.button("+"),zoomOut=BarvikhaTheme.button("−")
@@ -31,20 +33,20 @@ final class NativeCityMapViewController:UIViewController,UITableViewDataSource,U
         if initialLayout{map.span=maximumSpan;initialLayout=false}
     }
     func updatePlaces(_ values:[BarvikhaPlace]){places=values;if isViewLoaded{table.reloadData()}}
-    func serverWaypoint(_ place:BarvikhaPlace?){let point=place.map{SIMD2($0.x,$0.y)};map.waypoint=point;onWaypoint?(point);info.text=place.map{"  GPS: \($0.name)"} ?? "  GPS отключён"}
+    func serverWaypoint(_ place:BarvikhaPlace?){guard !intent.hasPersonal else{return};let point=place.map{SIMD2($0.x,$0.y)};map.waypoint=point;onWaypoint?(point);info.text=place.map{"  GPS: \($0.name)"} ?? "  GPS отключён"}
     private func clamp(){map.position=SIMD2(max(-3000,min(3000,map.position.x)),max(-3000,min(3000,map.position.y)))}
     @objc private func pan(_ g:UIPanGestureRecognizer){if g.state == .began{panStart=map.position};let t=g.translation(in:map),scale=Float(map.span/max(1,map.bounds.width));map.position=panStart+SIMD2(-Float(t.x)*scale,Float(t.y)*scale);clamp()}
     @objc private func pinch(_ g:UIPinchGestureRecognizer){if g.state == .began{pinchStart=map.span};map.span=max(150,min(maximumSpan,pinchStart/max(0.01,g.scale)));clamp()}
-    @objc private func tap(_ g:UITapGestureRecognizer){let point=map.world(at:g.location(in:map));guard abs(point.x)<=3000,abs(point.y)<=3000 else{return};map.waypoint=point;onWaypoint?(point);info.text=String(format:"  Метка: %.0f, %.0f",point.x,point.y)}
+    @objc private func tap(_ g:UITapGestureRecognizer){let point=map.world(at:g.location(in:map));guard BarvikhaMapIntent.cell(point) != nil else{return};intent.personal(point);map.waypoint=point;onWaypoint?(point);info.text=String(format:"  Метка: %.0f, %.0f",point.x,point.y)}
     @objc private func toggleGPS(){sidebar.isHidden.toggle()}
     @objc private func findPlayer(){map.position=location;map.span=1200;clamp()}
     @objc private func increase(){map.span=max(150,map.span/1.5)}
     @objc private func decrease(){map.span=min(maximumSpan,map.span*1.5)}
-    @objc private func clearWaypoint(){map.waypoint=nil;onWaypoint?(nil);onGPS?(0);info.text="  Метка снята"}
-    @objc private func closeMap(){dismiss(animated:true)}
+    @objc private func clearWaypoint(){intent.clear();map.waypoint=nil;onWaypoint?(nil);onGPS?(0);info.text="  Метка снята"}
+    @objc private func closeMap(){let selection=intent.take(),callback=onClosed;dismiss(animated:true){if let selection{callback?(selection)}}}
     func numberOfSections(in tableView:UITableView)->Int{BarvikhaPlace.categories.count}
     func tableView(_ tableView:UITableView,numberOfRowsInSection section:Int)->Int{expanded.contains(section) ? places.filter{$0.category==section}.count:0}
     func tableView(_ tableView:UITableView,viewForHeaderInSection section:Int)->UIView?{let b=BarvikhaTheme.button((expanded.contains(section) ? "⌄  ":"›  ")+BarvikhaPlace.categories[section]);b.titleLabel?.font=BarvikhaArt.font(14,bold:true);b.addAction(UIAction{[weak self] _ in guard let self else{return};if self.expanded.contains(section){self.expanded.remove(section)}else{self.expanded.insert(section)};self.table.reloadSections(IndexSet(integer:section),with:.automatic)},for:.touchUpInside);return b}
     func tableView(_ tableView:UITableView,cellForRowAt indexPath:IndexPath)->UITableViewCell{let cell=UITableViewCell(style:.default,reuseIdentifier:nil);let row=places.filter{$0.category==indexPath.section}[indexPath.row];cell.textLabel?.text=row.name;cell.textLabel?.font=BarvikhaArt.font(13);cell.textLabel?.textColor = .white;cell.textLabel?.numberOfLines=2;cell.backgroundColor = .clear;return cell}
-    func tableView(_ tableView:UITableView,didSelectRowAt indexPath:IndexPath){let row=places.filter{$0.category==indexPath.section}[indexPath.row];map.position=SIMD2(row.x,row.y);map.span=1200;info.text="  Выбрано: \(row.name). Запрос GPS…";onGPS?(row.id)}
+    func tableView(_ tableView:UITableView,didSelectRowAt indexPath:IndexPath){let row=places.filter{$0.category==indexPath.section}[indexPath.row];intent.gps(row.id);map.position=SIMD2(row.x,row.y);map.span=1200;info.text="  Выбрано: \(row.name). Запрос GPS…";onGPS?(row.id)}
 }

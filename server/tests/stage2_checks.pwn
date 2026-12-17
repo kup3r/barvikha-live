@@ -72,7 +72,7 @@ stock QStage2Tick() {
         BV2_Command(1,"/duty");Check(gOrgDuty[1] && gChatWork[1]==1,"member begins duty at correct interior and world");
         Check(BVOrg_Leave(1) && !gOrgDuty[1] && gChatWork[1]==0,"leaving organisation revokes duty and work chat");Check(!BVOrg_Leave(0),"leader cannot abandon organisation without handover");
         Check(!BVWorld_Move(0,0),"entrance denies remote teleport");
-        qPos[0][0]=-326.75;qPos[0][1]=1748.25;qPos[0][2]=4.05;qInterior[0]=0;qWorld[0]=0;
+        qPos[0][0]=607.5;qPos[0][1]=2000.0;qPos[0][2]=14.2;qInterior[0]=0;qWorld[0]=0;
         Check(BVWorld_Move(0,0) && qInterior[0]==5 && qWorld[0]==101 && floatabs(qPos[0][2]-1001.05)<0.01,"nearby entrance moves into real configured interior");
         Check(!BVWorld_Move(0,1),"wrong organisation interior cannot teleport to another entrance");
         gWorldLast[0]=0;Check(BVWorld_Move(0,0) && qInterior[0]==0 && qWorld[0]==0,"matching exit restores own exterior");
@@ -83,13 +83,13 @@ stock QStage2Tick() {
         Check(!BV2_UseItem(0,token,1) && BVStage_Qty(gA[0][aID],1)==1,"same inventory token cannot spend a second item");
         BV2_Command(0,"/useitem 0 1");Check(BVStage_Qty(gA[0][aID],1)==1,"invalid native use refreshes inventory without consuming items or reopening a closed window");
         BV2_GPS(0,1);Check(gGPSNext[0]==1,"GPS selection is server-owned");BV2_GPS(0,0);Check(gGPSNext[0]==0,"clearing GPS also cancels server arrival target");
-        BV2_GPS(0,1);qPos[0][0]=-326.75;qPos[0][1]=1748.25;qPos[0][2]=4.05;BV2_CheckGPS(0);Check(gGPSNext[0]==0,"server confirms GPS arrival without depending on unsupported client checkpoint RPC");
+        BV2_GPS(0,1);qPos[0][0]=607.5;qPos[0][1]=2000.0;qPos[0][2]=14.2;BV2_CheckGPS(0);Check(gGPSNext[0]==0,"server confirms GPS arrival without depending on unsupported client checkpoint RPC");
         Check(BVOrg_Apply(1,2),"former member can apply to another organisation");BV2_Command(1,"/orgcancel");Check(Scalar("SELECT count(*) AS value FROM organisation_applications")==0,"applicant can cancel own request");
         Check(BVStaff_Grant(gA[1][aID],1),"support can be rehired without automatic unlock");
         new reset[80];format(reset,sizeof reset,"staffreset %d",gA[1][aID]);BV2_Console(reset);
         Check(Scalar("SELECT length(password_hash) AS value FROM staff_credentials WHERE account_id=2")==0 && !gStaffUnlocked[1],"owner password reset clears only credential, never unlocks administrative functions");
         Check(!BVStaff_Teleport(1,4) && !BVStaff_Teleport(0,999),"staff teleport rejects unauthenticated sender and nonexistent site");
-        Check(BVStaff_Teleport(0,8) && floatabs(qPos[0][0]-100.0)<0.01 && qCash[0]==BV_START_CASH+BV_PACK_PAY,"authenticated staff teleports only to configured sites without changing money");
+        Check(BVStaff_Teleport(0,8) && floatabs(qPos[0][0]+32.0)<0.01 && qCash[0]==BV_START_CASH+BV_PACK_PAY,"authenticated staff teleports only to configured sites without changing money");
         qPos[0][0]=9.5;qPos[0][1]=33.5;qPos[0][2]=8.5;qAngle[0]=67.0;qHealth[0]=80.0;qArmour[0]=20.0;qSkin[0]=7;BVAuth_Capture(0);BVAuth_Save(0);
         if(BVStage_ActiveRun(gA[0][aID])==0){BVStage_Start(0);gLastPacket[0]=gettime();BVStage_TickJob(0);}
         Check(Scalar("SELECT seconds AS value FROM job_runs WHERE account_id=1 AND active_key=1")==1,"unfinished work remains for real restart test");

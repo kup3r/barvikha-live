@@ -44,10 +44,15 @@ def run(runtime:Path,report:Path,stage2=False):
         Check(Scalar("SELECT seconds AS value FROM route_runs WHERE account_id=2 AND active_key=1")==1 && Scalar("SELECT step AS value FROM route_runs WHERE account_id=2 AND active_key=1")==0,"real restart preserves incomplete route exactly once");
         Check(Scalar("SELECT completed AS value FROM job_skills WHERE account_id=2 AND kind=1")==3 && Scalar("SELECT completed AS value FROM job_skills WHERE account_id=2 AND kind=2")==1,"real restart preserves both job progression records");
         Check(Scalar("SELECT count(*) AS value FROM server_security WHERE name='owner_bootstrap'")==1 && !gOwnerCode[0],"consumed owner bootstrap stays closed after process restart");
+        Check(BV5_Coins(2)==650 && BVVIP_Slots(2)==5,"coins and active Gold persist across real process restart");
+        Check(Scalar("SELECT count(*) AS value FROM donate_orders WHERE status=1")==2,"confirmed shop orders survive restart without replay");
+        Check(BVLicense_Has(2) && Scalar("SELECT count(*) AS value FROM bank_orders WHERE status=1")==4,"driver document and confirmed bank operations survive actual restart");
         printf("STAGE_RESTART_RESULT_'''+token)
                 text+='\n'+(source/'tests/stage2_checks.pwn').read_text(encoding='utf-8').replace('NONCE',token)
                 text+='\n'+(source/'tests/stage3_jobs.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/stage4_checks.pwn').read_text(encoding='utf-8').replace('NONCE',token)
+                text+='\n'+(source/'tests/stage5_checks.pwn').read_text(encoding='utf-8')
+                text+='\n'+(source/'tests/stage5_bank.pwn').read_text(encoding='utf-8')
             if restart:text='#define BV_TEST_RESTART\n'+text
             fixture.write_bytes(text.encode('cp1251'))
             subprocess.run([str(compiler),str(fixture),'-i'+str(compiler.parent/'include'),'-i'+str(root/'barvikha-includes'),'-o'+str(fixture.with_suffix('.amx')),'-d0'],cwd=compiler.parent,check=True)

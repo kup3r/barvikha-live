@@ -18,7 +18,7 @@ def run(engine,output):
     shutil.copy2(here/'NativeBarvikhaChatPanel.swift',source/'NativeChatPanel.swift')
     shutil.copy2(here/'NativeBarvikhaChatRouting.swift',source/'NativeBarvikhaChatRouting.swift')
     shutil.copy2(here/'NativeBarvikhaNameTags.swift',source/'NativeBarvikhaNameTags.swift')
-    for name in ['NativeBarvikhaClientState','NativeBarvikhaDialogs','NativeBarvikhaInventory','NativeBarvikhaChatStyle']:
+    for name in ['NativeBarvikhaClientState','NativeBarvikhaDialogs','NativeBarvikhaInventory','NativeBarvikhaChatStyle','NativeBarvikhaMapIntent']:
         shutil.copy2(here/(name+'.swift'),source/(name+'.swift'))
     for name in ['NativeSAMPServerUI','NativeSAMPProtocol','NativeSAMPTextCodec','NativeCityMapViewController']:
         shutil.copy2(engine/'ios/App'/(name+'.swift'),source/(name+'.swift'))

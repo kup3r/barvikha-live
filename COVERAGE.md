@@ -422,3 +422,15 @@
 |F-140, own configuration|Owner-only promo creation, per-account redemption, finite quota and atomic ledger payout|/mm → promo input|Real SQLite failure rollback and replay rejection; no presumed original default codes|
 |F-042, R01 historical price sample|13 listed prices; six verified named vehicles sold, maximum3 per account, persisted ownership and /mycars|/dealer, confirmation, garage; temporary showroom at /gps4|Real SQLite funds/ownership/ledger rollback, duplicate response and real restart; car handling on iPhone not tested|
 |Source models, explicit request|300 skin IDs accepted by native Swift idle/walk/run/floor tests;298 additional models bundled as verified delta|IPA0.21 launcher cache installer; temporary staff skin commands|Slots0 and221 excluded explicitly. Five new source-native vehicle families use own stock runtime aliases. Metal admission runs on device before activation, not claimed as performed here|
+
+
+## Stage5 ·17December2026
+
+| Reference | Implementation | Interface | Evidence / limits |
+|---|---|---|---|
+|Explicit user request, F-017|Audited cash/coin/VIP adjustments; freeze/heal/armour/goto/gethere, fresh rank/session on confirm|Existing server dialogs, /ahelp|Real SQLite rollback, no duplicate payout, stale/revoked rights tests; live phone check pending|
+|F-030, F-143/F-144, GP-025/GP-027|Separate coins, VIP shop, reserve, expiry, daily cash benefit and extra garage capacity|/donate /back /vipmenu /vipbonus|Own tariffs/perks; no actual checkout or original PayDay coins|
+|Explicit GPS complaint|Eight current active IPL building approaches, actual DFF bounds and installed SCL2 floor/probes; owner corrections persisted|Full-screen map, /gps, /savegps /resetgps|stage5-gps-validation.json; old empire IPLs inactive. Our approaches, not recovered original server doors|
+|Explicit marker request|Changed personal/GPS selection offers server confirmation only after map dismissal, rank3+, 30s, on foot/public world|IPA0.22 map + existing DialogResponse|Pure Swift intent/SCL2 tests and real Pawn permission/replay/cancel tests. Arbitrary marker height is computed by client from admitted cache; physical phone acceptance pending|
+|F-009, GP-005|Bank deposit/withdraw/transfer, nearby cash payment, double-entry journals, confirmed operations|/bank /deposit /withdraw /transfer /pay /bankhistory|Real VM transaction failure/caps/stable target/replay/restart tests; own remote-access/fee rules. No ATM business F-055|
+|GP-005, own documents|Passport/showpass and permanent driver document after theoretical exam, atomic fee|/docs /showpass /licenses, /mm links|Real dialog flow/replay/error/rollback/restart tests. No practical exam, driving lock or fines|

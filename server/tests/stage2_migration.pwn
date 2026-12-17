@@ -13,7 +13,7 @@ main(){}
 public OnGameModeInit(){
     QMCheck(BV_StoreOpen(),"existing v1 database migrates in actual VM");
     if(!gDatabase){print("MIGRATION_TEST_FATAL database");return 1;}
-    new DBResult:r=BVDB_Query(gDatabase,"PRAGMA user_version");QMCheck(r!=DBResult:0 && BVDB_Int(r,"user_version")==4,"schema version advanced to four");if(r)BVDB_Free(r);
+    new DBResult:r=BVDB_Query(gDatabase,"PRAGMA user_version");QMCheck(r!=DBResult:0 && BVDB_Int(r,"user_version")==5,"schema version advanced to five");if(r)BVDB_Free(r);
     QMCheck(QMScalar("SELECT cash AS value FROM accounts WHERE id=101")==54321,"cash preserved");
     QMCheck(QMScalar("SELECT bank AS value FROM accounts WHERE id=101")==1234,"bank preserved");
     QMCheck(QMScalar("SELECT level AS value FROM accounts WHERE id=101")==9 && QMScalar("SELECT xp AS value FROM accounts WHERE id=101")==17,"progression preserved");
@@ -35,6 +35,19 @@ public OnGameModeInit(){
     BV_SQL("PRAGMA user_version=3");BVDB_Close(gDatabase);gDatabase=DB:0;
     QMCheck(BV_StoreOpen(),"existing version3 database upgrades without resetting progress");
     QMCheck(QMScalar("SELECT count(*) AS value FROM owned_vehicles WHERE account_id=101")==1 && BVStaff_Role(101)==6,"version3 upgrade retains vehicle ownership and owner credentials");
+    BV_SQL("INSERT INTO account_coins VALUES(101,321)");
+    BV_SQL("INSERT INTO vip_passes(account_id,tier,days,source_key,created_at) VALUES(101,2,30,'migration_fixture',1)");
+    BV_SQL("INSERT INTO gps_overrides VALUES(1,605,2001,14.2,101,1)");
+    BV_SQL("INSERT INTO driving_licenses VALUES(101,123,500)");
+    BV_SQL("INSERT INTO bank_orders(account_id,session,target,kind,amount,created_at) VALUES(101,999,101,1,10,1)");
+    BV_SQL("PRAGMA user_version=4");BVDB_Close(gDatabase);gDatabase=DB:0;
+    QMCheck(BV_StoreOpen(),"existing schema4 opens and migrates to five");
+    QMCheck(BV5_Coins(101)==321 && BVVIP_ReserveCount(101)==1,"repeated migration preserves coins and reserved VIP");
+    QMCheck(QMScalar("SELECT cash AS value FROM accounts WHERE id=101")==54321 && BVStaff_Role(101)==6,"schema4 migration retains cash and owner");
+    QMCheck(QMScalar("SELECT CAST(x AS INTEGER) AS value FROM gps_overrides WHERE site_id=1")==605,"GPS overrides persist across reopening");
+    QMCheck(QMScalar("SELECT count(*) AS value FROM owned_vehicles WHERE account_id=101")==1,"schema4 migration retains vehicle ownership");
+    QMCheck(BVLicense_Has(101),"issued driver document survives repeated migration");
+    QMCheck(QMScalar("SELECT status AS value FROM bank_orders LIMIT 1")==2,"restart cancels unconfirmed banking order rather than executing it");
     BV_SQL("PRAGMA user_version=99");BVDB_Close(gDatabase);gDatabase=DB:0;
     QMCheck(!BV_StoreOpen(),"unknown future schema is rejected");
     QMCheck(QMScalar("SELECT cash AS value FROM accounts WHERE id=101")==54321,"future-schema rejection preserves balances");

@@ -1,11 +1,14 @@
 stock QJobPlace(playerid,site) {
     // Independent known-floor fixtures, also recorded in the map validation.
     switch(site){
-        case 1:QPos(playerid,-326.75,1748.25,4.05);
-        case 3:QPos(playerid,-351.75,1448.25,4.047);
-        case 4:QPos(playerid,806.25,2422.25,8.128);
-        case 7:QPos(playerid,-95.0,2263.2,7.793);
-        case 8:QPos(playerid,100.0,2050.0,14.047);
+        case 1:QPos(playerid,607.5,2000.0,14.2);
+        case 2:QPos(playerid,-710.0,2224.0,29.05);
+        case 3:QPos(playerid,380.0,1515.0,4.079);
+        case 4:QPos(playerid,212.27,2854.0,4.198);
+        case 5:QPos(playerid,242.0,2897.0,4.05);
+        case 6:QPos(playerid,215.0,2854.0,4.198);
+        case 7:QPos(playerid,-335.0,1842.0,4.05);
+        case 8:QPos(playerid,-32.0,2717.0,4.05);
         default:return 0;
     }
     qInterior[playerid]=0;qWorld[playerid]=0;gLastPacket[playerid]=gettime();return 1;
