@@ -1,28 +1,28 @@
 {
   "status": "PASS",
-  "runURL": "https://github.com/kup3r/barvikha-live/actions/runs/50112312254",
-  "commit": "8dce1cd28455fc371a63458d2441d4406d51e1f2",
+  "runURL": "https://github.com/kup3r/barvikha-live/actions/runs/50126992091",
+  "commit": "418d5dc3d6f097c09732fb0fd7d9901c0eea283b",
   "results": [
     {
       "platform": "Windows",
-      "stage5Checks": 416,
+      "stage5Checks": 417,
       "migrationChecks": 34,
       "chatChecks": 26,
       "nameChecks": 36,
-      "amxSHA256": "661094db7c659a3096cb69b476dbb8c7b6a546432e077dbca99c60bb0998fa2c",
-      "rawSourceSHA256": "cc4ec8fe1d5179a360c2f17c95c684d5694d4c228af6dbbd7d231586451f6a78"
+      "amxSHA256": "bf0202afe17414a756e21ceaa0d3d19c7ce782b7f7167eded50980a3b74c55d9",
+      "rawSourceSHA256": "7e01682f003d60ba602d62131e89a5f1cda67c3977c1f8949e47c6749b386996"
     },
     {
       "platform": "Linux",
-      "stage5Checks": 416,
+      "stage5Checks": 417,
       "migrationChecks": 34,
       "chatChecks": 26,
       "nameChecks": 36,
-      "amxSHA256": "661094db7c659a3096cb69b476dbb8c7b6a546432e077dbca99c60bb0998fa2c",
-      "rawSourceSHA256": "f2255e43c2797b107cd4f6572e639956ad4153c5200899e73d8b8b1ec05eee2f"
+      "amxSHA256": "bf0202afe17414a756e21ceaa0d3d19c7ce782b7f7167eded50980a3b74c55d9",
+      "rawSourceSHA256": "ac424d87b628d390a613d7c7714ae02bf5a6f1bfd16f514b7ac43ac679c91e9e"
     }
   ],
-  "checksPerPlatform": 512,
+  "checksPerPlatform": 513,
   "binaryIdenticalAcrossPlatforms": true,
   "sourceHashNote": "Windows CRLF / Linux LF raw source hashes differ; the compiled mode is byte-identical.",
   "liveMazeHostUpdated": false

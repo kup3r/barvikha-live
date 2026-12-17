@@ -1,0 +1,5 @@
+{
+  "checks": 37,
+  "scope": "Actual Swift money/UI-state/pickup codecs, map selection and SCL2 decoder; real Pawn VM metadata fixtures, synthetic floor fixture. No UIKit rendering, Metal or physical iPhone test.",
+  "status": "PASS"
+}
