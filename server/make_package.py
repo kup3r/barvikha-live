@@ -18,7 +18,7 @@ def package(amx:Path,output:Path,owner_key:Path|None=None):
         with zipfile.ZipFile(output,'w',compression=zipfile.ZIP_DEFLATED) as z:
             z.writestr('gamemodes/barviha.amx',data)
             z.write(bridge,'filterscripts/bv_console.amx')
-            for name in ['README.txt','STAGE1.md','STAGE2.md','STAGE3.md','STAGE4.md','STAGE5.md','NATIVE-UI-PROTOCOL.md','config.openmp.example.json','server.cfg.example','gamemodes/barviha.pwn','filterscripts/bv_console.pwn','prepare.py','bcrypt_dependency.py','make_package.py','stage1_test.py','migration_test.py','smoke_test.py','tests/stage1_test.pwn','tests/stage2_prefix.pwn','tests/stage2_checks.pwn','tests/stage3_jobs.pwn','tests/stage4_checks.pwn','tests/stage5_checks.pwn','tests/stage5_bank.pwn','tests/stage1-schema.sql','tests/stage2_migration.pwn']:
+            for name in ['README.txt','STAGE1.md','STAGE2.md','STAGE3.md','STAGE4.md','STAGE5.md','NATIVE-UI-PROTOCOL.md','config.openmp.example.json','server.cfg.example','gamemodes/barviha.pwn','filterscripts/bv_console.pwn','prepare.py','bcrypt_dependency.py','make_package.py','stage1_test.py','migration_test.py','smoke_test.py','tests/stage1_test.pwn','tests/stage2_prefix.pwn','tests/stage2_checks.pwn','tests/stage3_jobs.pwn','tests/stage4_checks.pwn','tests/stage5_checks.pwn','tests/stage5_bank.pwn','tests/stage5_moderation.pwn','tests/stage1-schema.sql','tests/stage2_migration.pwn']:
                 z.write(source/name,name)
             for name in ['plugins/samp_bcrypt.dll','plugins/samp_bcrypt.so','barvikha-includes/samp_bcrypt.inc','bcrypt-LICENSE.txt']:
                 z.write(dependencies/name,name)
