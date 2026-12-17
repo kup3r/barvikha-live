@@ -7,13 +7,20 @@ on:
         type: choice
         default: macos-15-intel
         options: [macos-15-intel, macos-26-intel]
+      models_run:
+        description: 'Optional successful model-artifact run to reuse while rebuilding only client code'
+        type: string
+        default: ''
 permissions:
   contents: read
+  actions: read
 jobs:
   models:
+    if: ${{ inputs.models_run == '' }}
     uses: ./.github/workflows/native-barvikha-skins.yml
   candidate:
     needs: models
+    if: ${{ always() && !cancelled() && (needs.models.result == 'success' || inputs.models_run != '') }}
     runs-on: ${{ inputs.runner }}
     timeout-minutes: 75
     env:
@@ -66,7 +73,15 @@ jobs:
         working-directory: candidate
         run: zsh native-physics/setup.sh
       - uses: actions/download-artifact@v4
+        if: ${{ inputs.models_run == '' }}
         with: {name: barvikha-model-expansion, path: model-expansion}
+      - uses: actions/download-artifact@v4
+        if: ${{ inputs.models_run != '' }}
+        with:
+          name: barvikha-model-expansion
+          path: model-expansion
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.models_run }}
       - name: Integrate the Barvikha launcher and real prepared-resource entry
         env:
           BARVIKHA_TEST_ENDPOINT: ${{ secrets.BARVIKHA_TEST_ENDPOINT }}
