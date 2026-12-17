@@ -1,0 +1,5 @@
+{
+  "checks": 24,
+  "scope": "Actual Swift money/UI-state/pickup codecs; real Pawn VM metadata fixtures. No UIKit rendering, Metal or physical iPhone test.",
+  "status": "PASS"
+}

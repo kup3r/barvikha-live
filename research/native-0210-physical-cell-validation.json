@@ -1,0 +1,8 @@
+{
+  "actualCellInstalled": true,
+  "materialConfigurationReady": true,
+  "nativeSpawnFloor": 3.6031641960144043,
+  "oldMissingMaterialClassesRejected": true,
+  "scope": "Actual native GroundVehicle preparation, Rapier cell installation and raycast using authored c136; no UIKit or physical iPhone test",
+  "status": "PASS"
+}
