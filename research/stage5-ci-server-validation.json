@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "runURL": "https://github.com/kup3r/barvikha-live/actions/runs/50112312254",
+  "commit": "8dce1cd28455fc371a63458d2441d4406d51e1f2",
+  "results": [
+    {
+      "platform": "Windows",
+      "stage5Checks": 416,
+      "migrationChecks": 34,
+      "chatChecks": 26,
+      "nameChecks": 36,
+      "amxSHA256": "661094db7c659a3096cb69b476dbb8c7b6a546432e077dbca99c60bb0998fa2c",
+      "rawSourceSHA256": "cc4ec8fe1d5179a360c2f17c95c684d5694d4c228af6dbbd7d231586451f6a78"
+    },
+    {
+      "platform": "Linux",
+      "stage5Checks": 416,
+      "migrationChecks": 34,
+      "chatChecks": 26,
+      "nameChecks": 36,
+      "amxSHA256": "661094db7c659a3096cb69b476dbb8c7b6a546432e077dbca99c60bb0998fa2c",
+      "rawSourceSHA256": "f2255e43c2797b107cd4f6572e639956ad4153c5200899e73d8b8b1ec05eee2f"
+    }
+  ],
+  "checksPerPlatform": 512,
+  "binaryIdenticalAcrossPlatforms": true,
+  "sourceHashNote": "Windows CRLF / Linux LF raw source hashes differ; the compiled mode is byte-identical.",
+  "liveMazeHostUpdated": false
+}

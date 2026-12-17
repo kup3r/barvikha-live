@@ -187,10 +187,26 @@ targets:
             '-configuration','Debug','-jobs','2','ONLY_ACTIVE_ARCH=YES','ARCHS='+platform.machine(),'-derivedDataPath',str(output/'build'),'CODE_SIGNING_ALLOWED=NO','build'],stdout=log,stderr=subprocess.STDOUT,check=True)
     runtimes=json.loads(subprocess.check_output(['xcrun','simctl','list','runtimes','--json']))['runtimes']
     choices=[r for r in runtimes if r.get('isAvailable') and r['identifier'].startswith('com.apple.CoreSimulator.SimRuntime.iOS-')]
-    runtime=max(choices,key=lambda r:tuple(map(int,r['version'].split('.'))))
+    choices.sort(key=lambda r:tuple(map(int,r['version'].split('.'))),reverse=True)
+    if not choices:raise RuntimeError('No available iOS simulator runtime')
     subprocess.run(['defaults','write','com.apple.iphonesimulator','ConnectHardwareKeyboard','-bool','false'],check=True)
-    device=subprocess.check_output(['xcrun','simctl','create','Barvikha interface review','com.apple.CoreSimulator.SimDeviceType.iPhone-13',runtime['identifier']],text=True).strip()
-    subprocess.run(['xcrun','simctl','boot',device],check=True);subprocess.run(['xcrun','simctl','bootstatus',device,'-b'],check=True)
+    # A hosted VM can stall forever at "Waiting on System App" before our app
+    # is even installed. Retry only devices created by this test; allow an
+    # available older runtime as a fallback and record which one actually ran.
+    for attempt in range(3):
+        runtime=choices[min(attempt,len(choices)-1)]
+        print('Simulator boot attempt',attempt+1,'runtime',runtime['version'],flush=True)
+        device=subprocess.check_output(['xcrun','simctl','create','Barvikha interface review','com.apple.CoreSimulator.SimDeviceType.iPhone-13',runtime['identifier']],text=True).strip()
+        try:
+            subprocess.run(['xcrun','simctl','boot',device],check=True,timeout=45)
+            subprocess.run(['xcrun','simctl','bootstatus',device,'-b'],check=True,timeout=300)
+            break
+        except (subprocess.TimeoutExpired,subprocess.CalledProcessError) as error:
+            print('Hosted simulator boot did not complete:',type(error).__name__,flush=True)
+            for action in ['shutdown','delete']:
+                try:subprocess.run(['xcrun','simctl',action,device],timeout=30,check=False)
+                except subprocess.TimeoutExpired:print('Simulator cleanup timed out:',action,flush=True)
+    else:raise RuntimeError('Hosted simulator could not boot after three bounded attempts; application build is preserved')
     subprocess.run(['xcrun','simctl','install',device,str(output/'build/Build/Products/Debug-iphonesimulator/BarvikhaPreview.app')],check=True)
     container=Path(subprocess.check_output(['xcrun','simctl','get_app_container',device,'com.barvikha.interface.preview','data'],text=True).strip())/'Documents'
     try:
@@ -214,7 +230,7 @@ targets:
                 subprocess.run(['xcrun','simctl','spawn',device,'log','show','--last','2m','--style','compact','--predicate','process == "BarvikhaPreview"'],stdout=log,stderr=subprocess.STDOUT,timeout=30)
             except subprocess.TimeoutExpired:
                 print('Simulator log collection exceeded 30 seconds; rendered screen evidence is preserved.',flush=True)
-    (output/'scope.json').write_text(json.dumps(dict(scope='Actual UIKit interface, native secure registration/chat fields, inventory and map on iPhone simulator; fixture profile; no engine, live messages or device gameplay',screens=['pause','settings','loading','hud','chat','names','dialog','registration','inventory','map']),indent=2))
+    (output/'scope.json').write_text(json.dumps(dict(scope='Actual UIKit interface, native secure registration/chat fields, inventory and map on iPhone simulator; fixture profile; no engine, live messages or device gameplay',simulatorRuntime=runtime['version'],bootAttempts=attempt+1,screens=['pause','settings','loading','hud','chat','names','dialog','registration','inventory','map']),indent=2))
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('engine',type=Path);p.add_argument('output',type=Path);a=p.parse_args();run(a.engine,a.output)
