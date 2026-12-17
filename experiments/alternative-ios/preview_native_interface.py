@@ -18,7 +18,7 @@ def run(engine,output):
     shutil.copy2(here/'NativeBarvikhaChatPanel.swift',source/'NativeChatPanel.swift')
     shutil.copy2(here/'NativeBarvikhaChatRouting.swift',source/'NativeBarvikhaChatRouting.swift')
     shutil.copy2(here/'NativeBarvikhaNameTags.swift',source/'NativeBarvikhaNameTags.swift')
-    for name in ['NativeBarvikhaClientState','NativeBarvikhaDialogs','NativeBarvikhaInventory']:
+    for name in ['NativeBarvikhaClientState','NativeBarvikhaDialogs','NativeBarvikhaInventory','NativeBarvikhaChatStyle']:
         shutil.copy2(here/(name+'.swift'),source/(name+'.swift'))
     for name in ['NativeSAMPServerUI','NativeSAMPProtocol','NativeSAMPTextCodec','NativeCityMapViewController']:
         shutil.copy2(engine/'ios/App'/(name+'.swift'),source/(name+'.swift'))
@@ -109,7 +109,7 @@ final class LoadingPreview:UIViewController {
     if height<100 && attempt<40 {DispatchQueue.main.asyncAfter(deadline:.now()+0.25){capture(attempt+1)};return}
    }
    guard controller.view.window != nil,bounds.width>bounds.height else{
-    if attempt<120 {DispatchQueue.main.asyncAfter(deadline:.now()+0.25){capture(attempt+1)}}
+    if attempt<480 {DispatchQueue.main.asyncAfter(deadline:.now()+0.25){capture(attempt+1)}}
     return
    }
    controller.view.layoutIfNeeded()
@@ -198,7 +198,7 @@ targets:
             for suffix in ['.png','.json']:(container/(screen+suffix)).unlink(missing_ok=True)
             launch=subprocess.check_output(['xcrun','simctl','launch',device,'com.barvikha.interface.preview','--screen='+screen],text=True)
             print(launch.strip(),flush=True)
-            deadline=time.monotonic()+45
+            deadline=time.monotonic()+150
             while not (container/(screen+'.json')).exists() and time.monotonic()<deadline:time.sleep(0.5)
             for suffix in ['.png','.json']:shutil.copy2(container/(screen+suffix),output/(screen+suffix))
             if screen in ['chat','registration']:
