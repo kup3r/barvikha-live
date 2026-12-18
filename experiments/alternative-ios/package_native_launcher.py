@@ -21,6 +21,12 @@ assert not any(p.suffix.lower() in {'.iso','.img','.dff','.txd','.ipa'} for p in
 assert not any('resa' in p.name.lower() or 'alloader' in p.name.lower() for p in files)
 executable=(app/info['CFBundleExecutable']).read_bytes()
 assert executable[:4]==bytes.fromhex('cffaedfe') and int.from_bytes(executable[4:8],'little')==0x100000c
+namespace_path=root.parent/'namespace-evidence/model-namespace-validation.json'
+namespace=json.loads(namespace_path.read_text())
+assert namespace['status']=='PASS' and namespace['checks']==667 and namespace['pedestrians']==300
+assert namespace['contentID']==json.loads((app/'model-expansion.json').read_text())['contentID']
+report['modelNamespaceValidation']=namespace
+shutil.copy2(namespace_path,out/'model-namespace-validation.json')
 ipa=out/('Barvikha-'+report['version']+'-native-unsigned.ipa')
 with zipfile.ZipFile(ipa,'w',compression=zipfile.ZIP_DEFLATED) as z:
     for file in files:z.write(file,'Payload/ZGTASA.app/'+file.relative_to(app).as_posix())
