@@ -10,14 +10,18 @@ final class NativeCityMapViewController:UIViewController,UITableViewDataSource,U
     private let onWaypoint:((SIMD2<Float>?)->Void)?
     var onGPS:((Int)->Bool)?
     var onToggleFavorite:((Int)->(BarvikhaGPSFavorites,BarvikhaGPSFavorites.Change)?)?
+    var onConfirmedGPS:((BarvikhaPlace)->BarvikhaGPSQuickAccess?)?
     var onClosed:((BarvikhaMapIntent.Selection)->Void)?
     private var intent=BarvikhaMapIntent()
     private var closing=false,gpsRequestSerial:UInt64=0,activeServerGPS:Int?
     private var routeStatus="Сведите пальцы для масштаба"
     private var focusedActiveRoute:BarvikhaPlace?
-    private struct Section {let category:Int?,places:[BarvikhaPlace]}
-    private var places=[BarvikhaPlace](),sections=[Section](),expanded=Set([0])
-    private var favorites=BarvikhaGPSFavorites(),serverSessionInvalidated=false
+    private enum Group:Equatable,Hashable{case category(Int),favorites,recent,nearby}
+    private struct Section {
+        let group:Group,places:[BarvikhaPlace]
+    }
+    private var places=[BarvikhaPlace](),sections=[Section](),expanded:Set<Group>=[.category(0),.favorites]
+    private var favorites=BarvikhaGPSFavorites(),quickGPS=BarvikhaGPSQuickAccess(),serverSessionInvalidated=false
     private var panStart=SIMD2<Float>.zero,pinchStart:CGFloat=6000,initialLayout=true
     private let search=UISearchTextField(),empty=BarvikhaArt.label("",size:13)
     private let filters=UISegmentedControl(items:BarvikhaGPSFilter.allCases.map(\.title))
@@ -105,9 +109,9 @@ final class NativeCityMapViewController:UIViewController,UITableViewDataSource,U
         map.position=SIMD2(place.x,place.y);map.span=1200;map.setNeedsDisplay()
         showStatus("Активная цель: "+place.displayTitle)
     }
-    func updatePlaces(_ values:[BarvikhaPlace],favorites:BarvikhaGPSFavorites=BarvikhaGPSFavorites()){
+    func updatePlaces(_ values:[BarvikhaPlace],favorites:BarvikhaGPSFavorites=BarvikhaGPSFavorites(),quickGPS:BarvikhaGPSQuickAccess=BarvikhaGPSQuickAccess()){
         guard !serverSessionInvalidated else{return}
-        places=values;self.favorites=favorites
+        places=values;self.favorites=favorites;self.quickGPS=quickGPS
         if let focusedActiveRoute,!values.contains(focusedActiveRoute){
             self.focusedActiveRoute=nil;routeStatus="Цель GPS изменилась или больше недоступна"
         }
@@ -119,14 +123,20 @@ final class NativeCityMapViewController:UIViewController,UITableViewDataSource,U
         refreshCatalogue()
     }
     func invalidateServerSession(){
-        onGPS=nil;onToggleFavorite=nil;onClosed=nil;activeServerGPS=nil;focusedActiveRoute=nil;intent.clear();search.resignFirstResponder()
+        onGPS=nil;onToggleFavorite=nil;onConfirmedGPS=nil;onClosed=nil;activeServerGPS=nil;focusedActiveRoute=nil;intent.clear();search.resignFirstResponder()
         map.waypoint=nil;onWaypoint?(nil);updatePlaces([]);serverSessionInvalidated=true
         showStatus("Подключение изменилось. Откройте карту заново.")
     }
     private func refreshCatalogue(resetScroll:Bool=false){
-        sections=BarvikhaPlace.catalogue(places,query:search.text ?? "",filter:filter).map{Section(category:$0.category,places:$0.places)}
-        let pinned=favorites.rows(in:places)
-        if filter == .all,!searching,!pinned.isEmpty {sections.insert(Section(category:nil,places:pinned),at:0)}
+        sections=BarvikhaPlace.catalogue(places,query:search.text ?? "",filter:filter).map{Section(group:.category($0.category),places:$0.places)}
+        if filter == .all,!searching{
+            let shortcuts:[(Group,[BarvikhaPlace])]=[
+                (.favorites,favorites.rows(in:places)),
+                (.recent,quickGPS.recent(in:places)),
+                (.nearby,BarvikhaGPSQuickAccess.nearby(in:places,from:location))
+            ]
+            sections.insert(contentsOf:shortcuts.filter{!$0.1.isEmpty}.map{Section(group:$0.0,places:$0.1)},at:0)
+        }
         guard isViewLoaded else{return}
         table.isHidden=places.isEmpty || sections.isEmpty
         empty.isHidden = !table.isHidden
@@ -153,7 +163,10 @@ final class NativeCityMapViewController:UIViewController,UITableViewDataSource,U
         if let focusedActiveRoute,place != focusedActiveRoute {
             self.focusedActiveRoute=nil;routeStatus="Цель GPS изменилась"
         }
-        intent.acknowledgeGPS(place)
+        if intent.acknowledgeGPS(place),let place,let updated=onConfirmedGPS?(place){
+            quickGPS=updated
+            refreshCatalogue()
+        }
         guard !intent.hasPersonal else{return}
         activeServerGPS=place?.id
         let point=place.map{SIMD2($0.x,$0.y)}
@@ -202,23 +215,37 @@ final class NativeCityMapViewController:UIViewController,UITableViewDataSource,U
     func tableView(_ tableView:UITableView,numberOfRowsInSection section:Int)->Int{
         guard sections.indices.contains(section)else{return 0}
         let group=sections[section]
-        if filter == .all,let category=group.category,!searching,!expanded.contains(category){return 0}
+        if filter == .all,!searching,!expanded.contains(group.group){return 0}
         return group.places.count
     }
     func tableView(_ tableView:UITableView,viewForHeaderInSection section:Int)->UIView?{
         guard sections.indices.contains(section)else{return nil}
-        let category=sections[section].category
-        let title=filter == .all ? (category.map{BarvikhaPlace.categories[$0]} ?? "★ Избранное") : filter.title
-        if searching || filter != .all || category==nil{
+        let group=sections[section].group
+        let title:String
+        if filter != .all{title=filter.title}else{
+            switch group {
+            case .category(let category):title=BarvikhaPlace.categories[category]
+            case .favorites:title="★ Избранное"
+            case .recent:title="Недавние"
+            case .nearby:title="Рядом"
+            }
+        }
+        if searching || filter != .all || group == .favorites{
             let label=BarvikhaArt.label("  "+title,size:14,bold:true)
             label.backgroundColor=BarvikhaTheme.panel;label.accessibilityTraits.insert(.header);return label
         }
-        guard let category else{return nil}
-        let b=BarvikhaTheme.button((expanded.contains(category) ? "⌄  ":"›  ")+title)
+        let opened=expanded.contains(group)
+        let b=BarvikhaTheme.button((opened ? "⌄  ":"›  ")+title)
         b.titleLabel?.font=BarvikhaArt.font(14,bold:true)
+        b.accessibilityLabel=title;b.accessibilityValue=opened ? "Развёрнуто":"Свернуто"
+        switch group {
+        case .recent:b.accessibilityIdentifier="barvikha.gps.recent"
+        case .nearby:b.accessibilityIdentifier="barvikha.gps.nearby"
+        default:break
+        }
         b.addAction(UIAction{[weak self] _ in
-            guard let self,self.filter == .all,!self.searching,self.sections.indices.contains(section),self.sections[section].category==category else{return}
-            if self.expanded.contains(category){self.expanded.remove(category)}else{self.expanded.insert(category)}
+            guard let self,self.filter == .all,!self.searching,self.sections.indices.contains(section),self.sections[section].group==group else{return}
+            if self.expanded.contains(group){self.expanded.remove(group)}else{self.expanded.insert(group)}
             self.table.reloadSections(IndexSet(integer:section),with:.automatic)
         },for:.touchUpInside)
         return b
@@ -228,14 +255,14 @@ final class NativeCityMapViewController:UIViewController,UITableViewDataSource,U
         let rows=sections[indexPath.section].places
         return rows.indices.contains(indexPath.row) ? rows[indexPath.row] : nil
     }
-    private func favoriteButton(for place:BarvikhaPlace,fromFavorites:Bool)->UIButton{
+    private func favoriteButton(for place:BarvikhaPlace,source:String)->UIButton{
         let selected=favorites.contains(place.id)
         let button=UIButton(type:.system)
         button.frame=CGRect(x:0,y:0,width:44,height:44)
         button.tintColor=selected ? BarvikhaArt.gold : .white
         button.setImage(UIImage(systemName:selected ? "star.fill":"star"),for:.normal)
         button.accessibilityLabel=(selected ? "Убрать из избранного: ":"Добавить в избранное: ")+place.displayTitle
-        button.accessibilityIdentifier="barvikha.gps.favorite.\(fromFavorites ? "quick":"list").\(place.id)"
+        button.accessibilityIdentifier="barvikha.gps.favorite.\(source).\(place.id)"
         // Deliberately separate from row selection: no waypoint or map intent.
         button.addAction(UIAction{[weak self] _ in self?.toggleFavorite(place.id)},for:.touchUpInside)
         return button
@@ -250,12 +277,27 @@ final class NativeCityMapViewController:UIViewController,UITableViewDataSource,U
         }
     }
     func tableView(_ tableView:UITableView,cellForRowAt indexPath:IndexPath)->UITableViewCell{
-        let cell=UITableViewCell(style:.default,reuseIdentifier:nil)
-        guard let row=place(at:indexPath)else{return cell}
+        guard let row=place(at:indexPath)else{return UITableViewCell(style:.default,reuseIdentifier:nil)}
+        let group=sections[indexPath.section].group
+        let cell=UITableViewCell(style:group == .nearby ? .subtitle:.default,reuseIdentifier:nil)
         cell.textLabel?.text=row.displayTitle;cell.textLabel?.font=BarvikhaArt.font(13)
         cell.textLabel?.textColor = .white;cell.textLabel?.numberOfLines=2;cell.backgroundColor = .clear
+        if group == .nearby,let distance=BarvikhaGPSQuickAccess.distance(row,from:location){
+            cell.detailTextLabel?.text=String(format:"≈ %.0f м по прямой",distance)
+            cell.detailTextLabel?.textColor=UIColor(white:0.78,alpha:1)
+            cell.detailTextLabel?.font=BarvikhaArt.font(10);cell.textLabel?.numberOfLines=1
+        }
         cell.accessibilityHint="Показывает точку на карте без установки GPS"
-        if onToggleFavorite != nil{cell.accessoryView=favoriteButton(for:row,fromFavorites:sections[indexPath.section].category==nil)}
+        if onToggleFavorite != nil{
+            let source:String
+            switch group {
+            case .favorites:source="quick"
+            case .recent:source="recent"
+            case .nearby:source="nearby"
+            case .category:source="list"
+            }
+            cell.accessoryView=favoriteButton(for:row,source:source)
+        }
         return cell
     }
     func tableView(_ tableView:UITableView,didSelectRowAt indexPath:IndexPath){

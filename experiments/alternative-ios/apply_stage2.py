@@ -80,7 +80,7 @@ def patch(app:Path):
             if let panel=barvikhaInventoryPanel,panel.presentingViewController != nil,!panel.isBeingDismissed {panel.update(value)}
             else if open{barvikhaPendingInventory=value}
         case .places(let values,let open):
-            if let map=presentedViewController as? NativeCityMapViewController{map.updatePlaces(values,favorites:barvikhaClientState.favorites)}
+            if let map=presentedViewController as? NativeCityMapViewController{map.updatePlaces(values,favorites:barvikhaClientState.favorites,quickGPS:barvikhaClientState.quickGPS)}
             else if open{barvikhaWantsMap=true}
         case .waypoint(let place):
             let point=place.map{SIMD2($0.x,$0.y)};gameHUD.radar.waypoint=point
@@ -96,7 +96,7 @@ def patch(app:Path):
         gameHUD.updateBarvikhaNorth()''')
     edit(f,'    @objc private func openMap() {','''    @objc private func openMap() {openBarvikhaMap()}
     private func openBarvikhaMap(focus:BarvikhaPlace?=nil) {''')
-    edit(f,'        map.modalPresentationStyle = .overFullScreen','''        map.updatePlaces(barvikhaClientState.places,favorites:barvikhaClientState.favorites)
+    edit(f,'        map.modalPresentationStyle = .overFullScreen','''        map.updatePlaces(barvikhaClientState.places,favorites:barvikhaClientState.favorites,quickGPS:barvikhaClientState.quickGPS)
         let mapClient=barvikhaObservedClient,mapGeneration=barvikhaGeneration
         if let focus,isCurrentBarvikhaMapSession(mapClient,mapGeneration),barvikhaClientState.activeWaypoint==focus {
             map.focusActiveRoute(focus)
@@ -107,6 +107,11 @@ def patch(app:Path):
                       id==0 || self.barvikhaClientState.places.contains(where:{$0.id==id}) else{return false}
                 self.network.sendChat("/gps \\(id)")
                 return true
+            }
+            map.onConfirmedGPS={[weak self,weak mapClient] place in
+                guard let self,self.isCurrentBarvikhaMapSession(mapClient,mapGeneration)else{return nil}
+                self.barvikhaClientState.recordConfirmedGPSChoice(place)
+                return self.barvikhaClientState.quickGPS
             }
             map.onToggleFavorite={[weak self,weak mapClient] id in
                 guard let self,self.isCurrentBarvikhaMapSession(mapClient,mapGeneration)else{return nil}

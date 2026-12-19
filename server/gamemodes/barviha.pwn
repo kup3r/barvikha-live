@@ -49,6 +49,7 @@
 #define BV_ITEM_PHONE (7)
 #define BV_FUEL_CAPACITY (100)
 #define BV4_HELP_ACTION (17)
+#define BV4_CITY_ACTION (20)
 #define BV_COURIER_SECONDS (20)
 #define BV_MAINTENANCE_SECONDS (25)
 #define BV_COURIER_PAY (180)
@@ -159,6 +160,9 @@ forward bool:BVAdminWorld_CarModel(playerid,model);
 forward bool:BVAdminWorld_CarMenu(playerid);
 forward bool:BVAdminWorld_Move(playerid,Float:x,Float:y,Float:z);
 forward bool:BVJobs_Stop(playerid);
+forward BVTaxi_Depart(playerid);
+forward BVTaxi_Pulse(rider,now);
+forward BVTaxi_Show(playerid);
 
 forward bool:BV2_Migrate(version);
 forward bool:BVFamily_Migrate();
@@ -253,6 +257,7 @@ stock bool:BV_StoreOpen() {
     for(new i=0;i<sizeof schema;i++)if(!BV_SQL(schema[i])){BV_Rollback();return false;}
     if(!BV2_Migrate(version)){BV_Rollback();return false;}
     if(!BV_Commit())return false;
+    BVAds_Init();BVLand_Init();
     BVStaff_LoadOwnerCode();BV5_LoadGPS();
     if(!BVMarker_LoadPublished())print("[Barviha] Public GPS markers unavailable. Built-in GPS retained.");
     return true;
@@ -1273,7 +1278,7 @@ public BV_Pulse() {
         if(!BVAuth_Logged(id))continue;
         if(gPassPhase[id]!=0 && now-gPassStarted[id]>120)BV4_ClearSecurity(id);
         if((gStaffPhase[id]!=0 && now-gStaffStarted[id]>120) || (gStaffUnlocked[id] && now>=gStaffExpires[id])){BVStaff_Close(id);SendClientMessage(id,COLOR_INFO,"Административная сессия завершена. /alogin");}
-        BV2_CheckGPS(id);BVVIP_Refresh(id);BVFuel_Pulse(id,now);
+        BV2_CheckGPS(id);BVVIP_Refresh(id);BVFuel_Pulse(id,now);BVTaxi_Pulse(id,now);
         if(now>gLastPulse[id]) {
             new elapsed=now-gLastPulse[id];gLastPulse[id]=now;
             if(gSpawned[id]){gA[id][aPlaySeconds]+=min(elapsed,2);BVAuth_Capture(id);if(!gStaffFrozen[id]){BVStage_TickJob(id);BVJobs_Tick(id);}}
@@ -2385,6 +2390,10 @@ stock BVJobs_Active(account) {
     format(query,sizeof query,"SELECT COALESCE(max(id),0) AS value FROM route_runs WHERE account_id=%d AND status=1 AND active_key=1",account);
     return BV_Int(query,run) ? run:-1;
 }
+stock bool:BVPublicSitePosition(site,&Float:x,&Float:y,&Float:z) {
+    if(site<1 || site>sizeof gSites)return false;
+    x=gSites[site-1][sX];y=gSites[site-1][sY];z=gSites[site-1][sZ];return true;
+}
 stock BVJobs_SiteLabel(site,label[],size) {
     if(site<1 || site>sizeof gSites)return 0;
     format(label,size,"%s",gSites[site-1][sName]);return 1;
@@ -2542,7 +2551,7 @@ stock BVJobs_Menu(playerid) {
         ShowPlayerDialog(playerid,BVJobs_NewDialog(playerid,2,data[jrID],data[jrStep]),DIALOG_STYLE_TABLIST_HEADERS,"Текущая работа",body,"Выбрать","Закрыть");return;
     }
     if(BVStage_ActiveRun(gA[playerid][aID])>0){BVStage_JobMenu(playerid);return;}
-    ShowPlayerDialog(playerid,BVJobs_NewDialog(playerid,1),DIALOG_STYLE_LIST,"Работы","Упаковщик\nКурьер · доставка документов\nПодсобный рабочий · обслуживание зданий\nУсловия и профессиональный опыт\nСтатистика работ","Выбрать","Закрыть");
+    ShowPlayerDialog(playerid,BVJobs_NewDialog(playerid,1),DIALOG_STYLE_LIST,"Работы","Упаковщик\nКурьер · доставка документов\nПодсобный рабочий · обслуживание зданий\nУсловия и профессиональный опыт\nСтатистика работ\nГородское такси","Выбрать","Закрыть");
 }
 stock BVJobs_ConfirmCancel(playerid,run,step) {
     new data[BV_ROUTE_DATA];
@@ -2569,6 +2578,7 @@ stock BVJobs_Dialog(playerid,dialogid,response,listitem) {
             format(body,sizeof body,"Курьер: %d этапов, уровень %d.\nПодсобный рабочий: %d этапов, уровень %d.\n\nНачало — транспортный узел (/gps 4). Заказ состоит из трёх точек. У точки стойте пешком %d с (курьер) или %d с (рабочий), затем /work.\nОплата за этап: от %d / %d руб. + 25 за уровень профессии. Уровни1–5: каждые10 этапов.\nВыход сохраняет заказ. Отмена/смерть возвращают рабочий предмет без новой оплаты.",courier,1+min(4,max(0,courier)/10),maintenance,1+min(4,max(0,maintenance)/10),BV_COURIER_SECONDS,BV_MAINTENANCE_SECONDS,BV_COURIER_PAY,BV_MAINTENANCE_PAY);
             ShowPlayerDialog(playerid,BVJobs_NewDialog(playerid,0),DIALOG_STYLE_MSGBOX,"Условия работ",body,"Закрыть","");
         }else if(listitem==4)BVJobs_Stats(playerid);
+        else if(listitem==5)BVTaxi_Show(playerid);
     }else if(action==2){
         if(listitem==1 && !BVJobs_Complete(playerid,run,step))SendClientMessage(playerid,COLOR_INFO,"Этап ещё не готов, точка не достигнута или заказ уже изменился.");
         else if(listitem==2)BVJobs_Mark(playerid);
@@ -2766,7 +2776,13 @@ stock BV4_DialogID(playerid,action,target=0) {
 stock BV4_Menu(playerid) {
     BVJournal_Reset(playerid);
     BV4_ClearSecurity(playerid);
-    ShowPlayerDialog(playerid,BV4_DialogID(playerid,1),DIALOG_STYLE_LIST,"Меню игрока","Статистика\nБезопасность\nВвод промокода\nИнвентарь\nРаботы\nОрганизация\nНавигатор GPS\nЛичный транспорт\nАвтосалон\nРусский ник\nПомощь и репорт\nДонат-магазин\nVIP и резерв\nБанк\nДокументы\nВодительские права\nМои наказания\nСемья\nЖильё\nПервые шаги\nТелефон\nКуда дальше?\nЖурнал дел","Выбрать","Закрыть");
+    ShowPlayerDialog(playerid,BV4_DialogID(playerid,1),DIALOG_STYLE_LIST,"Меню игрока","Статистика\nБезопасность\nВвод промокода\nИнвентарь\nРаботы\nОрганизация\nНавигатор GPS\nЛичный транспорт\nАвтосалон\nРусский ник\nПомощь и репорт\nДонат-магазин\nVIP и резерв\nБанк\nДокументы\nВодительские права\nМои наказания\nСемья\nЖильё\nПервые шаги\nТелефон\nКуда дальше?\nЖурнал дел\nГородская жизнь","Выбрать","Закрыть");
+}
+stock BV4_City(playerid) {
+    if(!BVAuth_Logged(playerid) || !gEntered[playerid] || !gSpawned[playerid])return;
+    BVAds_Reset(playerid);BVCommunity_Reset(playerid);BVJournal_Reset(playerid);BVJobCancel_Reset(playerid);
+    ShowPlayerDialog(playerid,BV4_DialogID(playerid,BV4_CITY_ACTION),DIALOG_STYLE_LIST,"Городская жизнь",
+        "Доска объявлений\nГородские голосования\nСовместные RP-сцены\nГородское такси\nАльбом города","Открыть","Назад");
 }
 stock BV4_Help(playerid) {
     if(!BVAuth_Logged(playerid) || !gEntered[playerid])return;
@@ -2977,6 +2993,8 @@ stock bool:BVDealer_Call(playerid,owned) {
     gOwnedWorld[playerid]=world;gGarageLast[playerid]=gettime();BVFuel_Bind(playerid,owned,world,units);return true;
 }
 stock BV4_Cleanup(playerid) {
+    BVTaxi_Depart(playerid);BVLand_Reset(playerid);
+    BVCommunity_Reset(playerid);BVAds_Reset(playerid);BVScene_Reset(playerid);
     BVJournal_Reset(playerid);BVJobCancel_Reset(playerid);gGaragePark[playerid][gpOwned]=0;
     gDealerQuote[playerid][dqDialog]=0;
     gExpandedProfile[playerid]=false;
@@ -3016,7 +3034,8 @@ stock BV4_Dialog(playerid,dialogid,response,listitem,const input[]) {
     new action=gMenuAction[playerid],target=gMenuTarget[playerid];gMenuDialog[playerid]=0;gMenuAction[playerid]=0;
     if(BVFamily_Dialog(playerid,action,target,response,listitem,input))return 1;
     if(!response){
-        if(action==10)BVDealer_Menu(playerid);
+        if(action==BV4_CITY_ACTION)BV4_Menu(playerid);
+        else if(action==10)BVDealer_Menu(playerid);
         else if(action==11 && target>=0 && target<sizeof gDealer){gDealerQuote[playerid][dqDialog]=0;BVDealer_Catalog(playerid,BVDealer_Tier(target));}
         return 1;
     }
@@ -3045,6 +3064,16 @@ stock BV4_Dialog(playerid,dialogid,response,listitem,const input[]) {
             case 20:BVPhone_Info(playerid);
             case 21:BV4_Help(playerid);
             case 22:BVJournal_Show(playerid);
+            case 23:BV4_City(playerid);
+        }
+    }
+    else if(action==BV4_CITY_ACTION){
+        switch(listitem){
+            case 0:BVAds_Menu(playerid);
+            case 1:BVCommunity_Show(playerid);
+            case 2:BVScene_Command(playerid,"/scene");
+            case 3:BVTaxi_Show(playerid);
+            case 4:BVLand_Menu(playerid);
         }
     }
     else if(action==BV4_HELP_ACTION)BV4_HelpOpen(playerid,listitem);
@@ -3081,6 +3110,7 @@ stock BV4_Command(playerid,const cmd[]) {
     if(!BV2_Word(cmd,cursor,head,sizeof head))return 0;
     if(!strcmp(head,"/bvprofile",true)){gExpandedProfile[playerid]=!strcmp(cmd[cursor],"4");return 1;}
     if(!strcmp(head,"/mm",true)){if(!cmd[cursor])BV4_Menu(playerid);return 1;}
+    if(!strcmp(head,"/city",true)){if(!cmd[cursor])BV4_City(playerid);return 1;}
     if(!strcmp(head,"/journal",true)){if(!cmd[cursor])BVJournal_Show(playerid);return 1;}
     if(!strcmp(head,"/stats",true)){BV4_Stats(playerid);return 1;}
     if(!strcmp(head,"/help",true)){if(!cmd[cursor])BV4_Help(playerid);return 1;}
@@ -3760,6 +3790,8 @@ stock BVBank_Cause(const cause[],dest[],size) {
     else if(!strcmp(cause,"starter_quest"))format(dest,size,"Первые шаги");
     else if(!strcmp(cause,"packing_pay"))format(dest,size,"Работа: упаковка");
     else if(!strcmp(cause,"route_pay"))format(dest,size,"Оплата работы");
+    else if(!strcmp(cause,"taxi_fare"))format(dest,size,"Оплата такси");
+    else if(!strcmp(cause,"taxi_pay"))format(dest,size,"Выручка такси");
     else if(!strcmp(cause,"promo_pay"))format(dest,size,"Промокод");
     else if(!strcmp(cause,"vehicle_buy"))format(dest,size,"Покупка транспорта");
     else if(!strcmp(cause,"housing_rent"))format(dest,size,"Аренда жилья");
@@ -3976,6 +4008,11 @@ stock BVMod_Command(playerid,const cmd[]) {
 #include <bv_mp_events>
 #include <bv_admin_world>
 #include <bv_player_journal>
+#include <bv_community_poll>
+#include <bv_classifieds>
+#include <bv_roleplay_scene>
+#include <bv_taxi>
+#include <bv_landmarks>
 
 // === 08. STANDARD SA-MP CALLBACKS AND EXISTING DEVELOPMENT COMMANDS ===
 #if !defined BV_STAGE_TEST
@@ -3991,7 +4028,7 @@ public OnGameModeInit() {
     print("[Barviha] Stage 5 ready: active-map GPS, audited staff economy, coins and VIP reserve.");return 1;
 }
 public OnPlayerConnect(playerid) {
-    gVehicle[playerid]=INVALID_VEHICLE_ID;BVChat_Reset(playerid);
+    gVehicle[playerid]=INVALID_VEHICLE_ID;BVChat_Reset(playerid);BVScene_Reset(playerid);
     TogglePlayerSpectating(playerid,true);SetPlayerCameraPos(playerid,BV_START_X+10.0,BV_START_Y-18.0,BV_START_Z+12.0);SetPlayerCameraLookAt(playerid,BV_START_X,BV_START_Y,BV_START_Z);
     BVAuth_Begin(playerid);return 1;
 }
@@ -4006,6 +4043,10 @@ public OnDialogResponse(playerid,dialogid,response,listitem,inputtext[]) {
     if(BVWar_MenuReply(playerid,dialogid,response,listitem))return 1;
     if(BVAuth_Dialog(playerid,dialogid,response,inputtext))return 1;
     if(BVJobCancel_Reply(playerid,dialogid,response))return 1;
+    if(dialogid==BV_TAXI_INFO)return 1;
+    if(BVLand_Dialog(playerid,dialogid,response,listitem))return 1;
+    if(BVCommunity_Dialog(playerid,dialogid,response,listitem))return 1;
+    if(BVAds_Dialog(playerid,dialogid,response,listitem))return 1;
     if(BVAdminWorld_Dialog(playerid,dialogid,response,listitem))return 1;
     if(BV5_Dialog(playerid,dialogid,response,listitem,inputtext))return 1;
     if(BV4_Dialog(playerid,dialogid,response,listitem,inputtext))return 1;
@@ -4048,6 +4089,7 @@ public BV_Respawn(playerid,epoch) {
 }
 public OnPlayerStateChange(playerid,PLAYER_STATE:newstate,PLAYER_STATE:oldstate) {
     #pragma unused oldstate
+    BVTaxi_StateChanged(playerid,newstate);
     if(newstate==PLAYER_STATE_DRIVER)BVFuel_DriverEnter(playerid);
     else gFuelSample[playerid]=0;
     return 1;
@@ -4059,9 +4101,9 @@ public OnVehicleDeath(vehicleid,killerid) {
 public OnPlayerDeath(playerid,killerid,WEAPON:reason) {
     #pragma unused killerid,reason
     if(!BVAuth_Logged(playerid))return 1;
-    BVMP_Depart(playerid,0);
+    BVMP_Depart(playerid,0);BVTaxi_Depart(playerid);BVLand_Reset(playerid);
     gOrgDuty[playerid]=false;BVChat_SetWork(playerid,0);gLicenseUntil[playerid]=0;BVBank_Cancel(playerid);BVFuel_Cancel(playerid);gFuelSample[playerid]=0;
-    gA[playerid][aHealth]=0.0;gA[playerid][aArmour]=0.0;gSpawned[playerid]=false;gManualSavePacketSession[playerid]=0;BVPhone_End(playerid,true);BVJobCancel_Reset(playerid);
+    gA[playerid][aHealth]=0.0;gA[playerid][aArmour]=0.0;gSpawned[playerid]=false;gManualSavePacketSession[playerid]=0;BVPhone_End(playerid,true);BVJobCancel_Reset(playerid);BVScene_Reset(playerid);BVAds_Reset(playerid);BVCommunity_Reset(playerid);
     new run=BVStage_ActiveRun(gA[playerid][aID]);if(run>0)BVStage_Cancel(playerid,run);
     BVJobs_Stop(playerid);
     BVAuth_Save(playerid);SetTimerEx("BV_Respawn",3000,false,"dd",playerid,gAuthEpoch[playerid]);return 1;
@@ -4069,6 +4111,12 @@ public OnPlayerDeath(playerid,killerid,WEAPON:reason) {
 public OnPlayerCommandText(playerid,cmdtext[]) {
     if(!BVAuth_Logged(playerid) || !gEntered[playerid])return 1;
     BVJournal_Reset(playerid);BVJobCancel_Reset(playerid);
+    BVCommunity_Reset(playerid);BVAds_Reset(playerid);
+    BVLand_Reset(playerid);
+    if(BVLand_Command(playerid,cmdtext))return 1;
+    if(BVAds_Command(playerid,cmdtext))return 1;
+    if(BVScene_Command(playerid,cmdtext))return 1;
+    if(BVCommunity_Command(playerid,cmdtext))return 1;
     if(BVMarker_Command(playerid,cmdtext))return 1;
     if(BVHousing_Command(playerid,cmdtext))return 1;
     if(BVWar_Command(playerid,cmdtext))return 1;
@@ -4084,6 +4132,7 @@ public OnPlayerCommandText(playerid,cmdtext[]) {
     if(BVAdminWorld_Command(playerid,cmdtext))return 1;
     if(BV5_Command(playerid,cmdtext))return 1;
     if(BV4_Command(playerid,cmdtext))return 1;
+    if(BVTaxi_Command(playerid,cmdtext))return 1;
     if(BVJobs_Command(playerid,cmdtext))return 1;
     if(BV2_Command(playerid,cmdtext))return 1;
     if(BVName_Command(playerid,cmdtext) || BVStage_Command(playerid,cmdtext) || BVChat_Command(playerid,cmdtext))return 1;

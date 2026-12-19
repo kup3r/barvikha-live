@@ -24,10 +24,11 @@ struct BarvikhaMapIntent {
         awaitingGPS=place;return place.id
     }
     mutating func cancelRequest(){awaitingGPS=nil}
-    mutating func acknowledgeGPS(_ place:BarvikhaPlace?) {
+    @discardableResult mutating func acknowledgeGPS(_ place:BarvikhaPlace?)->Bool {
         if case .gps(let id)?=selection,place?.id != id {selection=nil}
-        guard let place,awaitingGPS==place else{return}
+        guard let place,awaitingGPS==place else{return false}
         awaitingGPS=nil;hasPersonal=false;selection = .gps(place.id)
+        return true
     }
     mutating func personal(_ point:SIMD2<Float>){
         clear()

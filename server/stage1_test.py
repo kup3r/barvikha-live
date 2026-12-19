@@ -42,6 +42,12 @@ def run(runtime:Path,report:Path,stage2=False):
                 text=text.replace('    if(strfind(text,qPassword)>=0)', '    if(id>=0 && id<3){format(qSLast[id],145,"%s",text);qSColor[id]=color;qSCount[id]++;}\n    QStage2Record(id,text);\n    if(strfind(text,qPassword)>=0)')
                 text=text.replace('    if(qPhase==0) {','    if(qPhase==7){QStage2Tick();return 1;}\n    if(qPhase==0) {')
                 text=text.replace(f'        printf("STAGE_TEST_RESULT_{token} checks=%d failures=%d",qChecks,qFailures);qPhase=99;', '        QStage2Start();')
+                base_cash='Check(qCash[0]==BV_START_CASH+BV_PACK_PAY,"real process restart preserves money");'
+                assert text.count(base_cash)==1
+                text=text.replace(base_cash,'''Check(qCash[0]==BV_START_CASH+BV_PACK_PAY-BV_TAXI_FARE,"real process restart preserves money after the taxi fare");
+        Check(Scalar("SELECT count(*) AS value FROM wallet_ledger WHERE cause IN('taxi_fare','taxi_pay')")==2 &&
+              Scalar("SELECT sum(amount) AS value FROM wallet_ledger WHERE cause IN('taxi_fare','taxi_pay')")==0 &&
+              gTaxi[0][txPhase]==TAXI_NONE && !gTaxiAssigned[1],"taxi fare persists as one balanced pair but transient orders never restart");''',1)
                 # Observe the reopened journal before the legacy fixture cancels its resumed packing job.
                 cancel='        Check(BVStage_Cancel(0,run),"restored order can be cancelled normally");'
                 assert text.count(cancel)==1
@@ -101,6 +107,11 @@ def run(runtime:Path,report:Path,stage2=False):
         Check(Scalar("SELECT count(*) AS value FROM family_opg o JOIN families f ON f.id=o.family_id WHERE f.leader_account_id=2")==1,
               "consenting OPG membership and transferred leader survive restart");
         Check(Scalar("SELECT count(*) AS value FROM dealer_showrooms")==3,"three class showroom assignments persist through restart");
+        Check(Scalar("SELECT count(*) AS value FROM rp_classifieds WHERE kind=3 AND site=8 AND status=0")==1 &&
+              Scalar("SELECT count(*) AS value FROM rp_classifieds WHERE status=1")==1,"city classifieds survive an actual process restart");
+        Check(Scalar("SELECT count(*) AS value FROM city_passport_stamps WHERE account_id=2")==5 &&
+              Scalar("SELECT count(*) AS value FROM city_passport_stamps WHERE account_id=1")==0,
+              "five city stamps live on only the original account after an actual restart");
         printf("STAGE_RESTART_RESULT_'''+token)
                 text+='\n'+(source/'tests/stage2_checks.pwn').read_text(encoding='utf-8').replace('NONCE',token)
                 text+='\n'+(source/'tests/stage3_jobs.pwn').read_text(encoding='utf-8')
@@ -118,8 +129,13 @@ def run(runtime:Path,report:Path,stage2=False):
                 text+='\n'+(source/'tests/business_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/business_finance_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/phone_checks.pwn').read_text(encoding='utf-8')
+                text+='\n'+(source/'tests/community_poll_checks.pwn').read_text(encoding='utf-8')
+                text+='\n'+(source/'tests/classifieds_checks.pwn').read_text(encoding='utf-8')
+                text+='\n'+(source/'tests/roleplay_scene_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/clothes_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/fuel_checks.pwn').read_text(encoding='utf-8')
+                text+='\n'+(source/'tests/taxi_checks.pwn').read_text(encoding='utf-8')
+                text+='\n'+(source/'tests/landmarks_checks.pwn').read_text(encoding='utf-8')
             if stage2:
                 inputs={'BV_QA_STAFF_INPUT':staff_input,'BV_QA_REPLACEMENT_INPUT':replacement_input,
                         'BV_QA_INCORRECT_INPUT':incorrect_input}
@@ -147,7 +163,7 @@ def run(runtime:Path,report:Path,stage2=False):
         with closing(sqlite3.connect(database)) as connection:
             connection.row_factory=sqlite3.Row
             account=dict(connection.execute('SELECT * FROM accounts').fetchone())
-            assert account['cash']==1100 and account['bank']==500 and account['level']==3 and account['xp']==42
+            assert account['cash']==(950 if stage2 else 1100) and account['bank']==500 and account['level']==3 and account['xp']==42
             assert account['password_scheme']=='bcrypt-cp1251hex-v1'
             assert account['password_hash'].startswith('$2b$12$') and len(account['password_hash'])==60
             assert connection.execute('SELECT count(*) FROM accounts').fetchone()[0]==(2 if stage2 else 1)

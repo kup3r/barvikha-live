@@ -177,7 +177,18 @@ stock QStage2Tick() {
         BV2_Command(1,"/setadmin 1 5");Check(BVStaff_Role(gA[0][aID])==4,"locked owner cannot assign staff through the actual chat command");
         Check(!BVStaff_Grant(gA[1][aID],0,gA[1][aID]) && BVStaff_Role(gA[1][aID])==6,"in-game staff assignment cannot remove the last owner");
         QQuest_Arrival();
+        BV4_Command(1,"/mm");
+        new cityInput[1];
+        OnDialogResponse(1,qDialog[1],1,23,cityInput);
+        Check(!strcmp(qDialogTitle[1],"Городская жизнь") && strfind(qDialogBody[1],"Альбом города")>=0 &&
+              strfind(qDialogBody[1],"Городское такси")>=0,"original /mm reaches the new combined City hub");
+        OnDialogResponse(1,qDialog[1],1,0,cityInput);
+        Check(!strcmp(qDialogTitle[1],"Доска объявлений"),"City hub reaches the actual classifieds menu");
+        QRoleplayScene();
         QStage3Jobs();
+        QClassifieds();
+        QLandmarks();
+        QCommunityChecks();
         QStage4Start();
     }
     return 1;

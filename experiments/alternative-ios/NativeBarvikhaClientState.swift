@@ -82,6 +82,38 @@ struct BarvikhaGPSFavorites {
         ids.append(id);return .added
     }
 }
+/// Quick access is local to the admitted gameplay session. Store only
+/// stable IDs, resolve rows from the latest committed server catalogue.
+struct BarvikhaGPSQuickAccess {
+    static let maximum=6
+    private(set) var recentIDs=[Int]()
+
+    mutating func recordConfirmedChoice(_ place:BarvikhaPlace,in places:[BarvikhaPlace]){
+        guard place.id>0,places.contains(place) else{return}
+        recentIDs.removeAll{$0==place.id}
+        recentIDs.insert(place.id,at:0)
+        if recentIDs.count>Self.maximum{recentIDs.removeLast(recentIDs.count-Self.maximum)}
+    }
+    mutating func retain(in places:[BarvikhaPlace]){
+        let valid=Set(places.map(\.id))
+        recentIDs.removeAll{!valid.contains($0)}
+    }
+    func recent(in places:[BarvikhaPlace])->[BarvikhaPlace]{
+        recentIDs.compactMap{id in places.first{$0.id==id}}
+    }
+    static func distance(_ place:BarvikhaPlace,from origin:SIMD2<Float>)->Float?{
+        let dx=place.x-origin.x,dy=place.y-origin.y
+        let distance=(dx*dx+dy*dy).squareRoot()
+        return distance.isFinite ? distance : nil
+    }
+    static func nearby(in places:[BarvikhaPlace],from origin:SIMD2<Float>)->[BarvikhaPlace]{
+        let ranked=places.compactMap{place -> (BarvikhaPlace,Float)? in
+            guard place.id>0,let range=distance(place,from:origin)else{return nil}
+            return (place,range)
+        }.sorted{lhs,rhs in lhs.1==rhs.1 ? lhs.0.id<rhs.0.id : lhs.1<rhs.1}
+        return ranked.prefix(maximum).map{$0.0}
+    }
+}
 final class BarvikhaClientState {
     static let prefix="~BVU2~"
     private(set) var inventory:BarvikhaInventory?
@@ -92,6 +124,8 @@ final class BarvikhaClientState {
         return places.first{$0.id==id}
     }
     private(set) var favorites=BarvikhaGPSFavorites()
+    private(set) var quickGPS=BarvikhaGPSQuickAccess()
+    func recordConfirmedGPSChoice(_ place:BarvikhaPlace){quickGPS.recordConfirmedChoice(place,in:places)}
     private var latestPlacesToken=0
     private(set) var phoneSupported=false
     func toggleFavorite(_ id:Int)->BarvikhaGPSFavorites.Change{favorites.toggle(id,in:places)}
@@ -99,7 +133,7 @@ final class BarvikhaClientState {
     private var nav:(token:Int,count:Int,places:[Int:BarvikhaPlace])?
     private(set) var latestInventoryToken=0
     enum Event {case inventory(BarvikhaInventory,open:Bool),places([BarvikhaPlace],open:Bool),waypoint(BarvikhaPlace?),phoneSupport,closed}
-    func reset(){inventory=nil;places=[];activeWaypointID=nil;favorites=BarvikhaGPSFavorites();pending=nil;nav=nil;latestInventoryToken=0;latestPlacesToken=0;phoneSupported=false}
+    func reset(){inventory=nil;places=[];activeWaypointID=nil;favorites=BarvikhaGPSFavorites();quickGPS=BarvikhaGPSQuickAccess();pending=nil;nav=nil;latestInventoryToken=0;latestPlacesToken=0;phoneSupported=false}
     private func hex(_ value:Substring)->String? {
         guard value.count<=160,value.count%2==0 else{return nil}
         let a=Array(value.utf8);var data=Data()
@@ -134,7 +168,7 @@ final class BarvikhaClientState {
             guard p.count==3,let t=integer(1),let next=nav,next.token==t,next.places.count==next.count,let open=integer(2),open<=1 else{return nil}
             places=next.places.values.sorted{$0.id<$1.id};latestPlacesToken=t;nav=nil
             if activeWaypoint==nil {activeWaypointID=nil}
-            favorites.retain(in:places);return .places(places,open:open==1)
+            favorites.retain(in:places);quickGPS.retain(in:places);return .places(places,open:open==1)
         case "W":
             guard p.count==2,let id=integer(1) else{return nil}
             if id==0{activeWaypointID=nil;return .waypoint(nil)}

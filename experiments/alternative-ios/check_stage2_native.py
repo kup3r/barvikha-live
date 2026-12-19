@@ -150,6 +150,46 @@ gpsSession.reset()
 acceptGPS(gpsSession,1)
 check(gpsSession.favorites.ids.isEmpty && gpsSession.places.first?.id==8,"new connection accepts new revision but does not inherit stars")
 // END GPS FAVORITES CHECKS
+// BEGIN GPS QUICK ACCESS CHECKS
+let quickPlaces=(1...10).map{BarvikhaPlace(id:$0,category:4,name:"Точка",x:Float($0),y:0,z:Float($0)*100)}
+let quickExisting=quickPlaces[0],quickMoved=BarvikhaPlace(id:1,category:4,name:"Другая позиция",x:20,y:12,z:999)
+var quick=BarvikhaGPSQuickAccess()
+quick.recordConfirmedChoice(quickMoved,in:quickPlaces)
+check(quick.recentIDs.isEmpty,"changed or absent point is not saved from a stale ACK")
+for point in quickPlaces{quick.recordConfirmedChoice(point,in:quickPlaces)}
+check(quick.recentIDs == [10,9,8,7,6,5],"recent GPS is newest-first with six entries")
+quick.recordConfirmedChoice(quickPlaces[5],in:quickPlaces)
+check(quick.recentIDs == [6,10,9,8,7,5],"reselecting a recent GPS moves it to the top without duplicating")
+quick.recordConfirmedChoice(quickExisting,in:quickPlaces)
+var liveQuick=quickPlaces
+liveQuick[0]=quickMoved
+check(quick.recent(in:liveQuick).first==quickMoved,"recent row resolves new coordinates from live GPS, not cached coordinates")
+quick.retain(in:Array(quickPlaces.dropFirst()))
+check(!quick.recentIDs.contains(1) && !quick.recent(in:quickPlaces).contains(quickExisting),"removed GPS is pruned rather than resurrected")
+let ties=[BarvikhaPlace(id:3,category:4,name:"Ближняя",x:1,y:0,z:500),BarvikhaPlace(id:2,category:4,name:"Ближняя",x:-1,y:0,z:-5)]
+check(BarvikhaGPSQuickAccess.nearby(in:ties,from:.zero).map(\\.id)==[2,3],"nearest compares straight-line map distance and uses stable ID on ties")
+check(BarvikhaGPSQuickAccess.nearby(in:quickPlaces,from:SIMD2(9,0)).map(\\.id)==[9,8,10,7,6,5],"nearest limits and sorts current live points from player location")
+check(BarvikhaGPSQuickAccess.nearby(in:quickPlaces,from:SIMD2(.nan,0)).isEmpty,"invalid player location cannot rank GPS")
+var quickIntent=BarvikhaMapIntent()
+check(!quickIntent.acknowledgeGPS(quickExisting),"automatic server waypoint creates no history event")
+quickIntent.preview(quickExisting)
+check(!quickIntent.acknowledgeGPS(quickExisting),"browsing any quick access row alone does not record history")
+_=quickIntent.requestPreview(in:quickPlaces)
+check(!quickIntent.acknowledgeGPS(quickPlaces[1]) && quickIntent.acknowledgeGPS(quickExisting) && !quickIntent.acknowledgeGPS(quickExisting),"only matching accepted preview reports one history event")
+let explicitGPS=try { () throws -> BarvikhaPlace in
+    guard let point=gpsSession.places.first else{throw CocoaError(.fileReadUnknown)}
+    return point
+}()
+gpsSession.recordConfirmedGPSChoice(explicitGPS)
+check(gpsSession.quickGPS.recentIDs==[8],"recent history saved under the active catalogue")
+_=gpsSession.consume("~BVU2~NB|2|0")
+_=gpsSession.consume("~BVU2~NE|2|0")
+check(gpsSession.quickGPS.recentIDs.isEmpty,"complete catalogue archive clears recent ID")
+acceptGPS(gpsSession,3)
+gpsSession.recordConfirmedGPSChoice(explicitGPS)
+gpsSession.reset()
+check(gpsSession.quickGPS.recentIDs.isEmpty,"reconnect does not leak recent routes to the next session")
+// END GPS QUICK ACCESS CHECKS
 // BEGIN GPS MARKER FILTER CHECKS
 let markerSnapshots:[[String]]=MARKER_SNAPSHOTS
 let markerState=BarvikhaClientState()
