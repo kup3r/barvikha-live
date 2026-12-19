@@ -180,22 +180,39 @@ stock bool:BVHousing_ApplyRent(playerid) {
     }
     BV5_SyncCash(account);return true;
 }
+// A zero rate removes the offer, not the paid renter's route. Recheck the
+// actual listing and published House record, not the old quote or UI snapshot.
+stock bool:BVHousing_RouteDestination(markerID,data[BV_MARKER_ROW]) {
+    if(!BVMarker_FindRow(markerID,data) || data[mkKind]!=1 || data[mkStatus]!=BV_MARKER_PUBLISHED)return false;
+    new query[120],exists;
+    format(query,sizeof query,"SELECT EXISTS(SELECT 1 FROM housing_listings WHERE marker_seq=%d) AS value",markerID-BV_MARKER_OFFSET);
+    return BV_Int(query,exists) && exists==1;
+}
 stock BVHousing_Mine(playerid) {
     BVHousing_Reset(playerid);
-    new rental,markerID,paid,ends,now=gettime(),body[340],data[BV_MARKER_ROW],name[29],route[75];
+    new rental,markerID,paid,ends,now=gettime(),body[260],title[65],data[BV_MARKER_ROW];
     if(!BVHousing_Current(gA[playerid][aID],now,rental,markerID,paid,ends)){
         SendClientMessage(playerid,COLOR_INFO,"Договор аренды сейчас недоступен.");return;
     }
     if(!rental){SendClientMessage(playerid,COLOR_INFO,"Активной аренды нет. /housing — свободные дома.");return;}
-    new bool:found=BVMarker_FindRow(markerID,data);
-    if(found)format(name,sizeof name,"%s",data[mkName]);else format(name,sizeof name,"Дом");
-    if(found && data[mkStatus]==BV_MARKER_PUBLISHED)format(route,sizeof route,"Маршрут до дома: /gps %d",markerID);
-    else format(route,sizeof route,"Метка снята с карты; договор ещё действует.");
-    format(body,sizeof body,"Договор #%d · %s (#%d)\nОплачено: %d руб.\nОсталось: %d мин.\n%s\nДосрочный возврат не возвращает оплату.",
-        rental,name,markerID,paid,(ends-now+59)/60,route);
+    new bool:route=BVHousing_RouteDestination(markerID,data);
+    new name[29];
+    if(data[mkKind]==1)format(name,sizeof name,"%s",data[mkName]);
+    else format(name,sizeof name,"Дом");
+    format(title,sizeof title,"Договор #%d · %s",rental,name);
+    format(body,sizeof body,"%d руб. · Осталось: %d мин.%s\n%sВернуть жильё",
+        paid,(ends-now+59)/60,route ? "" : " · Метка снята с карты",route ? "Маршрут до дома\n" : "");
     new dialog=BVHousing_NewDialog(playerid,hMine);
     gHousingIntent[playerid][hiRental]=rental;
-    ShowPlayerDialog(playerid,dialog,DIALOG_STYLE_MSGBOX,"Моя аренда",body,"Вернуть","Закрыть");
+    gHousingIntent[playerid][hiMarker]=route ? markerID : 0;
+    ShowPlayerDialog(playerid,dialog,DIALOG_STYLE_TABLIST_HEADERS,title,body,"Выбрать","Закрыть");
+}
+stock bool:BVHousing_Route(playerid,expected,expectedMarker) {
+    new rental,markerID,paid,ends,data[BV_MARKER_ROW];
+    if(!BVHousing_Player(playerid) || expected<1 || expectedMarker<=BV_MARKER_OFFSET ||
+       !BVHousing_Current(gA[playerid][aID],gettime(),rental,markerID,paid,ends) ||
+       rental!=expected || markerID!=expectedMarker || !BVHousing_RouteDestination(markerID,data))return false;
+    BV2_GPS(playerid,markerID);return true;
 }
 stock bool:BVHousing_RequestReturn(playerid,expected=0) {
     BVHousing_Reset(playerid);
@@ -222,8 +239,8 @@ stock bool:BVHousing_ApplyReturn(playerid) {
 
 stock BVHousing_Dialog(playerid,dialogid,response,listitem) {
     if(dialogid<BV_HOUSING_DIALOG_BASE || dialogid>=BV_HOUSING_DIALOG_BASE+BV_HOUSING_DIALOG_COUNT)return 0;
-    if(dialogid!=gHousingIntent[playerid][hiDialog] || !BVHousing_Bound(playerid))return 1;
-    if(!response){BVHousing_Reset(playerid);return 1;}
+    if(dialogid!=gHousingIntent[playerid][hiDialog])return 1;
+    if(!BVHousing_Bound(playerid) || !response){BVHousing_Reset(playerid);return 1;}
     gHousingIntent[playerid][hiDialog]=0;
     switch(gHousingIntent[playerid][hiAction]){
         case hList: {
@@ -234,8 +251,15 @@ stock BVHousing_Dialog(playerid,dialogid,response,listitem) {
             "Аренда оплачена на 24 часа. /housing mine — договор." :
             "Аренда не оформлена: проверьте условия, цену, деньги и расстояние. Ничего не списано.");
         case hMine: {
-            if(!BVHousing_RequestReturn(playerid,gHousingIntent[playerid][hiRental]))
-                SendClientMessage(playerid,COLOR_INFO,"Этот договор больше не активен. /housing mine");
+            new expected=gHousingIntent[playerid][hiRental],markerID=gHousingIntent[playerid][hiMarker];
+            BVHousing_Reset(playerid);
+            if(listitem==0 && markerID){
+                if(!BVHousing_Route(playerid,expected,markerID))
+                    SendClientMessage(playerid,COLOR_INFO,"Маршрут больше недоступен. /housing mine");
+            }else if(listitem==(markerID ? 1 : 0)){
+                if(!BVHousing_RequestReturn(playerid,expected))
+                    SendClientMessage(playerid,COLOR_INFO,"Этот договор больше не активен. /housing mine");
+            }
         }
         case hReturn: SendClientMessage(playerid,COLOR_INFO,BVHousing_ApplyReturn(playerid) ?
             "Дом возвращён. Списание не повторялось, оплата не возвращается." :
