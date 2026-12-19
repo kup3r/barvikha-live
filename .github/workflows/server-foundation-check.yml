@@ -25,6 +25,10 @@ jobs:
         run: python server/prepare.py --runtime runtime
       - name: Boot the mode and verify its real UDP query
         run: python server/smoke_test.py --runtime runtime --report server-foundation-result.json
+      - name: Verify accounts and atomic inventory/job payout across restart
+        run: python server/stage1_test.py --runtime runtime --stage2 --report server-stage2-result.json
+      - name: Preserve existing version-one accounts and reject unknown schemas
+        run: python server/migration_test.py --runtime runtime --report server-migration-result.json
       - name: Execute channel routing and access checks in the real Pawn VM
         run: python server/chat_test.py --runtime runtime --report server-chat-result.json
       - name: Test transliteration, name editing, resolution and real persistence
@@ -36,6 +40,8 @@ jobs:
             server-foundation-result.json
             server-chat-result.json
             server-names-result.json
-            runtime/Server/gamemodes/barvikha.amx
+            server-stage2-result.json
+            server-migration-result.json
+            runtime/Server/gamemodes/barviha.amx
             runtime/Server/filterscripts/bv_console.amx
           if-no-files-found: error

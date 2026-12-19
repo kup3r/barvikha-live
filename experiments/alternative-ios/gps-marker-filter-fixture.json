@@ -1,0 +1,43 @@
+{
+  "scope": "Synthetic open.mp marker fixture: real complete published house, archive, and published business NAV snapshots. No live maps or player data.",
+  "snapshots": [
+    [
+      "~BVU2~NB|2|9",
+      "~BVU2~N|2|1|0|607.500|2000.000|14.199|c3eef1e4f3ece020b720cff0e0e2e8f2e5ebfcf1f2e2ee",
+      "~BVU2~N|2|2|1|-710.000|2224.000|29.049|ccc2c420b720cfeeebe8f6e8ff",
+      "~BVU2~N|2|3|1|380.000|1515.000|4.078|cce5e4f6e5edf2f020b720c1eeebfcede8f6e0",
+      "~BVU2~N|2|4|2|212.270|2854.000|4.197|cef1f2e0edeee2eae020f320e2eeeae7e0ebe0",
+      "~BVU2~N|2|5|2|242.000|2897.000|4.050|c6e5ebe5e7edeee4eef0eee6edfbe920e2eeeae7e0eb",
+      "~BVU2~N|2|6|3|215.000|2854.000|4.197|d3efe0eaeee2f9e8ea20b720f320e2eeeae7e0ebe0",
+      "~BVU2~N|2|7|4|-335.000|1842.000|4.050|c3c8c1c4c4",
+      "~BVU2~N|2|8|4|-32.000|2717.000|4.050|c0e2f2eef1e0ebeeed",
+      "~BVU2~N|2|1001|4|150.250|180.500|12.750|c4eeec3a20d2e5f1f2eee2fbe920e4eeec",
+      "~BVU2~NE|2|0"
+    ],
+    [
+      "~BVU2~NB|5|8",
+      "~BVU2~N|5|1|0|607.500|2000.000|14.199|c3eef1e4f3ece020b720cff0e0e2e8f2e5ebfcf1f2e2ee",
+      "~BVU2~N|5|2|1|-710.000|2224.000|29.049|ccc2c420b720cfeeebe8f6e8ff",
+      "~BVU2~N|5|3|1|380.000|1515.000|4.078|cce5e4f6e5edf2f020b720c1eeebfcede8f6e0",
+      "~BVU2~N|5|4|2|212.270|2854.000|4.197|cef1f2e0edeee2eae020f320e2eeeae7e0ebe0",
+      "~BVU2~N|5|5|2|242.000|2897.000|4.050|c6e5ebe5e7edeee4eef0eee6edfbe920e2eeeae7e0eb",
+      "~BVU2~N|5|6|3|215.000|2854.000|4.197|d3efe0eaeee2f9e8ea20b720f320e2eeeae7e0ebe0",
+      "~BVU2~N|5|7|4|-335.000|1842.000|4.050|c3c8c1c4c4",
+      "~BVU2~N|5|8|4|-32.000|2717.000|4.050|c0e2f2eef1e0ebeeed",
+      "~BVU2~NE|5|0"
+    ],
+    [
+      "~BVU2~NB|6|9",
+      "~BVU2~N|6|1|0|607.500|2000.000|14.199|c3eef1e4f3ece020b720cff0e0e2e8f2e5ebfcf1f2e2ee",
+      "~BVU2~N|6|2|1|-710.000|2224.000|29.049|ccc2c420b720cfeeebe8f6e8ff",
+      "~BVU2~N|6|3|1|380.000|1515.000|4.078|cce5e4f6e5edf2f020b720c1eeebfcede8f6e0",
+      "~BVU2~N|6|4|2|212.270|2854.000|4.197|cef1f2e0edeee2eae020f320e2eeeae7e0ebe0",
+      "~BVU2~N|6|5|2|242.000|2897.000|4.050|c6e5ebe5e7edeee4eef0eee6edfbe920e2eeeae7e0eb",
+      "~BVU2~N|6|6|3|215.000|2854.000|4.197|d3efe0eaeee2f9e8ea20b720f320e2eeeae7e0ebe0",
+      "~BVU2~N|6|7|4|-335.000|1842.000|4.050|c3c8c1c4c4",
+      "~BVU2~N|6|8|4|-32.000|2717.000|4.050|c0e2f2eef1e0ebeeed",
+      "~BVU2~N|6|1002|4|400.000|420.000|9.000|c1e8e7ede5f13a20d2e5f1f2eee2fbe920e1e8e7ede5f1",
+      "~BVU2~NE|6|0"
+    ]
+  ]
+}

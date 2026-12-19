@@ -1,0 +1,53 @@
+{
+  "checks": 667,
+  "pedestrians": 300,
+  "scope": "Actual production namespace helper used by NativePreparedRuntimeVerifier plus both actual NativeSAMPSkinCatalog entry paths, with the exact bundled index/skin JSON; no Metal or physical iPhone test.",
+  "status": "PASS",
+  "vehicles": 7,
+  "weapons": 1,
+  "contentID": "2baaa66a5fef25a9603f16b258f9b8710bc8a98f93b1839010bd2397be6033cf",
+  "indexSHA256": "ec7d527578a176d35aa168d11197b69cc3b565a856c71dbe010f81f9e1284d69",
+  "skinCatalogSHA256": "5c41534290860f8fcad472ebaf1a726005a66ee2c80a0a6aac1c452f025c7bda",
+  "previouslyRejectedModels": [
+    {
+      "id": 50,
+      "model": "arm-gen"
+    },
+    {
+      "id": 51,
+      "model": "arm-vdv"
+    },
+    {
+      "id": 55,
+      "model": "bomj-girl"
+    },
+    {
+      "id": 67,
+      "model": "kop-dps"
+    },
+    {
+      "id": 68,
+      "model": "kop-dps2"
+    },
+    {
+      "id": 69,
+      "model": "kop-gen"
+    },
+    {
+      "id": 70,
+      "model": "kop-omon"
+    },
+    {
+      "id": 71,
+      "model": "kop-sled"
+    },
+    {
+      "id": 80,
+      "model": "otamendi-bape"
+    },
+    {
+      "id": 103,
+      "model": "girl-police"
+    }
+  ]
+}

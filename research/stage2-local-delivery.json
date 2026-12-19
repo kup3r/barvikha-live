@@ -1,0 +1,16 @@
+{
+  "status": "LOCAL_SOURCE_AND_SERVER_READY",
+  "serverVersion": "0.5",
+  "nativeSourceVersion": "0.18.0(25)",
+  "serverChecks": 155,
+  "floorPointsChecked": 11,
+  "sourceSHA256": "823c004ef0c684db11736bcbea4a555531277a5b7cc8a0fc11df9a1007f90f3e",
+  "amxSHA256": "e6897da2ae8c8d07e26579cb29f9e8cc9d448c67423e2b256267cd13aa3b62f8",
+  "packageSHA256": "e2a92c871009d47037324933d0948b5f962c753a58d77485fe7c1af6a1314fa7",
+  "clientSourceSHA256": "9063769e0fca34ab1acbba9080286b893ed1f72d4dafbaef0c3005f9c7813b9b",
+  "IPACompiled": false,
+  "UIKitPreviewExecuted": false,
+  "deviceGameplayTested": false,
+  "pushed": false,
+  "deployed": false
+}

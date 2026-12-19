@@ -20,3 +20,7 @@ ios/launcher-ios.png
 **/NativeProjectionResults.xcresult/
 **/__pycache__/
 **/verify-swift-textures
+
+# Per-installation one-time owner bootstrap; private delivery only.
+**/owner-bootstrap.key
+server/private/

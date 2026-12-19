@@ -1,0 +1,10 @@
+{
+  "runtimeStarted": true,
+  "queryVerified": true,
+  "gamemodeInitialized": true,
+  "bcryptLoaded": true,
+  "gamemode": "Barviha Stage 4 / 0.7",
+  "maxPlayers": 50,
+  "clientLoginTested": false,
+  "scope": "Unmodified production AMX on loopback open.mp; no live Maze Host or iPhone test"
+}

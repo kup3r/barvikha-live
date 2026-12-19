@@ -1,0 +1,323 @@
+{
+  "status": "PASS",
+  "scope": "Active gta.dat -> IPL -> actual visible DFF bounds -> current prepared SCL2 floor and four probes. Facade semantics reviewed offline. Exterior approaches chosen by us; no claim of recovered original server entrances, full capsule sweep or physical iPhone acceptance.",
+  "rootCause": "Previous stage2 GPS used retired empire placements from older cache-smoke; empire IPLs are commented out in complete-cache gta.dat.",
+  "placementsRead": 19597,
+  "gtaDatSHA256": "741b8d9324cf21ca6368c8cfce8eecf229d7e8aa47e5c8e12458d2d57779362a",
+  "sourceSHA256": "7e01682f003d60ba602d62131e89a5f1cda67c3977c1f8949e47c6749b386996",
+  "rejectedBusTerminal": "msc_avts: missing brvx_avtos_bl01 in installed map, therefore not used as GPS destination",
+  "sites": [
+    {
+      "id": 1,
+      "name": "Госдума · Правительство",
+      "point": [
+        607.5,
+        2000.0,
+        14.2
+      ],
+      "category": 0,
+      "organisation": 1,
+      "model": "msc_admin",
+      "meaning": "State Duma: brvx_cum06fix facade reviewed",
+      "activeIPL": "data/maps/msc.ipl",
+      "sourceLine": 3723,
+      "origin": [
+        615.93,
+        2000.0,
+        17.0
+      ],
+      "buildingBounds": [
+        [
+          608.9886754671419,
+          1971.7742326807054,
+          12.958417415618896
+        ],
+        [
+          622.8713141911234,
+          2028.2257651206714,
+          36.9199161529541
+        ]
+      ],
+      "exteriorDistance": 1.489,
+      "floor": 13.15,
+      "headroom": 2.05,
+      "footprintProbes": 4,
+      "modelDFFSHA256": "ec00dffa52cc7d37e74e4979894d02797d93163b3c91bc9454917f0ace1826b8",
+      "collisionFile": "c217.col.bin",
+      "collisionSHA256": "bf5904ee4d2087a502320598792dd4c5587ef9f4f0de70eeb8961868fb3fc5f9"
+    },
+    {
+      "id": 2,
+      "name": "МВД · Полиция",
+      "point": [
+        -710.0,
+        2224.0,
+        29.05
+      ],
+      "category": 1,
+      "organisation": 2,
+      "model": "msk_umvd",
+      "meaning": "MVD building model; police reception chosen by us",
+      "activeIPL": "data/maps/msc.ipl",
+      "sourceLine": 3692,
+      "origin": [
+        -710.0,
+        2255.0,
+        28.0
+      ],
+      "buildingBounds": [
+        [
+          -752.4886006002433,
+          2227.006653371432,
+          27.999682426452637
+        ],
+        [
+          -667.490201970014,
+          2282.821278882507,
+          43.82900047302246
+        ]
+      ],
+      "exteriorDistance": 3.007,
+      "floor": 28.0,
+      "headroom": 2.05,
+      "footprintProbes": 4,
+      "modelDFFSHA256": "40c195af2ee4b7b18f83631d0b4c240025f372812a5cccffaa09e21d9bbab912",
+      "collisionFile": "c214.col.bin",
+      "collisionSHA256": "b4d23ecf2a71e73cc88f66f6861bed394fcb3ff5ca4a73bf72077cc7fab4f7fa"
+    },
+    {
+      "id": 3,
+      "name": "Медцентр · Больница",
+      "point": [
+        380.0,
+        1515.0,
+        4.079
+      ],
+      "category": 1,
+      "organisation": 3,
+      "model": "msc_clinic",
+      "meaning": "Medical centre model and health-centre facade textures",
+      "activeIPL": "data/maps/msc.ipl",
+      "sourceLine": 3725,
+      "origin": [
+        380.0,
+        1570.0,
+        3.0
+      ],
+      "buildingBounds": [
+        [
+          313.43699645996094,
+          1517.319221496582,
+          2.9824816901236773
+        ],
+        [
+          419.5512275695801,
+          1581.119384765625,
+          26.756488800048828
+        ]
+      ],
+      "exteriorDistance": 2.319,
+      "floor": 3.0287,
+      "headroom": 2.05,
+      "footprintProbes": 4,
+      "modelDFFSHA256": "0369b3f949517a97931b5d0db5da9922f53a85c565801a1065b6a7ccabab4b62",
+      "collisionFile": "c201.col.bin",
+      "collisionSHA256": "ffbe00c4db0ca9fb3da8d4118be845b6624ab9c02f61ef0fc62e8909ce9e51cc"
+    },
+    {
+      "id": 4,
+      "name": "Остановка у вокзала",
+      "point": [
+        212.27,
+        2854.0,
+        4.198
+      ],
+      "category": 2,
+      "organisation": 0,
+      "model": "msk_busstop",
+      "meaning": "Actual bus shelter near railway station, not skipped msc_avts terminal",
+      "activeIPL": "data/maps/msc.ipl",
+      "sourceLine": 3592,
+      "origin": [
+        212.271,
+        2858.76,
+        2.7
+      ],
+      "buildingBounds": [
+        [
+          209.82018380928056,
+          2856.1000031858684,
+          2.697659206390381
+        ],
+        [
+          214.74088883151197,
+          2858.06493080417,
+          5.701256942749024
+        ]
+      ],
+      "exteriorDistance": 2.1,
+      "floor": 3.1485,
+      "headroom": 2.05,
+      "footprintProbes": 4,
+      "modelDFFSHA256": "75e396a3a4a654f3c0eb845352f86014b431d64119f339052966acadcea0498e",
+      "collisionFile": "c248.col.bin",
+      "collisionSHA256": "a552571de8f047668e9b3a909e31b5fd9e8dbb433f53b4459dfdf255d11f64fb"
+    },
+    {
+      "id": 5,
+      "name": "Железнодорожный вокзал",
+      "point": [
+        242.0,
+        2897.0,
+        4.05
+      ],
+      "category": 2,
+      "organisation": 0,
+      "model": "msc_vokzal",
+      "meaning": "Railway-station building",
+      "activeIPL": "data/maps/msc.ipl",
+      "sourceLine": 3601,
+      "origin": [
+        242.0,
+        2934.0,
+        3.0
+      ],
+      "buildingBounds": [
+        [
+          211.7942810058608,
+          2900.0429344176687,
+          2.98944091796875
+        ],
+        [
+          272.27636909485005,
+          2968.7723579407293,
+          63.558685302734375
+        ]
+      ],
+      "exteriorDistance": 3.043,
+      "floor": 3.0001,
+      "headroom": 2.05,
+      "footprintProbes": 4,
+      "modelDFFSHA256": "11c56d97a3fc659a8058822415e6d3db5e4cecb596f15c00d89d8d01a76223b7",
+      "collisionFile": "c248.col.bin",
+      "collisionSHA256": "a552571de8f047668e9b3a909e31b5fd9e8dbb433f53b4459dfdf255d11f64fb"
+    },
+    {
+      "id": 6,
+      "name": "Упаковщик · у вокзала",
+      "point": [
+        215.0,
+        2854.0,
+        4.198
+      ],
+      "category": 3,
+      "organisation": 0,
+      "model": "msk_busstop",
+      "meaning": "Our packer employment point beside the bus shelter",
+      "activeIPL": "data/maps/msc.ipl",
+      "sourceLine": 3592,
+      "origin": [
+        212.271,
+        2858.76,
+        2.7
+      ],
+      "buildingBounds": [
+        [
+          209.82018380928056,
+          2856.1000031858684,
+          2.697659206390381
+        ],
+        [
+          214.74088883151197,
+          2858.06493080417,
+          5.701256942749024
+        ]
+      ],
+      "exteriorDistance": 2.116,
+      "floor": 3.1485,
+      "headroom": 2.05,
+      "footprintProbes": 4,
+      "modelDFFSHA256": "75e396a3a4a654f3c0eb845352f86014b431d64119f339052966acadcea0498e",
+      "collisionFile": "c248.col.bin",
+      "collisionSHA256": "a552571de8f047668e9b3a909e31b5fd9e8dbb433f53b4459dfdf255d11f64fb"
+    },
+    {
+      "id": 7,
+      "name": "ГИБДД",
+      "point": [
+        -335.0,
+        1842.0,
+        4.05
+      ],
+      "category": 4,
+      "organisation": 0,
+      "model": "msk_gibdd",
+      "meaning": "Traffic-police building",
+      "activeIPL": "data/maps/msc.ipl",
+      "sourceLine": 3691,
+      "origin": [
+        -338.794,
+        1910.0,
+        3.0
+      ],
+      "buildingBounds": [
+        [
+          -374.72695183429636,
+          1844.7006870660796,
+          2.9838720709085464
+        ],
+        [
+          -296.2336589660469,
+          1974.787641685609,
+          31.341938018798828
+        ]
+      ],
+      "exteriorDistance": 2.701,
+      "floor": 3.0,
+      "headroom": 2.05,
+      "footprintProbes": 4,
+      "modelDFFSHA256": "84332bdff70bcfb22385bbb2502268075b0c10a9bcdd48b512e016d24cf9a9be",
+      "collisionFile": "c199.col.bin",
+      "collisionSHA256": "1f88efb7eaa02c2fbc4f342792f69f1b7c22fc974045e3febc058350f01ebd01"
+    },
+    {
+      "id": 8,
+      "name": "Автосалон",
+      "point": [
+        -32.0,
+        2717.0,
+        4.05
+      ],
+      "category": 4,
+      "organisation": 0,
+      "model": "msk_atosalons",
+      "meaning": "Active showroom building, not old empire carshop",
+      "activeIPL": "data/maps/msc.ipl",
+      "sourceLine": 3602,
+      "origin": [
+        -31.9906,
+        2756.88,
+        2.7
+      ],
+      "buildingBounds": [
+        [
+          -74.78444857595717,
+          2719.2107456456833,
+          2.5826589584350588
+        ],
+        [
+          10.656301833525099,
+          2794.63015623759,
+          23.2
+        ]
+      ],
+      "exteriorDistance": 2.211,
+      "floor": 3.0,
+      "headroom": 2.05,
+      "footprintProbes": 4,
+      "modelDFFSHA256": "9e1c2877c49ea227e173bc4d3918eb60f9add4544a206d6cb243cdbf33f61fc1",
+      "collisionFile": "c247.col.bin",
+      "collisionSHA256": "0ede55289a0042847d742a1ecc07b7483090faac6793dc8eb47da6121c37a324"
+    }
+  ]
+}

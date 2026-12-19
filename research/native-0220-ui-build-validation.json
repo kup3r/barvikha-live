@@ -1,0 +1,25 @@
+{
+  "status": "BUILD_ONLY_SIMULATOR_UNAVAILABLE",
+  "runURL": "https://github.com/kup3r/barvikha-live/actions/runs/50119585557",
+  "commit": "8268053",
+  "applicationBuildSucceeded": true,
+  "applicationInstalled": false,
+  "screensCaptured": 0,
+  "bootAttempts": [
+    {
+      "attempt": 1,
+      "runtime": "26.5"
+    },
+    {
+      "attempt": 2,
+      "runtime": "26.4.1"
+    },
+    {
+      "attempt": 3,
+      "runtime": "26.2"
+    }
+  ],
+  "reason": "All three hosted simulator runtimes stopped at Waiting on System App before our application was installed.",
+  "buildLogSHA256": "71e3e9e7c982db087a5a5c3b4f247b812ca1c3e0667323149c80076c6366cb6b",
+  "scope": "Actual UIKit preview target compiled successfully with Xcode26.6; no rendered UI or physical iPhone test in this run."
+}

@@ -1,0 +1,1519 @@
+{
+  "scope": "Real native Swift idle/walk/run pose and floor tests; inert Metal allocation, no iPhone or GPU test",
+  "accepted": [
+    {
+      "id": 1,
+      "model": "1andresilva",
+      "skeletonSHA256": "d33e0c071e4dcc36f6b7d4dd892100a55b8bf56a33d991d8f47cdb686b8f76e7"
+    },
+    {
+      "id": 2,
+      "model": "1bmytatt",
+      "skeletonSHA256": "9699e855a6638b84386a1e9191138e95b26843fde9c6c8896b746783a81f0be4"
+    },
+    {
+      "id": 5,
+      "model": "1bomjik",
+      "skeletonSHA256": "f07473e01473a1dafb0b862be7ba060caa598edb332299f5b2260701abdfcafd"
+    },
+    {
+      "id": 6,
+      "model": "1bomjj1",
+      "skeletonSHA256": "4bbfd5adf33b4439d8ac650e196e4e11f683018519d156d781b9088e02881ff4"
+    },
+    {
+      "id": 7,
+      "model": "1bomjj2",
+      "skeletonSHA256": "d3bf0ef729dc0112ac5c7fdf3e6b4241698c554e8dc0c3ae3a10999872f9e9f0"
+    },
+    {
+      "id": 8,
+      "model": "1chel_v_kepke",
+      "skeletonSHA256": "d14b996b9a972ba15f2fbccce21c84d6166af3ba1371645a4da0e3f4e3c060b8"
+    },
+    {
+      "id": 9,
+      "model": "1chelikkk",
+      "skeletonSHA256": "2e3a774963a68f092ee442d60738a74464da4917dc95ad3bc834a195f6690e7c"
+    },
+    {
+      "id": 10,
+      "model": "1ddnb_2",
+      "skeletonSHA256": "be81a6b88eb743425ca54bb47e98d6b6da0b9afe71d824610a28a553af8ef7e0"
+    },
+    {
+      "id": 11,
+      "model": "1fam2",
+      "skeletonSHA256": "5c52b3ceaa18b37c54e661ab2298736eb49da51b148ffcbaf766fbc5dbb7a129"
+    },
+    {
+      "id": 12,
+      "model": "1grizman",
+      "skeletonSHA256": "7654f5804ebb7b735819d52a5adac35029b2a758403bbc452fc6761c076ed338"
+    },
+    {
+      "id": 13,
+      "model": "1hartt",
+      "skeletonSHA256": "c420c9562a8bce6635a9b3efb6e45d02a83d1e5e00439274e90168514967e58d"
+    },
+    {
+      "id": 14,
+      "model": "1heck2",
+      "skeletonSHA256": "5bf6ad9f4a73550fd5332ce80f146be2db1d294df5c11fdc5cc2372f76f4072d"
+    },
+    {
+      "id": 15,
+      "model": "1mafmm",
+      "skeletonSHA256": "1ccc3499da991056c0bb0dc6034e1d7aec69b529a16ca9a2eaebc2141a0c4121"
+    },
+    {
+      "id": 16,
+      "model": "1niger",
+      "skeletonSHA256": "05c144f4f328040679ed35033b672329e7e34812ba51b3c6f5120a930e1c5fdb"
+    },
+    {
+      "id": 17,
+      "model": "1omost",
+      "skeletonSHA256": "320944ccc6da5d01dc582e5e5a47dab4074cf42b59c348735c50c566fdd97e3c"
+    },
+    {
+      "id": 18,
+      "model": "1phillipe_coutnhh",
+      "skeletonSHA256": "ffcb1a815c0d30d41c304c4e003edbd31f348ef17e0743c05f36c526e203188e"
+    },
+    {
+      "id": 19,
+      "model": "1reusswagg",
+      "skeletonSHA256": "7def5e45579847fba92abcd990b982828439b94e6fa17f84026acd21539b396a"
+    },
+    {
+      "id": 20,
+      "model": "1s_ct1",
+      "skeletonSHA256": "963f5bd515c3790cad3d168357e3e887b47304add7e47e5820428efc493e391a"
+    },
+    {
+      "id": 21,
+      "model": "1s_ct2",
+      "skeletonSHA256": "37858692fcbd78177b4f7c777c8e9238a17cfe383bdc1b421b8bff0674780fd6"
+    },
+    {
+      "id": 22,
+      "model": "1s_ct3",
+      "skeletonSHA256": "a289cc63d9d076d99eb78e5588991fa8a12780bcc7c2c26e22a82ab720e27495"
+    },
+    {
+      "id": 23,
+      "model": "1s_f1racer",
+      "skeletonSHA256": "61f80d041b0771d180a7e854fe944ebc4015c97a7549681efa73c1edf5e95e1f"
+    },
+    {
+      "id": 24,
+      "model": "1s_t1",
+      "skeletonSHA256": "2fbb60521904140f4dece10a9913e205670da82b374cfe3026af71db00177584"
+    },
+    {
+      "id": 25,
+      "model": "1s_t2",
+      "skeletonSHA256": "3e5e35746bd21e9096258998fef62f4594ff25059aa29ac4af7b7beccc1553aa"
+    },
+    {
+      "id": 26,
+      "model": "1s_t3",
+      "skeletonSHA256": "ee214e2574d3ec83fb02fdff611623c462f5741bdadaa57a6484afdb0c555c5a"
+    },
+    {
+      "id": 27,
+      "model": "1skin",
+      "skeletonSHA256": "23bd986754c9d28debb7955dcc18c7bbbf376ad4724e2764fad630234991da9c"
+    },
+    {
+      "id": 28,
+      "model": "1skin2",
+      "skeletonSHA256": "4f43522abad6c7bf9b885323994a59ba166c2a5f437c56ed4749b3b6e5853fe9"
+    },
+    {
+      "id": 29,
+      "model": "1tribosss",
+      "skeletonSHA256": "6bd16e027a7ddbd2eb1e69f63a07cdcbdbb5e2b3179eee4f48c23bacd492c8e1"
+    },
+    {
+      "id": 30,
+      "model": "1vmaff3",
+      "skeletonSHA256": "72363c18879e0f3ae05b3cb74ce5db4ee507c387195258d75f7650e2bcd27635"
+    },
+    {
+      "id": 31,
+      "model": "1vmaff4",
+      "skeletonSHA256": "d7695a42b46a239e338546bd8762d55b58ada97c4965572c18156655c8b72a8b"
+    },
+    {
+      "id": 32,
+      "model": "1vmaff22",
+      "skeletonSHA256": "35d158db6e81b616f4f8b4ac6e0956bc3a3f59ae8949ff1840169a0d1b3c8c43"
+    },
+    {
+      "id": 33,
+      "model": "1vmaff33",
+      "skeletonSHA256": "4b91653f2c71b12727280bb05bdb305b7fef0a563f6c76755b5de3ce18f7c4c4"
+    },
+    {
+      "id": 34,
+      "model": "1vwmybjd",
+      "skeletonSHA256": "6d518f5d1e574bd2abeba9fefdd26ff8edc254fb4beb928cc80c47e17aa729b7"
+    },
+    {
+      "id": 35,
+      "model": "1wbdyg1",
+      "skeletonSHA256": "3f5e4e342c22115b5241752fa0b16ec834211d6b86a6b0f15cd461f48a64be0b"
+    },
+    {
+      "id": 36,
+      "model": "1wbdyg2",
+      "skeletonSHA256": "4ac72848dc9bd41ebe098a07180329cde5f51ec849415754f755296fe5dd9bde"
+    },
+    {
+      "id": 37,
+      "model": "1wmybar",
+      "skeletonSHA256": "7ae8da46ee9195b7359a9bb8b83ad56f9d176e5ff9fda3ef98fa417cb30b056e"
+    },
+    {
+      "id": 38,
+      "model": "1wmybe",
+      "skeletonSHA256": "b69e163cec6990b90a31def9220d8d98a1cad97ca275bfefe15fa90d94ab2460"
+    },
+    {
+      "id": 39,
+      "model": "1wmybp",
+      "skeletonSHA256": "3198e86c6ee67dc51693bf25748df3e59f1e18dfa44b3f6dde62d6483751002f"
+    },
+    {
+      "id": 40,
+      "model": "1wmymech",
+      "skeletonSHA256": "812f7ad01acea80d2499bd443fd56f4e341ea6d40f5ff0cc84d6a9fc362aa211"
+    },
+    {
+      "id": 41,
+      "model": "1wmyrii",
+      "skeletonSHA256": "3f6764427bdc2bb2835a121630e03c9866d31df0f5d02c6e0a4e04422641ee00"
+    },
+    {
+      "id": 42,
+      "model": "1yungleann",
+      "skeletonSHA256": "e110632ad6ae331f6d0c69c46ff875d654fdddddb2b1cdf130013b85834ce0c4"
+    },
+    {
+      "id": 43,
+      "model": "1zeroo",
+      "skeletonSHA256": "97db5fbdef7ad6b93134a9462da79e8b63518b6734160c20c20e018b42a25050"
+    },
+    {
+      "id": 44,
+      "model": "1fermer",
+      "skeletonSHA256": "c29f7d0c9a55368e25c48684c4aeaa0668ad0b9f05cac4e058398efdef7aa411"
+    },
+    {
+      "id": 45,
+      "model": "1moryak",
+      "skeletonSHA256": "e4cc9b15c67b8b7d30152a47790b3b5ea5cddc96ffdc46bf33e53004084e9570"
+    },
+    {
+      "id": 46,
+      "model": "1rab_zavod",
+      "skeletonSHA256": "4b39a0b412782055e3b04627fa8e6c8cdaa8e2912cfd35ecfcd2243387207132"
+    },
+    {
+      "id": 47,
+      "model": "1yandex_eda",
+      "skeletonSHA256": "17ee0808f6a091433872b2861ff393bab2079297bf4d7ba0d019adf4d3a4ec61"
+    },
+    {
+      "id": 48,
+      "model": "1waxta1",
+      "skeletonSHA256": "da3c33a5ca015b82f129ca4f2e4c01fa770e12acc09bd22f45711271e672383f"
+    },
+    {
+      "id": 49,
+      "model": "arm",
+      "skeletonSHA256": "39d34f0e9c41768ea2c2a16c8b1284d9f420d4c3e3444ed11da7548ab1d31c6f"
+    },
+    {
+      "id": 50,
+      "model": "arm-gen",
+      "skeletonSHA256": "3c4f7a2aa2abbbeec792d61c8ca3ca0b97d0c8551d04044477643aed0dee9ebf"
+    },
+    {
+      "id": 51,
+      "model": "arm-vdv",
+      "skeletonSHA256": "59f3dfedecd3a4f3e74109ff30c84450079d9988bfa15e1bec6d4c2dddaeec03"
+    },
+    {
+      "id": 52,
+      "model": "balee",
+      "skeletonSHA256": "ee4d764d82b78c3ff2693f001cd2adaea64a3ac0cde60f37c9a8456a54bba1d8"
+    },
+    {
+      "id": 53,
+      "model": "baykerr",
+      "skeletonSHA256": "21f084362a736c988672b23780e4ce31c8c723dbe89717d4983eac0cabb58a58"
+    },
+    {
+      "id": 54,
+      "model": "bikeraa",
+      "skeletonSHA256": "c93aff4bd5dfc23b19b6fb246cd776753633e7f6da0a47ce1ff90c1a860cd719"
+    },
+    {
+      "id": 55,
+      "model": "bomj-girl",
+      "skeletonSHA256": "eaaca860076e78c9ad51f8de92d09bc1951b0eb69e09276227e096fa8bc73171"
+    },
+    {
+      "id": 56,
+      "model": "boroda",
+      "skeletonSHA256": "90f5ef6696b6402574ba5438b75fd1c194ee885226077686068e562f56344a69"
+    },
+    {
+      "id": 57,
+      "model": "boroda1",
+      "skeletonSHA256": "51451d897e77b47cc4d43309deae0c3fa693196889aed122535d1d6cadb212d7"
+    },
+    {
+      "id": 58,
+      "model": "boroda2",
+      "skeletonSHA256": "569200cb6b16a48395af3685da120afe8ca94e7dada4e321042de1878ee49c78"
+    },
+    {
+      "id": 59,
+      "model": "davidichh",
+      "skeletonSHA256": "27d140bc9ba4bf1f1af5d3fbb3f10f2362c00ada697bdd375a8609751cc1cc60"
+    },
+    {
+      "id": 60,
+      "model": "ddnb_2",
+      "skeletonSHA256": "be81a6b88eb743425ca54bb47e98d6b6da0b9afe71d824610a28a553af8ef7e0"
+    },
+    {
+      "id": 61,
+      "model": "eldjey",
+      "skeletonSHA256": "882f806bd26b2f0afd0527641dc285fd065f24fe333fa4cbf37067be532ef2b6"
+    },
+    {
+      "id": 62,
+      "model": "girl1",
+      "skeletonSHA256": "080fa674dcf5b80fb5380bac143730b06971adc88650eb0411ef8894de896f13"
+    },
+    {
+      "id": 63,
+      "model": "glavvrach",
+      "skeletonSHA256": "f1f983986c2571cb07e0ee744085fee0fefb63b81ce09c9dbed39d635b5bd1ba"
+    },
+    {
+      "id": 64,
+      "model": "hamerben",
+      "skeletonSHA256": "5f778233faef584954d153e0e19b4150da0fa6291ae58748c1721f869b4aa2dd"
+    },
+    {
+      "id": 66,
+      "model": "kop",
+      "skeletonSHA256": "47f17b0269ba0b5558ac4056660abdb0a460650c8f45f3d94cf772bc049b106d"
+    },
+    {
+      "id": 67,
+      "model": "kop-dps",
+      "skeletonSHA256": "1b3ac0ac04a0cc538cb29db34795bc14c92ead3cbee377700bdb2e4696984eca"
+    },
+    {
+      "id": 68,
+      "model": "kop-dps2",
+      "skeletonSHA256": "d63969e18520d3921b8605a1344fd55faaa1f6c671f7d953817694a5b44ae93a"
+    },
+    {
+      "id": 69,
+      "model": "kop-gen",
+      "skeletonSHA256": "754a4a39ad8f480bc0a642e1644398ee9bf015add7b19ee417c29248bcbdb845"
+    },
+    {
+      "id": 70,
+      "model": "kop-omon",
+      "skeletonSHA256": "9230e144631b79bf369c9c9400ffed36b83881325cbd5fa713840f98fd0709e1"
+    },
+    {
+      "id": 71,
+      "model": "kop-sled",
+      "skeletonSHA256": "8e463b1a08a5be64bc186d5f07167904036e039812a8419b2e0fd935a005de61"
+    },
+    {
+      "id": 72,
+      "model": "lionel_messi",
+      "skeletonSHA256": "a0897d06a6f025a5655d2b968a8b57638aebbb6b3208bf6e7610b71b496d618c"
+    },
+    {
+      "id": 73,
+      "model": "lukasz_piszczek",
+      "skeletonSHA256": "2c4905c689ebbc1b206f639df66b844ef692ab402561f632adb71f22d9385887"
+    },
+    {
+      "id": 75,
+      "model": "maffaa",
+      "skeletonSHA256": "027eb53d5a8f0853ba024cc75522009bb2064e6b11362369400e968a37523f1a"
+    },
+    {
+      "id": 76,
+      "model": "maffbb",
+      "skeletonSHA256": "32acda631aff8e6c01eef83ad82f5f46c7dcb55e11d7a5d40414122585bed41e"
+    },
+    {
+      "id": 77,
+      "model": "martias_biker",
+      "skeletonSHA256": "7abb1565a797aa58f56c45ee77abe33b5dbe2f4c510e518b6d4a672594b21735"
+    },
+    {
+      "id": 78,
+      "model": "mcgregorr",
+      "skeletonSHA256": "fa33dde7f60c34302ac7ada28133f712caf005a40a04f244b86d42559d9c89cb"
+    },
+    {
+      "id": 79,
+      "model": "oomyri",
+      "skeletonSHA256": "4b88ccbfdc2528c9ef8017ae230c8480c58cd45aa4cb68fca3d579eea0f8a118"
+    },
+    {
+      "id": 80,
+      "model": "otamendi-bape",
+      "skeletonSHA256": "73de85a1532fd32cae3ac21b382d6ce47565609d2ade483d46cda9a2426bf715"
+    },
+    {
+      "id": 81,
+      "model": "punk1",
+      "skeletonSHA256": "40c698da1b33562a40cce87fca22c7f87ff99948adb8fe8844633446fc5b88a8"
+    },
+    {
+      "id": 82,
+      "model": "punk2",
+      "skeletonSHA256": "6e3f23aaecbebf02b7ef6bc0bb82c06a5da4c8b73697b75db369e4ecb4a2c182"
+    },
+    {
+      "id": 83,
+      "model": "punk3",
+      "skeletonSHA256": "5f08c6049de79a15b740af28247a3586fe1ef17d4dfc634bd2c5528c8d8fdcbc"
+    },
+    {
+      "id": 84,
+      "model": "skin20",
+      "skeletonSHA256": "962303fa874a0f1ad470e521397758a91e8d90e499c58bda7251ad59f68747d9"
+    },
+    {
+      "id": 85,
+      "model": "skin21",
+      "skeletonSHA256": "c694258d95f038bc04acda87b5acc543ef7038ef8ae190f120be60b04513c00a"
+    },
+    {
+      "id": 87,
+      "model": "skoraya",
+      "skeletonSHA256": "6685a64da7bb430dd5611416336c0663d5ddcf0adbb9368bceb3c06d5561557d"
+    },
+    {
+      "id": 88,
+      "model": "sntrp_surg",
+      "skeletonSHA256": "67dd737822c8493435172575c7109d0b574130472d991bae4a6b6746e3bbd857"
+    },
+    {
+      "id": 89,
+      "model": "ttribosss",
+      "skeletonSHA256": "b148ff008137b9ee28910fc5e1eb5b9e2be145b073726a9fb898e882ca39351c"
+    },
+    {
+      "id": 90,
+      "model": "vvmaff2",
+      "skeletonSHA256": "b2d0788e3d576475b0594804e8acf4f002fbecd89f89d6008844fa24dd65774a"
+    },
+    {
+      "id": 91,
+      "model": "zek",
+      "skeletonSHA256": "0f2e752f7fd8007a6655f0000c9f643fd8ada2dcb51e6bc513440b9356a8513e"
+    },
+    {
+      "id": 92,
+      "model": "advokat",
+      "skeletonSHA256": "2fad9109a2f5dbd1a0d579e47ea92413ac6cc416c8b3ae177af4ff8eaa48b9d7"
+    },
+    {
+      "id": 93,
+      "model": "agent",
+      "skeletonSHA256": "86247095f19c1960286b8a520feef0871f320f8bcf2fcc21920d4803f3a9921e"
+    },
+    {
+      "id": 94,
+      "model": "asmafia_girl",
+      "skeletonSHA256": "248a9ad4360d1e1822d83454720e7ed366493adbbf4559286946ef991fcd64ac"
+    },
+    {
+      "id": 95,
+      "model": "biker_devka",
+      "skeletonSHA256": "f546c64bc2229c855a58c2ee7f0ff96aaac694932e2cca29ab17cad2c30978be"
+    },
+    {
+      "id": 96,
+      "model": "bisgirl2",
+      "skeletonSHA256": "91d1d8b1d4b663bed5483f84a21a3c05a7c35eb920c7410c0592d324aeea87ce"
+    },
+    {
+      "id": 97,
+      "model": "biswoman1",
+      "skeletonSHA256": "879213651859a1b28c0f9862b65e81181a94734fc769511ea502946ae1a9d679"
+    },
+    {
+      "id": 98,
+      "model": "civgirl1",
+      "skeletonSHA256": "938ebd2da892c414d1a040b4191adce08441f1bef0a4ed19937f73bb836cf97d"
+    },
+    {
+      "id": 99,
+      "model": "fsb3",
+      "skeletonSHA256": "5768c1c15d0f77fe1b47756a227c3e0e7ea3a7cb45850bf689064e09ac02022a"
+    },
+    {
+      "id": 100,
+      "model": "fsbgirl",
+      "skeletonSHA256": "4a9c464cce69ff978113f472ceb955773a74c822b8066947c9d1e59499ebda51"
+    },
+    {
+      "id": 101,
+      "model": "fsbgirl2",
+      "skeletonSHA256": "220570b53de80964c8b1851f9a4c352cd1bf61477d473fcc742bf4787c12277b"
+    },
+    {
+      "id": 102,
+      "model": "fsbspez",
+      "skeletonSHA256": "8221174e85425d276dee7d33cda865114b4bcf25fbcb94da155101ebc0ba470f"
+    },
+    {
+      "id": 103,
+      "model": "girl-police",
+      "skeletonSHA256": "cf18cf704f973ba22f3365efda0a4f516388875b70c8de0ca30c1d77e7231558"
+    },
+    {
+      "id": 104,
+      "model": "merya1",
+      "skeletonSHA256": "d7db51dccf22ee2959428d835392a68a3ff8e15d14b30c07f76a04d56eeccc9c"
+    },
+    {
+      "id": 105,
+      "model": "ohrana",
+      "skeletonSHA256": "a9a44f3dcd7030632d19682b7bb4edfe1921a06f51bd82564b64d89c746fb480"
+    },
+    {
+      "id": 106,
+      "model": "reporter1",
+      "skeletonSHA256": "ef79d92b4aa0962639f791c95429888c08af6cdef960fd3153655003ef59e6f2"
+    },
+    {
+      "id": 107,
+      "model": "reporter2",
+      "skeletonSHA256": "06c5495ef8068caad2da3767d021fdba497feb573fe39288bfc44bdcef56c8c4"
+    },
+    {
+      "id": 108,
+      "model": "reporter3",
+      "skeletonSHA256": "7f102f5f2b20d2eca01c290d99bde53da86ea1a3cd387951e5376d02ec0e98fb"
+    },
+    {
+      "id": 109,
+      "model": "rusmafgirl",
+      "skeletonSHA256": "ce0c18bf634d673ce44f4ef31ba07a10fcc18433d55d74f04429a53cdddd41dc"
+    },
+    {
+      "id": 110,
+      "model": "sekretar",
+      "skeletonSHA256": "1b0d7371961b690c4a85086ee295910684c8706f671aaad03bcb65c234c76b50"
+    },
+    {
+      "id": 111,
+      "model": "skin22",
+      "skeletonSHA256": "8bbe2f9ccd0c1e0c67f71293c549142989d7564a2537de098258e2561fb43171"
+    },
+    {
+      "id": 112,
+      "model": "voen_devka",
+      "skeletonSHA256": "29546b08d8e99be86221344ef3e9b57ff91b7f0906aa0246d262956a76c8906e"
+    },
+    {
+      "id": 113,
+      "model": "dvk01",
+      "skeletonSHA256": "0e6b2006a24445aa4debffd47d2e6910754408e9ad889e5bcd9c5a9be9d767fe"
+    },
+    {
+      "id": 114,
+      "model": "dvk02",
+      "skeletonSHA256": "b798894b56a0a9b087ac4fdfb35ace0f9cbb684ce8fc7e1d15ae5fed2ee4d7c4"
+    },
+    {
+      "id": 115,
+      "model": "hllwn_lthrmn",
+      "skeletonSHA256": "f20ef0e127c0794c3ed8461545831ac5d22c07ab05bf022a75a52bd8803aebe5"
+    },
+    {
+      "id": 116,
+      "model": "hllwn_mm2",
+      "skeletonSHA256": "6c6339070b9e8f03131ee5c7f5c8f7f53434bdc4a5ec4603428afad8247dcdf7"
+    },
+    {
+      "id": 117,
+      "model": "hllwn_pmpkn",
+      "skeletonSHA256": "e7d30cc933a9951f3ee4b743d1c79ab202fadedc06cd3819dae5e2136e310f20"
+    },
+    {
+      "id": 118,
+      "model": "korg",
+      "skeletonSHA256": "3bdcfdac7ddc1d4c04cbe7f035230a5716010c6a881fb74823825b87ac72446f"
+    },
+    {
+      "id": 120,
+      "model": "mnct",
+      "skeletonSHA256": "3398c5b58011a9b475bbbf94fddbf2ed7530cf661d543c21341c9bd2802c4ff5"
+    },
+    {
+      "id": 121,
+      "model": "mndrgn",
+      "skeletonSHA256": "e4d38414d9025ba33d72be077a74a1fedbd1f877c77ab05f17cd16791a355421"
+    },
+    {
+      "id": 122,
+      "model": "petrovv",
+      "skeletonSHA256": "23e149dd24a505901c6f9183adf7182a89df4a1f2abc383855fac8ce2801bc9b"
+    },
+    {
+      "id": 123,
+      "model": "chr_halw_ch1",
+      "skeletonSHA256": "547469b99b7a3e416b01e1e9b270c2ee8186723b97f0ae3363eb83ae9f44e334"
+    },
+    {
+      "id": 124,
+      "model": "chr_halw_ch2",
+      "skeletonSHA256": "c6104faadf4cbd162114c89367cfb13c5703b11e5f8c4910d3e0cd660a917762"
+    },
+    {
+      "id": 125,
+      "model": "chr_halw_ch3",
+      "skeletonSHA256": "8dcfabe0f499eed30ea780042c896050abc19e96a42b37deb8c92925dc1d6070"
+    },
+    {
+      "id": 126,
+      "model": "chr_halw_ch4",
+      "skeletonSHA256": "097e4070207df16e1ec6d6a3a9a8957ff91248d0f3debdd5e87c924bf7bdfece"
+    },
+    {
+      "id": 127,
+      "model": "chr_halw_ch5",
+      "skeletonSHA256": "859bf4924eaa8bf3b98b5c3e2a4ddce5b40f65d6366dec780165d405559de7f7"
+    },
+    {
+      "id": 128,
+      "model": "chr_halw_frank",
+      "skeletonSHA256": "3bb847f77ba2a7daff674c75e24c76da3f6399d12c20fee1f84538c969340181"
+    },
+    {
+      "id": 129,
+      "model": "chr_halw_majes",
+      "skeletonSHA256": "ed5534cd4b97268d3781c69821e9860c635282f0471ea2e17e7aece962e4848f"
+    },
+    {
+      "id": 130,
+      "model": "chr_halw_pckch01",
+      "skeletonSHA256": "9fd4161957d1572353cb9db964d2c04a59d503cf3d998c90d0207fa57a230e0e"
+    },
+    {
+      "id": 131,
+      "model": "chr_halw_pckch02",
+      "skeletonSHA256": "760581a72800ff5e8ab8021ef6c7f8be706aaf1bf104f939d3b12128a9ae23a8"
+    },
+    {
+      "id": 132,
+      "model": "chr_halw_pckch03",
+      "skeletonSHA256": "133708c4624bc77d1a4fdea89fbddb0a9224635158f327f9a5e6bb2cbcc2d732"
+    },
+    {
+      "id": 133,
+      "model": "adidasman",
+      "skeletonSHA256": "bb61f845069715bb4e21470ed0c6ef6efa6985ec235c61b33bf76abc3e20c48a"
+    },
+    {
+      "id": 134,
+      "model": "jacketman",
+      "skeletonSHA256": "a5637003be6712ea3c9b9802dfb42bf1277df4358f3b934a49ba8c097cffe5e8"
+    },
+    {
+      "id": 135,
+      "model": "muhich",
+      "skeletonSHA256": "e11bc6e2c37159577c30438813963c8b9dbb4e4465b2f5bb4f1d7f022106e966"
+    },
+    {
+      "id": 136,
+      "model": "ryabkina",
+      "skeletonSHA256": "49508a7d8c5d1145b6edb08cdab1febb33a7f046357f96f312df138b58b24454"
+    },
+    {
+      "id": 137,
+      "model": "yakovlev",
+      "skeletonSHA256": "af32ef4907cd53009a8c4827e6538eef05d7a50bb5aaa2e8bdca01e7463a0f7f"
+    },
+    {
+      "id": 138,
+      "model": "ded_moroz",
+      "skeletonSHA256": "2e769838188ba8274c0c506b68e989dd113139d61fde5e0778b0366ef4a91e66"
+    },
+    {
+      "id": 139,
+      "model": "fsin_1",
+      "skeletonSHA256": "575b0acf9cdaa694561d689edfacf52f3e6324aaa0b0a3e9bbfb09176128eeab"
+    },
+    {
+      "id": 140,
+      "model": "fsin_2",
+      "skeletonSHA256": "981c0ee9f30dc19ec3f30971af659dfb43121861107b46fa05e39e3fba523171"
+    },
+    {
+      "id": 141,
+      "model": "zek_2",
+      "skeletonSHA256": "c0fdb97eb4686b0b7ece8ef96a88d0e1c1917f92566c9dca0a61a630b889edf5"
+    },
+    {
+      "id": 142,
+      "model": "inkasator",
+      "skeletonSHA256": "8e2202bd7b24d980a2e8b3857670ea49fd8485e24e27528f6918a0c255a841d9"
+    },
+    {
+      "id": 143,
+      "model": "svyashenick",
+      "skeletonSHA256": "26a779bbdff680dc517c5be30ceba548bda05a36c7ef810efcf0fdd9c38b7db2"
+    },
+    {
+      "id": 144,
+      "model": "slava",
+      "skeletonSHA256": "ec184f13d44e58fd83248b3787dc6ce2f4f935003beb3bda44231aa97d16d355"
+    },
+    {
+      "id": 145,
+      "model": "jenich",
+      "skeletonSHA256": "6f3634f52501f9ce4fc0f12e7f7c6c924af96a14e14ac75f30cd18539d5f12d1"
+    },
+    {
+      "id": 146,
+      "model": "nevesta",
+      "skeletonSHA256": "c397ea48ad468d634bfce7832552ce65280442b42d4a9d3aff5d1c1d132e9934"
+    },
+    {
+      "id": 147,
+      "model": "bomj_girl_1",
+      "skeletonSHA256": "5b315872dac26f4c3fb55c356ae3d6a2034661ea2adb95cde99c979261474b3c"
+    },
+    {
+      "id": 148,
+      "model": "bomj_man_1",
+      "skeletonSHA256": "a7ef8862e103b610fa45e63999353eaff1e7e070b3881449ca2bc7afc1289332"
+    },
+    {
+      "id": 150,
+      "model": "bomj_man_2",
+      "skeletonSHA256": "eadde6fb63dafad90107e8cd9fe6fb9a568ed9cb946149b836d4163bc57b10a5"
+    },
+    {
+      "id": 151,
+      "model": "fermer",
+      "skeletonSHA256": "5cd99730a14c430d2bfb11c73dee9f60cb607ad6b2f7392258e992b0be97211b"
+    },
+    {
+      "id": 152,
+      "model": "rab_zavod",
+      "skeletonSHA256": "6474c4bdf74060a3386d80927dbfa3d4dbb37e1eed24cc81ca91f3e5cacae81f"
+    },
+    {
+      "id": 153,
+      "model": "shaktar",
+      "skeletonSHA256": "2654481b97de19af4b314fb8249fbc45f0024a921b63c18a116a884bacc3aa65"
+    },
+    {
+      "id": 154,
+      "model": "aqual",
+      "skeletonSHA256": "a7976b957984d7b2fc1c2cf64724edd3235dd497e73ab56562d05fd8ca9d5a1f"
+    },
+    {
+      "id": 155,
+      "model": "brp_oldsolider",
+      "skeletonSHA256": "90f7508505ce7f9f5a024871a27ee9044914042470fc39a259b389a4fcf146d7"
+    },
+    {
+      "id": 156,
+      "model": "arab_girl",
+      "skeletonSHA256": "3eeefddb348f8dcd1a03996b3144273040c95072d2dcb53b3d80de888b0d1dc9"
+    },
+    {
+      "id": 157,
+      "model": "modnick_girl",
+      "skeletonSHA256": "84ccd018c795bc8fb5af8f86a94c9032c9fee55bf90cebc0f7b4ed8f677a0494"
+    },
+    {
+      "id": 158,
+      "model": "pojarka_girl",
+      "skeletonSHA256": "71b5919b78989a2d59ea779aa469397c877988dc5d85ed2ddaaec6b7ebbb5071"
+    },
+    {
+      "id": 159,
+      "model": "arab_man",
+      "skeletonSHA256": "d498438632fd7fd2a62ef3d91c862d7ae430e3db48ccb3eacc2155e053c817fe"
+    },
+    {
+      "id": 160,
+      "model": "polarka_man",
+      "skeletonSHA256": "6623f13c1b5ec47287cc74b6a3c9309d0b73fa2045946c917cb36ffbefc70916"
+    },
+    {
+      "id": 161,
+      "model": "skin_man_1",
+      "skeletonSHA256": "121247aa42ccd4101fb8f8d353d188a810da861738e9cd0ff5f971a09062ed81"
+    },
+    {
+      "id": 162,
+      "model": "skin_man_2",
+      "skeletonSHA256": "15084ce4991a9daeace5d97a59a9a06c26952f7aefe31d32c7d50d0e172e6e18"
+    },
+    {
+      "id": 163,
+      "model": "tommy_vercetti",
+      "skeletonSHA256": "7f39c88076c626666f31e0f5e53de8c8d159d225dd8edfbdc37513ba8487ca4b"
+    },
+    {
+      "id": 164,
+      "model": "mnhst_male",
+      "skeletonSHA256": "7199894012365da7d568c80fb4893a7fc46d07f21ccecf8c0fc9d5e87ea926bf"
+    },
+    {
+      "id": 165,
+      "model": "mnhst_female",
+      "skeletonSHA256": "08b8f2e479abba116d6e0390a15b794f74b51dd6673ed0e5a7948820b4ec19d0"
+    },
+    {
+      "id": 166,
+      "model": "sgame_skinded",
+      "skeletonSHA256": "95915f173425202b6b9ee857ba670477a79582798ae1af1b318aaa4876dc1fe3"
+    },
+    {
+      "id": 167,
+      "model": "sgame_skindevka",
+      "skeletonSHA256": "822aae6d254b0f7a3e421f6a51b54cc45e74678e79761744d8dda2cedf8b1130"
+    },
+    {
+      "id": 168,
+      "model": "sgame_skinfront",
+      "skeletonSHA256": "b1997a34713452dc3824051555458ad53f635b1f99ca6b9633d2d64aa952a19e"
+    },
+    {
+      "id": 169,
+      "model": "sgame_skinred",
+      "skeletonSHA256": "da8714f7a3c8b2e9432139756670ccd76522f0c523ae24ac7baeed1954464d2a"
+    },
+    {
+      "id": 170,
+      "model": "santa_clth01",
+      "skeletonSHA256": "36b242c91df88904209fbbcba7672875af4575051ffb72423b70b3355730e143"
+    },
+    {
+      "id": 171,
+      "model": "wsk_fem",
+      "skeletonSHA256": "ced4a31662fd5d8775cce9b0a9d8e8a9c8892259d0de483f4d5b6a091ed8b302"
+    },
+    {
+      "id": 172,
+      "model": "wsk_cloth_0",
+      "skeletonSHA256": "b4f8d3e7c46779233105e2c471efa0d6f18c1fdb0b6c2e84db4375fea11f5875"
+    },
+    {
+      "id": 173,
+      "model": "wsk_cloth_1",
+      "skeletonSHA256": "591ac500f4a032e8dcd2886269699c445f09b03ab81da7b90c1343ec9e57999d"
+    },
+    {
+      "id": 174,
+      "model": "wfem",
+      "skeletonSHA256": "37b4c9af6ccf72d53e1212a4f24de37c50586f8787dd36961f71d1ed3dda6319"
+    },
+    {
+      "id": 175,
+      "model": "impre",
+      "skeletonSHA256": "40c8449a5874116dfbcb511c805423b73fb6781f44ec44bdf262c9cb92e750eb"
+    },
+    {
+      "id": 176,
+      "model": "egypt",
+      "skeletonSHA256": "0d4b8450d3156bf6f92fbf0cd042d601871589fa70e1d4b0ef527480b1c65f5e"
+    },
+    {
+      "id": 177,
+      "model": "young1",
+      "skeletonSHA256": "c48f0f92b0003060efed3baf1bd01b63c65e182d44d9bf7c79995cb636f6d0c2"
+    },
+    {
+      "id": 178,
+      "model": "young2",
+      "skeletonSHA256": "2ca2ea510093c79ad8d834b0cc37a18da91692677c6fa815f70a266bbea45f28"
+    },
+    {
+      "id": 179,
+      "model": "sk_fem1",
+      "skeletonSHA256": "2192b66c1ae9073b1bed0b160f4c61489dcb1cfddd42a9030eb78296dea3b37c"
+    },
+    {
+      "id": 180,
+      "model": "sk_fem2",
+      "skeletonSHA256": "2fc2ee6af8668035a486a228d99aebede2aba26247fee6c10e0e2d44fa3fbb2d"
+    },
+    {
+      "id": 181,
+      "model": "sk_fem3",
+      "skeletonSHA256": "b7a39d7beb52b6b7610eaf94f7895aa9841d86562cf321e4e9c84aff123ff273"
+    },
+    {
+      "id": 182,
+      "model": "sk_fem4",
+      "skeletonSHA256": "3aa5b4461a06f237f72080af99838e2f0251a782318810c3227d605324efcf59"
+    },
+    {
+      "id": 183,
+      "model": "sk_fem5",
+      "skeletonSHA256": "4ac22d5b1f9cc17975e1fc3f91f1eee46e0f67d9271223f54f8649838ce164db"
+    },
+    {
+      "id": 184,
+      "model": "sk_fem6",
+      "skeletonSHA256": "df50d0c698253550dfa8ce4a231a499e1d733db8a251ed70da967ef1655ffe6a"
+    },
+    {
+      "id": 185,
+      "model": "kid2",
+      "skeletonSHA256": "3cd50e2e0c1045b59d1465891c0323dec2f7806bf115673440b19dc05062b9c7"
+    },
+    {
+      "id": 186,
+      "model": "j_sparrow",
+      "skeletonSHA256": "50ead29455f65210c5541c6697a10d723fab792a7e71317440b6bf6d0100548f"
+    },
+    {
+      "id": 187,
+      "model": "khabib",
+      "skeletonSHA256": "8880ca6da8facbe14855bf690a3bff6bc0a3a16bcbe38cd9c2ee942c4c45f90f"
+    },
+    {
+      "id": 188,
+      "model": "warpath",
+      "skeletonSHA256": "018ffa26fc615562dc76f4f4f412ffed1475406e4e178cddbb225c7d63f681e0"
+    },
+    {
+      "id": 189,
+      "model": "vashenko",
+      "skeletonSHA256": "2b9577a71a570b1251cbc213daa61334a795094b0ab5bfc2ae3caafc59a2fc23"
+    },
+    {
+      "id": 190,
+      "model": "new_litvin",
+      "skeletonSHA256": "a6ee8ff6d4ae2a0a34b36f0414f01da7bac7b51450ea64e667169ff240bc48b0"
+    },
+    {
+      "id": 191,
+      "model": "dyb",
+      "skeletonSHA256": "4ef23fdcaf307ad1242e33e24eebb4b7fd3c3b8278689cf234cbcaa299703c63"
+    },
+    {
+      "id": 192,
+      "model": "builder1",
+      "skeletonSHA256": "59d0150751a6d4e7d298f58a2307ba02d634223b2bbe5bb99f420f11a013148c"
+    },
+    {
+      "id": 193,
+      "model": "builder2",
+      "skeletonSHA256": "108e07380e6a490a4721e1840b39e0369086d8ab90245ff9e1c5dcea345249b3"
+    },
+    {
+      "id": 194,
+      "model": "boomych",
+      "skeletonSHA256": "8d685eee926a11be7bfee9d34711ca8a20ee2c7c2a14e0fdde9ab18489cd6d74"
+    },
+    {
+      "id": 195,
+      "model": "buzova",
+      "skeletonSHA256": "9699e6cb5d61e26be84869fa4a8cb8f682515ef43d9e2f2f601ceeaea7e3388e"
+    },
+    {
+      "id": 196,
+      "model": "bulkin",
+      "skeletonSHA256": "ed5ae9cd6c8d002a64a57eef2701d4e08be7fffb72da172c589db2c88255350d"
+    },
+    {
+      "id": 197,
+      "model": "diesel_demon",
+      "skeletonSHA256": "44f4ba4910140527d711482e88ad44a630b8d6296618c2f2f241ae078e8a4eed"
+    },
+    {
+      "id": 198,
+      "model": "gvr",
+      "skeletonSHA256": "04e067e99bae9e7fbf6e79d009a0e237277e9b1f7dc897549e114d91d54a063b"
+    },
+    {
+      "id": 199,
+      "model": "harley",
+      "skeletonSHA256": "b128ac510dcf329b34ccb88af7453cee97193e4d188f5e98d11aec349f31d1b5"
+    },
+    {
+      "id": 200,
+      "model": "paha",
+      "skeletonSHA256": "ccd880b8d942ac3b76417266c375825d7e14ff8d84ab6326f05690956c49e9ff"
+    },
+    {
+      "id": 201,
+      "model": "pwise",
+      "skeletonSHA256": "7a192e5ac5303d8eb5c48dcb46342e7e81a0ae087a13df0c3c9e19940f90fa15"
+    },
+    {
+      "id": 202,
+      "model": "addams",
+      "skeletonSHA256": "b7de40654b3027150b3f3bd25648c937bf415b4f20edd95647e156c8985609b5"
+    },
+    {
+      "id": 203,
+      "model": "sting",
+      "skeletonSHA256": "d63fba22d5d9c20fa10efc3173888f901d45cf194497c4d3209ac69c0a15cfb1"
+    },
+    {
+      "id": 204,
+      "model": "skin_snegurka",
+      "skeletonSHA256": "e02119896f46a31479af9042f9a6b889d9f1fc3137b412c4a36d9de678e437d7"
+    },
+    {
+      "id": 205,
+      "model": "kizaru",
+      "skeletonSHA256": "28ffb2f4083ff5255caa0dc2f5487aa3b95a274de34a7bb602cc4b1502d2ff01"
+    },
+    {
+      "id": 206,
+      "model": "twin1",
+      "skeletonSHA256": "24cc6ca8a77812d5dfb7eeab349c0f25c1ec3809010c37d205dd0e115368396c"
+    },
+    {
+      "id": 207,
+      "model": "twin2",
+      "skeletonSHA256": "b3040a44f1e547d4fdd924c6a3ae551a6d50f06cf7f2836323473e413cc275f5"
+    },
+    {
+      "id": 209,
+      "model": "latino",
+      "skeletonSHA256": "506b33d4e01e23ca7725820049696e2b87d4f2745846a79d29fa804423b23db1"
+    },
+    {
+      "id": 210,
+      "model": "naymar",
+      "skeletonSHA256": "197bff555ab8030f5e9ad27a640fbd1bb4de7aab96121346bddd512ebb1488bb"
+    },
+    {
+      "id": 211,
+      "model": "goth",
+      "skeletonSHA256": "4747b64b3469bc15908e4d0384f7046cda93b69641bbe3f1fa8a5e3d33982a94"
+    },
+    {
+      "id": 212,
+      "model": "ninja2",
+      "skeletonSHA256": "99c1a00907e52a6f2cce454ffd38f4eb8922bc42386bf1c88ad0d062be97e1f1"
+    },
+    {
+      "id": 213,
+      "model": "sheby_t",
+      "skeletonSHA256": "e0f708ffc750f3b29dda380f7b2e2419f6d218d010bc2eb479ddd4b190be2272"
+    },
+    {
+      "id": 214,
+      "model": "cred",
+      "skeletonSHA256": "f4d160c12dede994c5f0acea3f97d72e7e4dda9ea37424317dd6a11b5be914ce"
+    },
+    {
+      "id": 215,
+      "model": "taay_random",
+      "skeletonSHA256": "6780f41a1847be13df97e9a1fb1411dffe3afc43accb2326a379d8aa4f1ef96f"
+    },
+    {
+      "id": 216,
+      "model": "taay_random2",
+      "skeletonSHA256": "e8f9a9582964af455edf0a7afba67cef7dced63b05e0dcfe71d478469b7ece40"
+    },
+    {
+      "id": 217,
+      "model": "skinmale_rn",
+      "skeletonSHA256": "eafd8ed58eabf7cb2f8a50ffb15cd0163dc5c5d1ed4422fb51db285efa8b111e"
+    },
+    {
+      "id": 218,
+      "model": "karp",
+      "skeletonSHA256": "01a8c9c4266a7a4ee9d89d26bb28e8c8d5af9a53840b3c23e50717f4706fb714"
+    },
+    {
+      "id": 219,
+      "model": "hardkeks",
+      "skeletonSHA256": "a73e7c430600e012f28955101317449b172fa78aead4e6647e30fea88f1165d4"
+    },
+    {
+      "id": 220,
+      "model": "chr_batman",
+      "skeletonSHA256": "08d317faac2032578507f3ab309cbad938ef5573385f2d0416ea26e36b579376"
+    },
+    {
+      "id": 222,
+      "model": "chr_jester",
+      "skeletonSHA256": "bd9c1631ce5ab3124ba50568288b6412d86f246f0a3e152e882e0f29f3591e64"
+    },
+    {
+      "id": 223,
+      "model": "chr_joker",
+      "skeletonSHA256": "5123b8817be32798be23150e0d8c8c2ab2f378a568a3c82148340ae57ae9d861"
+    },
+    {
+      "id": 224,
+      "model": "chr_rick",
+      "skeletonSHA256": "bdcd18f9b3dd113afcc7b36409eca2e74433fe1dc8a700f20f939b902b1d8256"
+    },
+    {
+      "id": 225,
+      "model": "chr_witch",
+      "skeletonSHA256": "15ef5bfa32df6d0d9164bd5465d00da1ea46f7dad56c3b796ba1b8cc4e2ac59c"
+    },
+    {
+      "id": 226,
+      "model": "chr_cfrog",
+      "skeletonSHA256": "8d3f0fcdd9975b68370f614b9a30cf78fea91c49779e839dea1e58f87b9e30c8"
+    },
+    {
+      "id": 227,
+      "model": "chr_frank",
+      "skeletonSHA256": "7f39b40867c54f58bfbe1f0777876649db714ed89a375e424ba89ac0ed717974"
+    },
+    {
+      "id": 228,
+      "model": "chr_frozen",
+      "skeletonSHA256": "d073cf85ddaa2ed119a1eb39555bac573d29671a0a989d54ceb44ad2474792b9"
+    },
+    {
+      "id": 229,
+      "model": "chr_trevor",
+      "skeletonSHA256": "8b535595080be2872b62be9e2044814ea1774c3b82b0d13ba3a6f6f45b5cd90e"
+    },
+    {
+      "id": 230,
+      "model": "chr_marat",
+      "skeletonSHA256": "f0aa81281cf9fb63ae6a9c0f2bfb3f115e1d5defe3d7278fcee04cb833ca36db"
+    },
+    {
+      "id": 231,
+      "model": "chr_addidas",
+      "skeletonSHA256": "546530b0a579bbae6e655d963ea7472af972b9829582c7617189ced215103802"
+    },
+    {
+      "id": 232,
+      "model": "chr_aigul",
+      "skeletonSHA256": "d6667a4015a614eac1fe1911e06b1b774645bc9e6c9a71078818f968754cef0a"
+    },
+    {
+      "id": 233,
+      "model": "chr_chushpan",
+      "skeletonSHA256": "39b4c93a17fa36952581fc8dfc935987485e3478ba8c09c2c29dfa51e21f9aa8"
+    },
+    {
+      "id": 234,
+      "model": "chr_pranker",
+      "skeletonSHA256": "cc8b61f23bf8459d87bb4d9040b41a7529f4402d07c17278cb0fa965d0fc7a92"
+    },
+    {
+      "id": 235,
+      "model": "chr_grinch",
+      "skeletonSHA256": "39964a79deae4b8608e07bd7871c2b8630e0e5acea08cb757aaf62098b1a892a"
+    },
+    {
+      "id": 236,
+      "model": "chr_deadpool",
+      "skeletonSHA256": "8d250bff7212f4bf7f29ca07d57cb67c675f19668cd30b459f5b9726a77d424b"
+    },
+    {
+      "id": 237,
+      "model": "chr_femonline",
+      "skeletonSHA256": "89a86dd8548d51240507d42d0886d5a2caeb54b63f5aec70f0e454b3515e7f50"
+    },
+    {
+      "id": 238,
+      "model": "chr_harry",
+      "skeletonSHA256": "e3c73a7dc99d5e74fd244bb2b178231da50275a64e3539572fddafb609398e52"
+    },
+    {
+      "id": 239,
+      "model": "chr_pink",
+      "skeletonSHA256": "bae72d04f1e55bb8ac37d4643f25078321ad71865c7655fa91c665149827e773"
+    },
+    {
+      "id": 240,
+      "model": "chr_prototype",
+      "skeletonSHA256": "e992262768c58e9d4cf0a0805a8bf47efe77755307d8e20ff9b0f081f079e180"
+    },
+    {
+      "id": 241,
+      "model": "chr_ryder",
+      "skeletonSHA256": "e8266474499689b8cc464313a0fe6c599c24fbb6874fc52f3ac682f323d58d69"
+    },
+    {
+      "id": 242,
+      "model": "melstroy",
+      "skeletonSHA256": "bfc67241523b3354b67cf07e0c680497a9dcb9ad8e9cfb7e73ecd7cf87e7b661"
+    },
+    {
+      "id": 243,
+      "model": "chr_frnak",
+      "skeletonSHA256": "fd9a99ec668db60e9b534d82ceab72d0691c5077891d3dbe0e37d7de88f7db31"
+    },
+    {
+      "id": 244,
+      "model": "chr_ladykiller",
+      "skeletonSHA256": "10b2135b8b734889ea7af413ca7871371e18c7d67d8b2548f9da792f005ed0c6"
+    },
+    {
+      "id": 245,
+      "model": "chr_online01",
+      "skeletonSHA256": "926e6b2c08d8044daeb1299fdc8fd5eaa2a9325771206b8339a66d0080dd0682"
+    },
+    {
+      "id": 246,
+      "model": "sk_chr_megumin",
+      "skeletonSHA256": "a754c18fbdc8a242302d10281dd213949648204ae792975af9f66456a0d8cb8a"
+    },
+    {
+      "id": 247,
+      "model": "chr_ferr_frnak",
+      "skeletonSHA256": "658bee99406d1b4804f29e0cb3eb4daaf996b248a79074880ca338814dfe9fcd"
+    },
+    {
+      "id": 248,
+      "model": "sk_chr_balla",
+      "skeletonSHA256": "a0f5d5c0f5fa000d06cd682779320b632de3695c5e946354beec7654c909ece8"
+    },
+    {
+      "id": 249,
+      "model": "sk_chr_ken",
+      "skeletonSHA256": "d0588e9133db3c5aee6db29912dc6aa211f638c8a8cee8f05a1bb6419d523dd7"
+    },
+    {
+      "id": 250,
+      "model": "sk_chr_om",
+      "skeletonSHA256": "ede2446a0aa40d17359628d8591e37d8f7968f20191f1fc4037d26a9d341591b"
+    },
+    {
+      "id": 251,
+      "model": "char_on_fem",
+      "skeletonSHA256": "c87cb5a57f6e5d1a1ea820e8711dbf33b3ae6b5f3c1b96b3c401d31da62516f6"
+    },
+    {
+      "id": 252,
+      "model": "chr_blgr",
+      "skeletonSHA256": "45097d18e08e0cca43bb05e962d43f45e1a14b8579d3e23ddf32b5c71545fb67"
+    },
+    {
+      "id": 253,
+      "model": "chr_cj2",
+      "skeletonSHA256": "9b5e8650eaf1547c7e352467146a80a528d524232a5c08bfced1ff4d89b4f94b"
+    },
+    {
+      "id": 254,
+      "model": "chr_cj",
+      "skeletonSHA256": "9b5e8650eaf1547c7e352467146a80a528d524232a5c08bfced1ff4d89b4f94b"
+    },
+    {
+      "id": 255,
+      "model": "chr_dps",
+      "skeletonSHA256": "beb666048045eeca7fb7962dd31e972fb0484e44bcefb74a206c2b8400341702"
+    },
+    {
+      "id": 256,
+      "model": "chr_femarm",
+      "skeletonSHA256": "1f0729bf25fc2bdc12c7f6e6d0bc2e7b32dfd707aae0e0e8f3147b979bbb8e19"
+    },
+    {
+      "id": 257,
+      "model": "chr_femmd",
+      "skeletonSHA256": "584c84cc55d49ddf774a223d8a8f5e0565eb781b33b6d324c8eca6173ef4e278"
+    },
+    {
+      "id": 258,
+      "model": "chr_femonm",
+      "skeletonSHA256": "a643b3ee57366b1776dc7f82693b986dc9e0d4ca7608bdbc69e3f9855b9d9edf"
+    },
+    {
+      "id": 259,
+      "model": "chr_fempd",
+      "skeletonSHA256": "9faa6a0a2a5bd212b1dd9d5c2139ae1dd01bbb372d712d0fbf7ece279a53179a"
+    },
+    {
+      "id": 260,
+      "model": "chr_firefighter",
+      "skeletonSHA256": "8ed3235699ca2a75b5f52272286f3e59176ac7c5a6a6c00116abbdd5bff10052"
+    },
+    {
+      "id": 261,
+      "model": "chr_frank1",
+      "skeletonSHA256": "41ef7c185dcfdc02374ac39eca17088ca3251e76ab9c5fb1a870232030a0d583"
+    },
+    {
+      "id": 262,
+      "model": "chr_frank2",
+      "skeletonSHA256": "7b4269209c80090420bc86c067f6d22256b4f4ebb6811e03d77a05c18e42326d"
+    },
+    {
+      "id": 263,
+      "model": "chr_frank3",
+      "skeletonSHA256": "bd2b3598c3c97f02cf9a9d2020da63536301dcc158e97ce2677050fba31a6532"
+    },
+    {
+      "id": 264,
+      "model": "chr_fsb",
+      "skeletonSHA256": "80ad82de3df62ebe93e9614e6806da7458c13f880040ceed820bf85fd98706e9"
+    },
+    {
+      "id": 265,
+      "model": "chr_fsbgr",
+      "skeletonSHA256": "7544fd31b6af1c50cb51c907a21d7fd27f4a0724e125729aad9a13916054eab9"
+    },
+    {
+      "id": 266,
+      "model": "chr_jason",
+      "skeletonSHA256": "71332cca1ce1f46018f83a2f9cec7d18db48bc7490600f7181bdb83482440b91"
+    },
+    {
+      "id": 267,
+      "model": "chr_malemdeic",
+      "skeletonSHA256": "ef742bc4c532c888d16e8cad84840b752342d47a812514cf68c54564afefd8f1"
+    },
+    {
+      "id": 268,
+      "model": "chr_policeman",
+      "skeletonSHA256": "f475754d2b6002f4b518e07518fa4208b9a6f51c185ca700a041ac0a00463a2c"
+    },
+    {
+      "id": 269,
+      "model": "chr_punisher",
+      "skeletonSHA256": "28baab228b19009ba2bfa3a32cdc5c7e16c054a04b319e2e35d4a657ebcef710"
+    },
+    {
+      "id": 270,
+      "model": "chr_trevor1",
+      "skeletonSHA256": "ca50f49aa624ebb1e66985b38e91bb31ce5369ff77d4dd569f2d00ddf4a69686"
+    },
+    {
+      "id": 271,
+      "model": "chr_trevor2",
+      "skeletonSHA256": "98e23d5840cea2f2660ce9336b3af3240722d6728148b983136b550c27088136"
+    },
+    {
+      "id": 272,
+      "model": "chr_trevor3",
+      "skeletonSHA256": "37c7a0570c47a2ef0fafaf20ec39ecbea948f22fd1c4d9e4852fadb11e457320"
+    },
+    {
+      "id": 274,
+      "model": "chr_vdv",
+      "skeletonSHA256": "dd01d0cbf6abd1617e0dcf0222fc4cfd6ce26649915d86bbca838aca258a12ea"
+    },
+    {
+      "id": 275,
+      "model": "chr_whon",
+      "skeletonSHA256": "b0596ddfd949839b3bbd002c0f0a4a017eb42a0ef67996d16cfa4fa0d7efffbe"
+    },
+    {
+      "id": 276,
+      "model": "chr_blackg1",
+      "skeletonSHA256": "2751cb3ed3729e777d51d8910740d7eb38647171548c0837d41fe098d1959806"
+    },
+    {
+      "id": 277,
+      "model": "chr_blackg2",
+      "skeletonSHA256": "8ee89aeb6539eea93540dfde345f2239265e0bb8dd4e52667701bbea56f7da95"
+    },
+    {
+      "id": 278,
+      "model": "chr_blackg3",
+      "skeletonSHA256": "92041a9758bee67921fb87c41130eb0c84badb93af1ab347823054e6f7b9adb3"
+    },
+    {
+      "id": 279,
+      "model": "chr_femon",
+      "skeletonSHA256": "b7d0e718ef36844d27f8772c1c34911f196146b54cb4de5b7059b6a07970cf45"
+    },
+    {
+      "id": 280,
+      "model": "chr_onbk",
+      "skeletonSHA256": "8759c2192d7c14f47034567f5bd912ee6ae4bd9e9df692e8c56e2b2feae7ea49"
+    },
+    {
+      "id": 281,
+      "model": "chr_santaman",
+      "skeletonSHA256": "acc178e3dc553ce45354b53e600139ed8ad2e709cb335dbd42f6401eda5875ff"
+    },
+    {
+      "id": 282,
+      "model": "chr_vago1",
+      "skeletonSHA256": "c328e607340ae86213c8db525c51a640eef80616c43a5a6ac32c28fcce29c9af"
+    },
+    {
+      "id": 283,
+      "model": "chr_vago2",
+      "skeletonSHA256": "e558b496cd3c48fa0be5688aab69590718c97a067d7811c1ed66e0c385918523"
+    },
+    {
+      "id": 284,
+      "model": "chr_vago3",
+      "skeletonSHA256": "96a7f0b59ea5ddbcf5a06667bc103fd9f74edc1fda6ca32007f39c8afb3279a7"
+    },
+    {
+      "id": 285,
+      "model": "chr_rifa1",
+      "skeletonSHA256": "8a4235b63b30d670070ca9a015efabb3a2c762b863160663c9a0ed71156b324d"
+    },
+    {
+      "id": 286,
+      "model": "chr_rifa2",
+      "skeletonSHA256": "5fc2726ea42a22a3de0cb0e8a5efc2d50a0049f6094b06d49111314e728eb28e"
+    },
+    {
+      "id": 287,
+      "model": "chr_rifa3",
+      "skeletonSHA256": "b45f02c2ba50de66c5e0b13e56f975aa79cd092d021f786eee928c14059c40c7"
+    },
+    {
+      "id": 288,
+      "model": "chr_25balla",
+      "skeletonSHA256": "e2c3df4c5ee647b2c9bbb3ad174290376edbe65c21d0553e17b8ed7b1664f385"
+    },
+    {
+      "id": 290,
+      "model": "chr_fem25_",
+      "skeletonSHA256": "ce48e2ff1b74b24736d0750b444caf1a98714c5ac838fc739815fe46431c7d40"
+    },
+    {
+      "id": 291,
+      "model": "chr_fem25_2",
+      "skeletonSHA256": "d55c21c6afdee30afbbb899c19814ee9bee118e2bcb6214a844f2e3f1f5c88d2"
+    },
+    {
+      "id": 292,
+      "model": "chr_fem25_3",
+      "skeletonSHA256": "dad9b0633bf599f83b74d8f5175539dd549707a926180e5629ff432fbdff4e5d"
+    },
+    {
+      "id": 293,
+      "model": "chr_u25male_1",
+      "skeletonSHA256": "7a1d9e99aecece483922d9ce6e7bac6b8dec8bdafb648034222591cee4a1da55"
+    },
+    {
+      "id": 294,
+      "model": "chr_u25male_2",
+      "skeletonSHA256": "c9ece61bbefaa7bd1575f071aa2a65e764f65023d7b5713b9c67fe9c8403d503"
+    },
+    {
+      "id": 295,
+      "model": "chr_u25male_3",
+      "skeletonSHA256": "3c66a6e9ec1017bfdee0afb1dfb95a47e9142e69be8a6d34cc1873bfcaa36c05"
+    },
+    {
+      "id": 296,
+      "model": "chr_winter",
+      "skeletonSHA256": "c01c121508553e49255fa1a7c298ae762b1e73bb32e73a2bfa9f781157484b60"
+    },
+    {
+      "id": 297,
+      "model": "chr_consuel",
+      "skeletonSHA256": "0b87943234d171402caaaf674d5b48adce22e7455c8dfa4358eab608988b2518"
+    },
+    {
+      "id": 298,
+      "model": "chr_ghost",
+      "skeletonSHA256": "d3191d38367f607fab3e7a560d98dcf5cc3ac74a39b9be6374c00cbefce05270"
+    },
+    {
+      "id": 299,
+      "model": "chr_groot",
+      "skeletonSHA256": "8e97188cfc00c16fc17239b5ce39a81c08305be71860b596049d312b802b075a"
+    },
+    {
+      "id": 300,
+      "model": "chr_hunter01",
+      "skeletonSHA256": "0be5832d77d2e8078d5161a11d62b2c8df309e5b0ba734d5cc00a6111bafa94d"
+    },
+    {
+      "id": 301,
+      "model": "chr_hunter02",
+      "skeletonSHA256": "b52322f90932b776a8182bf0a0113b84b85806439d8be595bedb3e23120b1927"
+    },
+    {
+      "id": 302,
+      "model": "chr_johnm_1",
+      "skeletonSHA256": "945c1e6ba53d07c3983be889e0584ab06b1cd1dcfe421a3310d1e90d8b90dae6"
+    },
+    {
+      "id": 303,
+      "model": "chr_johnm_2",
+      "skeletonSHA256": "30a3c369d60372c17d924b819837eab3264445cb438ccf42dfdd9e459b8aaa27"
+    },
+    {
+      "id": 304,
+      "model": "chr_johnm_3",
+      "skeletonSHA256": "d0ac342ddd0a38aba73b2afe70d5bd4d240f9fa1a29be142dc39eb923f5b12bf"
+    },
+    {
+      "id": 305,
+      "model": "chr_monkey",
+      "skeletonSHA256": "b288e747425abc24969f915dbaf1d0d2d368158c19dfd7380a292511a706e7ad"
+    },
+    {
+      "id": 306,
+      "model": "sk_brvman",
+      "skeletonSHA256": "8f417612abb87567ee35cb00db798c2de4a08ba17e49df81d68f8219d4deea9d"
+    },
+    {
+      "id": 307,
+      "model": "sk_chr_hallw25",
+      "skeletonSHA256": "ee83977ad8f8cc172acc44674f2cb76fb84ba70b4a8b48a9618614ef67b57b4c"
+    },
+    {
+      "id": 308,
+      "model": "chr_bomj",
+      "skeletonSHA256": "8ad7c704a752e39ea34712484690ce6e6365543c535ce9d9ce9da60d8e4d3fc8"
+    },
+    {
+      "id": 309,
+      "model": "chr_cman",
+      "skeletonSHA256": "de06e622e1385a6b856023898ffcd1736c99c2921728dcbf79d43d74cb0efff6"
+    },
+    {
+      "id": 310,
+      "model": "chr_femgas",
+      "skeletonSHA256": "d995299a4d465ba1a1b3155f7237c515495567db3293764a39c50bf91a10e9a1"
+    },
+    {
+      "id": 311,
+      "model": "chr_maskman",
+      "skeletonSHA256": "c1baf802b4adb4fccca5f10740a8ba636ee59f138f33dc407b858482dec084e0"
+    }
+  ],
+  "rejected": [
+    {
+      "id": 221,
+      "model": "chr_chucky",
+      "reason": "Source upright idle pose failed"
+    },
+    {
+      "id": 0,
+      "model": "null",
+      "reason": "No authored DFF in decoded source archives"
+    }
+  ],
+  "sourceSkins": 302,
+  "status": "PASS_WITH_EXPLICIT_EXCLUSIONS"
+}
