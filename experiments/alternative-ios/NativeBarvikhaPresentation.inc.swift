@@ -14,6 +14,12 @@
         missions.removeTarget(nil,action:nil,for:.allEvents)
         missions.addTarget(self,action:#selector(openBarvikhaStats),for:.touchUpInside)
         missions.accessibilityLabel="Статистика"
+        missions.accessibilityHint="Касание открывает статистику. Удержание открывает пульт игрока."
+        let deckHold=UILongPressGestureRecognizer(target:self,action:#selector(holdBarvikhaDeck(_:)))
+        deckHold.cancelsTouchesInView=true;missions.addGestureRecognizer(deckHold)
+        missions.accessibilityCustomActions=[UIAccessibilityCustomAction(name:"Открыть пульт игрока"){[weak self] _ in
+            self?.accessBarvikhaDeck() ?? false
+        }]
         NSLayoutConstraint.activate([
             chat.trailingAnchor.constraint(equalTo:view.safeAreaLayoutGuide.trailingAnchor,constant:-238),
             chat.topAnchor.constraint(equalTo:view.safeAreaLayoutGuide.topAnchor,constant:13),
@@ -26,6 +32,26 @@
         barvikhaLoading.back.addTarget(self,action:#selector(close),for:.touchUpInside)
         view.addSubview(barvikhaLoading)
         applyBarvikhaTouchAppearance()
+    }
+    @objc private func holdBarvikhaDeck(_ gesture:UILongPressGestureRecognizer) {
+        if gesture.state == .began { _ = accessBarvikhaDeck() }
+    }
+    private func accessBarvikhaDeck()->Bool {
+        guard !gameStopped,sessionPlayable,canNavigateMenus,!legacySelection,legacyDialog==nil,
+              let client=(network.legacy as? NativeSAMPWorldConnection)?.client,
+              client.state == .spawned,!client.spectating else{return false}
+        let generation=client.gameplayGeneration
+        resetControls()
+        let panel=NativeBarvikhaQuickDeckPanel()
+        panel.onOpen={[weak self,weak client] entry in
+            guard let self,let client,self.canNavigateMenus,!self.legacySelection,self.legacyDialog==nil,
+                  self.isCurrentBarvikhaMapSession(client,generation),
+                  client.state == .spawned,!client.spectating else{return}
+            self.network.sendChat(entry.card.command)
+        }
+        panel.modalPresentationStyle = .overFullScreen
+        present(panel,animated:false)
+        return true
     }
     @objc private func openBarvikhaStats() {network.sendChat("/stats")}
     private func applyBarvikhaTouchAppearance() {

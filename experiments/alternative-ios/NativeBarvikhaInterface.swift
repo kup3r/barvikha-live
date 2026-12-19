@@ -43,6 +43,7 @@ final class NativeBarvikhaPauseController:UIViewController {
     let profile:BarvikhaPauseProfile
     var onMap:(()->Void)?,onOptions:(()->Void)?,onLeave:(()->Void)?
     var onShortcut:((BarvikhaPauseShortcut)->Void)?
+    var onQuickDeck:(()->Void)?
     var routePreviewTitle:String?,onRoutePreview:(()->Void)?
     var worldEvidence:(()->String?)?
     private var transition=BarvikhaPauseTransition()
@@ -95,6 +96,14 @@ final class NativeBarvikhaPauseController:UIViewController {
     private func line(_ text:String,_ size:CGFloat=15,_ bold:Bool=false){let label=BarvikhaArt.label(text,size:size,bold:bold);label.numberOfLines=0;info.addArrangedSubview(label)}
     private func showProfile() {
         clearInfo();line(profile.nickname,22,true);line("ID: "+profile.id)
+        if let onQuickDeck {
+            let deck=BarvikhaArt.button("Пульт игрока")
+            deck.accessibilityIdentifier="barvikha.pause.quickDeck"
+            deck.accessibilityHint="Открывает ваши закреплённые экраны и каталог игровых действий"
+            deck.heightAnchor.constraint(greaterThanOrEqualToConstant:44).isActive=true
+            deck.addAction(UIAction{[weak self] _ in self?.leavePanel(onQuickDeck)},for:.touchUpInside)
+            info.addArrangedSubview(deck)
+        }
         if let onShortcut {info.addArrangedSubview(shortcutButton(.quests,symbol:"list.bullet",dispatch:onShortcut))}
         line("Уровень: —    Опыт: —")
         line("₽ "+profile.cash,19,true)

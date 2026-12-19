@@ -95,7 +95,7 @@ stock bool:BVTaxi_Open(rider,from,to) {
     SendClientMessage(rider,COLOR_INFO,line);return true;
 }
 stock bool:BVTaxi_Accept(driver,order) {
-    if(!BVTaxi_Car(driver) || gTaxiAssigned[driver] || gTaxi[driver][txPhase]!=TAXI_NONE || order<=0)return false;
+    if(!BVTaxi_Car(driver) || BVShuttle_OnDuty(driver) || gTaxiAssigned[driver] || gTaxi[driver][txPhase]!=TAXI_NONE || order<=0)return false;
     new now=gettime();
     for(new rider=0;rider<MAX_PLAYERS;rider++){
         if(gTaxi[rider][txID]!=order || gTaxi[rider][txPhase]!=TAXI_OPEN)continue;

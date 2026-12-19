@@ -270,6 +270,7 @@ stock QPhone() {
     Check(qCash[0]==4300 && BVPhone_Active(0,number,sizeof number,balance) && balance==100 &&
           Scalar("SELECT count(*) AS value FROM wallet_ledger WHERE cause='phone_topup'")==1,"balance, cash and ledger change once at confirmation");
 
+    QContacts(first,second);
     BVPhone_Command(1,"/phone");
     Check(strfind(qDialogBody[1],"Магазин 24/7\nНе беспокоить: выкл.")>=0,"DND is appended after all existing phone menu rows");
     BVPhone_Dialog(1,qDialog[1],1,10,"");

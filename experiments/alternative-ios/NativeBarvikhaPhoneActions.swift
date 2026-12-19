@@ -5,7 +5,7 @@ enum BarvikhaPhonePage:Equatable {
     case home,sim
     var apps:[BarvikhaPhoneApp] {
         switch self{
-        case .home:return [.account,.call,.inbox,.write,.sim,.accept,.decline,.hangup,.conversation]
+        case .home:return [.account,.call,.inbox,.write,.sim,.accept,.decline,.hangup,.conversation,.contacts]
         case .sim:return [.account,.shop,.insertSIM,.ejectSIM,.topUp,.backToPhone]
         }
     }
@@ -26,10 +26,11 @@ struct BarvikhaPhoneGrid {
 }
 
 enum BarvikhaPhoneApp: String {
-    case account,call,inbox,write,sim,shop,insertSIM,ejectSIM,topUp,backToPhone,accept,decline,hangup,conversation
+    case account,call,inbox,write,sim,shop,insertSIM,ejectSIM,topUp,backToPhone,accept,decline,hangup,conversation,contacts
 
     var title: String {
         switch self{
+        case .contacts:return "Контакты"
         case .account:return "Мой номер"
         case .call:return "Позвонить"
         case .inbox:return "Входящие"
@@ -48,6 +49,7 @@ enum BarvikhaPhoneApp: String {
     }
     var symbol:String {
         switch self{
+        case .contacts:return "person.2.fill"
         case .account:return "simcard.fill"
         case .call:return "phone.fill"
         case .inbox:return "tray.fill"
@@ -72,6 +74,7 @@ enum BarvikhaPhoneApp: String {
     }
     var command:String? {
         switch self{
+        case .contacts:return "/phone contacts"
         case .account:return "/phone"
         case .inbox:return "/phone inbox"
         case .shop:return "/simshop"

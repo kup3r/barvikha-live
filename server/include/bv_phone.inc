@@ -169,6 +169,7 @@ stock BVPhone_End(playerid,bool:notify) {
     return 1;
 }
 stock BVPhone_Reset(playerid) {
+    BVContacts_Reset(playerid);
     BVPhone_End(playerid,true);
     gPhoneIntent[playerid][piDialog]=0;gPhoneInboxAnchor[playerid]=0;
     gPhoneNextRing[playerid]=0;gPhoneNextText[playerid]=0;gPhoneDnd[playerid]=false;
@@ -255,6 +256,7 @@ stock bool:BVPhone_Talk(playerid,const input[]) {
 }
 
 stock BVPhone_NewDialog(playerid,BV_PHONE_ACTION:action,amount=0,const number[]="",message=0,markerID=0,revision=0) {
+    BVContacts_Reset(playerid);
     gPhoneSerial[playerid]=(gPhoneSerial[playerid]+1)%BV_PHONE_DIALOG_COUNT;
     gPhoneIntent[playerid][piDialog]=BV_PHONE_DIALOG_BASE+gPhoneSerial[playerid];
     gPhoneIntent[playerid][piAction]=action;gPhoneIntent[playerid][piAccount]=gA[playerid][aID];
@@ -267,7 +269,7 @@ stock BVPhone_NewDialog(playerid,BV_PHONE_ACTION:action,amount=0,const number[]=
 stock BVPhone_Info(playerid) {
     if(!BVPhone_Player(playerid))return 0;
     new number[7],balance,title[70],base[270];
-    format(base,sizeof base,"Вставить SIM\nИзвлечь SIM\nПополнить баланс\nВходящие SMS\nНаписать SMS\nПозвонить\nОтветить\nОтклонить\nЗавершить вызов\nМагазин 24/7\nНе беспокоить: %s",
+    format(base,sizeof base,"Вставить SIM\nИзвлечь SIM\nПополнить баланс\nВходящие SMS\nНаписать SMS\nПозвонить\nОтветить\nОтклонить\nЗавершить вызов\nМагазин 24/7\nНе беспокоить: %s\nКонтакты",
         gPhoneDnd[playerid] ? "вкл.":"выкл.");
     if(BVPhone_Active(playerid,number,sizeof number,balance))format(title,sizeof title,"Телефон · %s · %d руб.",number,balance);
     else format(title,sizeof title,"Телефон · %s",BVStage_Qty(gA[playerid][aID],BV_ITEM_PHONE)==1 ? "SIM не вставлена":"нет телефона");
@@ -432,6 +434,7 @@ stock BVPhone_MainChoice(playerid,row) {
         case 7:BVPhone_RunEnd(playerid,true);
         case 8:BVPhone_RunEnd(playerid,false);
         case 9:BVPhone_OpenShop(playerid);
+        case 11:BVContacts_Menu(playerid);
         case 10:{BVPhone_Dnd(playerid,!gPhoneDnd[playerid]);BVPhone_Info(playerid);}
     }
 }
@@ -524,6 +527,7 @@ stock BVPhone_Command(playerid,const cmd[]) {
     else if(!strcmp(action,"insert",true) && !cmd[cursor])BVPhone_ReportInsert(playerid,true);
     else if(!strcmp(action,"eject",true) && !cmd[cursor])BVPhone_ReportInsert(playerid,false);
     else if(!strcmp(action,"inbox",true) && !cmd[cursor])BVPhone_Inbox(playerid);
+    else if(!strcmp(action,"contacts",true) && !cmd[cursor])BVContacts_Menu(playerid);
     else if(!strcmp(action,"dnd",true)){
         if(!cmd[cursor])BVPhone_Dnd(playerid,!gPhoneDnd[playerid]);
         else if(BV2_Word(cmd,cursor,value,sizeof value) && !cmd[cursor] && (!strcmp(value,"on",true) || !strcmp(value,"off",true)))

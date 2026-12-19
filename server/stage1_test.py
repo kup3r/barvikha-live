@@ -89,6 +89,8 @@ def run(runtime:Path,report:Path,stage2=False):
             "business purchases do not replay when restarted");
         Check(Scalar("SELECT count(*) AS value FROM phone_sims WHERE (number='00123' AND balance=85 AND inserted=1) OR (number='000456' AND inserted=0)")==2 &&
               Scalar("SELECT count(*) AS value FROM phone_sms")==1,"real restart preserves inserted and uninserted SIM state, balance and private SMS");
+        BVPhone_Command(0,"/phone contacts");
+        Check(gContactUI[0][ctRowCount]==1 && strfind(qDialogBody[0],"Ёж-2 · 000456")>=0,"after process restart the reconnected player opens the same private address book");
         Check(!gPhoneCall[0][pcPhase] && !gPhoneCall[1][pcPhase],"calls are never persisted across restart");
         Check(Scalar("SELECT count(*) AS value FROM clothing_wardrobe WHERE account_id=2 AND skin=7 AND paid=17")==1 &&
             Scalar("SELECT count(*) AS value FROM accounts WHERE id=2 AND skin=7")==1 &&
@@ -129,12 +131,14 @@ def run(runtime:Path,report:Path,stage2=False):
                 text+='\n'+(source/'tests/business_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/business_finance_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/phone_checks.pwn').read_text(encoding='utf-8')
+                text+='\n'+(source/'tests/contacts_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/community_poll_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/classifieds_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/roleplay_scene_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/clothes_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/fuel_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/taxi_checks.pwn').read_text(encoding='utf-8')
+                text+='\n'+(source/'tests/shuttle_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/landmarks_checks.pwn').read_text(encoding='utf-8')
             if stage2:
                 inputs={'BV_QA_STAFF_INPUT':staff_input,'BV_QA_REPLACEMENT_INPUT':replacement_input,

@@ -17,6 +17,8 @@ def patch(app:Path):
     target=app/'BarvikhaLauncher'
     shutil.copy2(here/'NativeBarvikhaInterface.swift',target/'NativeBarvikhaInterface.swift')
     shutil.copy2(here/'NativeBarvikhaPauseActions.swift',target/'NativeBarvikhaPauseActions.swift')
+    for name in ('NativeBarvikhaQuickDeck.swift','NativeBarvikhaQuickDeckPanel.swift'):
+        shutil.copy2(here/name,target/name)
     shutil.copy2(here/'NativeBarvikhaLatency.swift',target/'NativeBarvikhaLatency.swift')
     shutil.copy2(here/'NativeBarvikhaWorldEvidence.swift',target/'NativeBarvikhaWorldEvidence.swift')
     art=here.parent/'embedded-launcher/Resources'
@@ -77,6 +79,10 @@ def patch(app:Path):
         }
         if sessionPlayable,let samp,samp.state == .spawned,!samp.spectating {
             let pausedGeneration=samp.gameplayGeneration
+            panel.onQuickDeck={[weak self,weak samp] in
+                guard let self,let samp,self.isCurrentBarvikhaMapSession(samp,pausedGeneration) else{return}
+                _ = self.accessBarvikhaDeck()
+            }
             if let target=barvikhaClientState.activeWaypoint {
                 panel.routePreviewTitle=target.displayTitle
                 panel.onRoutePreview={[weak self,weak samp] in
