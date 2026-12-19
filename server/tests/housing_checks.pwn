@@ -57,6 +57,7 @@ stock QHousing() {
     Check(BVHousing_Current(owner,gettime(),rental,markerID,paid,ends) && rental && markerID==house && paid==70 &&
         ends-gettime()<=86400 && ends-gettime()>=86398 && qCash[1]==initial1-70 &&
         Scalar("SELECT count(*) AS value FROM wallet_ledger WHERE cause='housing_rent' AND amount=-70")==1,"confirmed quote charges exactly once for 24 hours");
+    QHomeStorage(rental,house);
     Check(!BVHousing_ApplyRent(0) && qCash[0]==initial0 && !BVHousing_Quote(1,secondHouse),"competing renter and same-account second lease cannot acquire");
     BVHousing_Command(1,"/housing mine");dialog=qDialog[1];
     new expectedLine[60],Float:beforeX,Float:beforeY,Float:beforeZ;
@@ -146,9 +147,9 @@ stock QHousing() {
     Check(gGPSNext[1]==0 && strfind(qSLast[1],"Маршрут больше недоступен")==0,"archive invalidates an already displayed route choice");
     BVHousing_Command(1,"/housing mine");dialog=qDialog[1];
     Check(strfind(qDialogBody[1],"Метка снята с карты")>=0 && strfind(qDialogBody[1],"Маршрут до дома")<0 &&
-        strfind(qDialogBody[1],"\nВернуть жильё")>=0,"archived house shows existing contract and only Return");
+        strfind(qDialogBody[1],"\nВернуть жильё")>=0,"archived house shows existing contract, Return and lost-property office");
     BVHousing_Dialog(1,dialog,1,0);
-    Check(gHousingIntent[1][hiAction]==hReturn && gHousingIntent[1][hiRental]==rental,"archived house's only row still opens Return confirmation");
+    Check(gHousingIntent[1][hiAction]==hReturn && gHousingIntent[1][hiRental]==rental,"archived house's first row still opens Return confirmation");
     BVHousing_Dialog(1,qDialog[1],0,0);
     gLastPacket[0]=gettime();gLastPacket[1]=gettime();
     Check(BVHousing_Quote(0,secondHouse) && BVMarker_Review(1,secondHouse) &&

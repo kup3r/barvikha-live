@@ -180,6 +180,7 @@ forward bool:BVPhone_Migrate();
 forward bool:BVClothes_Migrate();
 forward BVClothes_Shop(playerid,markerID);
 forward bool:BVFuel_Migrate();
+forward bool:BVUsed_Migrate();
 forward bool:BVWar_MigrateHistory();
 forward bool:BVFuel_Read(account,owned,&units);
 forward bool:BVHousing_ExpireDue(now);
@@ -261,7 +262,7 @@ stock bool:BV_StoreOpen() {
     for(new i=0;i<sizeof schema;i++)if(!BV_SQL(schema[i])){BV_Rollback();return false;}
     if(!BV2_Migrate(version)){BV_Rollback();return false;}
     if(!BV_Commit())return false;
-    BVAds_Init();BVLand_Init();BVContacts_Init();
+    BVAds_Init();BVLand_Init();BVContacts_Init();BVCF_Init();
     BVStaff_LoadOwnerCode();BV5_LoadGPS();
     if(!BVMarker_LoadPublished())print("[Barviha] Public GPS markers unavailable. Built-in GPS retained.");
     return true;
@@ -1324,7 +1325,7 @@ public bool:BV2_Migrate(version) {
         "CREATE INDEX IF NOT EXISTS owned_vehicles_owner ON owned_vehicles(account_id,id)"
     };
     for(new k=0;k<sizeof nextSchema;k++)if(!BV_SQL(nextSchema[k]))return false;
-    return BV5_Migrate() && BVBank_Migrate() && BVMod_Migrate() && BVFamily_Migrate() && BVMarker_Migrate() && BVHousing_Migrate() && BVQuest_Migrate() && BVBusiness_Migrate() && BVPhone_Migrate() && BVClothes_Migrate() && BVFuel_Migrate() && BVWar_MigrateHistory() && BVBusiness_MigrateFinance() && BVDealer_MigrateShowrooms() && BV_SQL("PRAGMA user_version=13");
+    return BV5_Migrate() && BVBank_Migrate() && BVMod_Migrate() && BVFamily_Migrate() && BVMarker_Migrate() && BVHousing_Migrate() && BVQuest_Migrate() && BVBusiness_Migrate() && BVPhone_Migrate() && BVClothes_Migrate() && BVFuel_Migrate() && BVWar_MigrateHistory() && BVBusiness_MigrateFinance() && BVDealer_MigrateShowrooms() && BVUsed_Migrate() && BV_SQL("PRAGMA user_version=13");
 }
 stock bool:BV2_Word(const text[],&cursor,dest[],size) {
     while(text[cursor]==' ')cursor++;
@@ -2944,11 +2945,11 @@ stock BVDealer_Garage(playerid) {
     gGaragePark[playerid][gpOwned]=0;
     if(!BVAuth_Logged(playerid))return;
     new world,epoch,active=BVFuel_GarageIdentity(playerid,world,epoch),bool:shown;
-    new query[320],body[1100]="Машина\tМодели\tТопливо\n",line[145],name[36],tank[23];
-    format(query,sizeof query,"SELECT o.id,o.catalog_row,o.runtime_model,COALESCE(f.units,%d) AS fuel FROM owned_vehicles o LEFT JOIN vehicle_fuel f ON f.owned_id=o.id WHERE o.account_id=%d AND o.id>0 ORDER BY o.id LIMIT 6",BV_FUEL_CAPACITY,gA[playerid][aID]);
+    new query[450],body[1100]="Машина\tМодели\tТопливо\n",line[145],name[36],tank[23];
+    format(query,sizeof query,"SELECT o.id,o.catalog_row,o.runtime_model,EXISTS(SELECT 1 FROM used_car_lots l WHERE l.owned_id=o.id AND l.state=0) AS listed,COALESCE(f.units,%d) AS fuel FROM owned_vehicles o LEFT JOIN vehicle_fuel f ON f.owned_id=o.id WHERE o.account_id=%d AND o.id>0 ORDER BY o.id LIMIT 6",BV_FUEL_CAPACITY,gA[playerid][aID]);
     new DBResult:r=BVDB_Query(gDatabase,query);if(!r)return;
     for(new k=0;k<6;k++)gGarageRows[playerid][k]=0;
-    new n=BVDB_Rows(r);if(n==0){BVDB_Free(r);ShowPlayerDialog(playerid,BV4_DialogID(playerid,2),DIALOG_STYLE_MSGBOX,"Личный транспорт","Пока нет личного транспорта. /dealer — классы и актуальные точки покупки.","Назад","");return;}
+    new n=BVDB_Rows(r);if(n==0){BVDB_Free(r);ShowPlayerDialog(playerid,BV4_DialogID(playerid,2),DIALOG_STYLE_MSGBOX,"Личный транспорт","Пока нет машины. /dealer — автосалоны, /usedcars — машины с пробегом.","Назад","");return;}
     for(new k=0;k<n && k<6;k++){
         new row=BVDB_Int(r,"catalog_row"),model=BVDB_Int(r,"runtime_model");gGarageRows[playerid][k]=BVDB_Int(r,"id");
         if(row>=0 && row<sizeof gDealer && gDealer[row][dRuntime]==model)format(name,sizeof name,"%s",gDealer[row][dName]);
@@ -2960,7 +2961,7 @@ stock BVDealer_Garage(playerid) {
         new bool:live=active>0 && gGarageRows[playerid][k]==active;
         if(live)shown=true;
         format(line,sizeof line,"#%d · %s%s\t%s\t%s\n",gGarageRows[playerid][k],name,live ? " · в мире":"",
-            BVDealer_ClientModel(playerid,model) ? "Поддерживается":BVDealer_Model(model) ? "Нужен пакет":"Не поддерживается",tank);
+            BVDB_Int(r,"listed") ? "На авторынке":BVDealer_ClientModel(playerid,model) ? "Поддерживается":BVDealer_Model(model) ? "Нужен пакет":"Не поддерживается",tank);
         strcat(body,line,sizeof body);BVDB_Next(r);
     }
     BVDB_Free(r);
@@ -2971,7 +2972,7 @@ stock BVDealer_Garage(playerid) {
         gGaragePark[playerid][gpAuthEpoch]=gAuthEpoch[playerid];
         strcat(body,"Припарковать активную\tРядом с машиной\t—",sizeof body);
     }
-    ShowPlayerDialog(playerid,BV4_DialogID(playerid,12),DIALOG_STYLE_TABLIST_HEADERS,"Личный транспорт",body,shown ? "Выбрать":"Вызвать","Закрыть");
+    ShowPlayerDialog(playerid,BV4_DialogID(playerid,12),DIALOG_STYLE_TABLIST_HEADERS,"Личный транспорт · рынок /usedcars",body,shown ? "Выбрать":"Вызвать","Закрыть");
 }
 forward bool:BVFuel_ParkBound(playerid,owned,world,epoch);
 stock bool:BVDealer_ParkDisplayed(playerid) {
@@ -2984,7 +2985,7 @@ stock bool:BVDealer_ParkDisplayed(playerid) {
 stock bool:BVDealer_Call(playerid,owned) {
     if(owned<=0 || !BVAuth_Logged(playerid) || !gSpawned[playerid] || gA[playerid][aHealth]<=0.0 || GetPlayerState(playerid)!=PLAYER_STATE_ONFOOT || GetPlayerInterior(playerid)!=0 || GetPlayerVirtualWorld(playerid)!=0 || gettime()-gLastPacket[playerid]>3)return false;
     if(gGarageLast[playerid] && gettime()-gGarageLast[playerid]<10)return false;
-    new query[250],model;format(query,sizeof query,"SELECT runtime_model AS value FROM owned_vehicles WHERE account_id=%d AND id=%d",gA[playerid][aID],owned);
+    new query[250],model;format(query,sizeof query,"SELECT runtime_model AS value FROM owned_vehicles WHERE account_id=%d AND id=%d AND NOT EXISTS(SELECT 1 FROM used_car_lots WHERE owned_id=owned_vehicles.id AND state=0)",gA[playerid][aID],owned);
     if(!BV_Int(query,model) || !BVDealer_ClientModel(playerid,model))return false;
     // Repeated calls never clone a car or delete an occupied world vehicle.
     if(gOwnedWorld[playerid]!=0 && gOwnedWorld[playerid]!=INVALID_VEHICLE_ID){
@@ -2998,6 +2999,7 @@ stock bool:BVDealer_Call(playerid,owned) {
     gOwnedWorld[playerid]=world;gGarageLast[playerid]=gettime();BVFuel_Bind(playerid,owned,world,units);return true;
 }
 stock BV4_Cleanup(playerid) {
+    BVUsed_Reset(playerid);
     BVTaxi_Depart(playerid);BVShuttle_Reset(playerid);BVLand_Reset(playerid);
     BVCommunity_Reset(playerid);BVAds_Reset(playerid);BVScene_Reset(playerid);
     BVJournal_Reset(playerid);BVJobCancel_Reset(playerid);gGaragePark[playerid][gpOwned]=0;
@@ -3107,7 +3109,7 @@ stock BV4_Dialog(playerid,dialogid,response,listitem,const input[]) {
             SendClientMessage(playerid,COLOR_INFO,BVDealer_ParkDisplayed(playerid) ? "Активная машина припаркована." :
                 "Не удалось припарковать. Встаньте рядом с пустой неподвижной машиной и откройте /mycars заново.");
         }else if(listitem>=0 && listitem<6)SendClientMessage(playerid,COLOR_INFO,BVDealer_Call(playerid,gGarageRows[playerid][listitem]) ?
-            "Ваш транспорт появился рядом.":"Вызов недоступен. Предыдущая машина ещё находится в мире, либо вы не на улице пешком.");
+            "Ваш транспорт появился рядом.":"Вызов недоступен: проверьте состояние машины, пакет моделей и положение. Для машины на рынке: /usedcars mine.");
     }
     return 1;
 }
@@ -3803,6 +3805,8 @@ stock BVBank_Cause(const cause[],dest[],size) {
     else if(!strcmp(cause,"housing_rent"))format(dest,size,"Аренда жилья");
     else if(!strcmp(cause,"phone_shop"))format(dest,size,"Телефон или SIM");
     else if(!strcmp(cause,"phone_topup"))format(dest,size,"Пополнение SIM");
+    else if(!strcmp(cause,"used_car_buy"))format(dest,size,"Покупка машины с рук");
+    else if(!strcmp(cause,"used_car_sell"))format(dest,size,"Продажа машины с рук");
     else if(!strcmp(cause,"fuel_refill"))format(dest,size,"Заправка автомобиля");
     else if(!strcmp(cause,"business_buy"))format(dest,size,"Покупка бизнеса у государства");
     else if(!strcmp(cause,"business_withdraw"))format(dest,size,"Вывод из кассы бизнеса");
@@ -4001,6 +4005,7 @@ stock BVMod_Command(playerid,const cmd[]) {
 }
 
 #include <bv_family>
+#include <bv_family_contract>
 #include <bv_map_markers>
 #include <bv_housing>
 #include <bv_family_war>
@@ -4012,6 +4017,7 @@ stock BVMod_Command(playerid,const cmd[]) {
 #include <bv_contacts>
 #include <bv_clothes>
 #include <bv_fuel>
+#include <bv_used_cars>
 #include <bv_mp_events>
 #include <bv_admin_world>
 #include <bv_player_journal>
@@ -4052,6 +4058,7 @@ public OnDialogResponse(playerid,dialogid,response,listitem,inputtext[]) {
     if(BVAuth_Dialog(playerid,dialogid,response,inputtext))return 1;
     if(BVJobCancel_Reply(playerid,dialogid,response))return 1;
     if(dialogid==BV_TAXI_INFO || dialogid==BV_SHUTTLE_INFO)return 1;
+    if(BVCF_Reply(playerid,dialogid,response,listitem))return 1;
     if(BVLand_Dialog(playerid,dialogid,response,listitem))return 1;
     if(BVCommunity_Dialog(playerid,dialogid,response,listitem))return 1;
     if(BVAds_Dialog(playerid,dialogid,response,listitem))return 1;
@@ -4066,6 +4073,7 @@ public OnDialogResponse(playerid,dialogid,response,listitem,inputtext[]) {
     if(BVContacts_Dialog(playerid,dialogid,response,listitem,inputtext))return 1;
     if(BVPhone_Dialog(playerid,dialogid,response,listitem,inputtext))return 1;
     if(BVClothes_Dialog(playerid,dialogid,response,listitem))return 1;
+    if(BVUsed_Dialog(playerid,dialogid,response,listitem))return 1;
     if(BVFuel_Dialog(playerid,dialogid,response))return 1;
     if(BV2_Dialog(playerid,dialogid,response,listitem,inputtext))return 1;
     if(!gEntered[playerid] || !BVAuth_Logged(playerid))return 0;
@@ -4111,6 +4119,7 @@ public OnVehicleDeath(vehicleid,killerid) {
 public OnPlayerDeath(playerid,killerid,WEAPON:reason) {
     #pragma unused killerid,reason
     if(!BVAuth_Logged(playerid))return 1;
+    BVCF_Reset(playerid);BVUsed_Reset(playerid);
     BVMP_Depart(playerid,0);BVTaxi_Depart(playerid);BVShuttle_Reset(playerid);BVLand_Reset(playerid);
     gOrgDuty[playerid]=false;BVChat_SetWork(playerid,0);gLicenseUntil[playerid]=0;BVBank_Cancel(playerid);BVFuel_Cancel(playerid);gFuelSample[playerid]=0;
     gA[playerid][aHealth]=0.0;gA[playerid][aArmour]=0.0;gSpawned[playerid]=false;gManualSavePacketSession[playerid]=0;BVPhone_End(playerid,true);BVContacts_Reset(playerid);BVJobCancel_Reset(playerid);BVScene_Reset(playerid);BVAds_Reset(playerid);BVCommunity_Reset(playerid);
@@ -4122,8 +4131,10 @@ public OnPlayerCommandText(playerid,cmdtext[]) {
     if(!BVAuth_Logged(playerid) || !gEntered[playerid])return 1;
     BVJournal_Reset(playerid);BVJobCancel_Reset(playerid);
     BVCommunity_Reset(playerid);BVAds_Reset(playerid);
-    BVLand_Reset(playerid);BVContacts_Reset(playerid);
+    BVLand_Reset(playerid);BVContacts_Reset(playerid);BVCF_Reset(playerid);BVUsed_Reset(playerid);
     if(!strcmp(cmdtext,"/contacts",true)){BVContacts_Menu(playerid);return 1;}
+    if(BVCF_Command(playerid,cmdtext))return 1;
+    if(BVUsed_Command(playerid,cmdtext))return 1;
     if(BVLand_Command(playerid,cmdtext))return 1;
     if(BVAds_Command(playerid,cmdtext))return 1;
     if(BVScene_Command(playerid,cmdtext))return 1;

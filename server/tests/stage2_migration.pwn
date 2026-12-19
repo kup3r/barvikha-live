@@ -141,7 +141,17 @@ public OnGameModeInit(){
     BVDB_Close(gDatabase);gDatabase=DB:0;
     QMCheck(BV_StoreOpen() && QMScalar("SELECT count(*) AS value FROM family_opg_notices WHERE family_id=91 AND notice_hex='4d61696e7461696e6564'")==1,
         "a v13 reopening preserves the board");
-    BV_SQL("PRAGMA user_version=99");BVDB_Close(gDatabase);gDatabase=DB:0;
+    QMCheck(gCFReady && BV_SQL("ALTER TABLE family_civic_runs RENAME TO qa_saved_civic") &&
+            BV_SQL("CREATE TABLE family_civic_runs(unrelated TEXT)") && BV_SQL("INSERT INTO family_civic_runs VALUES('keep')"),
+            "isolate an incompatible optional civic table in this disposable migration database");
+    BVCF_Init();
+    QMCheck(!gCFReady && QMScalar("SELECT COUNT(*) AS value FROM family_civic_runs WHERE unrelated='keep'")==1,
+            "optional civic feature disables without repairing or replacing an unknown table");
+    BV_SQL("DROP TABLE family_civic_runs");
+    BV_SQL("PRAGMA user_version=99");BVCF_Init();
+    QMCheck(!gCFReady && QMScalar("SELECT COUNT(*) AS value FROM sqlite_master WHERE name='family_civic_runs'")==0,
+            "optional civic init writes no schema on unsupported core version");
+    BVDB_Close(gDatabase);gDatabase=DB:0;
     QMCheck(!BV_StoreOpen(),"unknown future schema is rejected");
     QMCheck(QMScalar("SELECT cash AS value FROM accounts WHERE id=101")==54321,"future-schema rejection preserves balances");
     r=BVDB_Query(gDatabase,"PRAGMA user_version");QMCheck(r!=DBResult:0 && BVDB_Int(r,"user_version")==99,"future version not overwritten");if(r)BVDB_Free(r);

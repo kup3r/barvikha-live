@@ -19,7 +19,7 @@ new gFamilySend[MAX_PLAYERS][BV_FAMILY_SEND];
 stock BVFamily_Reset(playerid) {
     gFamilyInvite[playerid][fInviteID]=0;
     gFamilyInviteNext[playerid]=0;gFamilySend[playerid][fsUntil]=0;
-    BVChat_SetFamily(playerid,0);
+    BVCF_Reset(playerid);BVChat_SetFamily(playerid,0);
 }
 
 stock bool:BVFamily_Name(const name[],key[],size) {
@@ -141,7 +141,7 @@ stock bool:BVFamily_Leave(playerid) {
     new query[280],account=gA[playerid][aID];
     format(query,sizeof query,"DELETE FROM family_members WHERE account_id=%d AND family_id IN(SELECT id FROM families WHERE leader_account_id<>%d)",account,account);
     if(!BVFamily_Changed(query) || !BV_Audit(account,"family_left") || !BV_Commit()){BV_Rollback();return false;}
-    BVChat_SetFamily(playerid,0);
+    BVCF_Reset(playerid);BVChat_SetFamily(playerid,0);
     return true;
 }
 
@@ -153,6 +153,7 @@ stock bool:BVFamily_Transfer(playerid,target) {
     if(!BVFamily_Changed(query) || !BV_Audit(account,"family_leader_passed") || !BV_Audit(other,"family_leader_received") ||
        !BV_Commit()){BV_Rollback();return false;}
     // Previously issued tickets and open composer cannot revive if leadership later comes back.
+    BVCF_Reset(playerid);BVCF_Reset(target);
     gFamilySend[playerid][fsUntil]=0;
     for(new id=0;id<MAX_PLAYERS;id++)if(gFamilyInvite[id][fInviteID] && gFamilyInvite[id][fLeader]==account)gFamilyInvite[id][fInviteID]=0;
     SendClientMessage(target,COLOR_INFO,"Вы теперь лидер семьи. /family");return true;
@@ -163,7 +164,7 @@ stock bool:BVFamily_Disband(playerid) {
     new account=gA[playerid][aID],query[350];
     format(query,sizeof query,"DELETE FROM families WHERE leader_account_id=%d AND NOT EXISTS(SELECT 1 FROM family_members m WHERE m.family_id=families.id AND m.account_id<>%d)",account,account);
     if(!BVFamily_Changed(query) || !BV_Audit(account,"family_disbanded") || !BV_Commit()){BV_Rollback();return false;}
-    BVChat_SetFamily(playerid,0);gFamilySend[playerid][fsUntil]=0;
+    BVCF_Reset(playerid);BVChat_SetFamily(playerid,0);gFamilySend[playerid][fsUntil]=0;
     for(new id=0;id<MAX_PLAYERS;id++)if(gFamilyInvite[id][fInviteID] && gFamilyInvite[id][fLeader]==account)gFamilyInvite[id][fInviteID]=0;
     return true;
 }
@@ -258,6 +259,7 @@ stock BVFamily_Dialog(playerid,action,target,response,listitem,const input[]) {
         if(!response)return 1;
         if(listitem==0)BVFamily_Roster(playerid,1,target);
         else if(listitem==1)BVFamily_InviteInput(playerid,target);
+        else if(listitem==3 && BVFamily_CurrentLeader(playerid,target))BVCF_Menu(playerid);
         else if(listitem==2 && BVFamily_CurrentLeader(playerid,target)){
             ShowPlayerDialog(playerid,BV4_DialogID(playerid,0),DIALOG_STYLE_MSGBOX,"Команды семьи",
                 "/family invite ID — пригласить\n/family transfer ID — передать лидерство участнику онлайн\n/family disband confirm — распустить, если вы остались один\n/fam Текст — семейный чат\n/fwar — семейные войны; /fwar history — результаты",
@@ -318,14 +320,14 @@ stock BVFamily_Menu(playerid) {
         if(!BV_Int(query,count)){SendClientMessage(playerid,COLOR_INFO,"Данные семьи временно недоступны.");return;}
         if(leader==gA[playerid][aID]){
             format(title,sizeof title,"Семья · %s",name);
-            format(body,sizeof body,"Лидер · участников: %d\nУчастники\nПригласить игрока\nКоманды семьи",count);
+            format(body,sizeof body,"Лидер · участников: %d\nУчастники\nПригласить игрока\nКоманды семьи\nСемейная доставка",count);
             ShowPlayerDialog(playerid,BV4_DialogID(playerid,BV_FAMILY_LEADER_MENU,id),DIALOG_STYLE_TABLIST_HEADERS,title,
                 body,"Выбрать","Закрыть");
             return;
         }
         else format(body,sizeof body,"%s\nВы участник · участников: %d\n/family leave — выйти из семьи",name,count);
     }
-    if(id>0)strcat(body,"\n\n/fam Текст — семейный чат\n/fwar — семейные войны",sizeof body);
+    if(id>0)strcat(body,"\n\n/fam Текст — семейный чат\n/fwar — семейные войны\n/fcontract — совместная доставка",sizeof body);
     if(id>0)ShowPlayerDialog(playerid,BV4_DialogID(playerid,BV_FAMILY_ROSTER_OPEN,id),DIALOG_STYLE_MSGBOX,"Семья",body,"Участники","Закрыть");
     else ShowPlayerDialog(playerid,BV4_DialogID(playerid,0),DIALOG_STYLE_MSGBOX,"Семья",body,"Закрыть","");
 }

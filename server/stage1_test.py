@@ -68,6 +68,9 @@ def run(runtime:Path,report:Path,stage2=False):
               "seven-day entitlement survives restart without renewing or charging again");
         Check(BVLicense_Has(2) && Scalar("SELECT count(*) AS value FROM bank_orders WHERE status=1")==4,"driver document and confirmed bank operations survive actual restart");
         Check(BVMod_Active(1,1)==0 && BVMod_Active(1,2)==0 && Scalar("SELECT count(*) AS value FROM account_moderation")>=4,"moderation expiry/revocations and history survive process restart");
+        Check(gCFReady && Scalar("SELECT count(*) AS value FROM family_civic_runs WHERE active IS NULL AND first_actor=2 AND second_actor=1")==1 &&
+              Scalar("SELECT count(*) AS value FROM family_civic_runs WHERE active=1 AND first_actor=2")==1,
+              "closed two-person delivery and next mid-route order survive actual process restart without replay");
         Check(Scalar("SELECT count(*) AS value FROM family_members")==2 && Scalar("SELECT leader_account_id AS value FROM families")==2,"both memberships and transferred leadership persist across real restart");
         Check(gChatFamily[0]>0 && gChatFamily[0]==Scalar("SELECT id AS value FROM families"),"real login after restart reloads family chat rights from persisted membership");
         Check(Scalar("SELECT count(*) AS value FROM family_war_results WHERE first_score=1 AND second_score=0")==1,
@@ -77,6 +80,8 @@ def run(runtime:Path,report:Path,stage2=False):
         Check(BVMarker_Count()>=1 && Scalar("SELECT count(*) AS value FROM map_markers WHERE seq=1 AND status=3")==1 && Scalar("SELECT count(*) AS value FROM map_markers WHERE seq=2 AND status=2")==1,"published cache and archived marker persist across real restart");
         Check(BVStage_Qty(2,BV_ITEM_STAFF_CAP)==1 && Scalar("SELECT count(*) AS value FROM audit WHERE kind='staff_accessory'")==1,
             "confirmed self-grant stays once in real restart inventory");
+        new oldHome,oldMarker;
+        Check(BVHome_Reclaimable(2,gettime(),oldHome,oldMarker) && oldHome>0 && oldMarker>BV_MARKER_OFFSET && BVHome_Bread(2,oldHome)==1 && BVHome_Bread(1,oldHome)==0,"real restart retains former renter bread and private reclaim access");
         Check(Scalar("SELECT count(*) AS value FROM housing_rentals WHERE status=1 AND account_id=2")==1 &&
               Scalar("SELECT count(*) AS value FROM housing_rentals WHERE status=3")==2,"paid rental persists but offline-expired rental closes at real restart");
         Check(Scalar("SELECT count(*) AS value FROM wallet_ledger WHERE cause='housing_rent'")==3,"real restart does not replay rent payments");
@@ -108,6 +113,7 @@ def run(runtime:Path,report:Path,stage2=False):
         Check(Scalar("SELECT site_id AS value FROM account_spawn WHERE account_id=1")==5,"the chosen death respawn preference survives restart");
         Check(Scalar("SELECT count(*) AS value FROM family_opg o JOIN families f ON f.id=o.family_id WHERE f.leader_account_id=2")==1,
               "consenting OPG membership and transferred leader survive restart");
+        QUsedRestart();
         Check(Scalar("SELECT count(*) AS value FROM dealer_showrooms")==3,"three class showroom assignments persist through restart");
         Check(Scalar("SELECT count(*) AS value FROM rp_classifieds WHERE kind=3 AND site=8 AND status=0")==1 &&
               Scalar("SELECT count(*) AS value FROM rp_classifieds WHERE status=1")==1,"city classifieds survive an actual process restart");
@@ -124,7 +130,9 @@ def run(runtime:Path,report:Path,stage2=False):
                 text+='\n'+(source/'tests/stage5_bank.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/stage5_moderation.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/family_checks.pwn').read_text(encoding='utf-8')
+                text+='\n'+(source/'tests/family_contract_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/map_marker_checks.pwn').read_text(encoding='utf-8')
+                text+='\n'+(source/'tests/home_storage_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/housing_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/family_war_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/starter_quest_checks.pwn').read_text(encoding='utf-8')
@@ -137,6 +145,7 @@ def run(runtime:Path,report:Path,stage2=False):
                 text+='\n'+(source/'tests/roleplay_scene_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/clothes_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/fuel_checks.pwn').read_text(encoding='utf-8')
+                text+='\n'+(source/'tests/used_car_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/taxi_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/shuttle_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/landmarks_checks.pwn').read_text(encoding='utf-8')

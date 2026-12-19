@@ -32,6 +32,17 @@ SOURCE_FILES = (
     'tests/stage2_prefix.pwn', 'tests/stage2_checks.pwn', 'tests/stage3_jobs.pwn',
     'tests/stage4_checks.pwn', 'tests/stage5_checks.pwn', 'tests/stage5_bank.pwn',
     'tests/stage5_moderation.pwn', 'tests/stage1-schema.sql', 'tests/stage2_migration.pwn',
+    'include/bv_chat.inc', 'include/bv_names.inc', 'chat_test.py', 'tests/chat_test.pwn', 'tests/name_test.pwn',
+    'include/bv_classifieds.inc', 'tests/classifieds_checks.pwn',
+    'COMMUNITY_POLLS.md', 'include/bv_community_poll.inc', 'tests/community_poll_checks.pwn',
+    'include/bv_roleplay_scene.inc', 'tests/roleplay_scene_checks.pwn',
+    'include/bv_landmarks.inc', 'tests/landmarks_checks.pwn',
+    'TAXI.md', 'include/bv_taxi.inc', 'tests/taxi_checks.pwn',
+    'PUBLIC_SHUTTLE.md', 'include/bv_shuttle.inc', 'tests/shuttle_checks.pwn',
+    'include/bv_contacts.inc', 'tests/contacts_checks.pwn',
+    'FAMILY_CONTRACTS.md', 'include/bv_family_contract.inc', 'tests/family_contract_checks.pwn',
+    'include/bv_home_storage.inc', 'tests/home_storage_checks.pwn',
+    'USED_CARS.md', 'include/bv_used_cars.inc', 'tests/used_car_checks.pwn',
     'PACKAGING.md', 'tests/test_make_package.py',
 )
 DEPENDENCIES = (

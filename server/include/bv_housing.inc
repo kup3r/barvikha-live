@@ -14,13 +14,14 @@ new gHousingIntent[MAX_PLAYERS][BV_HOUSING_INTENT],gHousingSerial[MAX_PLAYERS];
 new gHousingRows[MAX_PLAYERS][BV_HOUSING_LIST_CAP],gHousingRowCount[MAX_PLAYERS];
 new gHousingNextExpiry;
 
+forward bool:BVHome_Migrate();
 public bool:BVHousing_Migrate() {
     return BV_SQL("CREATE TABLE IF NOT EXISTS housing_listings(marker_seq INTEGER PRIMARY KEY REFERENCES map_markers(seq),daily_rate INTEGER NOT NULL CHECK(daily_rate BETWEEN 0 AND 1000000),revision INTEGER NOT NULL CHECK(revision BETWEEN 1 AND 2000000000),changed_by INTEGER NOT NULL REFERENCES accounts(id),changed_at INTEGER NOT NULL)") &&
         BV_SQL("CREATE TABLE IF NOT EXISTS housing_rentals(id INTEGER PRIMARY KEY AUTOINCREMENT,marker_seq INTEGER NOT NULL REFERENCES housing_listings(marker_seq),account_id INTEGER NOT NULL REFERENCES accounts(id),paid INTEGER NOT NULL CHECK(paid BETWEEN 1 AND 1000000),started_at INTEGER NOT NULL,expires_at INTEGER NOT NULL CHECK(expires_at=started_at+86400),status INTEGER NOT NULL CHECK(status IN(1,2,3)),closed_at INTEGER,CHECK((status=1 AND closed_at IS NULL) OR (status IN(2,3) AND closed_at IS NOT NULL)))") &&
         BV_SQL("CREATE UNIQUE INDEX IF NOT EXISTS housing_one_active_house ON housing_rentals(marker_seq) WHERE status=1") &&
         BV_SQL("CREATE UNIQUE INDEX IF NOT EXISTS housing_one_active_account ON housing_rentals(account_id) WHERE status=1") &&
         BV_SQL("CREATE INDEX IF NOT EXISTS housing_expiry ON housing_rentals(status,expires_at)") &&
-        BVHousing_ExpireDue(gettime());
+        BVHome_Migrate() && BVHousing_ExpireDue(gettime());
 }
 
 public bool:BVHousing_ExpireDue(now) {
@@ -35,6 +36,7 @@ stock BVHousing_Pulse(now) {
     }
 }
 stock BVHousing_Reset(playerid) {
+    BVHome_Reset(playerid);
     gHousingIntent[playerid][hiDialog]=0;
     gHousingIntent[playerid][hiAction]=hNone;
     gHousingRowCount[playerid]=0;
@@ -194,14 +196,14 @@ stock BVHousing_Mine(playerid) {
     if(!BVHousing_Current(gA[playerid][aID],now,rental,markerID,paid,ends)){
         SendClientMessage(playerid,COLOR_INFO,"Договор аренды сейчас недоступен.");return;
     }
-    if(!rental){SendClientMessage(playerid,COLOR_INFO,"Активной аренды нет. /housing — свободные дома.");return;}
+    if(!rental){SendClientMessage(playerid,COLOR_INFO,"Активной аренды нет. /housing — свободные дома; /housing reclaim — забытые вещи.");return;}
     new bool:route=BVHousing_RouteDestination(markerID,data);
     new name[29];
     if(data[mkKind]==1)format(name,sizeof name,"%s",data[mkName]);
     else format(name,sizeof name,"Дом");
     format(title,sizeof title,"Договор #%d · %s",rental,name);
-    format(body,sizeof body,"%d руб. · Осталось: %d мин.%s\n%sВернуть жильё",
-        paid,(ends-now+59)/60,route ? "" : " · Метка снята с карты",route ? "Маршрут до дома\n" : "");
+    format(body,sizeof body,"%d руб. · Осталось: %d мин.%s\n%sВернуть жильё\n%s",
+        paid,(ends-now+59)/60,route ? "" : " · Метка снята с карты",route ? "Маршрут до дома\n" : "",route ? "Личный шкаф":"Бюро находок");
     new dialog=BVHousing_NewDialog(playerid,hMine);
     gHousingIntent[playerid][hiRental]=rental;
     gHousingIntent[playerid][hiMarker]=route ? markerID : 0;
@@ -238,6 +240,7 @@ stock bool:BVHousing_ApplyReturn(playerid) {
 }
 
 stock BVHousing_Dialog(playerid,dialogid,response,listitem) {
+    if(BVHome_Reply(playerid,dialogid,response,listitem))return 1;
     if(dialogid<BV_HOUSING_DIALOG_BASE || dialogid>=BV_HOUSING_DIALOG_BASE+BV_HOUSING_DIALOG_COUNT)return 0;
     if(dialogid!=gHousingIntent[playerid][hiDialog])return 1;
     if(!BVHousing_Bound(playerid) || !response){BVHousing_Reset(playerid);return 1;}
@@ -259,6 +262,8 @@ stock BVHousing_Dialog(playerid,dialogid,response,listitem) {
             }else if(listitem==(markerID ? 1 : 0)){
                 if(!BVHousing_RequestReturn(playerid,expected))
                     SendClientMessage(playerid,COLOR_INFO,"Этот договор больше не активен. /housing mine");
+            }else if(listitem==(markerID ? 2 : 1)){
+                BVHome_Open(playerid,!markerID,markerID ? expected:0);
             }
         }
         case hReturn: SendClientMessage(playerid,COLOR_INFO,BVHousing_ApplyReturn(playerid) ?
@@ -275,6 +280,8 @@ stock BVHousing_Command(playerid,const cmd[]) {
     if(!cmd[cursor])BVHousing_Browse(playerid);
     else if(BV2_Word(cmd,cursor,action,sizeof action)){
         if(!strcmp(action,"mine",true) && !cmd[cursor])BVHousing_Mine(playerid);
+        else if(!strcmp(action,"storage",true) && !cmd[cursor])BVHome_Open(playerid,false);
+        else if(!strcmp(action,"reclaim",true) && !cmd[cursor])BVHome_Open(playerid,true);
         else if(!strcmp(action,"return",true) && !cmd[cursor]){
             if(!BVHousing_RequestReturn(playerid))SendClientMessage(playerid,COLOR_INFO,"Активного договора для возврата нет или данные недоступны.");
         }
@@ -287,7 +294,9 @@ stock BVHousing_Command(playerid,const cmd[]) {
                 "Условия аренды сохранены. Действующие договоры не изменены." :
                 "Тариф не изменён. Нужны права Основателя, опубликованный дом и причина.");
         }
-        else SendClientMessage(playerid,COLOR_INFO,"/housing · /housing rent ID · /housing mine · /housing return");
+        else SendClientMessage(playerid,COLOR_INFO,"/housing · /housing rent ID · /housing mine · /housing storage · /housing reclaim · /housing return");
     }
     return 1;
 }
+
+#include <bv_home_storage>

@@ -339,5 +339,6 @@ stock QFamily() {
     Check(Scalar(query)==1,"OPG type remains on the same family after transfer and consensual rejoin");
     format(query,sizeof query,"SELECT count(*) AS value FROM wallet_ledger WHERE cause LIKE 'family_%%'");
     Check(qCash[0]==cash0 && qCash[1]==cash1 && Scalar(query)==0,"family actions do not affect money or ledger");
+    QCFCheck(family);
     return 1;
 }
