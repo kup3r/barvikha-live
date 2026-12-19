@@ -4,6 +4,7 @@
 #define BV_FAMILY_ROSTER_ROWS (6)
 #define BV_FAMILY_ROSTER_OPEN (14)
 #define BV_FAMILY_ROSTER_PAGE (15)
+#define BV_FAMILY_INVITE_CHOICE (16)
 new gFamilyRosterPage[MAX_PLAYERS],gFamilyRosterPages[MAX_PLAYERS];
 enum BV_FAMILY_INVITE {
     fInviteID, fFamily, fAccount, fEpoch, fLeader, fLeaderSlot, fLeaderEpoch, fUntil
@@ -96,7 +97,7 @@ stock bool:BVFamily_Invite(playerid,target) {
     gFamilyInvite[target][fAccount]=gA[target][aID];gFamilyInvite[target][fEpoch]=gAuthEpoch[target];
     gFamilyInvite[target][fLeader]=leader;gFamilyInvite[target][fLeaderSlot]=playerid;
     gFamilyInvite[target][fLeaderEpoch]=gAuthEpoch[playerid];gFamilyInvite[target][fUntil]=now+BV_FAMILY_INVITE_SECONDS;
-    format(line,sizeof line,"Семья «%s» приглашает вас на 90 с. /family accept %d или /family decline %d",name,ticket,ticket);
+    format(line,sizeof line,"Семья «%s» приглашает (90 с). Меню /family. Команды: /family accept %d или /family decline %d.",name,ticket,ticket);
     SendClientMessage(target,COLOR_INFO,line);return true;
 }
 
@@ -193,7 +194,33 @@ stock bool:BVFamily_Roster(playerid,page=1,expected=0) {
         "Состав семьи",body,page<pages ? "Далее":"К семье",page>1 ? "Назад":pages>1 ? "К семье":"Закрыть");
     return true;
 }
-stock BVFamily_Dialog(playerid,action,target,response) {
+stock bool:BVFamily_Respond(playerid,ticket,bool:accept) {
+    new bool:ok=BVFamily_Answer(playerid,ticket,accept);
+    SendClientMessage(playerid,COLOR_INFO,ok ? (accept ? "Вы вступили в семью. /family":"Приглашение отклонено."):"Приглашение недействительно или истекло. /family");
+    return ok;
+}
+stock bool:BVFamily_InviteMenu(playerid) {
+    if(!BVFamily_InviteLive(playerid))return false;
+    new ticket=gFamilyInvite[playerid][fInviteID],query[190],hex[49],name[25],key[49],title[65];
+    format(query,sizeof query,"SELECT name_hex FROM families WHERE id=%d AND leader_account_id=%d",gFamilyInvite[playerid][fFamily],gFamilyInvite[playerid][fLeader]);
+    new DBResult:r=BVDB_Query(gDatabase,query);
+    if(!r)return false;
+    if(BVDB_Rows(r)!=1){BVDB_Free(r);return false;}
+    BVDB_String(r,"name_hex",hex,sizeof hex);BVDB_Free(r);
+    if(!BV_Unhex(hex,name,sizeof name) || !BVFamily_Name(name,key,sizeof key))return false;
+    format(title,sizeof title,"Приглашение · %s",name);
+    ShowPlayerDialog(playerid,BV4_DialogID(playerid,BV_FAMILY_INVITE_CHOICE,ticket),DIALOG_STYLE_LIST,title,
+        "Принять приглашение\nОтклонить приглашение","Выбрать","Закрыть");
+    return true;
+}
+stock BVFamily_Dialog(playerid,action,target,response,listitem) {
+    if(action==BV_FAMILY_INVITE_CHOICE){
+        // The menu stores the exact ticket displayed; an old dialog cannot consume a replacement.
+        if(response && (listitem==0 || listitem==1)){
+            if(BVFamily_Respond(playerid,target,listitem==0) && listitem==0)BVFamily_Menu(playerid);
+        }
+        return 1;
+    }
     if(action==BV_FAMILY_ROSTER_OPEN){
         if(response)BVFamily_Roster(playerid,1,target);
         return 1;
@@ -212,6 +239,7 @@ stock BVFamily_Menu(playerid) {
         SendClientMessage(playerid,COLOR_INFO,"Данные семьи временно недоступны.");return;
     }
     if(id==0){
+        if(BVFamily_InviteMenu(playerid))return;
         if(BVFamily_InviteLive(playerid)){
             new ticket=gFamilyInvite[playerid][fInviteID];
             format(body,sizeof body,"У вас есть приглашение.\n/family accept %d — вступить\n/family decline %d — отказаться\n\n/family create Название — создать семью",ticket,ticket);
@@ -250,7 +278,7 @@ stock BVFamily_Command(playerid,const cmd[]) {
         SendClientMessage(playerid,COLOR_INFO,BVFamily_Invite(playerid,number) ? "Приглашение отправлено.":"Приглашение недоступно: проверьте лидерство, ID игрока и повторите через несколько секунд.");
     else if((!strcmp(action,"accept",true) || !strcmp(action,"decline",true)) && BV2_Word(cmd,pos,argument,sizeof argument) && !cmd[pos] && BV2_Number(argument,number)){
         new bool:accepted=!strcmp(action,"accept",true);
-        SendClientMessage(playerid,COLOR_INFO,BVFamily_Answer(playerid,number,accepted) ? (accepted ? "Вы вступили в семью. /family":"Приглашение отклонено."):"Приглашение недействительно или истекло. /family");
+        BVFamily_Respond(playerid,number,accepted);
     }
     else if(!strcmp(action,"leave",true) && !cmd[pos])
         SendClientMessage(playerid,COLOR_INFO,BVFamily_Leave(playerid) ? "Вы вышли из семьи.":"Лидер сначала передаёт лидерство либо распускает семью, если остался один. /family");

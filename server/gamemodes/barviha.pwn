@@ -2633,7 +2633,7 @@ stock BV4_Dialog(playerid,dialogid,response,listitem,const input[]) {
     }
     if(dialogid!=gMenuDialog[playerid] || dialogid<4200 || dialogid>=4600)return 0;
     new action=gMenuAction[playerid],target=gMenuTarget[playerid];gMenuDialog[playerid]=0;gMenuAction[playerid]=0;
-    if(BVFamily_Dialog(playerid,action,target,response))return 1;
+    if(BVFamily_Dialog(playerid,action,target,response,listitem))return 1;
     if(!response){
         if(action==10)BVDealer_Menu(playerid);
         else if(action==11 && target>=0 && target<sizeof gDealer)BVDealer_Catalog(playerid,BVDealer_Tier(target));

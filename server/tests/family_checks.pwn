@@ -37,6 +37,55 @@ stock QFamilyRosterPages(family,first,second) {
     Check(Scalar("SELECT count(*) AS value FROM family_members")==2,"extra pagination fixtures leave no persistent accounts in family");
 }
 
+stock QFamilyInviteMenu() {
+    new dialog=gMenuDialog[1],ticket,firstTicket,cmd[72];
+    gFamilyInviteNext[0]=0;BVFamily_Command(0,"/family invite 1");ticket=gFamilyInvite[1][fInviteID];
+    format(cmd,sizeof cmd,"/family accept %d",ticket);
+    Check(ticket>0 && gMenuDialog[1]==dialog && strfind(qSLast[1],cmd)>=0,"invite reports its legacy ticket in chat and never opens an unsolicited dialog");
+    BVFamily_Command(1,"/family");dialog=gMenuDialog[1];
+    Check(gMenuAction[1]==BV_FAMILY_INVITE_CHOICE && gMenuTarget[1]==ticket &&
+          strfind(qDialogBody[1],"Принять приглашение")>=0 && strfind(qDialogBody[1],"Отклонить приглашение")>=0,
+          "family status opens opt-in choices bound to the displayed ticket");
+    BV4_Dialog(1,dialog,0,0,"");
+    Check(gFamilyInvite[1][fInviteID]==ticket && BVFamily_InviteLive(1),"closing the dialog does not decline or consume the invite");
+
+    BV4_Command(1,"/mm");dialog=gMenuDialog[1];BV4_Dialog(1,dialog,1,17,"");
+    Check(gMenuAction[1]==BV_FAMILY_INVITE_CHOICE && gMenuTarget[1]==ticket,"player menu also opens the family invitation choices");
+    dialog=gMenuDialog[1];BV4_Dialog(1,dialog,1,2,"");
+    Check(gFamilyInvite[1][fInviteID]==ticket && BVFamily_InviteLive(1),"out-of-range invitation choice does not consume the ticket");
+    BVFamily_Command(1,"/family");dialog=gMenuDialog[1];BV4_Dialog(1,dialog,1,1,"");
+    Check(!gFamilyInvite[1][fInviteID] && !BV4_Dialog(1,dialog,1,0,"") && Scalar("SELECT count(*) AS value FROM family_members")==1,
+          "explicit decline consumes only that ticket and old dialog response is one-shot");
+
+    gFamilyInviteNext[0]=0;BVFamily_Command(0,"/family invite 1");
+    BVFamily_Command(1,"/family");dialog=gMenuDialog[1];gFamilyInvite[1][fUntil]=gettime();
+    BV4_Dialog(1,dialog,1,0,"");
+    Check(!gFamilyInvite[1][fInviteID] && Scalar("SELECT count(*) AS value FROM family_members")==1,
+          "invite expiring after opening the menu cannot join");
+
+    gFamilyInviteNext[0]=0;BVFamily_Command(0,"/family invite 1");
+    BVFamily_Command(1,"/family");dialog=gMenuDialog[1];gAuthEpoch[1]++;
+    BV4_Dialog(1,dialog,1,0,"");
+    Check(!gFamilyInvite[1][fInviteID] && Scalar("SELECT count(*) AS value FROM family_members")==1,
+          "invite menu cannot join after the recipient session changes");
+
+    gFamilyInviteNext[0]=0;BVFamily_Command(0,"/family invite 1");
+    BVFamily_Command(1,"/family");dialog=gMenuDialog[1];
+    new recipient=gA[1][aID];gA[1][aID]=999999;BV4_Dialog(1,dialog,1,0,"");gA[1][aID]=recipient;
+    Check(!gFamilyInvite[1][fInviteID] && Scalar("SELECT count(*) AS value FROM family_members")==1,
+          "a replacement account using the same slot cannot accept the old displayed invite");
+
+    gFamilyInviteNext[0]=0;BVFamily_Command(0,"/family invite 1");firstTicket=gFamilyInvite[1][fInviteID];
+    BVFamily_Command(1,"/family");dialog=gMenuDialog[1];
+    format(cmd,sizeof cmd,"/family decline %d",firstTicket);BVFamily_Command(1,cmd);
+    gFamilyInviteNext[0]=0;BVFamily_Command(0,"/family invite 1");ticket=gFamilyInvite[1][fInviteID];
+    BV4_Dialog(1,dialog,1,0,"");
+    Check(ticket>firstTicket && gFamilyInvite[1][fInviteID]==ticket && BVFamily_InviteLive(1) &&
+          Scalar("SELECT count(*) AS value FROM family_members")==1,
+          "old dialog cannot use or consume a replacement invitation");
+    BVFamily_Answer(1,ticket,false);
+}
+
 stock QFamily() {
     new first=gA[0][aID],second=gA[1][aID],family,leader,name[25],ticket,cmd[72],query[240],cash0=qCash[0],cash1=qCash[1];
     BV4_Command(0,"/mm");new dialog=gMenuDialog[0];BV4_Dialog(0,dialog,1,17,"");
@@ -66,6 +115,7 @@ stock QFamily() {
     Check(!BVFamily_Answer(0,ticket,true) && !BVFamily_Answer(1,ticket+1,true) && gFamilyInvite[1][fInviteID]==ticket,"wrong recipient and wrong ticket do not consume valid invitation");
     format(cmd,sizeof cmd,"/family decline %d",ticket);BVFamily_Command(1,cmd);
     Check(!gFamilyInvite[1][fInviteID] && !BVFamily_Answer(1,ticket,true) && Scalar("SELECT count(*) AS value FROM family_members")==1,"decline consumes ticket without membership changes");
+    QFamilyInviteMenu();
     gFamilyInviteNext[0]=0;BVFamily_Command(0,"/family invite 1");ticket=gFamilyInvite[1][fInviteID];
     gFamilyInvite[1][fUntil]=gettime();Check(!BVFamily_Answer(1,ticket,true),"expired ticket cannot join");
     gFamilyInviteNext[0]=0;BVFamily_Command(0,"/family invite 1");ticket=gFamilyInvite[1][fInviteID];
@@ -79,8 +129,10 @@ stock QFamily() {
     Check(!BVFamily_Answer(1,ticket,true) && Scalar("SELECT count(*) AS value FROM family_members")==1,"failed join audit rolls back membership");
     BV_SQL("DROP TRIGGER qa_family_join_fail");
     gFamilyInviteNext[0]=0;BVFamily_Command(0,"/family invite 1");ticket=gFamilyInvite[1][fInviteID];
-    format(cmd,sizeof cmd,"/family accept %d",ticket);BVFamily_Command(1,cmd);
-    Check(BVFamily_Get(second,family,leader,name,sizeof name) && leader==first && Scalar("SELECT count(*) AS value FROM family_members")==2 && !BVFamily_Answer(1,ticket,true),"matching ticket joins once");
+    BVFamily_Command(1,"/family");dialog=gMenuDialog[1];BV4_Dialog(1,dialog,1,0,"");
+    Check(BVFamily_Get(second,family,leader,name,sizeof name) && leader==first && Scalar("SELECT count(*) AS value FROM family_members")==2 &&
+          gMenuAction[1]==BV_FAMILY_ROSTER_OPEN && !BV4_Dialog(1,dialog,1,0,"") && !BVFamily_Answer(1,ticket,true),
+          "matching invite menu confirms once and shows the joined family menu");
     BV4_Command(1,"/mm");dialog=gMenuDialog[1];BV4_Dialog(1,dialog,1,17,"");
     Check(gMenuAction[1]==BV_FAMILY_ROSTER_OPEN,"existing player menu exposes the roster from family status");
     dialog=gMenuDialog[1];BV4_Dialog(1,dialog,1,0,"");
