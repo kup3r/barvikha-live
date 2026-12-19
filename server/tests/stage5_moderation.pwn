@@ -1,0 +1,42 @@
+stock QStage5Moderation() {
+    new other=gA[0][aID],query[240],dialog,sent,record;
+    Check(!BVMod_Request(1,0,1,5,"Проверка модерации"),"locked owner cannot create punishment prompt");Check(BVStaff_Unlock(1),"owner authenticates for moderation");
+    Check(!BVMod_Request(1,1,2,1,"Проверка модерации") && !BVMod_Request(0,1,1,5,"Проверка модерации"),"self punishment and actions against higher ranks are rejected");
+    Check(!BVMod_Request(1,0,1,1441,"Проверка модерации") && !BVMod_Request(1,0,2,366,"Проверка модерации") && !BVMod_Request(1,0,3,0,"bad"),"moderation duration and reason bounds are enforced");
+    Check(BVMod_Request(1,0,1,5,"Проверка модерации") && BVMod_Active(other,1)==0,"mute proposal never restricts chat before confirmation");
+    dialog=gDonateDialog[1];BV5_Dialog(1,dialog,0,0);Check(!BVMod_Apply(1) && BVMod_Active(other,1)==0,"cancelled punishment prompt has no effect");
+    BVMod_Request(1,0,1,5,"Проверка модерации");
+    BV_SQL("CREATE TEMP TRIGGER qa_moderation_fail BEFORE INSERT ON audit WHEN NEW.kind='moderation_applied' BEGIN SELECT RAISE(ABORT,'fixture'); END");
+    Check(!BVMod_Apply(1) && BVMod_Active(other,1)==0,"punishment audit failure rolls restriction back");BV_SQL("DROP TRIGGER qa_moderation_fail");
+    BVMod_Request(1,0,1,5,"Проверка модерации");dialog=gDonateDialog[1];BV5_Dialog(1,dialog,1,0);record=BVMod_Active(other,1);
+    Check(record>0 && !BV5_Dialog(1,dialog,1,0) && !BVMod_Apply(1),"confirmed mute applies once and refuses replay");
+    new Float:x,Float:y,Float:z;GetPlayerPos(0,x,y,z);QPos(1,x,y,z);qWorld[1]=qWorld[0];qInterior[1]=qInterior[0];
+    sent=qSCount[1];gChatLast[0]=0;BVChat_Send(0,BV_CHAT_NEAR,"Muted ordinary message");
+    Check(qSCount[1]==sent,"persistent mute blocks ordinary chat delivery");
+    BV2_ExtraChat(0,1,"Muted roleplay message");Check(qSCount[1]==sent,"mute also blocks /me /do /s and organisation radio path");
+    gChatLast[0]=0;Check(!BVStaff_Announce(0,"Muted announcement"),"mute cannot be bypassed by global staff announcement");
+    BV_SQL("CREATE TEMP TRIGGER qa_unmute_fail BEFORE INSERT ON audit WHEN NEW.kind='moderation_revoked' BEGIN SELECT RAISE(ABORT,'fixture'); END");
+    Check(!BVMod_Revoke(1,other,1,0,"Ошибочное ограничение") && BVMod_Active(other,1)==record,"failed revocation audit keeps original punishment active");BV_SQL("DROP TRIGGER qa_unmute_fail");
+    Check(BVMod_Revoke(1,other,1,0,"Ошибочное ограничение") && BVMod_Active(other,1)==0,"authorised unmute revokes durable restriction without erasing history");
+    BVMod_Request(1,0,1,1,"Проверка срока мута");Check(BVMod_Apply(1),"new timed mute can be issued after revocation");
+    format(query,sizeof query,"UPDATE account_moderation SET expires_at=1 WHERE id=%d",BVMod_Active(other,1));BV_SQL(query);gChatLast[0]=0;sent=qSCount[1];BVChat_Send(0,BV_CHAT_NEAR,"Expired mute message");
+    Check(BVMod_Active(other,1)==0 && qSCount[1]>sent,"expired mute ends automatically without restart or staff action");
+    BVMod_Request(1,0,3,0,"Первое предупреждение");Check(BVMod_Apply(1),"warning persists through same audited moderation flow");record=BVMod_Active(other,3);
+    Check(record>0 && BVMod_Active(other,2)==0,"warning is recorded without inventing an automatic ban rule");
+    Check(!BVMod_Revoke(1,other,3,record+1000,"Снять предупреждение") && BVMod_Revoke(1,other,3,record,"Снять предупреждение"),"warning removal targets exact account record");
+    BVMod_Request(1,0,3,0,"Проверка срока запроса");gModUntil[1]=gettime()-1;Check(!BVMod_Apply(1),"expired moderation proposal cannot apply");
+    BVMod_Request(1,0,3,0,"Проверка отзыва прав");BVStaff_Grant(other,6);Check(!BVMod_Apply(1),"changed target rank is rechecked at punishment confirmation");BVStaff_Grant(other,4);
+    BVMod_Request(1,0,3,0,"Проверка выхода админа");BVStaff_Close(1);Check(!BVMod_Apply(1),"administrative logout invalidates pending punishment");BVStaff_Unlock(1);
+    // Restore canonical character fixture before the real ban path saves it.
+    QPos(0,9.5,33.5,8.5);qAngle[0]=67.0;qHealth[0]=80.0;qArmour[0]=20.0;qSkin[0]=7;
+    Check(BVMod_Request(1,0,2,1,"Проверка блокировки аккаунта") && BVMod_Apply(1) && gAuth[0]==AUTH_CLOSING,"confirmed account ban ends current authenticated gameplay");
+    record=BVMod_Active(other,2);Check(record>0 && !BVMod_Admit(0),"active account ban rejects admission after reconnect");
+    gAuthEpoch[0]++;gAuth[0]=AUTH_VERIFYING;new ready=qReady[0];BVAuth_Verified(0,true,gAuthEpoch[0]);
+    Check(gAuth[0]==AUTH_CLOSING && qReady[0]==ready,"production successful-password callback still refuses banned account spawn");
+    Check(BVMod_Revoke(1,other,2,0,"Проверка снятия блокировки") && BVMod_Active(other,2)==0,"unban restores admission while retaining punishment record");
+    gAuthEpoch[0]++;gAuth[0]=AUTH_OK;gEntered[0]=true;gSpawned[0]=true;
+    Check(BVMod_Admit(0),"revoked ban no longer blocks admission");
+    BVMod_History(0,other);Check(qDialog[0]>=4600 && qDialog[0]<5000,"player can inspect restriction history through existing dialogs");
+    Check(!BVMod_Revoke(1,other,2,0,"Повторная отмена блокировки"),"same unban cannot mutate an already revoked record");
+    BVStaff_Close(1);return 1;
+}

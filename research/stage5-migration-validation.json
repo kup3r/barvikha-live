@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "checks": 34,
+  "failures": 0,
+  "scope": "Actual production SQLite schema migration in real open.mp VM. Isolated synthetic v1/v2/v3/v4 accounts/items/orders/reports, owner4->owner6, coins/VIP/GPS/document preservation; no user database touched.",
+  "futureSchemaRejectedWithoutOverwrite": true,
+  "sourceSHA256": "7e01682f003d60ba602d62131e89a5f1cda67c3977c1f8949e47c6749b386996"
+}

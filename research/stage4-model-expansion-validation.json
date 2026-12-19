@@ -1,0 +1,1553 @@
+{
+  "status": "PASS",
+  "scope": "Full native Swift idle/walk/run proof plus exact mesh/atlas/SKN1 bind validation, no iPhone/GPU test",
+  "baseUnchanged": true,
+  "rejected": [
+    {
+      "id": 221,
+      "model": "chr_chucky",
+      "reason": "Source upright idle pose failed"
+    },
+    {
+      "id": 0,
+      "model": "null",
+      "reason": "No authored DFF in decoded source archives"
+    }
+  ],
+  "skins": [
+    {
+      "id": 1,
+      "model": "1andresilva",
+      "bindError": 5.952994806042021e-08
+    },
+    {
+      "id": 2,
+      "model": "1bmytatt",
+      "bindError": 5.922094929777054e-08
+    },
+    {
+      "id": 5,
+      "model": "1bomjik",
+      "bindError": 5.9293415596001945e-08
+    },
+    {
+      "id": 6,
+      "model": "1bomjj1",
+      "bindError": 5.870818734349812e-08
+    },
+    {
+      "id": 9,
+      "model": "1chelikkk",
+      "bindError": 5.940445323515112e-08
+    },
+    {
+      "id": 10,
+      "model": "1ddnb_2",
+      "bindError": 5.971109098592977e-08
+    },
+    {
+      "id": 11,
+      "model": "1fam2",
+      "bindError": 5.780559892829539e-08
+    },
+    {
+      "id": 12,
+      "model": "1grizman",
+      "bindError": 5.829681303417579e-08
+    },
+    {
+      "id": 13,
+      "model": "1hartt",
+      "bindError": 5.919961997234676e-08
+    },
+    {
+      "id": 14,
+      "model": "1heck2",
+      "bindError": 3.2659031318332863e-08
+    },
+    {
+      "id": 15,
+      "model": "1mafmm",
+      "bindError": 5.87619151060494e-08
+    },
+    {
+      "id": 16,
+      "model": "1niger",
+      "bindError": 6.07281196530478e-08
+    },
+    {
+      "id": 17,
+      "model": "1omost",
+      "bindError": 5.9355168900687156e-08
+    },
+    {
+      "id": 18,
+      "model": "1phillipe_coutnhh",
+      "bindError": 6.04100389034658e-08
+    },
+    {
+      "id": 19,
+      "model": "1reusswagg",
+      "bindError": 5.981718340539276e-08
+    },
+    {
+      "id": 20,
+      "model": "1s_ct1",
+      "bindError": 3.216833515776763e-08
+    },
+    {
+      "id": 21,
+      "model": "1s_ct2",
+      "bindError": 5.924325904720648e-08
+    },
+    {
+      "id": 22,
+      "model": "1s_ct3",
+      "bindError": 3.766570934186212e-08
+    },
+    {
+      "id": 23,
+      "model": "1s_f1racer",
+      "bindError": 5.694852799655245e-08
+    },
+    {
+      "id": 24,
+      "model": "1s_t1",
+      "bindError": 3.9663515370989325e-08
+    },
+    {
+      "id": 25,
+      "model": "1s_t2",
+      "bindError": 3.7533415542257674e-08
+    },
+    {
+      "id": 26,
+      "model": "1s_t3",
+      "bindError": 3.281801359257777e-08
+    },
+    {
+      "id": 27,
+      "model": "1skin",
+      "bindError": 5.995578106901296e-08
+    },
+    {
+      "id": 28,
+      "model": "1skin2",
+      "bindError": 3.251064005119923e-08
+    },
+    {
+      "id": 29,
+      "model": "1tribosss",
+      "bindError": 5.983237783097399e-08
+    },
+    {
+      "id": 30,
+      "model": "1vmaff3",
+      "bindError": 5.8903939259521796e-08
+    },
+    {
+      "id": 31,
+      "model": "1vmaff4",
+      "bindError": 6.069909320769575e-08
+    },
+    {
+      "id": 32,
+      "model": "1vmaff22",
+      "bindError": 5.9187378724738e-08
+    },
+    {
+      "id": 33,
+      "model": "1vmaff33",
+      "bindError": 3.235281326846025e-08
+    },
+    {
+      "id": 34,
+      "model": "1vwmybjd",
+      "bindError": 5.9321108838667366e-08
+    },
+    {
+      "id": 35,
+      "model": "1wbdyg1",
+      "bindError": 3.265794686408589e-08
+    },
+    {
+      "id": 36,
+      "model": "1wbdyg2",
+      "bindError": 3.2399007141865436e-08
+    },
+    {
+      "id": 37,
+      "model": "1wmybar",
+      "bindError": 5.9347573681392216e-08
+    },
+    {
+      "id": 38,
+      "model": "1wmybe",
+      "bindError": 5.8003397118220856e-08
+    },
+    {
+      "id": 39,
+      "model": "1wmybp",
+      "bindError": 3.242973259222548e-08
+    },
+    {
+      "id": 40,
+      "model": "1wmymech",
+      "bindError": 5.9213268777217906e-08
+    },
+    {
+      "id": 41,
+      "model": "1wmyrii",
+      "bindError": 6.086387059868784e-08
+    },
+    {
+      "id": 42,
+      "model": "1yungleann",
+      "bindError": 5.809322915960346e-08
+    },
+    {
+      "id": 43,
+      "model": "1zeroo",
+      "bindError": 5.97961128871087e-08
+    },
+    {
+      "id": 44,
+      "model": "1fermer",
+      "bindError": 5.996731787843464e-08
+    },
+    {
+      "id": 45,
+      "model": "1moryak",
+      "bindError": 3.911232114866943e-08
+    },
+    {
+      "id": 46,
+      "model": "1rab_zavod",
+      "bindError": 3.204586868396496e-08
+    },
+    {
+      "id": 47,
+      "model": "1yandex_eda",
+      "bindError": 5.875373838980413e-08
+    },
+    {
+      "id": 48,
+      "model": "1waxta1",
+      "bindError": 6.091074968410339e-08
+    },
+    {
+      "id": 49,
+      "model": "arm",
+      "bindError": 5.97340293170725e-08
+    },
+    {
+      "id": 50,
+      "model": "arm-gen",
+      "bindError": 5.943305897106657e-08
+    },
+    {
+      "id": 51,
+      "model": "arm-vdv",
+      "bindError": 5.95489087618445e-08
+    },
+    {
+      "id": 52,
+      "model": "balee",
+      "bindError": 5.986909674455677e-08
+    },
+    {
+      "id": 53,
+      "model": "baykerr",
+      "bindError": 5.963854910432921e-08
+    },
+    {
+      "id": 54,
+      "model": "bikeraa",
+      "bindError": 5.810351965073415e-08
+    },
+    {
+      "id": 55,
+      "model": "bomj-girl",
+      "bindError": 5.909416553315247e-08
+    },
+    {
+      "id": 56,
+      "model": "boroda",
+      "bindError": 6.013710553188694e-08
+    },
+    {
+      "id": 57,
+      "model": "boroda1",
+      "bindError": 5.906717388790977e-08
+    },
+    {
+      "id": 58,
+      "model": "boroda2",
+      "bindError": 6.078638611787293e-08
+    },
+    {
+      "id": 59,
+      "model": "davidichh",
+      "bindError": 5.98248625207092e-08
+    },
+    {
+      "id": 60,
+      "model": "ddnb_2",
+      "bindError": 5.971109098592977e-08
+    },
+    {
+      "id": 61,
+      "model": "eldjey",
+      "bindError": 5.974517392747482e-08
+    },
+    {
+      "id": 62,
+      "model": "girl1",
+      "bindError": 6.09256680814387e-08
+    },
+    {
+      "id": 63,
+      "model": "glavvrach",
+      "bindError": 3.832471338062618e-08
+    },
+    {
+      "id": 64,
+      "model": "hamerben",
+      "bindError": 5.946854693079107e-08
+    },
+    {
+      "id": 66,
+      "model": "kop",
+      "bindError": 5.96204508593071e-08
+    },
+    {
+      "id": 67,
+      "model": "kop-dps",
+      "bindError": 5.941356259390187e-08
+    },
+    {
+      "id": 68,
+      "model": "kop-dps2",
+      "bindError": 5.891107119877112e-08
+    },
+    {
+      "id": 69,
+      "model": "kop-gen",
+      "bindError": 6.040403514819073e-08
+    },
+    {
+      "id": 70,
+      "model": "kop-omon",
+      "bindError": 6.000028956212148e-08
+    },
+    {
+      "id": 71,
+      "model": "kop-sled",
+      "bindError": 5.9304149326999753e-08
+    },
+    {
+      "id": 72,
+      "model": "lionel_messi",
+      "bindError": 5.9425712762037644e-08
+    },
+    {
+      "id": 73,
+      "model": "lukasz_piszczek",
+      "bindError": 5.912431253895907e-08
+    },
+    {
+      "id": 75,
+      "model": "maffaa",
+      "bindError": 5.941117384123117e-08
+    },
+    {
+      "id": 76,
+      "model": "maffbb",
+      "bindError": 5.989641885388211e-08
+    },
+    {
+      "id": 77,
+      "model": "martias_biker",
+      "bindError": 5.984555681352457e-08
+    },
+    {
+      "id": 78,
+      "model": "mcgregorr",
+      "bindError": 6.018126308774752e-08
+    },
+    {
+      "id": 79,
+      "model": "oomyri",
+      "bindError": 6.032666646609976e-08
+    },
+    {
+      "id": 80,
+      "model": "otamendi-bape",
+      "bindError": 6.020813135080198e-08
+    },
+    {
+      "id": 81,
+      "model": "punk1",
+      "bindError": 5.848332539620406e-08
+    },
+    {
+      "id": 82,
+      "model": "punk2",
+      "bindError": 6.088332951956878e-08
+    },
+    {
+      "id": 83,
+      "model": "punk3",
+      "bindError": 5.868148696404291e-08
+    },
+    {
+      "id": 84,
+      "model": "skin20",
+      "bindError": 6.016891191313866e-08
+    },
+    {
+      "id": 85,
+      "model": "skin21",
+      "bindError": 3.246672388786102e-08
+    },
+    {
+      "id": 87,
+      "model": "skoraya",
+      "bindError": 3.3677355668223003e-08
+    },
+    {
+      "id": 88,
+      "model": "sntrp_surg",
+      "bindError": 3.606253823250248e-08
+    },
+    {
+      "id": 89,
+      "model": "ttribosss",
+      "bindError": 5.927756311270742e-08
+    },
+    {
+      "id": 90,
+      "model": "vvmaff2",
+      "bindError": 6.108806612953876e-08
+    },
+    {
+      "id": 91,
+      "model": "zek",
+      "bindError": 6.049598629357025e-08
+    },
+    {
+      "id": 92,
+      "model": "advokat",
+      "bindError": 3.203495665826363e-08
+    },
+    {
+      "id": 93,
+      "model": "agent",
+      "bindError": 6.010820148057347e-08
+    },
+    {
+      "id": 94,
+      "model": "asmafia_girl",
+      "bindError": 3.825666898961336e-08
+    },
+    {
+      "id": 95,
+      "model": "biker_devka",
+      "bindError": 3.264189441545033e-08
+    },
+    {
+      "id": 96,
+      "model": "bisgirl2",
+      "bindError": 3.786854524237643e-08
+    },
+    {
+      "id": 97,
+      "model": "biswoman1",
+      "bindError": 3.338710781996039e-08
+    },
+    {
+      "id": 98,
+      "model": "civgirl1",
+      "bindError": 3.311823365494533e-08
+    },
+    {
+      "id": 99,
+      "model": "fsb3",
+      "bindError": 3.268239625540263e-08
+    },
+    {
+      "id": 100,
+      "model": "fsbgirl",
+      "bindError": 3.771123698466805e-08
+    },
+    {
+      "id": 101,
+      "model": "fsbgirl2",
+      "bindError": 3.983113285873848e-08
+    },
+    {
+      "id": 102,
+      "model": "fsbspez",
+      "bindError": 3.669555176120541e-08
+    },
+    {
+      "id": 103,
+      "model": "girl-police",
+      "bindError": 3.2087372522443166e-08
+    },
+    {
+      "id": 104,
+      "model": "merya1",
+      "bindError": 6.318384298261321e-08
+    },
+    {
+      "id": 105,
+      "model": "ohrana",
+      "bindError": 3.26363621264356e-08
+    },
+    {
+      "id": 106,
+      "model": "reporter1",
+      "bindError": 5.950064853683878e-08
+    },
+    {
+      "id": 107,
+      "model": "reporter2",
+      "bindError": 5.8800389166903937e-08
+    },
+    {
+      "id": 108,
+      "model": "reporter3",
+      "bindError": 3.259565715442899e-08
+    },
+    {
+      "id": 109,
+      "model": "rusmafgirl",
+      "bindError": 3.273109827578187e-08
+    },
+    {
+      "id": 110,
+      "model": "sekretar",
+      "bindError": 4.021355241114088e-08
+    },
+    {
+      "id": 111,
+      "model": "skin22",
+      "bindError": 3.1216734974779355e-08
+    },
+    {
+      "id": 112,
+      "model": "voen_devka",
+      "bindError": 3.73803373618687e-08
+    },
+    {
+      "id": 113,
+      "model": "dvk01",
+      "bindError": 5.978342883321409e-08
+    },
+    {
+      "id": 114,
+      "model": "dvk02",
+      "bindError": 6.002934110249821e-08
+    },
+    {
+      "id": 115,
+      "model": "hllwn_lthrmn",
+      "bindError": 3.9026484699792446e-08
+    },
+    {
+      "id": 116,
+      "model": "hllwn_mm2",
+      "bindError": 3.898635643339443e-08
+    },
+    {
+      "id": 117,
+      "model": "hllwn_pmpkn",
+      "bindError": 4.8562352510524665e-08
+    },
+    {
+      "id": 118,
+      "model": "korg",
+      "bindError": 6.074876319186122e-08
+    },
+    {
+      "id": 120,
+      "model": "mnct",
+      "bindError": 3.294789647583821e-08
+    },
+    {
+      "id": 121,
+      "model": "mndrgn",
+      "bindError": 3.328094877603944e-08
+    },
+    {
+      "id": 122,
+      "model": "petrovv",
+      "bindError": 5.953238495830118e-08
+    },
+    {
+      "id": 123,
+      "model": "chr_halw_ch1",
+      "bindError": 5.983951816065519e-08
+    },
+    {
+      "id": 124,
+      "model": "chr_halw_ch2",
+      "bindError": 3.26885548000166e-08
+    },
+    {
+      "id": 125,
+      "model": "chr_halw_ch3",
+      "bindError": 5.986398753152696e-08
+    },
+    {
+      "id": 126,
+      "model": "chr_halw_ch4",
+      "bindError": 5.958614813089796e-08
+    },
+    {
+      "id": 127,
+      "model": "chr_halw_ch5",
+      "bindError": 5.8962292955829984e-08
+    },
+    {
+      "id": 128,
+      "model": "chr_halw_frank",
+      "bindError": 3.7611214766644e-08
+    },
+    {
+      "id": 129,
+      "model": "chr_halw_majes",
+      "bindError": 3.2822693920812694e-08
+    },
+    {
+      "id": 130,
+      "model": "chr_halw_pckch01",
+      "bindError": 5.978551745563233e-08
+    },
+    {
+      "id": 131,
+      "model": "chr_halw_pckch02",
+      "bindError": 5.9322658404261375e-08
+    },
+    {
+      "id": 132,
+      "model": "chr_halw_pckch03",
+      "bindError": 6.065843571550696e-08
+    },
+    {
+      "id": 133,
+      "model": "adidasman",
+      "bindError": 5.8775840429187424e-08
+    },
+    {
+      "id": 134,
+      "model": "jacketman",
+      "bindError": 5.945258925727134e-08
+    },
+    {
+      "id": 135,
+      "model": "muhich",
+      "bindError": 5.934227588419641e-08
+    },
+    {
+      "id": 136,
+      "model": "ryabkina",
+      "bindError": 5.936281509171506e-08
+    },
+    {
+      "id": 137,
+      "model": "yakovlev",
+      "bindError": 5.935464378667011e-08
+    },
+    {
+      "id": 138,
+      "model": "ded_moroz",
+      "bindError": 3.6919061889108076e-08
+    },
+    {
+      "id": 139,
+      "model": "fsin_1",
+      "bindError": 5.894287488063684e-08
+    },
+    {
+      "id": 140,
+      "model": "fsin_2",
+      "bindError": 5.591519195389335e-08
+    },
+    {
+      "id": 141,
+      "model": "zek_2",
+      "bindError": 5.970844634620478e-08
+    },
+    {
+      "id": 142,
+      "model": "inkasator",
+      "bindError": 5.926801925599871e-08
+    },
+    {
+      "id": 143,
+      "model": "svyashenick",
+      "bindError": 5.9518332360459805e-08
+    },
+    {
+      "id": 144,
+      "model": "slava",
+      "bindError": 5.9703987880905e-08
+    },
+    {
+      "id": 145,
+      "model": "jenich",
+      "bindError": 5.7292338278523375e-08
+    },
+    {
+      "id": 146,
+      "model": "nevesta",
+      "bindError": 5.7981114422720334e-08
+    },
+    {
+      "id": 147,
+      "model": "bomj_girl_1",
+      "bindError": 3.240069534302309e-08
+    },
+    {
+      "id": 148,
+      "model": "bomj_man_1",
+      "bindError": 5.7699433000609985e-08
+    },
+    {
+      "id": 150,
+      "model": "bomj_man_2",
+      "bindError": 5.926127643207861e-08
+    },
+    {
+      "id": 151,
+      "model": "fermer",
+      "bindError": 5.643622618246397e-08
+    },
+    {
+      "id": 152,
+      "model": "rab_zavod",
+      "bindError": 5.570651310592674e-08
+    },
+    {
+      "id": 153,
+      "model": "shaktar",
+      "bindError": 5.797223926652446e-08
+    },
+    {
+      "id": 154,
+      "model": "aqual",
+      "bindError": 6.107900872513077e-08
+    },
+    {
+      "id": 155,
+      "model": "brp_oldsolider",
+      "bindError": 6.002778372368595e-08
+    },
+    {
+      "id": 156,
+      "model": "arab_girl",
+      "bindError": 5.9426733449382263e-08
+    },
+    {
+      "id": 157,
+      "model": "modnick_girl",
+      "bindError": 5.9384924948950996e-08
+    },
+    {
+      "id": 158,
+      "model": "pojarka_girl",
+      "bindError": 5.835260155047726e-08
+    },
+    {
+      "id": 159,
+      "model": "arab_man",
+      "bindError": 5.943249728154788e-08
+    },
+    {
+      "id": 160,
+      "model": "polarka_man",
+      "bindError": 5.892260700785061e-08
+    },
+    {
+      "id": 161,
+      "model": "skin_man_1",
+      "bindError": 5.918052210865215e-08
+    },
+    {
+      "id": 162,
+      "model": "skin_man_2",
+      "bindError": 5.85983554384602e-08
+    },
+    {
+      "id": 163,
+      "model": "tommy_vercetti",
+      "bindError": 6.404565306362552e-08
+    },
+    {
+      "id": 164,
+      "model": "mnhst_male",
+      "bindError": 3.2011866274629435e-08
+    },
+    {
+      "id": 165,
+      "model": "mnhst_female",
+      "bindError": 6.132370084829303e-08
+    },
+    {
+      "id": 166,
+      "model": "sgame_skinded",
+      "bindError": 3.158176981498922e-08
+    },
+    {
+      "id": 167,
+      "model": "sgame_skindevka",
+      "bindError": 3.253138743008599e-08
+    },
+    {
+      "id": 168,
+      "model": "sgame_skinfront",
+      "bindError": 3.3101228880540703e-08
+    },
+    {
+      "id": 169,
+      "model": "sgame_skinred",
+      "bindError": 3.210022718720584e-08
+    },
+    {
+      "id": 170,
+      "model": "santa_clth01",
+      "bindError": 6.057034805310219e-08
+    },
+    {
+      "id": 171,
+      "model": "wsk_fem",
+      "bindError": 5.997819939320751e-08
+    },
+    {
+      "id": 172,
+      "model": "wsk_cloth_0",
+      "bindError": 3.204777894006338e-08
+    },
+    {
+      "id": 173,
+      "model": "wsk_cloth_1",
+      "bindError": 3.590661262719006e-08
+    },
+    {
+      "id": 174,
+      "model": "wfem",
+      "bindError": 5.961885469128626e-08
+    },
+    {
+      "id": 175,
+      "model": "impre",
+      "bindError": 5.906093607926086e-08
+    },
+    {
+      "id": 176,
+      "model": "egypt",
+      "bindError": 1.0308908076912523e-07
+    },
+    {
+      "id": 177,
+      "model": "young1",
+      "bindError": 5.900515219444917e-08
+    },
+    {
+      "id": 178,
+      "model": "young2",
+      "bindError": 5.8159290271238576e-08
+    },
+    {
+      "id": 179,
+      "model": "sk_fem1",
+      "bindError": 6.432399389185207e-08
+    },
+    {
+      "id": 180,
+      "model": "sk_fem2",
+      "bindError": 6.527567147990815e-08
+    },
+    {
+      "id": 181,
+      "model": "sk_fem3",
+      "bindError": 6.003853873643987e-08
+    },
+    {
+      "id": 182,
+      "model": "sk_fem4",
+      "bindError": 6.116016500661264e-08
+    },
+    {
+      "id": 183,
+      "model": "sk_fem5",
+      "bindError": 6.429411429516304e-08
+    },
+    {
+      "id": 184,
+      "model": "sk_fem6",
+      "bindError": 6.015412214234185e-08
+    },
+    {
+      "id": 185,
+      "model": "kid2",
+      "bindError": 3.270092973808502e-08
+    },
+    {
+      "id": 186,
+      "model": "j_sparrow",
+      "bindError": 5.858971034339883e-08
+    },
+    {
+      "id": 187,
+      "model": "khabib",
+      "bindError": 5.94575682845668e-08
+    },
+    {
+      "id": 188,
+      "model": "warpath",
+      "bindError": 6.491705630498058e-08
+    },
+    {
+      "id": 189,
+      "model": "vashenko",
+      "bindError": 6.005348598959116e-08
+    },
+    {
+      "id": 190,
+      "model": "new_litvin",
+      "bindError": 6.439846178326726e-08
+    },
+    {
+      "id": 191,
+      "model": "dyb",
+      "bindError": 6.574144758058498e-08
+    },
+    {
+      "id": 192,
+      "model": "builder1",
+      "bindError": 6.477993571900523e-08
+    },
+    {
+      "id": 193,
+      "model": "builder2",
+      "bindError": 6.597572833262521e-08
+    },
+    {
+      "id": 194,
+      "model": "boomych",
+      "bindError": 3.881442287200818e-08
+    },
+    {
+      "id": 195,
+      "model": "buzova",
+      "bindError": 6.095409080340784e-08
+    },
+    {
+      "id": 196,
+      "model": "bulkin",
+      "bindError": 6.000272459496653e-08
+    },
+    {
+      "id": 197,
+      "model": "diesel_demon",
+      "bindError": 5.967772900215435e-08
+    },
+    {
+      "id": 198,
+      "model": "gvr",
+      "bindError": 6.021500872819617e-08
+    },
+    {
+      "id": 199,
+      "model": "harley",
+      "bindError": 6.104411250625518e-08
+    },
+    {
+      "id": 200,
+      "model": "paha",
+      "bindError": 6.134980801670813e-08
+    },
+    {
+      "id": 201,
+      "model": "pwise",
+      "bindError": 5.937971077183227e-08
+    },
+    {
+      "id": 202,
+      "model": "addams",
+      "bindError": 6.41504237095341e-08
+    },
+    {
+      "id": 203,
+      "model": "sting",
+      "bindError": 6.007140709079827e-08
+    },
+    {
+      "id": 204,
+      "model": "skin_snegurka",
+      "bindError": 6.583458171284814e-08
+    },
+    {
+      "id": 205,
+      "model": "kizaru",
+      "bindError": 5.97452394092575e-08
+    },
+    {
+      "id": 206,
+      "model": "twin1",
+      "bindError": 6.095000702101e-08
+    },
+    {
+      "id": 207,
+      "model": "twin2",
+      "bindError": 6.368268289996768e-08
+    },
+    {
+      "id": 209,
+      "model": "latino",
+      "bindError": 6.026509494467114e-08
+    },
+    {
+      "id": 210,
+      "model": "naymar",
+      "bindError": 6.079372434772243e-08
+    },
+    {
+      "id": 211,
+      "model": "goth",
+      "bindError": 6.460558187138897e-08
+    },
+    {
+      "id": 212,
+      "model": "ninja2",
+      "bindError": 6.051403523118878e-08
+    },
+    {
+      "id": 213,
+      "model": "sheby_t",
+      "bindError": 5.9514529982951394e-08
+    },
+    {
+      "id": 214,
+      "model": "cred",
+      "bindError": 6.104305419857522e-08
+    },
+    {
+      "id": 215,
+      "model": "taay_random",
+      "bindError": 6.091642895594854e-08
+    },
+    {
+      "id": 216,
+      "model": "taay_random2",
+      "bindError": 6.128653827103788e-08
+    },
+    {
+      "id": 217,
+      "model": "skinmale_rn",
+      "bindError": 4.431527917096579e-08
+    },
+    {
+      "id": 218,
+      "model": "karp",
+      "bindError": 3.287189764809078e-08
+    },
+    {
+      "id": 219,
+      "model": "hardkeks",
+      "bindError": 3.2678891266927464e-08
+    },
+    {
+      "id": 220,
+      "model": "chr_batman",
+      "bindError": 7.516078210705314e-08
+    },
+    {
+      "id": 222,
+      "model": "chr_jester",
+      "bindError": 4.0483733058118965e-08
+    },
+    {
+      "id": 223,
+      "model": "chr_joker",
+      "bindError": 6.048187423682952e-08
+    },
+    {
+      "id": 224,
+      "model": "chr_rick",
+      "bindError": 6.06723623670677e-08
+    },
+    {
+      "id": 225,
+      "model": "chr_witch",
+      "bindError": 6.561801502974744e-08
+    },
+    {
+      "id": 226,
+      "model": "chr_cfrog",
+      "bindError": 6.082487144434e-08
+    },
+    {
+      "id": 227,
+      "model": "chr_frank",
+      "bindError": 6.225186759165507e-08
+    },
+    {
+      "id": 228,
+      "model": "chr_frozen",
+      "bindError": 6.540889510712103e-08
+    },
+    {
+      "id": 229,
+      "model": "chr_trevor",
+      "bindError": 6.498970627916943e-08
+    },
+    {
+      "id": 230,
+      "model": "chr_marat",
+      "bindError": 6.018595869762089e-08
+    },
+    {
+      "id": 231,
+      "model": "chr_addidas",
+      "bindError": 6.09315653223279e-08
+    },
+    {
+      "id": 232,
+      "model": "chr_aigul",
+      "bindError": 6.585166640718583e-08
+    },
+    {
+      "id": 233,
+      "model": "chr_chushpan",
+      "bindError": 6.031852136247853e-08
+    },
+    {
+      "id": 234,
+      "model": "chr_pranker",
+      "bindError": 6.090575126156219e-08
+    },
+    {
+      "id": 235,
+      "model": "chr_grinch",
+      "bindError": 6.548870860620918e-08
+    },
+    {
+      "id": 236,
+      "model": "chr_deadpool",
+      "bindError": 3.6210234884827425e-08
+    },
+    {
+      "id": 237,
+      "model": "chr_femonline",
+      "bindError": 5.847231736282734e-08
+    },
+    {
+      "id": 238,
+      "model": "chr_harry",
+      "bindError": 6.023777317647602e-08
+    },
+    {
+      "id": 239,
+      "model": "chr_pink",
+      "bindError": 4.2276542809643306e-08
+    },
+    {
+      "id": 240,
+      "model": "chr_prototype",
+      "bindError": 8.384263415127839e-08
+    },
+    {
+      "id": 241,
+      "model": "chr_ryder",
+      "bindError": 5.714659916365712e-08
+    },
+    {
+      "id": 242,
+      "model": "melstroy",
+      "bindError": 5.9561215772939546e-08
+    },
+    {
+      "id": 243,
+      "model": "chr_frnak",
+      "bindError": 6.114749830522917e-08
+    },
+    {
+      "id": 244,
+      "model": "chr_ladykiller",
+      "bindError": 5.867481748021399e-08
+    },
+    {
+      "id": 245,
+      "model": "chr_online01",
+      "bindError": 5.7317029652601883e-08
+    },
+    {
+      "id": 246,
+      "model": "sk_chr_megumin",
+      "bindError": 4.111332986628623e-08
+    },
+    {
+      "id": 247,
+      "model": "chr_ferr_frnak",
+      "bindError": 6.100674614863475e-08
+    },
+    {
+      "id": 248,
+      "model": "sk_chr_balla",
+      "bindError": 5.981305318654381e-08
+    },
+    {
+      "id": 249,
+      "model": "sk_chr_ken",
+      "bindError": 6.138422254420641e-08
+    },
+    {
+      "id": 250,
+      "model": "sk_chr_om",
+      "bindError": 5.991558440094298e-08
+    },
+    {
+      "id": 251,
+      "model": "char_on_fem",
+      "bindError": 3.2973079118855e-08
+    },
+    {
+      "id": 252,
+      "model": "chr_blgr",
+      "bindError": 5.9345955533638754e-08
+    },
+    {
+      "id": 253,
+      "model": "chr_cj2",
+      "bindError": 3.29532048155041e-08
+    },
+    {
+      "id": 254,
+      "model": "chr_cj",
+      "bindError": 3.29532048155041e-08
+    },
+    {
+      "id": 255,
+      "model": "chr_dps",
+      "bindError": 3.201543633654989e-08
+    },
+    {
+      "id": 256,
+      "model": "chr_femarm",
+      "bindError": 5.979235275846532e-08
+    },
+    {
+      "id": 257,
+      "model": "chr_femmd",
+      "bindError": 5.87566982743487e-08
+    },
+    {
+      "id": 258,
+      "model": "chr_femonm",
+      "bindError": 5.6120597846796245e-08
+    },
+    {
+      "id": 259,
+      "model": "chr_fempd",
+      "bindError": 5.7473952772601105e-08
+    },
+    {
+      "id": 260,
+      "model": "chr_firefighter",
+      "bindError": 5.862307495660499e-08
+    },
+    {
+      "id": 261,
+      "model": "chr_frank1",
+      "bindError": 3.731686208518074e-08
+    },
+    {
+      "id": 262,
+      "model": "chr_frank2",
+      "bindError": 4.1142075239174886e-08
+    },
+    {
+      "id": 263,
+      "model": "chr_frank3",
+      "bindError": 3.984649718814859e-08
+    },
+    {
+      "id": 264,
+      "model": "chr_fsb",
+      "bindError": 3.3046949500638464e-08
+    },
+    {
+      "id": 265,
+      "model": "chr_fsbgr",
+      "bindError": 3.300825781013365e-08
+    },
+    {
+      "id": 266,
+      "model": "chr_jason",
+      "bindError": 6.126644895109072e-08
+    },
+    {
+      "id": 267,
+      "model": "chr_malemdeic",
+      "bindError": 3.254067591149858e-08
+    },
+    {
+      "id": 268,
+      "model": "chr_policeman",
+      "bindError": 5.8787608037560827e-08
+    },
+    {
+      "id": 269,
+      "model": "chr_punisher",
+      "bindError": 5.414895308163265e-08
+    },
+    {
+      "id": 270,
+      "model": "chr_trevor1",
+      "bindError": 5.5064554033464036e-08
+    },
+    {
+      "id": 271,
+      "model": "chr_trevor2",
+      "bindError": 5.838185529801962e-08
+    },
+    {
+      "id": 272,
+      "model": "chr_trevor3",
+      "bindError": 5.79057068817212e-08
+    },
+    {
+      "id": 274,
+      "model": "chr_vdv",
+      "bindError": 6.025762177002239e-08
+    },
+    {
+      "id": 275,
+      "model": "chr_whon",
+      "bindError": 6.020001694244688e-08
+    },
+    {
+      "id": 276,
+      "model": "chr_blackg1",
+      "bindError": 6.103965757541182e-08
+    },
+    {
+      "id": 277,
+      "model": "chr_blackg2",
+      "bindError": 6.053141062168688e-08
+    },
+    {
+      "id": 278,
+      "model": "chr_blackg3",
+      "bindError": 6.107136026605822e-08
+    },
+    {
+      "id": 279,
+      "model": "chr_femon",
+      "bindError": 5.731879157230375e-08
+    },
+    {
+      "id": 280,
+      "model": "chr_onbk",
+      "bindError": 3.311727329740054e-08
+    },
+    {
+      "id": 281,
+      "model": "chr_santaman",
+      "bindError": 3.878600385893813e-08
+    },
+    {
+      "id": 282,
+      "model": "chr_vago1",
+      "bindError": 5.952991363232175e-08
+    },
+    {
+      "id": 283,
+      "model": "chr_vago2",
+      "bindError": 5.994251662271405e-08
+    },
+    {
+      "id": 284,
+      "model": "chr_vago3",
+      "bindError": 6.035581858175532e-08
+    },
+    {
+      "id": 285,
+      "model": "chr_rifa1",
+      "bindError": 5.966661293286705e-08
+    },
+    {
+      "id": 286,
+      "model": "chr_rifa2",
+      "bindError": 5.882792067377404e-08
+    },
+    {
+      "id": 287,
+      "model": "chr_rifa3",
+      "bindError": 5.848709990453919e-08
+    },
+    {
+      "id": 288,
+      "model": "chr_25balla",
+      "bindError": 6.056925013061231e-08
+    },
+    {
+      "id": 290,
+      "model": "chr_fem25_",
+      "bindError": 5.7532089035326946e-08
+    },
+    {
+      "id": 291,
+      "model": "chr_fem25_2",
+      "bindError": 6.235495257545623e-08
+    },
+    {
+      "id": 292,
+      "model": "chr_fem25_3",
+      "bindError": 4.147050799027763e-08
+    },
+    {
+      "id": 293,
+      "model": "chr_u25male_1",
+      "bindError": 6.041016145459363e-08
+    },
+    {
+      "id": 294,
+      "model": "chr_u25male_2",
+      "bindError": 6.067795326910549e-08
+    },
+    {
+      "id": 295,
+      "model": "chr_u25male_3",
+      "bindError": 6.078401860396916e-08
+    },
+    {
+      "id": 296,
+      "model": "chr_winter",
+      "bindError": 6.045785275197555e-08
+    },
+    {
+      "id": 297,
+      "model": "chr_consuel",
+      "bindError": 5.675526727609653e-08
+    },
+    {
+      "id": 298,
+      "model": "chr_ghost",
+      "bindError": 6.57786179220912e-08
+    },
+    {
+      "id": 299,
+      "model": "chr_groot",
+      "bindError": 8.197239678583739e-08
+    },
+    {
+      "id": 300,
+      "model": "chr_hunter01",
+      "bindError": 5.982032602360533e-08
+    },
+    {
+      "id": 301,
+      "model": "chr_hunter02",
+      "bindError": 5.990676543389342e-08
+    },
+    {
+      "id": 302,
+      "model": "chr_johnm_1",
+      "bindError": 6.565561088032025e-08
+    },
+    {
+      "id": 303,
+      "model": "chr_johnm_2",
+      "bindError": 6.58919609948213e-08
+    },
+    {
+      "id": 304,
+      "model": "chr_johnm_3",
+      "bindError": 6.622143032800792e-08
+    },
+    {
+      "id": 305,
+      "model": "chr_monkey",
+      "bindError": 6.102033571218746e-08
+    },
+    {
+      "id": 306,
+      "model": "sk_brvman",
+      "bindError": 6.09697885915267e-08
+    },
+    {
+      "id": 307,
+      "model": "sk_chr_hallw25",
+      "bindError": 6.070474229474997e-08
+    },
+    {
+      "id": 308,
+      "model": "chr_bomj",
+      "bindError": 3.198834117034552e-08
+    },
+    {
+      "id": 309,
+      "model": "chr_cman",
+      "bindError": 3.274290334897761e-08
+    },
+    {
+      "id": 310,
+      "model": "chr_femgas",
+      "bindError": 6.006426230710333e-08
+    },
+    {
+      "id": 311,
+      "model": "chr_maskman",
+      "bindError": 6.356920643521813e-08
+    }
+  ],
+  "vehicles": [
+    {
+      "sourceID": 15091,
+      "runtimeID": 400,
+      "model": "oka",
+      "restError": 2.1950781140709273e-07
+    },
+    {
+      "sourceID": 15055,
+      "runtimeID": 401,
+      "model": "vaz2101",
+      "restError": 2.5288109106536417e-07
+    },
+    {
+      "sourceID": 15110,
+      "runtimeID": 402,
+      "model": "nissanleaf",
+      "restError": 1.8082054107653494e-07
+    },
+    {
+      "sourceID": 15021,
+      "runtimeID": 404,
+      "model": "m5f90",
+      "restError": 1.9371509552001953e-07
+    },
+    {
+      "sourceID": 15115,
+      "runtimeID": 405,
+      "model": "urus",
+      "restError": 1.9082797281243946e-07
+    }
+  ],
+  "package": {
+    "schema": 1,
+    "filename": "Barvikha-model-expansion.zip",
+    "bytes": 74392348,
+    "sha256": "acc280e8de6e276b3f6f9625c48edd1e9e67ea6983b19d6139fa48928c8e4b6d",
+    "baseContentID": "58906818a3ccaea81ee26ce8b23b229a5c51960e59115c1c0ad767d8e487c5e8",
+    "contentID": "56fbbe81fd1647898abafe4c6792ee0ab314ed23d19bc75bdb1cb7ff519376b9",
+    "skinCount": 300,
+    "vehicleCount": 7,
+    "newSkins": 298,
+    "expandedBytes": 1386521373
+  }
+}

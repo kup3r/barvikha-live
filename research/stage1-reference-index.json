@@ -1,0 +1,31 @@
+{
+  "instruction": "CODEX_START.md; latest user instructions take precedence",
+  "featureCount": 146,
+  "screenCount": 52,
+  "sourceCount": 83,
+  "gameplayFactCount": 54,
+  "inputs": {
+    "CODEX_START.md": "6b0a52e70554e7054db3d7be2cb52b1443dbaa9b02efc909788320bd064cd590",
+    "README.md": "beaf89e48f5d2698307d9523322909bfc4aa4a8cd4c238bcade3e034db6d75f3",
+    "docs/01_SCOPE_AND_EVIDENCE.md": "78661f18e7a3e0b6b41fb583e2fd5738768b6b5408e1248e0dad61adde997f01",
+    "docs/03_MODULE_CONTRACTS.md": "da121acaec1c0fad9a90d15a5852dcb7d134d471d1f4edcd2d10a2f3aa3404d3",
+    "docs/04_ADMIN_RESEARCH.md": "1be50ba49f96728ffb1a4311296ec7554066b2b66fd9a8a105a9b082d3de6916",
+    "docs/05_ADMIN_IMPLEMENTATION_PROPOSAL.md": "df63db40adead9b6d14401bed71b0404bfd3f13a21bfe0cacce378989f499f39",
+    "docs/06_DATA_AND_EVENTS_PROPOSAL.md": "aed43c279487df3506beade9bf27e1d1a7d430647a71a264da128596a86c9a2d",
+    "docs/07_IMPLEMENTATION_AND_ACCEPTANCE.md": "a0534e9f01296bbb4821b7ef9ff376be153042c89f17a5de498953609ddd2377",
+    "data/features.json": "861d98d706faa6054e97ab0d5ca6d30fae433e7c75bc2d1e1fe042ef7a85ac75",
+    "data/sources.json": "f47ed0eaed076405e37797d3b9db6fe85a6d6b02eef1e6e4e566ee678a856450",
+    "data/gameplay_research.json": "030425c5e99c3be626ab5a352c79f51a1d8e3217df4b9d0a1a9e5c49de3511f2",
+    "data/screen_capture_plan.json": "92d46c0725f2315d577ab590725632fe324f940d4e39bf396905032111303063",
+    "visuals/INDEX.md": "6e019c45e1a3ca8bf8f99bd3b781f3a3163edad07674158e0e106ed35b4e2398",
+    "visuals/manifest.json": "692986da2b54d10593caefa3f7510cfdd2432830e939fc7c3a51ebb3861c57b8"
+  },
+  "visualsInspected": [
+    "VIS03",
+    "VIS05",
+    "VIS06",
+    "VIS08",
+    "VIS09"
+  ],
+  "originalServerSourcesRecovered": false
+}

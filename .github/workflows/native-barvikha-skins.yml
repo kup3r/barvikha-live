@@ -1,0 +1,96 @@
+name: Admit full Barvikha skin catalogue with native animation code
+on:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: launcher, persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: zemabinks/ZGTA-SA
+          ref: 033fd7e8a4ea8bf475858100cb67d63718fa9406
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install 'numpy<2' pillow cryptography
+      - name: Decode original source cache and prepare authored skin families
+        run: |
+          python launcher/experiments/ios-engine-probe/prepare_game_data.py --root cache --mode full
+          python launcher/experiments/ios-engine-probe/model_reference.py --source cache --destination decoded
+          python launcher/experiments/alternative-ios/index_mobile_textures.py --cache cache --probe launcher/experiments/ios-engine-probe --base launcher/experiments/embedded-launcher/Resources/world-global-textures.json --out texture-plan.json
+          python launcher/experiments/alternative-ios/prepare_barvikha_actors.py --cache cache --decoded decoded --zgta candidate --texture-plan texture-plan.json --out base
+          python launcher/experiments/alternative-ios/prepare_full_actor_inputs.py --cache cache --decoded decoded --engine candidate --plan texture-plan.json --out stage --base base
+          python launcher/experiments/alternative-ios/prepare_full_skin_poses.py --root stage --engine candidate --base base
+          python launcher/experiments/alternative-ios/prepare_dealer_inputs.py stage
+      - name: Supply the installed gait definitions for native tests
+        run: |
+          python - <<'PY'
+          import hashlib,json,urllib.request,zipfile
+          from pathlib import Path
+          spec=json.loads(Path('launcher/experiments/alternative-ios/public-cache.json').read_text())
+          urllib.request.urlretrieve(spec['url'],'base-cache.zip')
+          assert hashlib.sha256(Path('base-cache.zip').read_bytes()).hexdigest()==spec['sha256']
+          with zipfile.ZipFile('base-cache.zip') as z:
+              rows={r['path']:r for r in json.loads(z.read('zgta-resources.json'))['resources']}
+              path='game/world/peds.json';row=rows[path];data=z.read('blobs/'+row['sha256'])
+              assert hashlib.sha256(data).hexdigest()==row['sha256']
+              Path('stage/'+path).write_bytes(data)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: full-skin-candidate-families
+          retention-days: 3
+          path: |
+            stage/game/native/models/
+            stage/game/world/peds.json
+            stage/full-actor-report.json
+            stage/full-skin-pose-report.json
+            stage/dealer/
+  native:
+    needs: sources
+    runs-on: macos-26-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: launcher, persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: zemabinks/ZGTA-SA
+          ref: 033fd7e8a4ea8bf475858100cb67d63718fa9406
+          path: candidate
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with: {name: full-skin-candidate-families, path: stage}
+      - name: Apply our existing independent camera implementation
+        run: python3 launcher/experiments/alternative-ios/apply_native_launcher.py candidate
+      - name: Exercise actual native decoders and walking poses per model
+        run: python3 launcher/experiments/alternative-ios/check_full_skins.py --engine candidate --stage stage --output evidence
+      - name: Convert the five exactly named dealer cars with native decoders
+        run: |
+          python3 launcher/experiments/alternative-ios/build_vehicle_converter.py candidate converter
+          python3 launcher/experiments/alternative-ios/convert_full_vehicle_catalog.py --converter converter/barvikha-vehicle-converter --game stage/dealer/game --inputs stage/dealer/inputs --out dealer-evidence
+      - name: Prepare an atomic bundled delta over the unchanged public cache
+        run: |
+          python3 -m venv "$RUNNER_TEMP/model-python"
+          "$RUNNER_TEMP/model-python/bin/pip" install 'numpy<2' pillow
+          "$RUNNER_TEMP/model-python/bin/python" launcher/experiments/alternative-ios/prepare_model_expansion.py --stage stage --admission evidence/full-skins-validation.json --base-archive base-cache.zip --output expansion --vehicles stage/dealer/game/native
+      - uses: actions/upload-artifact@v4
+        with:
+          name: barvikha-model-expansion
+          retention-days: 7
+          path: expansion/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: full-skin-native-admission
+          retention-days: 7
+          path: |
+            evidence/*.json
+            evidence/*.log

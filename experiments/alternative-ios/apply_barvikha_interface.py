@@ -16,6 +16,7 @@ def patch(app:Path):
         path.write_text(text[:start]+new+text[end:],encoding='utf-8')
     target=app/'BarvikhaLauncher'
     shutil.copy2(here/'NativeBarvikhaInterface.swift',target/'NativeBarvikhaInterface.swift')
+    shutil.copy2(here/'NativeBarvikhaPauseActions.swift',target/'NativeBarvikhaPauseActions.swift')
     shutil.copy2(here/'NativeBarvikhaLatency.swift',target/'NativeBarvikhaLatency.swift')
     art=here.parent/'embedded-launcher/Resources'
     dest=app/'BarvikhaResources/BarvikhaArt';shutil.copytree(art/'HUD',dest,dirs_exist_ok=True)
@@ -66,6 +67,17 @@ def patch(app:Path):
         let panel=NativeBarvikhaPauseController(profile:profile)
         panel.onMap={[weak self] in self?.openMap()};panel.onOptions={[weak self] in self?.openOptions()}
         panel.onLeave={[weak self] in self?.close()}
+        if sessionPlayable,let samp,samp.state == .spawned,!samp.spectating {
+            let pausedGeneration=samp.gameplayGeneration
+            panel.onShortcut={[weak self,weak samp] shortcut in
+                guard let self,let samp,!self.gameStopped,self.viewIfLoaded?.window != nil,self.legacyDialog==nil,
+                      let active=(self.network.legacy as? NativeSAMPWorldConnection)?.client,active===samp,
+                      let command=shortcut.command(openedGeneration:pausedGeneration,currentGeneration:active.gameplayGeneration,
+                                                   playable:self.sessionPlayable && active.state == .spawned && !active.spectating,
+                                                   uncovered:self.presentedViewController==nil) else{return}
+                self.network.sendChat(command)
+            }
+        }
         panel.modalPresentationStyle = .overFullScreen;present(panel,animated:false)
     }''')
     method(file,'    @objc private func openOptions() {','''    @objc private func openOptions() {

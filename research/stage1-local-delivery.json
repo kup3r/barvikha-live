@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "checks": 62,
+  "productionAMXImportedLegacySQLite": true,
+  "sourceSHA256": "0b86bd8268e8fb5409d71db9cb198f76018b1c34e99e9970ccd2cc6d1c480154",
+  "amxSHA256": "d16c46b2032930bc32740a8efe1f2c479fbd68d53c7977a7e2903c437a334528",
+  "packageSHA256": "4a16a317488ac648ac4bb26ef25d42abad03bbc543388372c30bb31c452f039a",
+  "packageBytes": 582644,
+  "noRuntimeDatabaseOrSecretsPackaged": true,
+  "linuxPluginELF32": true,
+  "linuxRuntimeTested": false,
+  "liveServerOrIPhoneTested": false,
+  "pushed": false,
+  "deployed": false
+}

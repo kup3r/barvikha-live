@@ -2,6 +2,11 @@ name: Convert full Barvikha vehicle catalogue with native decoders
 on:
   workflow_dispatch:
     inputs:
+      catalog:
+        description: 'Select the candidate catalogue to validate'
+        type: choice
+        options: [vehicles, skins]
+        default: vehicles
       resume_run:
         description: 'Optional previous successful catalogue run to reuse admitted families'
         required: false
@@ -10,7 +15,11 @@ permissions:
   contents: read
   actions: read
 jobs:
+  skins:
+    if: inputs.catalog == 'skins'
+    uses: ./.github/workflows/native-barvikha-skins.yml
   sources:
+    if: inputs.catalog != 'skins'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

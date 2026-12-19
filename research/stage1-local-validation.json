@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "scope": "Exact barviha.pwn logic in real open.mp VM, real bcrypt cost12 and SQLite, two actual loopback-server processes. Player/world/UI natives are deterministic fixtures; no real iPhone, Maze Host or live player test.",
+  "results": [
+    {
+      "process": "initial",
+      "checks": 52,
+      "failures": 0
+    },
+    {
+      "process": "restart",
+      "checks": 10,
+      "failures": 0
+    }
+  ],
+  "checks": 62,
+  "restartTested": true,
+  "sqliteIntegrity": "ok",
+  "plainPasswordAbsent": true,
+  "passwordScheme": "bcrypt-cp1251hex-v1",
+  "legacySQLiteNativeImports": true,
+  "sourceSHA256": "0b86bd8268e8fb5409d71db9cb198f76018b1c34e99e9970ccd2cc6d1c480154"
+}
