@@ -15,8 +15,8 @@ def run(engine):
     assert 'if elapsed>=1 {\n            refreshBarvikhaRouteRange()' in vc
     assert 'gameHUD.radar.waypoint=nil;gameHUD.setBarvikhaRouteRange(nil)' in vc
     assert 'map.onPersonalPin=' in vc and 'self.barvikhaClientState.suppressLocalPinRange()' in vc
-    assert 'intent.personal(point);onPersonalPin?();map.waypoint=point' in maps
-    assert 'onPersonalPin?();intent.clear();activeServerGPS=nil;' in maps
+    assert 'intent.personal(point);onPersonalPin?();resetRoad();map.waypoint=point' in maps
+    assert 'onPersonalPin?();resetRoad();intent.clear();activeServerGPS=nil;' in maps
     assert 'case .waypoint(let place):' in vc and 'gameHUD.radar.waypoint=point' in vc
     assert 'barvikha.hud.gpsDistance' in view and 'До цели GPS по прямой: ' in view
     assert 'barvikha.options.gpsDistance' in options and 'settings.update{$0.gpsDistanceVisible=v}' in options

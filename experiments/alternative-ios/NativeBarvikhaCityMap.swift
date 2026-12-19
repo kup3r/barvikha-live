@@ -17,6 +17,60 @@ final class NativeCityMapViewController:UIViewController,UITableViewDataSource,U
     private var closing=false,gpsRequestSerial:UInt64=0,activeServerGPS:Int?
     private var routeStatus="Сведите пальцы для масштаба"
     private var focusedActiveRoute:BarvikhaPlace?
+    // Only supplies the acknowledged server GPS choice, verified current session and actual player position.
+    var roadSample:(()->BarvikhaRoadGate.Sample?)?
+    private var roadGate=BarvikhaRoadGate(),roadToken:BarvikhaRoadWorker.Token?,roadTimer:Timer?
+    private let roadWorker=BarvikhaRoadWorker()
+    private var roadCaption:String?
+    override func viewDidAppear(_ animated:Bool){
+        super.viewDidAppear(animated)
+        guard !closing,!serverSessionInvalidated else{return}
+        let timer=Timer(timeInterval:1,repeats:true){[weak self] _ in
+            Task { @MainActor [weak self] in self?.refreshRoad() }
+        }
+        timer.tolerance=0.15;roadTimer?.invalidate();roadTimer=timer
+        RunLoop.main.add(timer,forMode:.common);refreshRoad()
+    }
+    override func viewWillDisappear(_ animated:Bool){
+        super.viewWillDisappear(animated);stopRoad()
+    }
+    deinit {roadTimer?.invalidate();roadToken?.cancel()}
+    private func stopRoad(){
+        roadTimer?.invalidate();roadTimer=nil;resetRoad()
+    }
+    private func resetRoad(){
+        roadToken?.cancel();roadToken=nil;roadGate.clear()
+        if roadCaption != nil || map.barvikhaRoadPath != nil {
+            roadCaption=nil;map.barvikhaRoadPath=nil;renderPreview()
+        }
+    }
+    private func currentRoadSample()->BarvikhaRoadGate.Sample? {
+        guard !closing,!serverSessionInvalidated,!intent.hasPersonal,roadTimer != nil,
+              let s=roadSample?(),s.valid,map.waypoint==s.destination else{return nil}
+        return s
+    }
+    private func refreshRoad(){
+        guard let sample=currentRoadSample() else{resetRoad();return}
+        if map.playerPosition != sample.origin {map.playerPosition=sample.origin}
+        let previous=roadGate.last?.sample
+        guard let ticket=roadGate.submit(sample,now:ProcessInfo.processInfo.systemUptime) else{
+            // A teleport can happen before the next allowed solve; hide the old route immediately.
+            if let previous,previous.sameTarget(sample),sample.movement(from:previous)>=65,map.barvikhaRoadPath != nil{
+                map.barvikhaRoadPath=nil;roadCaption="Прокладываем маршрут…";renderPreview()
+            }
+            return
+        }
+        roadToken?.cancel();let token=BarvikhaRoadWorker.Token();roadToken=token
+        if previous?.sameTarget(sample) != true || previous.map({sample.movement(from:$0)>=65}) == true || map.barvikhaRoadPath == nil {
+            map.barvikhaRoadPath=nil;roadCaption="Прокладываем маршрут…";renderPreview()
+        }
+        roadWorker.request(sample,token:token){[weak self] drawing in
+            guard let self,self.roadGate.accepts(ticket,live:self.currentRoadSample()) else{return}
+            self.map.barvikhaRoadPath=drawing?.path
+            self.roadCaption=drawing?.caption ?? "Дорожный маршрут недоступен"
+            self.renderPreview()
+        }
+    }
     private enum Group:Equatable,Hashable{case category(Int),favorites,recent,nearby}
     private struct Section {
         let group:Group,places:[BarvikhaPlace]
@@ -120,10 +174,11 @@ final class NativeCityMapViewController:UIViewController,UITableViewDataSource,U
         if let id=activeServerGPS,!values.contains(where:{$0.id==id}),!intent.hasPersonal {
             activeServerGPS=nil;map.waypoint=nil;onWaypoint?(nil)
         }
-        renderPreview()
+        refreshRoad();renderPreview()
         refreshCatalogue()
     }
     func invalidateServerSession(){
+        stopRoad();roadSample=nil
         onGPS=nil;onPersonalPin=nil;onToggleFavorite=nil;onConfirmedGPS=nil;onClosed=nil;activeServerGPS=nil;focusedActiveRoute=nil;intent.clear();search.resignFirstResponder()
         map.waypoint=nil;onWaypoint?(nil);updatePlaces([]);serverSessionInvalidated=true
         showStatus("Подключение изменилось. Откройте карту заново.")
@@ -171,7 +226,7 @@ final class NativeCityMapViewController:UIViewController,UITableViewDataSource,U
         guard !intent.hasPersonal else{return}
         activeServerGPS=place?.id
         let point=place.map{SIMD2($0.x,$0.y)}
-        map.waypoint=point;onWaypoint?(point)
+        map.waypoint=point;onWaypoint?(point);refreshRoad()
         if intent.awaitingGPS==nil {showStatus(place.map{"GPS: \($0.name)"} ?? "GPS отключён")}
     }
     private func showStatus(_ text:String){routeStatus=text;renderPreview()}
@@ -179,7 +234,10 @@ final class NativeCityMapViewController:UIViewController,UITableViewDataSource,U
         guard isViewLoaded else{return}
         let preview=intent.previewedPlace
         setGPS.isHidden=preview==nil;cancelPreview.isHidden=preview==nil;clear.isHidden=preview != nil
-        info.text=preview.map{"  Просмотр: \($0.displayTitle)"} ?? "  "+routeStatus
+        let note=preview.map{"  Просмотр: \($0.displayTitle)"} ?? "  "+routeStatus
+        // A previous active route is not a forecast for a preview or an unacknowledged request.
+        let roadNote = preview==nil && intent.awaitingGPS==nil ? roadCaption:nil
+        info.text=note+(roadNote.map{"\n  "+$0} ?? "")
         positionPreviewPin();view.setNeedsLayout()
     }
     private func positionPreviewPin(){
@@ -205,13 +263,13 @@ final class NativeCityMapViewController:UIViewController,UITableViewDataSource,U
     private func clamp(){map.position=SIMD2(max(-3000,min(3000,map.position.x)),max(-3000,min(3000,map.position.y)));positionPreviewPin()}
     @objc private func pan(_ g:UIPanGestureRecognizer){if g.state == .began{panStart=map.position};let t=g.translation(in:map),scale=Float(map.span/max(1,map.bounds.width));map.position=panStart+SIMD2(-Float(t.x)*scale,Float(t.y)*scale);clamp()}
     @objc private func pinch(_ g:UIPinchGestureRecognizer){if g.state == .began{pinchStart=map.span};map.span=max(150,min(maximumSpan,pinchStart/max(0.01,g.scale)));clamp()}
-    @objc private func tap(_ g:UITapGestureRecognizer){if search.isFirstResponder{search.resignFirstResponder();return};let point=map.world(at:g.location(in:map));guard !closing,!serverSessionInvalidated,intent.previewedPlace==nil,BarvikhaMapIntent.cell(point) != nil else{return};focusedActiveRoute=nil;intent.personal(point);onPersonalPin?();map.waypoint=point;onWaypoint?(point);showStatus(String(format:"Метка: %.0f, %.0f",point.x,point.y))}
+    @objc private func tap(_ g:UITapGestureRecognizer){if search.isFirstResponder{search.resignFirstResponder();return};let point=map.world(at:g.location(in:map));guard !closing,!serverSessionInvalidated,intent.previewedPlace==nil,BarvikhaMapIntent.cell(point) != nil else{return};focusedActiveRoute=nil;intent.personal(point);onPersonalPin?();resetRoad();map.waypoint=point;onWaypoint?(point);showStatus(String(format:"Метка: %.0f, %.0f",point.x,point.y))}
     @objc private func toggleGPS(){sidebar.isHidden.toggle();if sidebar.isHidden{search.resignFirstResponder()}}
-    @objc private func findPlayer(){map.position=location;map.span=1200;clamp()}
+    @objc private func findPlayer(){map.position=map.playerPosition ?? location;map.span=1200;clamp()}
     @objc private func increase(){map.span=max(150,map.span/1.5);positionPreviewPin()}
     @objc private func decrease(){map.span=min(maximumSpan,map.span*1.5);positionPreviewPin()}
-    @objc private func clearWaypoint(){guard !closing,!serverSessionInvalidated else{return};onPersonalPin?();intent.clear();activeServerGPS=nil;focusedActiveRoute=nil;map.waypoint=nil;onWaypoint?(nil);_=onGPS?(0);showStatus("Метка снята")}
-    @objc private func closeMap(){guard !closing else{return};closing=true;search.resignFirstResponder();let selection=intent.take(),callback=onClosed;dismiss(animated:true){if let selection{callback?(selection)}}}
+    @objc private func clearWaypoint(){guard !closing,!serverSessionInvalidated else{return};onPersonalPin?();resetRoad();intent.clear();activeServerGPS=nil;focusedActiveRoute=nil;map.waypoint=nil;onWaypoint?(nil);_=onGPS?(0);showStatus("Метка снята")}
+    @objc private func closeMap(){guard !closing else{return};closing=true;stopRoad();search.resignFirstResponder();let selection=intent.take(),callback=onClosed;dismiss(animated:true){if let selection{callback?(selection)}}}
     func numberOfSections(in tableView:UITableView)->Int{sections.count}
     func tableView(_ tableView:UITableView,numberOfRowsInSection section:Int)->Int{
         guard sections.indices.contains(section)else{return 0}
