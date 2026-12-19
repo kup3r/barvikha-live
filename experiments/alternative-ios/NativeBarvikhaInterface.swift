@@ -93,27 +93,30 @@ final class NativeBarvikhaPauseController:UIViewController {
     private func line(_ text:String,_ size:CGFloat=15,_ bold:Bool=false){let label=BarvikhaArt.label(text,size:size,bold:bold);label.numberOfLines=0;info.addArrangedSubview(label)}
     private func showProfile() {
         clearInfo();line(profile.nickname,22,true);line("ID: "+profile.id)
+        if let onShortcut {info.addArrangedSubview(shortcutButton(.quests,symbol:"list.bullet",dispatch:onShortcut))}
         line("Уровень: —    Опыт: —")
         line("₽ "+profile.cash,19,true)
-        guard let onShortcut else {line("Банк и VIP доступны онлайн.",13);return}
+        guard let onShortcut else {line("Задания, банк и VIP доступны онлайн.",13);return}
         let shortcuts=UIStackView();shortcuts.axis = .horizontal;shortcuts.distribution = .fillEqually;shortcuts.spacing=6
-        for shortcut in BarvikhaPauseShortcut.allCases {
-            let button=BarvikhaArt.button(shortcut.title)
-            if var config=button.configuration {
-                config.contentInsets=NSDirectionalEdgeInsets(top:4,leading:4,bottom:4,trailing:4)
-                config.titleTextAttributesTransformer=UIConfigurationTextAttributesTransformer { attributes in
-                    var value=attributes;value.font=BarvikhaArt.font(14,bold:true);return value
-                }
-                button.configuration=config
-            }
-            button.contentHorizontalAlignment = .center
-            button.accessibilityIdentifier="barvikha.pause."+shortcut.rawValue
-            button.accessibilityHint=shortcut.accessibilityHint
-            button.heightAnchor.constraint(greaterThanOrEqualToConstant:44).isActive=true
-            button.addAction(UIAction{[weak self] _ in self?.leavePanel{onShortcut(shortcut)}},for:.touchUpInside)
-            shortcuts.addArrangedSubview(button)
-        }
+        for shortcut in BarvikhaPauseShortcut.profilePair {shortcuts.addArrangedSubview(shortcutButton(shortcut,dispatch:onShortcut))}
         info.addArrangedSubview(shortcuts)
+    }
+    private func shortcutButton(_ shortcut:BarvikhaPauseShortcut,symbol:String?=nil,dispatch:@escaping(BarvikhaPauseShortcut)->Void)->UIButton {
+        let button=BarvikhaArt.button(shortcut.title,symbol:symbol)
+        if var config=button.configuration {
+            config.contentInsets=NSDirectionalEdgeInsets(top:4,leading:4,bottom:4,trailing:4)
+            if symbol != nil {config.imagePadding=6}
+            config.titleTextAttributesTransformer=UIConfigurationTextAttributesTransformer { attributes in
+                var value=attributes;value.font=BarvikhaArt.font(14,bold:true);return value
+            }
+            button.configuration=config
+        }
+        button.contentHorizontalAlignment = .center
+        button.accessibilityIdentifier="barvikha.pause."+shortcut.rawValue
+        button.accessibilityHint=shortcut.accessibilityHint
+        button.heightAnchor.constraint(greaterThanOrEqualToConstant:44).isActive=true
+        button.addAction(UIAction{[weak self] _ in self?.leavePanel{dispatch(shortcut)}},for:.touchUpInside)
+        return button
     }
     private func addProfileBack() {
         let back=BarvikhaArt.button("К профилю")
@@ -136,7 +139,9 @@ final class NativeBarvikhaPauseController:UIViewController {
             clearInfo();line("Статистика",21,true);line(profile.nickname,18,true);line("ID: "+profile.id)
             line("Здоровье: \(profile.health)%");line("Броня: \(profile.armour)%");line("₽ "+profile.cash,18,true);addProfileBack()
         case 4:
-            clearInfo();line("Управление",21,true)
+            clearInfo();line("Справка",21,true)
+            if let onShortcut {info.addArrangedSubview(shortcutButton(.help,symbol:"questionmark.circle",dispatch:onShortcut))}
+            line("Управление",16,true)
             line("Стик слева — движение.\nСвайп справа — камера.\nУдерживай бег для спринта.\nВ машине: стрелки — руль, справа — педали.");addProfileBack()
         default:
             clearInfo();line("Выйти из игры?",20,true);line("Ты вернёшься в лаунчер.")

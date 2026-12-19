@@ -18,7 +18,7 @@ SOURCE_FILES = (
     'gamemodes/barviha.pwn', 'include/bv_family.inc', 'include/bv_map_markers.inc',
     'GPS_MARKERS.md', 'tests/map_marker_checks.pwn', 'FAMILIES.md', 'tests/family_checks.pwn',
     'HOUSING.md', 'include/bv_housing.inc', 'tests/housing_checks.pwn',
-    'GAMEPLAY-EXPANSION.md', 'MODEL-CATALOGUE.md', 'BUSINESSES.md', 'include/bv_business.inc', 'tests/business_checks.pwn',
+    'GAMEPLAY-EXPANSION.md', 'MODEL-CATALOGUE.md', 'BUSINESSES.md', 'include/bv_business.inc', 'include/bv_business_finance.inc', 'tests/business_finance_checks.pwn', 'tests/business_checks.pwn',
     'FAMILY_WARS.md', 'include/bv_family_war.inc', 'tests/family_war_checks.pwn',
     'FUEL.md', 'include/bv_fuel.inc', 'tests/fuel_checks.pwn',
     'include/bv_clothes.inc', 'tests/clothes_checks.pwn',

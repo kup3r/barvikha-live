@@ -55,7 +55,7 @@ stock QBusiness() {
         Scalar("SELECT count(*) AS value FROM wallet_ledger WHERE cause='business_buy' AND amount=-65")==1,
         "double confirmation and competing quote yield one title and debit");
     BVBusiness_Command(1,"/business mine");
-    Check(gBizIntent[1][biAction]==bizOwned && strfind(qDialogBody[1],"Тестовый 24/7")>=0,"bought property appears in the owner menu");
+    Check(gBizIntent[1][biAction]==bizOwnedList && strfind(qDialogBody[1],"Тестовый 24/7")>=0,"bought property appears in the owner menu");
     BVBusiness_Command(0,"/business mine");
     Check(gBizIntent[0][biAction]==bizNone,"other account cannot browse this account's ownership");
 
@@ -75,7 +75,7 @@ stock QBusiness() {
     BV2_GPS(0,oldDirectoryGPS);
     BVBusiness_Command(0,"/business services 247");BVBusiness_Dialog(0,qDialog[0],1,0);directoryRoute=qDialog[0];
 
-    // Retail remains available to players after property purchase; no unimplemented profit minting.
+    // Retail remains available after property purchase. The owner buying their own item does not earn a share.
     new bread=BVStage_Qty(buyer,BV_ITEM_BREAD);
     format(cmd,sizeof cmd,"/business at %d",store);BVBusiness_Command(1,cmd);
     dialog=qDialog[1];Check(gBizIntent[1][biAction]==bizShop,"the 24/7 service is reached from a nearby business entry");
@@ -101,6 +101,10 @@ stock QBusiness() {
         Scalar("SELECT count(*) AS value FROM business_retail_receipts")==1 &&
         Scalar("SELECT count(*) AS value FROM wallet_ledger WHERE cause='business_bread' AND amount=-10")==1,
         "one 24/7 purchase grants exactly one inventory item and charges once");
+    new unchangedFinance,unchangedLifetime;
+    Check(BVBusiness_FinanceRead(store,buyer,unchangedFinance,unchangedLifetime) && !unchangedFinance && !unchangedLifetime,
+        "owner's own purchase pays retail price without producing cashdesk income");
+
     BVBusiness_Command(1,cmd);BVBusiness_Dialog(1,qDialog[1],1,0);dialog=qDialog[1];
     Check(BVMarker_Review(1,store) && BVMarker_Change(1,store,false,"Метка магазина закрыта"),"founder archives bought location");
     BVBusiness_Dialog(1,dialog,1,0);

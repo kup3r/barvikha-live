@@ -86,6 +86,65 @@ stock QFamilyInviteMenu() {
     BVFamily_Answer(1,ticket,false);
 }
 
+stock QFamilyOpenSend(playerid) {
+    BVFamily_Command(playerid,"/family");
+    BV4_Dialog(playerid,gMenuDialog[playerid],1,1,"");
+    return gMenuDialog[playerid];
+}
+
+stock QFamilyLeaderInvite(memberAccount) {
+    BV4_Command(0,"/mm");new menu=gMenuDialog[0];BV4_Dialog(0,menu,1,17,"");
+    menu=gMenuDialog[0];
+    Check(gMenuAction[0]==BV_FAMILY_LEADER_MENU && qDialogStyle[0]==_:DIALOG_STYLE_TABLIST_HEADERS &&
+          strfind(qDialogBody[0],"\nУчастники\nПригласить игрока")>=0 &&
+          !strcmp(qDialogCancel[0],"Закрыть"),"leader menu exposes separate roster and invite actions through /mm");
+    BV4_Dialog(0,menu,1,0,"");
+    Check(gMenuAction[0]==BV_FAMILY_ROSTER_PAGE && strfind(qDialogBody[0],"Страница 1/1")>=0,"leader still opens the actual private roster from the first row");
+    BVFamily_Command(0,"/family");menu=gMenuDialog[0];BV4_Dialog(0,menu,1,9,"");
+    Check(!gFamilySend[0][fsUntil] && !gFamilyInvite[1][fInviteID],"unshown leader row cannot create a draft or invite");
+    new dialog=QFamilyOpenSend(0),recipientDialog=gMenuDialog[1],serial=gFamilyInviteSerial;
+    Check(gMenuAction[0]==BV_FAMILY_INVITE_INPUT && qDialogStyle[0]==_:DIALOG_STYLE_INPUT &&
+          strfind(qDialogBody[0],"онлайн-ID")>=0 && !gFamilyInvite[1][fInviteID],"leader second row opens a typed ID input without sending an invitation");
+    BV4_Dialog(0,dialog,0,0,"1");
+    Check(gMenuAction[0]==BV_FAMILY_LEADER_MENU && gFamilyInviteSerial==serial &&
+          !BV4_Dialog(0,dialog,1,0,"1"),"Back returns to leader menu with no invite and old reply consumed");
+
+    dialog=QFamilyOpenSend(0);BV4_Dialog(0,dialog,1,0,"1 tail");
+    Check(gMenuAction[0]==BV_FAMILY_INVITE_INPUT && gMenuDialog[0]!=dialog &&
+        gFamilyInviteSerial==serial && strfind(qSLast[0],"Введите только онлайн-ID")==0,
+        "malformed ID is rejected and retries with a fresh input dialog");
+    dialog=gMenuDialog[0];BV4_Dialog(0,dialog,1,0,"2000000000");
+    Check(gMenuAction[0]==BV_FAMILY_INVITE_INPUT && gMenuDialog[0]!=dialog &&
+        gFamilyInviteSerial==serial,"out-of-range player ID neither looks up nor sends");
+    dialog=QFamilyOpenSend(0);gFamilySend[0][fsUntil]=gettime();BV4_Dialog(0,dialog,1,0,"1");
+    Check(gFamilyInviteSerial==serial,"expired leader input cannot send");
+    dialog=QFamilyOpenSend(0);gAuthEpoch[0]++;BV4_Dialog(0,dialog,1,0,"1");gAuthEpoch[0]--;
+    Check(!gFamilySend[0][fsUntil] && gFamilyInviteSerial==serial,"old connection epoch cannot submit invite form");
+    dialog=QFamilyOpenSend(0);gA[0][aSession]++;BV4_Dialog(0,dialog,1,0,"1");gA[0][aSession]--;
+    Check(!gFamilySend[0][fsUntil] && gFamilyInviteSerial==serial,"replaced login session cannot submit invite form");
+    dialog=QFamilyOpenSend(0);new actor=gA[0][aID];gA[0][aID]=memberAccount;
+    BV4_Dialog(0,dialog,1,0,"1");gA[0][aID]=actor;
+    Check(gFamilyInviteSerial==serial,"another account in leader's slot cannot use existing composer");
+    dialog=QFamilyOpenSend(0);qConnected[1]=false;BV4_Dialog(0,dialog,1,0,"1");qConnected[1]=true;
+    Check(gFamilyInviteSerial==serial && strfind(qSLast[0],"Приглашение недоступно")==0,"composer routes through original offline check");
+    dialog=QFamilyOpenSend(0);BV4_Dialog(0,dialog,1,0,"0");
+    Check(gFamilyInviteSerial==serial,"leader cannot invite themselves via input");
+
+    dialog=QFamilyOpenSend(0);gFamilyInviteNext[0]=0;BV4_Dialog(0,dialog,1,0,"1");
+    new ticket=gFamilyInvite[1][fInviteID];
+    Check(ticket==serial+1 && BVFamily_InviteLive(1) && gFamilyInvite[1][fAccount]==memberAccount &&
+        gMenuDialog[1]==recipientDialog && Scalar("SELECT count(*) AS value FROM family_members")==1 &&
+        strfind(qSLast[0],"Приглашение отправлено")==0,"valid typed ID creates exactly the existing opt-in invite without a recipient popup or forced membership");
+    Check(!BV4_Dialog(0,dialog,1,0,"1") && gFamilyInvite[1][fInviteID]==ticket,
+        "replay of confirmed input does not reissue or replace the live invite");
+    BVFamily_Command(1,"/family");
+    Check(gMenuAction[1]==BV_FAMILY_INVITE_CHOICE && gMenuTarget[1]==ticket,"recipient sees normal accept/decline choices for GUI-issued ticket");
+    BV4_Dialog(1,gMenuDialog[1],1,1,"");
+    Check(!gFamilyInvite[1][fInviteID] && Scalar("SELECT count(*) AS value FROM family_members")==1,
+        "recipient can decline the GUI-issued ticket normally");
+    gFamilyInviteNext[0]=0;
+}
+
 stock QFamily() {
     new first=gA[0][aID],second=gA[1][aID],family,leader,name[25],ticket,cmd[72],query[240],cash0=qCash[0],cash1=qCash[1];
     BV4_Command(0,"/mm");new dialog=gMenuDialog[0];BV4_Dialog(0,dialog,1,17,"");
@@ -116,6 +175,7 @@ stock QFamily() {
     format(cmd,sizeof cmd,"/family decline %d",ticket);BVFamily_Command(1,cmd);
     Check(!gFamilyInvite[1][fInviteID] && !BVFamily_Answer(1,ticket,true) && Scalar("SELECT count(*) AS value FROM family_members")==1,"decline consumes ticket without membership changes");
     QFamilyInviteMenu();
+    QFamilyLeaderInvite(second);
     gFamilyInviteNext[0]=0;BVFamily_Command(0,"/family invite 1");ticket=gFamilyInvite[1][fInviteID];
     gFamilyInvite[1][fUntil]=gettime();Check(!BVFamily_Answer(1,ticket,true),"expired ticket cannot join");
     gFamilyInviteNext[0]=0;BVFamily_Command(0,"/family invite 1");ticket=gFamilyInvite[1][fInviteID];
@@ -134,7 +194,7 @@ stock QFamily() {
           gMenuAction[1]==BV_FAMILY_ROSTER_OPEN && !BV4_Dialog(1,dialog,1,0,"") && !BVFamily_Answer(1,ticket,true),
           "matching invite menu confirms once and shows the joined family menu");
     BV4_Command(1,"/mm");dialog=gMenuDialog[1];BV4_Dialog(1,dialog,1,17,"");
-    Check(gMenuAction[1]==BV_FAMILY_ROSTER_OPEN,"existing player menu exposes the roster from family status");
+    Check(gMenuAction[1]==BV_FAMILY_ROSTER_OPEN && strfind(qDialogBody[1],"Пригласить игрока")<0,"ordinary member keeps roster-only family status without an invite action");
     dialog=gMenuDialog[1];BV4_Dialog(1,dialog,1,0,"");
     Check(gMenuAction[1]==BV_FAMILY_ROSTER_PAGE && strfind(qDialogBody[1],"Страница 1/1")>=0,"member can open private roster via family menu");
     QFamilyRosterPages(family,first,second);
@@ -144,8 +204,12 @@ stock QFamily() {
     Check(Scalar("SELECT count(*) AS value FROM families")==1 && Scalar("SELECT count(*) AS value FROM family_members")==2,"member cannot found another family and leader cannot disband with another member");
     BVFamily_Command(1,"/family transfer 0");
     Check(BVFamily_Get(first,family,leader,name,sizeof name) && leader==first,"ordinary member cannot transfer leadership");
+    new pendingInvite=QFamilyOpenSend(0),priorSerial=gFamilyInviteSerial;
     BVFamily_Command(0,"/family transfer 1");
     Check(BVFamily_Get(first,family,leader,name,sizeof name) && leader==second,"leader can explicitly transfer to an existing online family member");
+    Check(!gFamilySend[0][fsUntil],"transfer immediately clears the former leader's compose intent");
+    BV4_Dialog(0,pendingInvite,1,0,"1");
+    Check(gFamilyInviteSerial==priorSerial,"the old leader's pending form cannot send after transfer");
     new currentRoster[650],rosterPage=1,rosterPages,rosterFamily,leaderLabel[35],firstLabel[32],secondLabel[32];
     format(leaderLabel,sizeof leaderLabel,"лидер #%d",second);
     format(firstLabel,sizeof firstLabel,"#%d ·",first);format(secondLabel,sizeof secondLabel,"#%d ·",second);

@@ -165,7 +165,7 @@ stock bool:BVFuel_Refill(playerid) {
     format(key,sizeof key,"fuel:refill:%d",receipt);
     format(detail,sizeof detail,"marker:%d car:%d units:%d total:%d",marker,owned,units,total);
     if(!BVBusiness_Changed(query) || !BVFuel_Save(account,owned,level+units) || !BVBank_InTxLedger(account,-total,key,"fuel_refill",true) ||
-       !BV_Audit(account,"fuel_refill",detail) || !BV_Commit()){BV_Rollback();return false;}
+       !BVBusiness_FinanceCredit(marker,account,total,2,receipt) || !BV_Audit(account,"fuel_refill",detail) || !BV_Commit()){BV_Rollback();return false;}
     gFuelLevel[playerid]=level+units;gFuelSample[playerid]=0;BV5_SyncCash(account);
     return true;
 }
@@ -214,9 +214,9 @@ stock BVFuel_Command(playerid,const cmd[]) {
         SendClientMessage(playerid,COLOR_INFO,line);return 1;
     }
     new bool:parsed=BV2_Word(cmd,cursor,value,sizeof value);
-    if(parsed && !strcmp(value,"stations",true)){
-        if(!cmd[cursor])BVBusiness_FuelStations(playerid);
-        else SendClientMessage(playerid,COLOR_INFO,"/fuel stations — действующие АЗС.");
+    if(parsed && (!strcmp(value,"stations",true) || !strcmp(value,"nearest",true))){
+        if(!cmd[cursor])BVBusiness_FuelStations(playerid,!strcmp(value,"nearest",true));
+        else SendClientMessage(playerid,COLOR_INFO,"/fuel stations — список; /fuel nearest — маршрут до ближайшей АЗС.");
         return 1;
     }
     new bool:ok=parsed && BV2_Number(value,marker);

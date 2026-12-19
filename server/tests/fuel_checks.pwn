@@ -1,5 +1,5 @@
 stock QFuelTest() {
-    new owned=Scalar("SELECT id AS value FROM owned_vehicles WHERE account_id=2"),account=gA[1][aID],base=qCash[1];
+    new owned=Scalar("SELECT id AS value FROM owned_vehicles WHERE account_id=2"),account=gA[1][aID],base=qCash[1],ownerCash=qCash[0],sql[390];
     new marker=BV_MARKER_OFFSET+Scalar("SELECT marker_seq AS value FROM business_listings WHERE category=2"),cmd[130];
     new store=BV_MARKER_OFFSET+Scalar("SELECT marker_seq AS value FROM business_listings WHERE category=1");
     gA[1][aHealth]=100.0;gSpawned[1]=true;QJobPlace(1,4);gGarageLast[1]=0;
@@ -35,6 +35,9 @@ stock QFuelTest() {
     Check(Scalar("SELECT count(*) AS value FROM fuel_prices")==0 && !BVFuel_SetPrice(1,store,2,"Не АЗС"),"ordinary player and nonstation cannot set fuel price");
     BVFuel_Command(1,cmd);
     Check(Scalar("SELECT unit_price AS value FROM fuel_prices")==2,"founder command configures explicit station price");
+    format(sql,sizeof sql,"INSERT INTO business_ownership(marker_seq,buyer,price_paid,purchased_at) VALUES(%d,%d,90,1)",marker-BV_MARKER_OFFSET,gA[0][aID]);
+    Check(BV_SQL(sql),"fuel fixture assigns published station to another account");
+
     BVBusiness_Command(1,"/business services fuel");BVBusiness_Dialog(1,qDialog[1],1,0);
     Check(strfind(qDialogBody[1],"2 руб./ед.")>=0,"station card shows current founder-set per-unit price");
     BVBusiness_Dialog(1,qDialog[1],1,1);
@@ -56,11 +59,22 @@ stock QFuelTest() {
     BVFuel_Dialog(1,dialog,1);
     Check(qCash[1]==base && !gFuelLevel[1] && Scalar("SELECT count(*) AS value FROM fuel_receipts")==0,"late audit failure rolls back debit, fuel and receipt");
     BV_SQL("DROP TRIGGER qa_fuel_audit");
+    Check(Scalar("SELECT count(*) AS value FROM business_income_receipts WHERE kind=2")==0,"late audit failure rolls back owner income");
+    BVFuel_Command(1,cmd);dialog=qDialog[1];
+    Check(BV_SQL("CREATE TEMP TRIGGER qa_fuel_income_fail BEFORE INSERT ON business_income_receipts WHEN NEW.kind=2 BEGIN SELECT RAISE(ABORT,'fixture'); END"),"fuel income write failure fixture");
+    BVFuel_Dialog(1,dialog,1);BV_SQL("DROP TRIGGER qa_fuel_income_fail");
+    Check(qCash[1]==base && !gFuelLevel[1] && Scalar("SELECT count(*) AS value FROM fuel_receipts")==0,"fuel income write failure rolls back buyer cash, fuel and receipt");
+
     BVFuel_Command(1,cmd);dialog=qDialog[1];new originalSession=gA[1][aSession];gA[1][aSession]++;
     BVFuel_Dialog(1,dialog,1);gA[1][aSession]=originalSession;
     Check(qCash[1]==base && !gFuelLevel[1],"stale player session never pays or refuels");
     BVFuel_Command(1,cmd);dialog=qDialog[1];BVFuel_Dialog(1,dialog,1);BVFuel_Dialog(1,dialog,1);
     Check(qCash[1]==base-75 && gFuelLevel[1]==25 && Scalar("SELECT count(*) AS value FROM fuel_receipts")==1,"refill adds selected units once for exact canonical amount");
+    format(sql,sizeof sql,"SELECT count(*) AS value FROM business_income_receipts b JOIN fuel_receipts f ON f.id=b.source_id AND f.marker_seq=b.marker_seq WHERE b.kind=2 AND b.marker_seq=%d AND b.owner_account=%d AND b.buyer_account=%d AND b.gross=75 AND b.credit=7",marker-BV_MARKER_OFFSET,gA[0][aID],account);
+    Check(Scalar(sql)==1 && qCash[0]==ownerCash,"canonical fuel receipt credits 7 to station, not owner wallet");
+    format(sql,sizeof sql,"SELECT balance AS value FROM business_finance WHERE marker_seq=%d AND lifetime=7",marker-BV_MARKER_OFFSET);
+    Check(Scalar(sql)==7,"fuel accrual reaches owned station cashdesk exactly once");
+
     qFuelDriver[0]=vehicle;BVFuel_Command(1,"/parkcar");Check(IsValidVehicle(vehicle),"park command cannot remove vehicle with a passenger");
     qFuelDriver[0]=0;BVFuel_Command(1,"/parkcar");
     Check(!IsValidVehicle(vehicle) && !gFuelOwned[1] && BVFuel_Read(account,owned,units) && units==25,"parking removes the world vehicle but retains stored fuel");
@@ -84,12 +98,16 @@ stock QFuelTest() {
     dialog=qDialog[1];gBizIntent[1][biUntil]=gettime();
     BVBusiness_Dialog(1,dialog,1,0);
     Check(gGPSNext[1]==navGPS,"expired station list cannot set a waypoint");
+    gLastPacket[1]=gettime()-4;BVFuel_Command(1,"/fuel nearest");
+    Check(gGPSNext[1]==navGPS && !gFuelQuote[1][fqDialog],"nearest does not invent route from stale position");
     gLastPacket[1]=gettime()-4;BVFuel_Command(1,"/fuel stations");
     Check(gBizRowCount[1]==2 && gBizRows[1][0]==marker,"without fresh position fallback preserves stable marker order");
     gLastPacket[1]=gettime();BVFuel_Command(1,"/fuel stations");dialog=qDialog[1];
     BVBusiness_Dialog(1,dialog,1,0);BVBusiness_Dialog(1,dialog,1,1);
     Check(gGPSNext[1]==secondStation && qCash[1]==base-75 && !gFuelQuote[1][fqDialog] &&
         Scalar("SELECT count(*) AS value FROM fuel_receipts")==1,"selected station sets only one waypoint, not a quote, receipt or debit");
+    BV2_GPS(1,0);BVFuel_Command(1,"/fuel nearest");
+    Check(gGPSNext[1]==secondStation && qCash[1]==base-75 && !gFuelQuote[1][fqDialog],"nearest sets direct GPS to current closest active station without a purchase");
     BV2_GPS(1,0);
     BVFuel_Command(1,"/fuel stations");dialog=qDialog[1];
     Check(BVFuel_SetPrice(1,secondStation,0,"Топливо закончилось"),"second station closes after rendering menu");

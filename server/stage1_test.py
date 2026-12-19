@@ -67,7 +67,7 @@ def run(runtime:Path,report:Path,stage2=False):
         Check(Scalar("SELECT count(*) AS value FROM business_ownership WHERE buyer=2 AND price_paid=65")==1 &&
             Scalar("SELECT count(*) AS value FROM business_retail_receipts WHERE buyer=2 AND amount=10")==1,
             "business title and retail receipt survive an actual process restart");
-        Check(Scalar("SELECT count(*) AS value FROM wallet_ledger WHERE cause IN('business_buy','business_bread')")==2,
+        Check(Scalar("SELECT count(*) AS value FROM wallet_ledger WHERE cause IN('business_buy','business_bread')")==5,
             "business purchases do not replay when restarted");
         Check(Scalar("SELECT count(*) AS value FROM phone_sims WHERE (number='00123' AND balance=85 AND inserted=1) OR (number='000456' AND inserted=0)")==2 &&
               Scalar("SELECT count(*) AS value FROM phone_sms")==1,"real restart preserves inserted and uninserted SIM state, balance and private SMS");
@@ -78,6 +78,13 @@ def run(runtime:Path,report:Path,stage2=False):
             "outfit ownership and equipped snapshot survive a process restart without replay");
         Check(Scalar("SELECT units AS value FROM vehicle_fuel")==25 && Scalar("SELECT count(*) AS value FROM fuel_receipts WHERE units=25 AND unit_price=3")==1 &&
             Scalar("SELECT count(*) AS value FROM wallet_ledger WHERE cause='fuel_refill' AND amount=-75")==1,"vehicle fuel and single refill persist after actual restart");
+        Check(Scalar("SELECT count(*) AS value FROM business_finance f JOIN business_ownership o ON o.marker_seq=f.marker_seq WHERE o.price_paid=45 AND f.balance=3 AND f.lifetime=6")==1 &&
+              Scalar("SELECT count(*) AS value FROM business_finance_withdrawals")==2,
+              "archived cashdesk balance and confirmed withdrawal receipts survive real process restart");
+        Check(Scalar("SELECT count(*) AS value FROM business_income_receipts WHERE kind=2 AND gross=75 AND credit=7")==1 &&
+              Scalar("SELECT count(*) AS value FROM business_income_receipts WHERE kind=3 AND gross=17 AND credit=1")==1 &&
+              Scalar("SELECT count(*) AS value FROM business_income_receipts WHERE kind IN(4,5)")==2,
+              "fuel, clothes, phone and SIM owner shares survive reboot without duplicates");
         printf("STAGE_RESTART_RESULT_'''+token)
                 text+='\n'+(source/'tests/stage2_checks.pwn').read_text(encoding='utf-8').replace('NONCE',token)
                 text+='\n'+(source/'tests/stage3_jobs.pwn').read_text(encoding='utf-8')
@@ -91,6 +98,7 @@ def run(runtime:Path,report:Path,stage2=False):
                 text+='\n'+(source/'tests/family_war_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/starter_quest_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/business_checks.pwn').read_text(encoding='utf-8')
+                text+='\n'+(source/'tests/business_finance_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/phone_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/clothes_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/fuel_checks.pwn').read_text(encoding='utf-8')

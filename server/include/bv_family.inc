@@ -5,11 +5,16 @@
 #define BV_FAMILY_ROSTER_OPEN (14)
 #define BV_FAMILY_ROSTER_PAGE (15)
 #define BV_FAMILY_INVITE_CHOICE (16)
+#define BV_FAMILY_LEADER_MENU (18)
+#define BV_FAMILY_INVITE_INPUT (19)
+#define BV_FAMILY_INVITE_INPUT_SECONDS (60)
 new gFamilyRosterPage[MAX_PLAYERS],gFamilyRosterPages[MAX_PLAYERS];
 enum BV_FAMILY_INVITE {
     fInviteID, fFamily, fAccount, fEpoch, fLeader, fLeaderSlot, fLeaderEpoch, fUntil
 }
 new gFamilyInvite[MAX_PLAYERS][BV_FAMILY_INVITE],gFamilyInviteSerial,gFamilyInviteNext[MAX_PLAYERS];
+enum BV_FAMILY_SEND {fsUntil,fsAccount,fsSession,fsEpoch}
+new gFamilySend[MAX_PLAYERS][BV_FAMILY_SEND];
 
 public bool:BVFamily_Migrate() {
     // Deferred composite FK makes it impossible to commit a family whose leader
@@ -20,7 +25,7 @@ public bool:BVFamily_Migrate() {
 
 stock BVFamily_Reset(playerid) {
     gFamilyInvite[playerid][fInviteID]=0;
-    gFamilyInviteNext[playerid]=0;
+    gFamilyInviteNext[playerid]=0;gFamilySend[playerid][fsUntil]=0;
     BVChat_SetFamily(playerid,0);
 }
 
@@ -131,7 +136,8 @@ stock bool:BVFamily_Transfer(playerid,target) {
     format(query,sizeof query,"UPDATE families SET leader_account_id=%d WHERE leader_account_id=%d AND id IN(SELECT family_id FROM family_members WHERE account_id=%d)",other,account,other);
     if(!BVFamily_Changed(query) || !BV_Audit(account,"family_leader_passed") || !BV_Audit(other,"family_leader_received") ||
        !BV_Commit()){BV_Rollback();return false;}
-    // Previously issued tickets cannot revive if leadership later comes back.
+    // Previously issued tickets and open composer cannot revive if leadership later comes back.
+    gFamilySend[playerid][fsUntil]=0;
     for(new id=0;id<MAX_PLAYERS;id++)if(gFamilyInvite[id][fInviteID] && gFamilyInvite[id][fLeader]==account)gFamilyInvite[id][fInviteID]=0;
     SendClientMessage(target,COLOR_INFO,"Вы теперь лидер семьи. /family");return true;
 }
@@ -141,7 +147,7 @@ stock bool:BVFamily_Disband(playerid) {
     new account=gA[playerid][aID],query[350];
     format(query,sizeof query,"DELETE FROM families WHERE leader_account_id=%d AND NOT EXISTS(SELECT 1 FROM family_members m WHERE m.family_id=families.id AND m.account_id<>%d)",account,account);
     if(!BVFamily_Changed(query) || !BV_Audit(account,"family_disbanded") || !BV_Commit()){BV_Rollback();return false;}
-    BVChat_SetFamily(playerid,0);
+    BVChat_SetFamily(playerid,0);gFamilySend[playerid][fsUntil]=0;
     for(new id=0;id<MAX_PLAYERS;id++)if(gFamilyInvite[id][fInviteID] && gFamilyInvite[id][fLeader]==account)gFamilyInvite[id][fInviteID]=0;
     return true;
 }
@@ -213,7 +219,52 @@ stock bool:BVFamily_InviteMenu(playerid) {
         "Принять приглашение\nОтклонить приглашение","Выбрать","Закрыть");
     return true;
 }
-stock BVFamily_Dialog(playerid,action,target,response,listitem) {
+stock bool:BVFamily_CurrentLeader(playerid,expected) {
+    if(expected<1 || !IsPlayerConnected(playerid) || !BVAuth_Logged(playerid) || !gEntered[playerid] ||
+        gA[playerid][aSession]<1)return false;
+    new family,leader,name[25],account=gA[playerid][aID];
+    return BVFamily_Get(account,family,leader,name,sizeof name) && family==expected && leader==account;
+}
+stock BVFamily_SendInvite(playerid,target) {
+    SendClientMessage(playerid,COLOR_INFO,BVFamily_Invite(playerid,target) ? "Приглашение отправлено." :
+        "Приглашение недоступно: проверьте лидерство, ID игрока и повторите через несколько секунд.");
+}
+stock BVFamily_InviteInput(playerid,family) {
+    if(!BVFamily_CurrentLeader(playerid,family))return;
+    gFamilySend[playerid][fsAccount]=gA[playerid][aID];gFamilySend[playerid][fsSession]=gA[playerid][aSession];
+    gFamilySend[playerid][fsEpoch]=gAuthEpoch[playerid];gFamilySend[playerid][fsUntil]=gettime()+BV_FAMILY_INVITE_INPUT_SECONDS;
+    ShowPlayerDialog(playerid,BV4_DialogID(playerid,BV_FAMILY_INVITE_INPUT,family),DIALOG_STYLE_INPUT,
+        "Пригласить в семью","Введите онлайн-ID игрока. Это номер в списке игроков, не ID аккаунта. Игрок должен быть онлайн и без семьи.",
+        "Пригласить","Назад");
+}
+stock BVFamily_Dialog(playerid,action,target,response,listitem,const input[]) {
+    if(action==BV_FAMILY_LEADER_MENU){
+        if(!response)return 1;
+        if(listitem==0)BVFamily_Roster(playerid,1,target);
+        else if(listitem==1)BVFamily_InviteInput(playerid,target);
+        else if(listitem==2 && BVFamily_CurrentLeader(playerid,target)){
+            ShowPlayerDialog(playerid,BV4_DialogID(playerid,0),DIALOG_STYLE_MSGBOX,"Команды семьи",
+                "/family invite ID — пригласить\n/family transfer ID — передать лидерство участнику онлайн\n/family disband confirm — распустить, если вы остались один\n/fam Текст — семейный чат\n/fwar — семейные войны; /fwar history — результаты",
+                "Закрыть","");
+        }
+        return 1;
+    }
+    if(action==BV_FAMILY_INVITE_INPUT){
+        new bool:valid=gettime()<gFamilySend[playerid][fsUntil] && gFamilySend[playerid][fsAccount]==gA[playerid][aID] &&
+            gFamilySend[playerid][fsSession]==gA[playerid][aSession] && gFamilySend[playerid][fsEpoch]==gAuthEpoch[playerid] &&
+            BVFamily_CurrentLeader(playerid,target);
+        gFamilySend[playerid][fsUntil]=0;
+        if(!valid)return 1;
+        if(!response){BVFamily_Menu(playerid);return 1;}
+        new id;
+        if(!BV2_Number(input,id) || id>=MAX_PLAYERS){
+            SendClientMessage(playerid,COLOR_INFO,"Введите только онлайн-ID игрока из списка игроков.");
+            BVFamily_InviteInput(playerid,target);
+            return 1;
+        }
+        BVFamily_SendInvite(playerid,id);BVFamily_Menu(playerid);
+        return 1;
+    }
     if(action==BV_FAMILY_INVITE_CHOICE){
         // The menu stores the exact ticket displayed; an old dialog cannot consume a replacement.
         if(response && (listitem==0 || listitem==1)){
@@ -234,7 +285,7 @@ stock BVFamily_Dialog(playerid,action,target,response,listitem) {
 }
 
 stock BVFamily_Menu(playerid) {
-    new id,leader,name[25],body[650],query[120],count;
+    new id,leader,name[25],body[650],query[120],count,title[65];
     if(!BVFamily_Get(gA[playerid][aID],id,leader,name,sizeof name)){
         SendClientMessage(playerid,COLOR_INFO,"Данные семьи временно недоступны.");return;
     }
@@ -250,7 +301,11 @@ stock BVFamily_Menu(playerid) {
         format(query,sizeof query,"SELECT count(*) AS value FROM family_members WHERE family_id=%d",id);
         if(!BV_Int(query,count)){SendClientMessage(playerid,COLOR_INFO,"Данные семьи временно недоступны.");return;}
         if(leader==gA[playerid][aID]){
-            format(body,sizeof body,"%s\nВы лидер · участников: %d\n\n/family invite ID — пригласить\n/family transfer ID — передать лидерство участнику онлайн\n/family disband confirm — распустить, если вы остались один",name,count);
+            format(title,sizeof title,"Семья · %s",name);
+            format(body,sizeof body,"Лидер · участников: %d\nУчастники\nПригласить игрока\nКоманды семьи",count);
+            ShowPlayerDialog(playerid,BV4_DialogID(playerid,BV_FAMILY_LEADER_MENU,id),DIALOG_STYLE_TABLIST_HEADERS,title,
+                body,"Выбрать","Закрыть");
+            return;
         }
         else format(body,sizeof body,"%s\nВы участник · участников: %d\n/family leave — выйти из семьи",name,count);
     }
@@ -275,7 +330,7 @@ stock BVFamily_Command(playerid,const cmd[]) {
     if(!strcmp(action,"create",true))
         SendClientMessage(playerid,COLOR_INFO,BVFamily_Create(playerid,cmd[pos]) ? "Семья создана. /family":"Не удалось создать семью: проверьте имя, доступность названия и своё членство. /family");
     else if(!strcmp(action,"invite",true) && BV2_Word(cmd,pos,argument,sizeof argument) && !cmd[pos] && BV2_Number(argument,number))
-        SendClientMessage(playerid,COLOR_INFO,BVFamily_Invite(playerid,number) ? "Приглашение отправлено.":"Приглашение недоступно: проверьте лидерство, ID игрока и повторите через несколько секунд.");
+        BVFamily_SendInvite(playerid,number);
     else if((!strcmp(action,"accept",true) || !strcmp(action,"decline",true)) && BV2_Word(cmd,pos,argument,sizeof argument) && !cmd[pos] && BV2_Number(argument,number)){
         new bool:accepted=!strcmp(action,"accept",true);
         BVFamily_Respond(playerid,number,accepted);

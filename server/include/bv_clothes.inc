@@ -112,8 +112,9 @@ stock bool:BVClothes_Apply(playerid) {
     format(query,sizeof query,"UPDATE accounts SET cash=cash-%d WHERE id=%d AND cash>=%d",price,account,price);
     format(key,sizeof key,"clothes:%d:%d",account,BV_OUTFIT_SALE_SKIN);
     format(detail,sizeof detail,"marker:%d skin:%d cost:%d",markerID,BV_OUTFIT_SALE_SKIN,price);
+    // The only paid outfit, #7, has a once-per-account entitlement. New paid items need an explicit sale ID.
     if(!BVBusiness_Changed(query) || !BVBank_InTxLedger(account,-price,key,"clothes_buy",true) ||
-       !BV_Audit(account,"clothes_bought",detail) || !BV_Commit()){
+       !BVBusiness_FinanceCredit(markerID,account,price,3,account) || !BV_Audit(account,"clothes_bought",detail) || !BV_Commit()){
         BV_Rollback();return false;
     }
     BV5_SyncCash(account);return true;

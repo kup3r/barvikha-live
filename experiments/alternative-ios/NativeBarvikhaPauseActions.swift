@@ -1,16 +1,34 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 enum BarvikhaPauseShortcut: String, CaseIterable {
-    case bank, vip
+    case bank, vip, quests, help
 
-    var title: String {self == .bank ? "Банк" : "VIP"}
-    var accessibilityHint: String {
-        self == .bank ? "Открывает банковское меню сервера" : "Открывает меню VIP сервера"
+    static let profilePair:[Self]=[.bank,.vip]
+    var title:String {
+        switch self {
+        case .bank:return "Банк"
+        case .vip:return "VIP"
+        case .quests:return "Задания"
+        case .help:return "Куда дальше?"
+        }
+    }
+    var accessibilityHint:String {
+        switch self {
+        case .bank:return "Открывает банковское меню сервера"
+        case .vip:return "Открывает меню VIP сервера"
+        case .quests:return "Открывает серверный список заданий и прогресс"
+        case .help:return "Открывает справочник игровых возможностей на сервере"
+        }
     }
 
-    func command(openedGeneration: UInt64,currentGeneration: UInt64,playable: Bool,uncovered: Bool)->String? {
+    func command(openedGeneration:UInt64,currentGeneration:UInt64,playable:Bool,uncovered:Bool)->String? {
         guard playable,uncovered,openedGeneration==currentGeneration else{return nil}
-        return self == .bank ? "/bank" : "/vipmenu"
+        switch self {
+        case .bank:return "/bank"
+        case .vip:return "/vipmenu"
+        case .quests:return "/quests"
+        case .help:return "/help"
+        }
     }
 }
 

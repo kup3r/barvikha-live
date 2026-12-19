@@ -148,6 +148,7 @@ forward bool:BVHousing_Migrate();
 forward bool:BVQuest_Migrate();
 forward bool:BVQuest_InTxAdvance(account,expected,&advanced);
 forward bool:BVBusiness_Migrate();
+forward bool:BVBusiness_MigrateFinance();
 forward bool:BVPhone_Migrate();
 forward bool:BVClothes_Migrate();
 forward BVClothes_Shop(playerid,markerID);
@@ -215,7 +216,7 @@ stock bool:BV_StoreOpen() {
     new DBResult:schemaVersion=BVDB_Query(gDatabase,"PRAGMA user_version");
     if(!schemaVersion)return false;
     new version=BVDB_Int(schemaVersion,"user_version");BVDB_Free(schemaVersion);
-    if(version>10){print("[Barviha] Unsupported database schema; refusing to overwrite progress.");return false;}
+    if(version>11){print("[Barviha] Unsupported database schema; refusing to overwrite progress.");return false;}
     if(!BV_Begin())return false;
     static const schema[][]={
         "CREATE TABLE IF NOT EXISTS accounts(id INTEGER PRIMARY KEY AUTOINCREMENT,login_key TEXT NOT NULL UNIQUE,login_hex TEXT NOT NULL,password_hash TEXT NOT NULL,password_scheme TEXT NOT NULL DEFAULT 'bcrypt-cp1251hex-v1',rus_hex TEXT NOT NULL,rus_enabled INTEGER NOT NULL CHECK(rus_enabled IN(0,1)),cash INTEGER NOT NULL DEFAULT 0 CHECK(cash>=0 AND cash<=2000000000),bank INTEGER NOT NULL DEFAULT 0 CHECK(bank>=0 AND bank<=2000000000),level INTEGER NOT NULL DEFAULT 1 CHECK(level>=1),xp INTEGER NOT NULL DEFAULT 0 CHECK(xp>=0),skin INTEGER NOT NULL DEFAULT 8,health REAL NOT NULL DEFAULT 100,armour REAL NOT NULL DEFAULT 0,x REAL NOT NULL DEFAULT 7,y REAL NOT NULL DEFAULT 20,z REAL NOT NULL DEFAULT 8,angle REAL NOT NULL DEFAULT 90,interior INTEGER NOT NULL DEFAULT 0,world INTEGER NOT NULL DEFAULT 0,play_seconds INTEGER NOT NULL DEFAULT 0,created_at INTEGER NOT NULL,last_login INTEGER NOT NULL DEFAULT 0,updated_at INTEGER NOT NULL)",
@@ -711,7 +712,7 @@ stock bool:BVWallet_InTxCredit(accountid,amount,const key[],const cause[]) {
     if(!gInTransaction || amount<=0 || amount>BV_MONEY_LIMIT)return false;
     // Keys and causes are fixed server identifiers, not client strings.
     for(new i=0;key[i]!=0;i++)if(!(key[i]>='0' && key[i]<='9' || key[i]>='a' && key[i]<='z' || key[i]==':' || key[i]=='_'))return false;
-    if(strcmp(cause,"starter") && strcmp(cause,"packing_pay") && strcmp(cause,"route_pay") && strcmp(cause,"promo_pay") && strcmp(cause,"vip_bonus") && strcmp(cause,"starter_quest"))return false;
+    if(strcmp(cause,"starter") && strcmp(cause,"packing_pay") && strcmp(cause,"route_pay") && strcmp(cause,"promo_pay") && strcmp(cause,"vip_bonus") && strcmp(cause,"starter_quest") && strcmp(cause,"business_withdraw"))return false;
     new query[400],changes;
     format(query,sizeof query,"INSERT INTO wallet_ledger(account_id,operation_key,amount,cause,at) VALUES(%d,'%s',%d,'%s',%d)",accountid,key,amount,cause,gettime());
     if(!BV_SQL(query))return false;
@@ -1202,7 +1203,7 @@ public bool:BV2_Migrate(version) {
         "CREATE INDEX IF NOT EXISTS owned_vehicles_owner ON owned_vehicles(account_id,id)"
     };
     for(new k=0;k<sizeof nextSchema;k++)if(!BV_SQL(nextSchema[k]))return false;
-    return BV5_Migrate() && BVBank_Migrate() && BVMod_Migrate() && BVFamily_Migrate() && BVMarker_Migrate() && BVHousing_Migrate() && BVQuest_Migrate() && BVBusiness_Migrate() && BVPhone_Migrate() && BVClothes_Migrate() && BVFuel_Migrate() && BVWar_MigrateHistory() && BV_SQL("PRAGMA user_version=10");
+    return BV5_Migrate() && BVBank_Migrate() && BVMod_Migrate() && BVFamily_Migrate() && BVMarker_Migrate() && BVHousing_Migrate() && BVQuest_Migrate() && BVBusiness_Migrate() && BVPhone_Migrate() && BVClothes_Migrate() && BVFuel_Migrate() && BVWar_MigrateHistory() && BVBusiness_MigrateFinance() && BV_SQL("PRAGMA user_version=11");
 }
 stock bool:BV2_Word(const text[],&cursor,dest[],size) {
     while(text[cursor]==' ')cursor++;
@@ -2337,15 +2338,39 @@ stock BVJobs_NewDialog(playerid,action,run=0,step=0) {
     gJobsSerial[playerid]=(gJobsSerial[playerid]+1)%400;gJobsDialog[playerid]=2400+gJobsSerial[playerid];
     gJobsAction[playerid]=action;gJobsRun[playerid]=run;gJobsStep[playerid]=step;return gJobsDialog[playerid];
 }
+stock BVJobs_Stats(playerid) {
+    if(!BVAuth_Logged(playerid) || !gEntered[playerid] || gA[playerid][aID]<=0 || gA[playerid][aSession]<=0)return;
+    new account=gA[playerid][aID],query[520],body[560],line[150],label[48];
+    format(query,sizeof query,"WITH jobs(kind) AS (SELECT 1 UNION ALL SELECT 2) SELECT jobs.kind,COALESCE(s.completed,0) AS steps,COALESCE(s.xp,0) AS xp,(SELECT count(*) FROM route_runs r WHERE r.account_id=%d AND r.kind=jobs.kind AND r.status=2 AND r.step=3) AS routes FROM jobs LEFT JOIN job_skills s ON s.account_id=%d AND s.kind=jobs.kind ORDER BY jobs.kind",account,account);
+    new DBResult:r=BVDB_Query(gDatabase,query);
+    if(!r){SendClientMessage(playerid,COLOR_INFO,"Статистика работ временно недоступна.");return;}
+    if(BVDB_Rows(r)!=2){BVDB_Free(r);SendClientMessage(playerid,COLOR_INFO,"Статистика работ временно недоступна.");return;}
+    for(new k=0;k<2;k++){
+        new steps=BVDB_Int(r,"steps");
+        format(line,sizeof line,"%s: %d зак. · %d эт. · %d XP (ур. %d)\n",BVDB_Int(r,"kind")==1 ? "Курьер":"Подсобный рабочий",
+            BVDB_Int(r,"routes"),steps,BVDB_Int(r,"xp"),1+min(4,max(0,steps)/10));
+        strcat(body,line,sizeof body);BVDB_Next(r);
+    }
+    BVDB_Free(r);
+    new data[BV_ROUTE_DATA],run=BVJobs_Active(account),site;
+    if(run>0 && BVJobs_Read(account,run,data))site=BVJobs_Site(data[jrKind],data[jrStep]);
+    if(site>0 && BVJobs_SiteLabel(site,label,sizeof label)){
+        format(line,sizeof line,"\nТекущий заказ: %s · этап %d/3 · %d/%d с\nGPS %d: %s",data[jrKind]==1 ? "курьер":"подсобный рабочий",
+            data[jrStep]+1,data[jrSeconds],data[jrRequired],site,label);
+        strcat(body,line,sizeof body);
+    }else strcat(body,run==0 ? "\nМаршрутного заказа нет.":"\nТекущий заказ временно недоступен.",sizeof body);
+    if(gStageAction[playerid]==3 || gStageAction[playerid]==4)gStageDialog[playerid]=0;
+    ShowPlayerDialog(playerid,BVJobs_NewDialog(playerid,0),DIALOG_STYLE_MSGBOX,"Статистика работ",body,"Закрыть","");
+}
 stock BVJobs_Menu(playerid) {
     new data[BV_ROUTE_DATA];
     if(BVJobs_Read(gA[playerid][aID],0,data)){
         new body[650],site=BVJobs_Site(data[jrKind],data[jrStep]);
-        format(body,sizeof body,"Задание\tПрогресс\n%s\tЭтап %d / 3\nПодтвердить выполнение\t%d / %d с\nПоставить метку\t%s\nОтменить заказ\tБез оплаты текущего этапа",data[jrKind]==1 ? "Курьер":"Подсобный рабочий",data[jrStep]+1,data[jrSeconds],data[jrRequired],gSites[site-1][sName]);
+        format(body,sizeof body,"Задание\tПрогресс\n%s\tЭтап %d / 3\nПодтвердить выполнение\t%d / %d с\nПоставить метку\t%s\nОтменить заказ\tБез оплаты текущего этапа\nСтатистика работ\tСданные заказы и опыт",data[jrKind]==1 ? "Курьер":"Подсобный рабочий",data[jrStep]+1,data[jrSeconds],data[jrRequired],gSites[site-1][sName]);
         ShowPlayerDialog(playerid,BVJobs_NewDialog(playerid,2,data[jrID],data[jrStep]),DIALOG_STYLE_TABLIST_HEADERS,"Текущая работа",body,"Выбрать","Закрыть");return;
     }
     if(BVStage_ActiveRun(gA[playerid][aID])>0){BVStage_JobMenu(playerid);return;}
-    ShowPlayerDialog(playerid,BVJobs_NewDialog(playerid,1),DIALOG_STYLE_LIST,"Работы","Упаковщик\nКурьер · доставка документов\nПодсобный рабочий · обслуживание зданий\nУсловия и профессиональный опыт","Выбрать","Закрыть");
+    ShowPlayerDialog(playerid,BVJobs_NewDialog(playerid,1),DIALOG_STYLE_LIST,"Работы","Упаковщик\nКурьер · доставка документов\nПодсобный рабочий · обслуживание зданий\nУсловия и профессиональный опыт\nСтатистика работ","Выбрать","Закрыть");
 }
 stock BVJobs_Dialog(playerid,dialogid,response,listitem) {
     if(dialogid<2400 || dialogid>2799)return 0;
@@ -2360,15 +2385,17 @@ stock BVJobs_Dialog(playerid,dialogid,response,listitem) {
             new body[600],courier=BVJobs_Progress(gA[playerid][aID],1),maintenance=BVJobs_Progress(gA[playerid][aID],2);
             format(body,sizeof body,"Курьер: %d этапов, уровень %d.\nПодсобный рабочий: %d этапов, уровень %d.\n\nНачало — транспортный узел (/gps 4). Заказ состоит из трёх точек. У точки стойте пешком %d с (курьер) или %d с (рабочий), затем /work.\nОплата за этап: от %d / %d руб. + 25 за уровень профессии. Уровни1–5: каждые10 этапов.\nВыход сохраняет заказ. Отмена/смерть возвращают рабочий предмет без новой оплаты.",courier,1+min(4,max(0,courier)/10),maintenance,1+min(4,max(0,maintenance)/10),BV_COURIER_SECONDS,BV_MAINTENANCE_SECONDS,BV_COURIER_PAY,BV_MAINTENANCE_PAY);
             ShowPlayerDialog(playerid,BVJobs_NewDialog(playerid,0),DIALOG_STYLE_MSGBOX,"Условия работ",body,"Закрыть","");
-        }
+        }else if(listitem==4)BVJobs_Stats(playerid);
     }else if(action==2){
         if(listitem==1 && !BVJobs_Complete(playerid,run,step))SendClientMessage(playerid,COLOR_INFO,"Этап ещё не готов, точка не достигнута или заказ уже изменился.");
         else if(listitem==2)BVJobs_Mark(playerid);
         else if(listitem==3 && !BVJobs_Cancel(playerid,run))SendClientMessage(playerid,COLOR_INFO,"Заказ не изменён. Повторите позже.");
+        else if(listitem==4)BVJobs_Stats(playerid);
     }
     return 1;
 }
 stock BVJobs_Command(playerid,const cmd[]) {
+    if(!strcmp(cmd,"/jobstats",true)){BVJobs_Stats(playerid);return 1;}
     if(!strcmp(cmd,"/jobs",true) || !strcmp(cmd,"/job",true)){BVJobs_Menu(playerid);return 1;}
     if(!strcmp(cmd,"/work",true)){
         new data[BV_ROUTE_DATA];
@@ -2715,7 +2742,7 @@ stock BV4_Dialog(playerid,dialogid,response,listitem,const input[]) {
     }
     if(dialogid!=gMenuDialog[playerid] || dialogid<4200 || dialogid>=4600)return 0;
     new action=gMenuAction[playerid],target=gMenuTarget[playerid];gMenuDialog[playerid]=0;gMenuAction[playerid]=0;
-    if(BVFamily_Dialog(playerid,action,target,response,listitem))return 1;
+    if(BVFamily_Dialog(playerid,action,target,response,listitem,input))return 1;
     if(!response){
         if(action==10)BVDealer_Menu(playerid);
         else if(action==11 && target>=0 && target<sizeof gDealer)BVDealer_Catalog(playerid,BVDealer_Tier(target));
@@ -3460,7 +3487,8 @@ stock BVBank_Cause(const cause[],dest[],size) {
     else if(!strcmp(cause,"phone_shop"))format(dest,size,"Телефон или SIM");
     else if(!strcmp(cause,"phone_topup"))format(dest,size,"Пополнение SIM");
     else if(!strcmp(cause,"fuel_refill"))format(dest,size,"Заправка автомобиля");
-    else if(!strcmp(cause,"business_buy"))format(dest,size,"Покупка бизнеса");
+    else if(!strcmp(cause,"business_buy"))format(dest,size,"Покупка бизнеса у государства");
+    else if(!strcmp(cause,"business_withdraw"))format(dest,size,"Вывод из кассы бизнеса");
     else if(!strcmp(cause,"business_bread"))format(dest,size,"Магазин 24/7");
     else if(!strcmp(cause,"clothes_buy"))format(dest,size,"Магазин одежды");
     else if(!strcmp(cause,"staff_money"))format(dest,size,"Операция администрации");
@@ -3660,6 +3688,7 @@ stock BVMod_Command(playerid,const cmd[]) {
 #include <bv_family_war>
 #include <bv_starter_quests>
 #include <bv_business>
+#include <bv_business_finance>
 #include <bv_phone>
 #include <bv_clothes>
 #include <bv_fuel>

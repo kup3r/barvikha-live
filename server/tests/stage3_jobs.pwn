@@ -22,6 +22,11 @@ stock QStage3Jobs() {
     qWorld[1]=1;Check(!BVJobs_Start(1,1),"route work cannot begin in a private virtual world");qWorld[1]=0;
     QJobPlace(1,7);Check(!BVJobs_Start(1,1),"route work requires the configured employment point");
     QJobPlace(1,4);Check(!BVJobs_Start(1,3),"unknown route job kind is rejected");
+    BVJobs_Command(1,"/jobs");new jobsDialog=qDialog[1];
+    Check(strfind(qDialogBody[1],"Статистика работ")>=0,"jobs adds statistics after existing choices");
+    BVJobs_Dialog(1,jobsDialog,1,4);
+    Check(strfind(qDialogBody[1],"Курьер: 0 зак. · 0 эт. · 0 XP")>=0 && strfind(qDialogBody[1],"Маршрутного заказа нет")>=0 && !BVJobs_Active(account),
+        "new player sees honest zeroes without starting work");
     Check(BVJobs_Start(1,1),"courier starts at the real configured transport point");
     new run=BVJobs_Active(account);Check(run>0 && BVStage_Qty(account,BV_ITEM_COURIER)==1,"route reserves exactly one bound parcel");
     BV2_GPS(1,0);BVQuest_Command(1,"/quests");
@@ -33,6 +38,12 @@ stock QStage3Jobs() {
     Check(!BVJobs_Complete(0,run,0),"another account cannot claim a route reward");
     QJobPlace(1,7);BVJobs_Tick(1);BVJobs_Read(account,run,data);
     Check(data[jrSeconds]==1 && !BVJobs_Complete(1,run,0),"route requires committed work before handing in");
+    BVJobs_Command(1,"/jobs");jobsDialog=qDialog[1];
+    Check(strfind(qDialogBody[1],"Статистика работ")>=0,"active job menu has statistics shortcut");
+    BVJobs_Dialog(1,jobsDialog,1,4);BVJobs_Dialog(1,jobsDialog,1,3);
+    Check(strfind(qDialogBody[1],"этап 1/3 · 1/20 с")>=0 && strfind(qDialogBody[1],"GPS 7:")>=0 && BVJobs_Active(account)==run && qCash[1]==base,
+        "current server job is shown and replay cannot cancel it");
+
     gLastPacket[1]=gettime()-5;BVJobs_Tick(1);BVJobs_Read(account,run,data);
     Check(data[jrSeconds]==1,"stale player sync cannot advance route work");gLastPacket[1]=gettime();
     QJobReady(run);QJobPlace(1,4);Check(!BVJobs_Complete(1,run,0),"ready route cannot pay away from its destination");
@@ -73,5 +84,12 @@ stock QStage3Jobs() {
     BVJobs_Read(account,0,data);Check(data[jrSeconds]==1 && data[jrStep]==0,"only committed active work is left for process restart");
     BV2_Command(1,"/bvui2");Check(gGPSNext[1]==7,"native UI handshake restores the persisted work destination after reconnect");gNativeUI[1]=false;
     Check(BVJobs_Progress(account,2)==1 && gA[1][aXP]==9,"maintenance experience is independent and survives cancellation");
+    new before=qDialog[0];
+    Check(!BVJobs_Command(0,"/jobstats 2") && qDialog[0]==before,"jobstats rejects another account argument");
+    BVJobs_Command(0,"/jobstats");
+    Check(strfind(qDialogBody[0],"Курьер: 0 зак. · 0 эт. · 0 XP")>=0,"another account's completed work never appears");
+    BVJobs_Command(1,"/jobstats");
+    Check(strfind(qDialogBody[1],"Курьер: 1 зак. · 3 эт. · 6 XP")>=0 && strfind(qDialogBody[1],"Подсобный рабочий: 0 зак. · 1 эт. · 3 XP")>=0 && qCash[1]==earned,
+        "completed routes, paid stages and earned XP are distinct and read-only");
     return 1;
 }

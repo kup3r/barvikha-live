@@ -219,6 +219,14 @@ check(BarvikhaPauseShortcut.vip.command(openedGeneration:7,currentGeneration:7,p
 check(BarvikhaPauseShortcut.bank.command(openedGeneration:7,currentGeneration:8,playable:true,uncovered:true)==nil,"reconnect drops the previous pause action")
 check(BarvikhaPauseShortcut.vip.command(openedGeneration:7,currentGeneration:7,playable:false,uncovered:true)==nil,"disconnected session never dispatches")
 check(BarvikhaPauseShortcut.bank.command(openedGeneration:7,currentGeneration:7,playable:true,uncovered:false)==nil,"a modal must finish dismissing before dispatch")
+check(BarvikhaPauseShortcut.profilePair==[.bank,.vip],"new long labels do not crowd the Bank/VIP pair")
+check(BarvikhaPauseShortcut.quests.command(openedGeneration:7,currentGeneration:7,playable:true,uncovered:true)=="/quests","tasks go through the server-owned quest menu")
+check(BarvikhaPauseShortcut.help.command(openedGeneration:7,currentGeneration:7,playable:true,uncovered:true)=="/help","quick help uses the established help command")
+for action in [BarvikhaPauseShortcut.quests,.help] {
+    check(action.command(openedGeneration:7,currentGeneration:8,playable:true,uncovered:true)==nil,"online menu for a stale generation is blocked")
+    check(action.command(openedGeneration:7,currentGeneration:7,playable:false,uncovered:true)==nil,"online menu is blocked when no longer playable")
+    check(action.command(openedGeneration:7,currentGeneration:7,playable:true,uncovered:false)==nil,"online menu dispatch waits for the game screen")
+}
 var pauseTransition=BarvikhaPauseTransition()
 check(pauseTransition.begin() && pauseTransition.finishing && !pauseTransition.begin(),"two taps start only one pause transition")
 // END PAUSE ACTION CHECKS

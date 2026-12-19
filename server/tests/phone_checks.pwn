@@ -158,6 +158,19 @@ stock QPhoneInbox(first,second) {
     Check(BV_SQL("DELETE FROM phone_sms WHERE created_at=1704067200"),"clean only synthetic pagination rows");
     QPhoneReply(first,second);
 }
+stock QPhoneShopAt(playerid,markerID) {
+    new command[48];format(command,sizeof command,"/business at %d",markerID);
+    BVBusiness_Command(playerid,command);
+    BVBusiness_Dialog(playerid,qDialog[playerid],1,1);
+    return qDialog[playerid];
+}
+stock QPhoneFixtureStore(playerid,const name[]) {
+    new markerID=BVMarker_Draft(playerid,2,name);
+    if(markerID<=BV_MARKER_OFFSET || !BVMarker_Review(playerid,markerID) ||
+       !BVMarker_Change(playerid,markerID,true,"Телефонная проверка") ||
+       !BVBusiness_SetListing(playerid,markerID,BV_BUSINESS_247,501,0,"Проверка магазина"))return 0;
+    return markerID;
+}
 stock QPhone() {
     new first=gA[0][aID],second=gA[1][aID],query[330],number[7],balance,inserted,dialog;
     format(query,sizeof query,"SELECT cash AS value FROM accounts WHERE id=%d",first);new priorFirst=Scalar(query);
@@ -173,16 +186,46 @@ stock QPhone() {
     BVBusiness_Command(0,storeCommand);
     Check(strfind(qDialogBody[0],"SIM-карта и телефон")>=0,"24/7 with no bread still includes a direct SIM and phone row");
     BVBusiness_Dialog(0,qDialog[0],1,1);
-    Check(gPhoneIntent[0][piAction]==pShop,"direct 24/7 row routes to the real phone shop");
+    Check(gPhoneIntent[0][piAction]==pShop && gPhoneIntent[0][piMarker]==store,"direct 24/7 row retains the exact shop ID");
     format(query,sizeof query,"UPDATE accounts SET cash=5000 WHERE id IN(%d,%d)",first,second);BV_SQL(query);
     BVPhone_Wallet(0,5000);BVPhone_Wallet(1,5000);
     Check(!BVPhone_Number("0123") && !BVPhone_Number("1234567") && !BVPhone_Number("00a12") &&
           !BVPhone_Number("номер") && BVPhone_Number("00123") && BVPhone_Number("000456"),"numbers accept only exact ASCII 5/6 digits");
-    dialog=QPhoneShopSIM(0,"00123");
+    QPos(1,326.0,380.0,10.0);gLastPacket[1]=gettime();
+    new nearby=QPhoneFixtureStore(1,"Соседний магазин"),archive=QPhoneFixtureStore(1,"Точка на закрытие");
+    Check(nearby>store && archive>nearby,"two reviewed 24/7 locations overlap the initial phone shop");
+    format(query,sizeof query,"INSERT INTO business_ownership(marker_seq,buyer,price_paid,purchased_at) VALUES(%d,%d,1,%d)",nearby-BV_MARKER_OFFSET,second,gettime());
+    Check(BV_SQL(query),"synthetic controlled 24/7 has an owner");
+    QPos(0,323.0,380.0,10.0);gLastPacket[0]=gettime();
+    BVPhone_Command(0,"/simshop");
+    Check(gPhoneIntent[0][piMarker]==store,"nearby command picks the lower ID when live shops are equidistant");
+    QPos(0,325.0,380.0,10.0);gLastPacket[0]=gettime();
+    BVPhone_Command(0,"/simshop");
+    Check(gPhoneIntent[0][piMarker]==nearby,"nearby command prefers the closest shop, then the lower ID");
+    QPos(0,320.0,380.0,10.0);gLastPacket[0]=gettime();
+    BVPhone_Dialog(0,QPhoneShopAt(0,archive),1,0,"");dialog=qDialog[0];
+    Check(gPhoneIntent[0][piAction]==pBuyPhone && gPhoneIntent[0][piMarker]==archive,
+          "explicit route quotes the specified shop instead of the closest shop");
+    Check(BVMarker_Review(1,archive) && BVMarker_Change(1,archive,false,"Закрыли соседнюю точку"),"archive a selected quote after opening");
+    BVPhone_Dialog(0,dialog,1,0,"");
+    Check(qCash[0]==5000 && !BVStage_Qty(first,BV_ITEM_PHONE) && Scalar("SELECT count(*) AS value FROM phone_cash_ops")==0,
+          "archived selected shop cannot fall back to another live 24/7");
+    BVPhone_Dialog(0,QPhoneShopAt(0,nearby),1,1,"");dialog=qDialog[0];
+    Check(gPhoneIntent[0][piAction]==pChooseNumber && gPhoneIntent[0][piMarker]==nearby,"number entry keeps the selected shop");
+    BVPhone_Dialog(0,dialog,1,0,"00123");dialog=qDialog[0];
+    Check(BVBusiness_SetListing(1,nearby,BV_BUSINESS_247,502,0,"Изменили настройки"),"change listing revision after confirmation displays");
+    BVPhone_Dialog(0,dialog,1,0,"");
+    Check(qCash[0]==5000 && !BVStage_Qty(first,BV_ITEM_SIM) && Scalar("SELECT count(*) AS value FROM phone_cash_ops")==0,
+          "revised listing invalidates its displayed SIM quote without purchase");
+    BVPhone_Dialog(0,QPhoneShopAt(0,nearby),1,1,"");
+    BVPhone_Dialog(0,qDialog[0],1,0,"00123");dialog=qDialog[0];
+    QPos(1,320.0,380.0,10.0);gLastPacket[1]=gettime();
     Check(gPhoneIntent[0][piAction]==pBuySim && qCash[0]==5000,"show number confirmation without charge");
     BVPhone_Dialog(0,dialog,1,0,"");BVPhone_Dialog(0,dialog,1,0,"");
     Check(BVStage_Qty(first,BV_ITEM_SIM)==1 && qCash[0]==4900 && BVPhone_Sim(first,number,sizeof number,balance,inserted) &&
           !strcmp(number,"00123") && !inserted && !balance,"one confirmed SIM item and leading zeroes persist once");
+    format(query,sizeof query,"SELECT count(*) AS value FROM business_income_receipts r JOIN phone_cash_ops p ON p.id=r.source_id WHERE r.marker_seq=%d AND r.kind=5 AND r.buyer_account=%d AND r.owner_account=%d AND r.gross=100 AND r.credit=10 AND p.kind=2 AND p.amount=100",nearby-BV_MARKER_OFFSET,first,second);
+    Check(Scalar(query)==1,"only the explicitly chosen SIM shop gets its share, keyed by the successful cash receipt");
     Check(!BVPhone_Insert(0,true),"SIM cannot be inserted before buying owned phone");
     dialog=QPhoneShopSIM(1,"00123");BVPhone_Dialog(1,dialog,1,0,"");
     Check(qCash[1]==5000 && !BVStage_Qty(second,BV_ITEM_SIM),"another player's duplicate number grants nothing");
@@ -197,10 +240,21 @@ stock QPhone() {
     Check(qCash[0]==4900 && !BVStage_Qty(first,BV_ITEM_PHONE) && Scalar("SELECT count(*) AS value FROM phone_cash_ops")==2,
         "failed ledger atomically rolls back cash, receipt and inventory");
     BV_SQL("DROP TRIGGER qa_phone_wallet_fail");
+    QPos(0,325.0,380.0,10.0);gLastPacket[0]=gettime();
+    Check(BV_SQL("CREATE TEMP TRIGGER qa_phone_finance_fail BEFORE INSERT ON business_income_receipts WHEN NEW.kind=4 BEGIN SELECT RAISE(ABORT,'fixture'); END"),
+          "seed income insertion failure after phone wallet debit inside transaction");
+    dialog=QPhoneShopDevice(0);BVPhone_Dialog(0,dialog,1,0,"");
+    Check(qCash[0]==4900 && !BVStage_Qty(first,BV_ITEM_PHONE) && Scalar("SELECT count(*) AS value FROM phone_cash_ops")==2 &&
+          Scalar("SELECT count(*) AS value FROM business_income_receipts WHERE kind=4")==0,
+          "failed finance credit atomically rolls back phone purchase, inventory and cash receipt");
+    BV_SQL("DROP TRIGGER qa_phone_finance_fail");
     dialog=QPhoneShopDevice(0);BVPhone_Dialog(0,dialog,1,0,"");BVPhone_Dialog(0,dialog,1,0,"");
     dialog=QPhoneShopDevice(1);BVPhone_Dialog(1,dialog,1,0,"");
     Check(qCash[0]==4400 && qCash[1]==4400 && BVStage_Qty(first,BV_ITEM_PHONE)==1 && BVStage_Qty(second,BV_ITEM_PHONE)==1,
         "both purchase their own devices exactly once");
+    format(query,sizeof query,"SELECT count(*) AS value FROM business_income_receipts r JOIN phone_cash_ops p ON p.id=r.source_id WHERE r.marker_seq=%d AND r.kind=4 AND r.buyer_account=%d AND r.owner_account=%d AND r.gross=500 AND r.credit=50 AND p.kind=1 AND p.amount=500",nearby-BV_MARKER_OFFSET,first,second);
+    Check(Scalar(query)==1 && Scalar("SELECT count(*) AS value FROM business_income_receipts WHERE kind IN(4,5)")==2,
+          "nearest owned shop receives one phone share; the unowned shop and replays do not credit any owner");
     BV2_Command(0,"/bvui2");BV2_InventorySnapshot(0,false);new token=gInvToken[0];
     Check(!BV2_UseItem(0,token-1,BV_ITEM_SIM) && BV2_UseItem(0,token,BV_ITEM_SIM) && !BV2_UseItem(0,token,BV_ITEM_SIM),
         "native use inserts owned SIM with only a current one-shot inventory token");
@@ -216,15 +270,37 @@ stock QPhone() {
     Check(qCash[0]==4300 && BVPhone_Active(0,number,sizeof number,balance) && balance==100 &&
           Scalar("SELECT count(*) AS value FROM wallet_ledger WHERE cause='phone_topup'")==1,"balance, cash and ledger change once at confirmation");
 
-    qConnected[1]=false;BVPhone_Command(0,"/sms 000456 Секретная_Проверка");qConnected[1]=true;
-    Check(BVPhone_Active(0,number,sizeof number,balance) && balance==95 && Scalar("SELECT count(*) AS value FROM phone_sms")==1,"offline SMS persisted once with the declared in-game fee");
+    BVPhone_Command(1,"/phone");
+    Check(strfind(qDialogBody[1],"Магазин 24/7\nНе беспокоить: выкл.")>=0,"DND is appended after all existing phone menu rows");
+    BVPhone_Dialog(1,qDialog[1],1,10,"");
+    Check(gPhoneDnd[1] && strfind(qDialogBody[1],"Не беспокоить: вкл.")>=0,"phone menu enables and displays current session DND");
+    BVPhone_Command(1,"/phone dnd on");BVPhone_Command(1,"/phone dnd off extra");
+    Check(gPhoneDnd[1],"explicit on is idempotent and malformed options do not change DND");
+    new beforeRing=qSCount[1],missingNumberResult[145];
+    gPhoneNextRing[0]=0;BVPhone_Command(0,"/phone call 99999");
+    format(missingNumberResult,sizeof missingNumberResult,"%s",qSLast[0]);
+    gPhoneNextRing[0]=0;BVPhone_Command(0,"/phone call 000456");
+    Check(qSCount[1]==beforeRing && !strcmp(qSLast[0],missingNumberResult) &&
+          !gPhoneCall[0][pcPhase] && !gPhoneCall[1][pcPhase] &&
+          BVPhone_Active(0,number,sizeof number,balance) && balance==100,
+          "DND does not ring or charge and reports exactly the same result as a missing number");
+
+    BVPhone_Command(0,"/sms 000456 Секретная_Проверка");
+    Check(BVPhone_Active(0,number,sizeof number,balance) && balance==95 && Scalar("SELECT count(*) AS value FROM phone_sms")==1 &&
+          qSCount[1]==beforeRing+1 && strfind(qSLast[1],"Новое игровое SMS")>=0,
+          "DND does not block online SMS notifications, receipt or the regular SMS fee");
     QPhoneInbox(first,second);
 
-    BVPhone_Command(0,"/phone call 000456");
+    BVPhone_Command(1,"/phone dnd off");
+    Check(!gPhoneDnd[1],"explicit off re-enables incoming calls in the same session");
+    gPhoneNextRing[0]=0;BVPhone_Command(0,"/phone call 000456");
     Check(gPhoneCall[0][pcPhase]==BV_PHONE_DIALING && gPhoneCall[1][pcPhase]==BV_PHONE_RINGING,"call rings independently of SMS");
     BVPhone_Command(1,"/phone answer");BVPhone_Command(1,"/phone answer");
     Check(gPhoneCall[0][pcPhase]==BV_PHONE_CONNECTED && gPhoneCall[1][pcPhase]==BV_PHONE_CONNECTED &&
           BVPhone_Active(0,number,sizeof number,balance) && balance==85,"answered call charges only once");
+    BVPhone_Command(1,"/phone dnd");
+    Check(gPhoneDnd[1] && gPhoneCall[0][pcPhase]==BV_PHONE_CONNECTED && gPhoneCall[1][pcPhase]==BV_PHONE_CONNECTED,
+          "DND toggled during an accepted call leaves that call active");
     gPhoneNextText[0]=0;new seen=qSCount[2];
     BVPhone_Command(0,"/pchat Личный_Разговор");
     Check(strfind(qSLast[1],"Личный_Разговор")>=0 && qSCount[2]==seen,"connected call text only reaches its counterpart and sender");
@@ -232,12 +308,17 @@ stock QPhone() {
     Check(!gPhoneCall[0][pcPhase] && !gPhoneCall[1][pcPhase] && !BVPhone_Active(1,number,sizeof number,balance) &&
           BVStage_Qty(second,BV_ITEM_SIM)==1,"eject ends call without losing the SIM item");
     BVPhone_Command(1,"/phone insert");
+    Check(gPhoneDnd[1],"DND belongs to the current account session, not a SIM insertion");
+    BVPhone_Reset(1);
+    Check(!gPhoneDnd[1],"the shared login and disconnect hook clears DND for a new session");
     gPhoneNextRing[0]=0;BVPhone_Command(0,"/phone call 000456");gPhoneCall[1][pcUntil]=gettime();
     BVPhone_Pulse(1,gettime());
     Check(!gPhoneCall[0][pcPhase] && !gPhoneCall[1][pcPhase] && BVPhone_Active(0,number,sizeof number,balance) &&
           balance==85,"unanswered call expires without any charge");
     BVPhone_Command(1,"/phone eject");
     Check(BVPhone_Sim(second,number,sizeof number,balance,inserted) && !inserted && BVStage_Qty(second,BV_ITEM_SIM)==1,"second SIM remains in inventory without being inserted before restart");
+    Check(Scalar("SELECT count(*) AS value FROM business_income_receipts WHERE kind IN(4,5)")==2,
+          "topups, SMS and call fees are not attributed to the 24/7 shop");
     // Restore the shared fixture wallets without clearing the phone rows or receipts under restart test.
     format(query,sizeof query,"UPDATE accounts SET cash=CASE id WHEN %d THEN %d ELSE %d END WHERE id IN(%d,%d)",first,priorFirst,priorSecond,first,second);
     Check(BV_SQL(query) && BVStage_RefreshWallet(0) && BVStage_RefreshWallet(1) &&

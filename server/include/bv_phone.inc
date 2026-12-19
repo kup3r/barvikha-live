@@ -15,7 +15,7 @@
 #define BV_PHONE_INBOX_OLDER (-2)
 
 enum BV_PHONE_ACTION {pClosed,pMenu,pShop,pChooseNumber,pBuyPhone,pBuySim,pTopupInput,pTopupConfirm,pSmsNumber,pSmsBody,pDialNumber,pInboxList,pInboxRead,pInboxReply}
-enum BV_PHONE_INTENT {piDialog,BV_PHONE_ACTION:piAction,piAccount,piSession,piEpoch,piUntil,piAmount,piNumber[7],piMessage}
+enum BV_PHONE_INTENT {piDialog,BV_PHONE_ACTION:piAction,piAccount,piSession,piEpoch,piUntil,piAmount,piNumber[7],piMessage,piMarker,piShopRevision}
 new gPhoneIntent[MAX_PLAYERS][BV_PHONE_INTENT],gPhoneSerial[MAX_PLAYERS];
 new gPhoneInboxAnchor[MAX_PLAYERS],gPhoneInboxRows[MAX_PLAYERS][BV_PHONE_INBOX_PAGE+2];
 
@@ -24,6 +24,7 @@ new gPhoneInboxAnchor[MAX_PLAYERS],gPhoneInboxRows[MAX_PLAYERS][BV_PHONE_INBOX_P
 #define BV_PHONE_CONNECTED (3)
 enum BV_PHONE_CALL {pcPhase,pcPeer,pcAccount,pcSession,pcEpoch,pcUntil}
 new gPhoneCall[MAX_PLAYERS][BV_PHONE_CALL],gPhoneNextRing[MAX_PLAYERS],gPhoneNextText[MAX_PLAYERS];
+new bool:gPhoneDnd[MAX_PLAYERS];
 
 public bool:BVPhone_Migrate() {
     return BV_SQL("CREATE TABLE IF NOT EXISTS phone_sims(account_id INTEGER PRIMARY KEY REFERENCES accounts(id),number TEXT NOT NULL UNIQUE CHECK(typeof(number)='text' AND length(number) BETWEEN 5 AND 6 AND number NOT GLOB '*[^0-9]*'),balance INTEGER NOT NULL DEFAULT 0 CHECK(balance BETWEEN 0 AND 1000000),inserted INTEGER NOT NULL DEFAULT 0 CHECK(inserted IN(0,1)),created_at INTEGER NOT NULL)") &&
@@ -73,9 +74,9 @@ stock BVPhone_Find(const number[]) {
 }
 
 // This is only called within the owning transaction, with fixed server-generated kinds.
-stock bool:BVPhone_CashDebit(account,kind,amount,&cash) {
+stock bool:BVPhone_CashDebit(account,kind,amount,&cash,&operation) {
     if(!gInTransaction || kind<1 || kind>3 || amount<1 || amount>BV_PHONE_MAX_TOPUP)return false;
-    new query[300],operation,now=gettime();
+    new query[300],now=gettime();
     format(query,sizeof query,"UPDATE accounts SET cash=cash-%d WHERE id=%d AND cash>=%d",amount,account,amount);
     if(!BVPhone_Changed(query))return false;
     format(query,sizeof query,"INSERT INTO phone_cash_ops(account_id,kind,amount,at) VALUES(%d,%d,%d,%d)",account,kind,amount,now);
@@ -89,10 +90,34 @@ stock bool:BVPhone_CashDebit(account,kind,amount,&cash) {
 stock BVPhone_Wallet(playerid,cash) {
     gA[playerid][aCash]=cash;ResetPlayerMoney(playerid);GivePlayerMoney(playerid,cash);
 }
-stock bool:BVPhone_Purchase(playerid,item,const number[]="") {
+stock bool:BVPhone_Store(playerid,markerID,data[BV_MARKER_ROW],&revision) {
+    new category,price,bread,buyer;
+    return markerID>BV_MARKER_OFFSET && BVBusiness_Listing(markerID,data,category,price,bread,revision,buyer) &&
+        category==BV_BUSINESS_247 && BVBusiness_At(playerid,data);
+}
+stock BVPhone_NearestStore(playerid,&revision) {
+    new Float:x,Float:y,Float:z;
+    if(!BVPhone_Player(playerid) || !GetPlayerPos(playerid,x,y,z))return 0;
+    new markerID,best,actual,data[BV_MARKER_ROW],Float:closest;
+    for(new i=0;i<gMarkerPublishedCount;i++){
+        if(gMarkerPublished[i][mkKind]!=2 || !BVBusiness_At(playerid,gMarkerPublished[i]))continue;
+        markerID=gMarkerPublished[i][mkID];
+        if(!BVPhone_Store(playerid,markerID,data,actual))continue;
+        new Float:dx=x-data[mkX],Float:dy=y-data[mkY],Float:dz=z-data[mkZ];
+        new Float:distance=dx*dx+dy*dy+dz*dz;
+        if(!best || distance<closest || (distance==closest && markerID<best)){
+            best=markerID;closest=distance;revision=actual;
+        }
+    }
+    return best;
+}
+stock bool:BVPhone_Purchase(playerid,item,markerID,revision,const number[]="") {
     if(!BVPhone_Player(playerid) || (item!=BV_ITEM_PHONE && item!=BV_ITEM_SIM) ||
-            (item==BV_ITEM_SIM && !BVPhone_Number(number)) || !BVBusiness_IsServiceNear(playerid,1) || !BV_Begin())return false;
-    new account=gA[playerid][aID],count=BVStage_CountItems(account),cash,query[280];
+            (item==BV_ITEM_SIM && !BVPhone_Number(number)) || revision<1 || !BV_Begin())return false;
+    new data[BV_MARKER_ROW],actual;
+    if(!BVPhone_Store(playerid,markerID,data,actual) || actual!=revision){BV_Rollback();return false;}
+    new account=gA[playerid][aID],count=BVStage_CountItems(account),cash,operation,query[280];
+    new price=item==BV_ITEM_PHONE ? BV_PHONE_PRICE:BV_SIM_PRICE;
     if(count<0 || count>=BV_INVENTORY_SLOTS || BVStage_Qty(account,item)!=0){BV_Rollback();return false;}
     format(query,sizeof query,"INSERT INTO inventory(account_id,item_id,qty) VALUES(%d,%d,1)",account,item);
     if(!BVPhone_Changed(query)){BV_Rollback();return false;}
@@ -100,7 +125,8 @@ stock bool:BVPhone_Purchase(playerid,item,const number[]="") {
         format(query,sizeof query,"INSERT INTO phone_sims(account_id,number,created_at) VALUES(%d,'%s',%d)",account,number,gettime());
         if(!BVPhone_Changed(query)){BV_Rollback();return false;}
     }
-    if(!BVPhone_CashDebit(account,item==BV_ITEM_PHONE ? 1:2,item==BV_ITEM_PHONE ? BV_PHONE_PRICE:BV_SIM_PRICE,cash) ||
+    if(!BVPhone_CashDebit(account,item==BV_ITEM_PHONE ? 1:2,price,cash,operation) ||
+       !BVBusiness_FinanceCredit(markerID,account,price,item==BV_ITEM_PHONE ? 4:5,operation) ||
        !BV_Audit(account,item==BV_ITEM_PHONE ? "phone_device_bought":"phone_sim_bought") || !BV_Commit()){BV_Rollback();return false;}
     BVPhone_Wallet(playerid,cash);BV2_InventorySnapshot(playerid,false);return true;
 }
@@ -114,9 +140,9 @@ stock bool:BVPhone_Topup(playerid,amount) {
     new number[7],balance;
     if(amount<1 || amount>BV_PHONE_MAX_TOPUP || !BVPhone_Active(playerid,number,sizeof number,balance) ||
         balance>BV_PHONE_MAX_BALANCE-amount || !BV_Begin())return false;
-    new account=gA[playerid][aID],cash,query[220];
+    new account=gA[playerid][aID],cash,operation,query[220];
     format(query,sizeof query,"UPDATE phone_sims SET balance=balance+%d WHERE account_id=%d AND inserted=1 AND balance<=%d",amount,account,BV_PHONE_MAX_BALANCE-amount);
-    if(!BVPhone_Changed(query) || !BVPhone_CashDebit(account,3,amount,cash) ||
+    if(!BVPhone_Changed(query) || !BVPhone_CashDebit(account,3,amount,cash,operation) ||
        !BV_Audit(account,"phone_balance_topup") || !BV_Commit()){BV_Rollback();return false;}
     BVPhone_Wallet(playerid,cash);return true;
 }
@@ -145,7 +171,7 @@ stock BVPhone_End(playerid,bool:notify) {
 stock BVPhone_Reset(playerid) {
     BVPhone_End(playerid,true);
     gPhoneIntent[playerid][piDialog]=0;gPhoneInboxAnchor[playerid]=0;
-    gPhoneNextRing[playerid]=0;gPhoneNextText[playerid]=0;
+    gPhoneNextRing[playerid]=0;gPhoneNextText[playerid]=0;gPhoneDnd[playerid]=false;
 }
 stock BVPhone_Pulse(playerid,now) {
     if(gPhoneCall[playerid][pcPhase] &&
@@ -176,7 +202,7 @@ stock bool:BVPhone_Call(playerid,const target[]) {
        balance<BV_CALL_FEE || gPhoneCall[playerid][pcPhase] || BVMod_Muted(playerid))return false;
     gPhoneNextRing[playerid]=now+8;
     new account=BVPhone_Find(target),peer=account>0 ? BV2_Online(account):INVALID_PLAYER_ID,peerNumber[7],peerBalance;
-    if(peer==INVALID_PLAYER_ID || peer==playerid || gPhoneCall[peer][pcPhase] ||
+    if(peer==INVALID_PLAYER_ID || peer==playerid || gPhoneDnd[peer] || gPhoneCall[peer][pcPhase] ||
        !BVPhone_Active(peer,peerNumber,sizeof peerNumber,peerBalance) || strcmp(peerNumber,target))return false;
     BVPhone_SetCall(playerid,peer,BV_PHONE_DIALING,now+BV_PHONE_RING_SECONDS);
     BVPhone_SetCall(peer,playerid,BV_PHONE_RINGING,now+BV_PHONE_RING_SECONDS);
@@ -228,40 +254,54 @@ stock bool:BVPhone_Talk(playerid,const input[]) {
     SendClientMessage(playerid,COLOR_INFO,line);return true;
 }
 
-stock BVPhone_NewDialog(playerid,BV_PHONE_ACTION:action,amount=0,const number[]="",message=0) {
+stock BVPhone_NewDialog(playerid,BV_PHONE_ACTION:action,amount=0,const number[]="",message=0,markerID=0,revision=0) {
     gPhoneSerial[playerid]=(gPhoneSerial[playerid]+1)%BV_PHONE_DIALOG_COUNT;
     gPhoneIntent[playerid][piDialog]=BV_PHONE_DIALOG_BASE+gPhoneSerial[playerid];
     gPhoneIntent[playerid][piAction]=action;gPhoneIntent[playerid][piAccount]=gA[playerid][aID];
     gPhoneIntent[playerid][piSession]=gA[playerid][aSession];gPhoneIntent[playerid][piEpoch]=gAuthEpoch[playerid];
     gPhoneIntent[playerid][piUntil]=gettime()+60;gPhoneIntent[playerid][piAmount]=amount;
     format(gPhoneIntent[playerid][piNumber],7,"%s",number);gPhoneIntent[playerid][piMessage]=message;
+    gPhoneIntent[playerid][piMarker]=markerID;gPhoneIntent[playerid][piShopRevision]=revision;
     return gPhoneIntent[playerid][piDialog];
 }
 stock BVPhone_Info(playerid) {
     if(!BVPhone_Player(playerid))return 0;
-    new number[7],balance,title[70],base[270]="Вставить SIM\nИзвлечь SIM\nПополнить баланс\nВходящие SMS\nНаписать SMS\nПозвонить\nОтветить\nОтклонить\nЗавершить вызов\nМагазин 24/7";
+    new number[7],balance,title[70],base[270];
+    format(base,sizeof base,"Вставить SIM\nИзвлечь SIM\nПополнить баланс\nВходящие SMS\nНаписать SMS\nПозвонить\nОтветить\nОтклонить\nЗавершить вызов\nМагазин 24/7\nНе беспокоить: %s",
+        gPhoneDnd[playerid] ? "вкл.":"выкл.");
     if(BVPhone_Active(playerid,number,sizeof number,balance))format(title,sizeof title,"Телефон · %s · %d руб.",number,balance);
     else format(title,sizeof title,"Телефон · %s",BVStage_Qty(gA[playerid][aID],BV_ITEM_PHONE)==1 ? "SIM не вставлена":"нет телефона");
     ShowPlayerDialog(playerid,BVPhone_NewDialog(playerid,pMenu),DIALOG_STYLE_LIST,title,base,"Выбрать","Закрыть");return 1;
 }
-stock BVPhone_OpenShop(playerid) {
-    if(!BVPhone_Player(playerid) || !BVBusiness_IsServiceNear(playerid,1)){
-        SendClientMessage(playerid,COLOR_INFO,"Нужен действующий магазин 24/7 рядом. Найдите его через /business.");
+stock BVPhone_OpenShop(playerid,markerID=0,expectedRevision=0) {
+    if(!BVPhone_Player(playerid))return 0;
+    new revision;
+    if(!markerID)markerID=BVPhone_NearestStore(playerid,revision);
+    else{
+        new data[BV_MARKER_ROW];
+        if(!BVPhone_Store(playerid,markerID,data,revision) || (expectedRevision && revision!=expectedRevision))markerID=0;
+    }
+    if(!markerID){
+        SendClientMessage(playerid,COLOR_INFO,"Этот магазин 24/7 недоступен. Выберите действующую точку через /business.");
         return 0;
     }
-    new body[170];format(body,sizeof body,"Телефон — %d руб.\nSIM с выбранным номером — %d руб.",BV_PHONE_PRICE,BV_SIM_PRICE);
-    ShowPlayerDialog(playerid,BVPhone_NewDialog(playerid,pShop),DIALOG_STYLE_LIST,"Магазин 24/7 · телефон и SIM",body,"Выбрать","Закрыть");return 1;
+    new title[52],body[170];format(title,sizeof title,"Магазин 24/7 №%d",markerID);
+    format(body,sizeof body,"Телефон — %d руб.\nSIM с выбранным номером — %d руб.",BV_PHONE_PRICE,BV_SIM_PRICE);
+    ShowPlayerDialog(playerid,BVPhone_NewDialog(playerid,pShop,0,"",0,markerID,revision),DIALOG_STYLE_LIST,title,body,"Выбрать","Закрыть");return 1;
 }
-stock BVPhone_BuyPrompt(playerid,item,const number[]="") {
-    if(!BVPhone_Player(playerid) || !BVBusiness_IsServiceNear(playerid,1)){BVPhone_OpenShop(playerid);return 0;}
+stock BVPhone_BuyPrompt(playerid,item,markerID,expectedRevision,const number[]="") {
+    new data[BV_MARKER_ROW],revision;
+    if(!BVPhone_Player(playerid) || !BVPhone_Store(playerid,markerID,data,revision) || revision!=expectedRevision){
+        SendClientMessage(playerid,COLOR_INFO,"Выбранный магазин 24/7 изменился или недоступен. Откройте магазин заново.");return 0;
+    }
     new body[250];
     if(item==BV_ITEM_SIM){
         if(!BVPhone_Number(number)){SendClientMessage(playerid,COLOR_INFO,"Номер: ровно 5 или 6 цифр, например 00123.");return 0;}
-        format(body,sizeof body,"Номер SIM: %s\nЦена: %d руб. из наличных. SIM останется в вашем инвентаре.\nПодтвердите у магазина в течение 60 секунд.",number,BV_SIM_PRICE);
-        ShowPlayerDialog(playerid,BVPhone_NewDialog(playerid,pBuySim,0,number),DIALOG_STYLE_MSGBOX,"Купить SIM",body,"Купить","Отмена");
+        format(body,sizeof body,"24/7 №%d · номер SIM: %s\nЦена: %d руб. из наличных. SIM останется в вашем инвентаре.\nПодтвердите у этого магазина в течение 60 секунд.",markerID,number,BV_SIM_PRICE);
+        ShowPlayerDialog(playerid,BVPhone_NewDialog(playerid,pBuySim,0,number,0,markerID,revision),DIALOG_STYLE_MSGBOX,"Купить SIM",body,"Купить","Отмена");
     }else{
-        format(body,sizeof body,"Телефон: %d руб. из наличных.\nПодтвердите у магазина в течение 60 секунд.",BV_PHONE_PRICE);
-        ShowPlayerDialog(playerid,BVPhone_NewDialog(playerid,pBuyPhone),DIALOG_STYLE_MSGBOX,"Купить телефон",body,"Купить","Отмена");
+        format(body,sizeof body,"24/7 №%d · телефон за %d руб. из наличных.\nПодтвердите у этого магазина в течение 60 секунд.",markerID,BV_PHONE_PRICE);
+        ShowPlayerDialog(playerid,BVPhone_NewDialog(playerid,pBuyPhone,0,"",0,markerID,revision),DIALOG_STYLE_MSGBOX,"Купить телефон",body,"Купить","Отмена");
     }
     return 1;
 }
@@ -370,6 +410,13 @@ stock BVPhone_RunSMS(playerid,const number[],const input[],source=0) {
     SendClientMessage(playerid,COLOR_INFO,BVPhone_Message(playerid,number,input,source) ? "Игровое SMS отправлено." :
         "SMS не отправлено. Проверьте номер, баланс, права чата и длину (1–80 знаков).");
 }
+stock BVPhone_Dnd(playerid,bool:enabled) {
+    if(!BVPhone_Player(playerid))return;
+    gPhoneDnd[playerid]=enabled;
+    SendClientMessage(playerid,COLOR_INFO,enabled ?
+        "Не беспокоить включён до выхода. Новые звонки отключены; SMS работают." :
+        "Не беспокоить выключен. Новые звонки снова доступны.");
+}
 stock BVPhone_MainChoice(playerid,row) {
     switch(row){
         case 0:BVPhone_ReportInsert(playerid,true);
@@ -385,6 +432,7 @@ stock BVPhone_MainChoice(playerid,row) {
         case 7:BVPhone_RunEnd(playerid,true);
         case 8:BVPhone_RunEnd(playerid,false);
         case 9:BVPhone_OpenShop(playerid);
+        case 10:{BVPhone_Dnd(playerid,!gPhoneDnd[playerid]);BVPhone_Info(playerid);}
     }
 }
 stock BVPhone_Dialog(playerid,dialog,response,listitem,const input[]) {
@@ -395,7 +443,8 @@ stock BVPhone_Dialog(playerid,dialog,response,listitem,const input[]) {
         gPhoneIntent[playerid][piAccount]!=gA[playerid][aID] || gPhoneIntent[playerid][piSession]!=gA[playerid][aSession] ||
         gPhoneIntent[playerid][piEpoch]!=gAuthEpoch[playerid])return 1;
     new BV_PHONE_ACTION:action=gPhoneIntent[playerid][piAction],amount=gPhoneIntent[playerid][piAmount],
-        message=gPhoneIntent[playerid][piMessage],number[7];
+        message=gPhoneIntent[playerid][piMessage],markerID=gPhoneIntent[playerid][piMarker],
+        shopRevision=gPhoneIntent[playerid][piShopRevision],number[7];
     if(!response){
         if(action==pInboxRead)BVPhone_Inbox(playerid,amount,gPhoneInboxAnchor[playerid]);
         else if(action==pInboxReply)BVPhone_InboxRead(playerid,amount,message);
@@ -405,15 +454,20 @@ stock BVPhone_Dialog(playerid,dialog,response,listitem,const input[]) {
     switch(action){
         case pMenu:BVPhone_MainChoice(playerid,listitem);
         case pShop:{
-            if(listitem==0)BVPhone_BuyPrompt(playerid,BV_ITEM_PHONE);
-            else if(listitem==1 && BVBusiness_IsServiceNear(playerid,1))
-                ShowPlayerDialog(playerid,BVPhone_NewDialog(playerid,pChooseNumber),DIALOG_STYLE_INPUT,"Выберите номер SIM",
-                    "Ровно 5 или 6 цифр. Начальные нули сохраняются, например 00123.","Далее","Отмена");
+            if(listitem==0)BVPhone_BuyPrompt(playerid,BV_ITEM_PHONE,markerID,shopRevision);
+            else if(listitem==1){
+                new data[BV_MARKER_ROW],revision;
+                if(BVPhone_Store(playerid,markerID,data,revision) && revision==shopRevision)
+                    ShowPlayerDialog(playerid,BVPhone_NewDialog(playerid,pChooseNumber,0,"",0,markerID,shopRevision),DIALOG_STYLE_INPUT,"Выберите номер SIM",
+                        "Ровно 5 или 6 цифр. Начальные нули сохраняются, например 00123.","Далее","Отмена");
+                else SendClientMessage(playerid,COLOR_INFO,"Выбранный магазин 24/7 изменился или недоступен. Откройте магазин заново.");
+            }
         }
-        case pChooseNumber:BVPhone_BuyPrompt(playerid,BV_ITEM_SIM,input);
+        case pChooseNumber:BVPhone_BuyPrompt(playerid,BV_ITEM_SIM,markerID,shopRevision,input);
         case pBuyPhone,pBuySim:SendClientMessage(playerid,COLOR_INFO,
-            BVPhone_Purchase(playerid,action==pBuyPhone ? BV_ITEM_PHONE:BV_ITEM_SIM,number) ? "Покупка сохранена в инвентаре. /phone" :
-            "Покупка не выполнена. Проверьте номер, наличные, инвентарь и расстояние до магазина.");
+            BVPhone_Purchase(playerid,action==pBuyPhone ? BV_ITEM_PHONE:BV_ITEM_SIM,markerID,shopRevision,number) ?
+            "Покупка сохранена в инвентаре. /phone" :
+            "Покупка не выполнена. Проверьте номер, наличные, инвентарь и выбранную точку 24/7. Ничего не списано.");
         case pTopupInput:{
             if(BV2_Number(input,amount))BVPhone_TopupPrompt(playerid,amount);
             else SendClientMessage(playerid,COLOR_INFO,"Введите сумму от 1 до 10000 руб.");
@@ -470,6 +524,12 @@ stock BVPhone_Command(playerid,const cmd[]) {
     else if(!strcmp(action,"insert",true) && !cmd[cursor])BVPhone_ReportInsert(playerid,true);
     else if(!strcmp(action,"eject",true) && !cmd[cursor])BVPhone_ReportInsert(playerid,false);
     else if(!strcmp(action,"inbox",true) && !cmd[cursor])BVPhone_Inbox(playerid);
+    else if(!strcmp(action,"dnd",true)){
+        if(!cmd[cursor])BVPhone_Dnd(playerid,!gPhoneDnd[playerid]);
+        else if(BV2_Word(cmd,cursor,value,sizeof value) && !cmd[cursor] && (!strcmp(value,"on",true) || !strcmp(value,"off",true)))
+            BVPhone_Dnd(playerid,!strcmp(value,"on",true));
+        else SendClientMessage(playerid,COLOR_INFO,"/phone dnd [on|off] — новые звонки на время этой сессии.");
+    }
     else if(!strcmp(action,"answer",true) && !cmd[cursor])BVPhone_RunAnswer(playerid);
     else if(!strcmp(action,"decline",true) && !cmd[cursor])BVPhone_RunEnd(playerid,true);
     else if(!strcmp(action,"hangup",true) && !cmd[cursor])BVPhone_RunEnd(playerid,false);
