@@ -33,7 +33,7 @@ def run(runtime:Path,report:Path):
         with closing(sqlite3.connect(db)) as connection:
             assert connection.execute('PRAGMA user_version').fetchone()[0]==99
             assert connection.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
-        result=dict(status='PASS',checks=checks,failures=failures,scope='Actual production SQLite schema migration in real open.mp VM. Isolated synthetic v1/v2/v3/v4/v5 accounts/items/orders/reports, owner4->owner6, coins/VIP/GPS/document preservation; no user database touched.',futureSchemaRejectedWithoutOverwrite=True,sourceSHA256=hashlib.sha256((source/'gamemodes/barviha.pwn').read_bytes()).hexdigest())
+        result=dict(status='PASS',checks=checks,failures=failures,scope='Actual production SQLite schema migration in real open.mp VM. Isolated synthetic v1/v2/v3/v4/v5/v6 accounts/items/orders/reports, owner4->owner6, coins/VIP/GPS/document preservation; no user database touched.',futureSchemaRejectedWithoutOverwrite=True,sourceSHA256=hashlib.sha256((source/'gamemodes/barviha.pwn').read_bytes()).hexdigest())
         report.parent.mkdir(parents=True,exist_ok=True);report.write_text(json.dumps(result,indent=2));print(json.dumps(result,indent=2))
     finally:
         if process:

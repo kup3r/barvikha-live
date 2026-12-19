@@ -1,6 +1,10 @@
 // Stage 6 families: server-owned membership; no effect on money, jobs or organisations.
 #define BV_FAMILY_INVITE_SECONDS (90)
 #define BV_FAMILY_INVITE_COOLDOWN (5)
+#define BV_FAMILY_ROSTER_ROWS (6)
+#define BV_FAMILY_ROSTER_OPEN (14)
+#define BV_FAMILY_ROSTER_PAGE (15)
+new gFamilyRosterPage[MAX_PLAYERS],gFamilyRosterPages[MAX_PLAYERS];
 enum BV_FAMILY_INVITE {
     fInviteID, fFamily, fAccount, fEpoch, fLeader, fLeaderSlot, fLeaderEpoch, fUntil
 }
@@ -141,6 +145,67 @@ stock bool:BVFamily_Disband(playerid) {
     return true;
 }
 
+// Resolve by the viewer's persisted membership, never by a user-supplied family ID.
+// Returns zero for no access, negative for a storage error, or the visible row count.
+stock BVFamily_RosterBody(playerid,expected,&page,&pages,&id,body[],size) {
+    id=0;pages=0;body[0]=0;
+    if(!BVAuth_Logged(playerid) || !gEntered[playerid])return 0;
+    new account=gA[playerid][aID],leader,familyName[25],query[430],count;
+    if(!BVFamily_Get(account,id,leader,familyName,sizeof familyName))return -1;
+    if(id<1 || (expected>0 && id!=expected))return 0;
+    format(query,sizeof query,"SELECT count(*) AS value FROM family_members WHERE family_id=%d",id);
+    if(!BV_Int(query,count) || count<1)return -1;
+    pages=1+(count-1)/BV_FAMILY_ROSTER_ROWS;
+    if(page<1)page=1;
+    if(page>pages)page=pages;
+    format(query,sizeof query,"SELECT m.account_id,CASE WHEN a.rus_enabled=1 THEN a.rus_hex ELSE '' END AS public_name_hex FROM family_members m JOIN accounts a ON a.id=m.account_id JOIN family_members v ON v.account_id=%d AND v.family_id=m.family_id WHERE m.family_id=%d ORDER BY m.account_id LIMIT %d OFFSET %d",account,id,BV_FAMILY_ROSTER_ROWS,(page-1)*BV_FAMILY_ROSTER_ROWS);
+    new DBResult:r=BVDB_Query(gDatabase,query);
+    if(!r)return -1;
+    new rows=BVDB_Rows(r);
+    if(rows<1 || rows>BV_FAMILY_ROSTER_ROWS){BVDB_Free(r);return -1;}
+    format(body,size,"%s · участников: %d\nСтраница %d/%d · лидер #%d\n\n",familyName,count,page,pages,leader);
+    new name[25],hex[49],line[94];
+    for(new i=0;i<rows;i++){
+        new member=BVDB_Int(r,"account_id"),slot=BV2_Online(member);
+        new bool:online=slot!=INVALID_PLAYER_ID && gEntered[slot];
+        name[0]=0;
+        if(online)BVName_GetDisplay(slot,name,sizeof name);
+        else {
+            BVDB_String(r,"public_name_hex",hex,sizeof hex);
+            if(!BV_Unhex(hex,name,sizeof name))name[0]=0;
+        }
+        if(!BVName_Valid(name))format(name,sizeof name,"Игрок");
+        format(line,sizeof line,"#%d · %s · %s%s\n",member,name,online ? "Онлайн":"Офлайн",member==leader ? " · лидер":"");
+        strcat(body,line,size);
+        BVDB_Next(r);
+    }
+    BVDB_Free(r);return rows;
+}
+stock bool:BVFamily_Roster(playerid,page=1,expected=0) {
+    new id,pages,body[650];
+    new rows=BVFamily_RosterBody(playerid,expected,page,pages,id,body,sizeof body);
+    if(rows<1){
+        SendClientMessage(playerid,COLOR_INFO,rows<0 ? "Состав семьи временно недоступен.":"Состав доступен только участникам этой семьи.");
+        return false;
+    }
+    gFamilyRosterPage[playerid]=page;gFamilyRosterPages[playerid]=pages;
+    ShowPlayerDialog(playerid,BV4_DialogID(playerid,BV_FAMILY_ROSTER_PAGE,id),DIALOG_STYLE_MSGBOX,
+        "Состав семьи",body,page<pages ? "Далее":"К семье",page>1 ? "Назад":pages>1 ? "К семье":"Закрыть");
+    return true;
+}
+stock BVFamily_Dialog(playerid,action,target,response) {
+    if(action==BV_FAMILY_ROSTER_OPEN){
+        if(response)BVFamily_Roster(playerid,1,target);
+        return 1;
+    }
+    if(action!=BV_FAMILY_ROSTER_PAGE)return 0;
+    new page=gFamilyRosterPage[playerid],pages=gFamilyRosterPages[playerid];
+    if(response && page<pages)BVFamily_Roster(playerid,page+1,target);
+    else if(!response && page>1)BVFamily_Roster(playerid,page-1,target);
+    else if((response || pages>1) && BVAuth_Logged(playerid) && gEntered[playerid])BVFamily_Menu(playerid);
+    return 1;
+}
+
 stock BVFamily_Menu(playerid) {
     new id,leader,name[25],body[650],query[120],count;
     if(!BVFamily_Get(gA[playerid][aID],id,leader,name,sizeof name)){
@@ -162,7 +227,8 @@ stock BVFamily_Menu(playerid) {
         else format(body,sizeof body,"%s\nВы участник · участников: %d\n/family leave — выйти из семьи",name,count);
     }
     if(id>0)strcat(body,"\n\n/fam Текст — семейный чат",sizeof body);
-    ShowPlayerDialog(playerid,BV4_DialogID(playerid,0),DIALOG_STYLE_MSGBOX,"Семья",body,"Закрыть","");
+    if(id>0)ShowPlayerDialog(playerid,BV4_DialogID(playerid,BV_FAMILY_ROSTER_OPEN,id),DIALOG_STYLE_MSGBOX,"Семья",body,"Участники","Закрыть");
+    else ShowPlayerDialog(playerid,BV4_DialogID(playerid,0),DIALOG_STYLE_MSGBOX,"Семья",body,"Закрыть","");
 }
 
 stock BVFamily_Command(playerid,const cmd[]) {
@@ -171,6 +237,13 @@ stock BVFamily_Command(playerid,const cmd[]) {
     if(!BVAuth_Logged(playerid) || !gEntered[playerid])return 1;
     if(!cmd[pos]){BVFamily_Menu(playerid);return 1;}
     if(!BV2_Word(cmd,pos,action,sizeof action)){BVFamily_Menu(playerid);return 1;}
+    if(!strcmp(action,"members",true)){
+        number=1;
+        if(cmd[pos] && (!BV2_Word(cmd,pos,argument,sizeof argument) || cmd[pos] || !BV2_Number(argument,number) || number<1))
+            SendClientMessage(playerid,COLOR_INFO,"/family members [номер страницы от 1].");
+        else BVFamily_Roster(playerid,number);
+        return 1;
+    }
     if(!strcmp(action,"create",true))
         SendClientMessage(playerid,COLOR_INFO,BVFamily_Create(playerid,cmd[pos]) ? "Семья создана. /family":"Не удалось создать семью: проверьте имя, доступность названия и своё членство. /family");
     else if(!strcmp(action,"invite",true) && BV2_Word(cmd,pos,argument,sizeof argument) && !cmd[pos] && BV2_Number(argument,number))

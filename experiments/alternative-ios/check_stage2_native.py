@@ -72,6 +72,47 @@ check(BarvikhaMapIntent.cell(SIMD2(3000,3000))==255 && BarvikhaMapIntent.cell(SI
 check(BarvikhaMapIntent.cell(SIMD2(3001,0))==nil,"outside map rejected before integer conversion")
 check(BarvikhaMapIntent.command(point:SIMD3(-32,2717,4.05))=="/bvmapclosed 0 -32.000 2717.000 4.050","personal marker wire uses POSIX decimals")
 check(BarvikhaMapIntent.command(point:SIMD3(0,0,Float.infinity))==nil,"nonfinite marker height never sent")
+// BEGIN GPS FAVORITES CHECKS
+var favorites=BarvikhaGPSFavorites()
+let existingGPS=BarvikhaPlace(id:8,category:4,name:"Автосалон",x:-32,y:2717,z:4.05)
+let nearbyGPS=BarvikhaPlace(id:4,category:2,name:"Автовокзал",x:1,y:2,z:3)
+let movedGPS=BarvikhaPlace(id:8,category:4,name:"Автосалон",x:-31,y:2718,z:4.05)
+check(existingGPS.displayTitle=="#8 · Автосалон","GPS result visibly exposes its stable server ID")
+check(favorites.toggle(9,in:[existingGPS]) == .unavailable && favorites.ids.isEmpty,"unpublished point cannot be favorited")
+check(favorites.toggle(8,in:[existingGPS,nearbyGPS]) == .added && favorites.toggle(4,in:[existingGPS,nearbyGPS]) == .added,"favorites add only actual catalogue points")
+check(favorites.rows(in:[nearbyGPS,movedGPS]) == [movedGPS,nearbyGPS],"favorites follow current server coordinates and retain addition order")
+favorites.retain(in:[nearbyGPS])
+check(favorites.ids == [4] && favorites.rows(in:[nearbyGPS,movedGPS]) == [nearbyGPS],"a removed point stays unstarred even if ID later reappears")
+check(favorites.toggle(4,in:[nearbyGPS]) == .removed && favorites.ids.isEmpty,"star toggles off without affecting selection")
+let manyGPS=(1...13).map{BarvikhaPlace(id:$0,category:4,name:"Точка",x:0,y:0,z:0)}
+for point in manyGPS.prefix(12){precondition(favorites.toggle(point.id,in:manyGPS) == .added)}
+check(favorites.toggle(13,in:manyGPS) == .limit && favorites.ids.count==12,"quick-access section has a bounded size")
+var favoritesIntent=BarvikhaMapIntent()
+favoritesIntent.gps(8)
+check(favoritesIntent.discardMissingGPS(in:[nearbyGPS]) && favoritesIntent.take()==nil,"removed GPS selection cannot request a map-close action")
+favoritesIntent.personal(SIMD2(10,20))
+check(!favoritesIntent.discardMissingGPS(in:[]) && favoritesIntent.take() == .personal(SIMD2(10,20)),"GPS changes do not alter a personal map marker")
+let gpsSession=BarvikhaClientState()
+func acceptGPS(_ state:BarvikhaClientState,_ revision:Int){
+    _=state.consume("~BVU2~NB|\\(revision)|1")
+    _=state.consume("~BVU2~N|\\(revision)|8|4|-32|2717|4.05|41")
+    _=state.consume("~BVU2~NE|\\(revision)|0")
+}
+acceptGPS(gpsSession,1)
+check(gpsSession.toggleFavorite(8) == .added,"favorite uses the committed server catalogue")
+_=gpsSession.consume("~BVU2~NB|2|1")
+check(gpsSession.consume("~BVU2~NE|2|0")==nil && gpsSession.favorites.ids == [8],"incomplete snapshot leaves the current catalogue and favorites untouched")
+_=gpsSession.consume("~BVU2~NB|3|0")
+_=gpsSession.consume("~BVU2~NE|3|0")
+check(gpsSession.favorites.ids.isEmpty && gpsSession.places.isEmpty,"complete empty snapshot removes unavailable favorites")
+acceptGPS(gpsSession,1)
+check(gpsSession.places.isEmpty && gpsSession.toggleFavorite(8) == .unavailable,"stale snapshot cannot resurrect a removed GPS row")
+acceptGPS(gpsSession,4)
+check(gpsSession.toggleFavorite(8) == .added,"newer live snapshot can be used again")
+gpsSession.reset()
+acceptGPS(gpsSession,1)
+check(gpsSession.favorites.ids.isEmpty && gpsSession.places.first?.id==8,"new connection accepts new revision but does not inherit stars")
+// END GPS FAVORITES CHECKS
 // BEGIN PAUSE ACTION CHECKS
 check(BarvikhaPauseShortcut.bank.command(openedGeneration:7,currentGeneration:7,playable:true,uncovered:true)=="/bank","pause Bank goes through the existing server command")
 check(BarvikhaPauseShortcut.vip.command(openedGeneration:7,currentGeneration:7,playable:true,uncovered:true)=="/vipmenu","pause VIP goes through the existing server command")
@@ -91,7 +132,7 @@ for index in [UInt32(0),1,2,3,4,5]{u32(index)}
 let collision=try WorldCollision(data:cell)
 check(collision.height(x:0,y:0,near:1400,maxDrop:1450)==12,"marker picks upper physical surface from decoded installed collision format")
 check(collision.height(x:10,y:10,near:1400,maxDrop:1450)==nil,"empty map tile does not invent a floor")
-let report:[String:Any]=["status":"PASS","checks":checks,"scope":"Actual Swift money/UI-state/pickup codecs, GPS search, map selection, pause action policy and SCL2 decoder; real Pawn VM metadata fixtures, synthetic floor fixture. No UIKit rendering, Metal or physical iPhone test."]
+let report:[String:Any]=["status":"PASS","checks":checks,"scope":"Actual Swift money/UI-state/pickup codecs, GPS search and favorites, map selection, pause action policy and SCL2 decoder; real Pawn VM metadata fixtures, synthetic floor fixture. No UIKit rendering, Metal or physical iPhone test."]
 try JSONSerialization.data(withJSONObject:report,options:[.prettyPrinted,.sortedKeys]).write(to:URL(fileURLWithPath:CommandLine.arguments[1]));print("Stage2 native checks:",checks)
 '''.replace('FRAMES',json.dumps(frames,ensure_ascii=True))
     dest=output/'main.swift';dest.write_text(main,encoding='utf-8');exe=output/'check-stage2'

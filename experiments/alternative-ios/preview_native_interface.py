@@ -98,7 +98,14 @@ final class LoadingPreview:UIViewController {
   else if screen=="registration" {controller=NativeSAMPDialogController(dialog:.init(id:1501,style:.password,title:"Регистрация",button1:"Продолжить",button2:"Выход",message:"Новый аккаунт: Kuper_Test\\nПридумайте пароль: 8–32 символа.\\nПовторите пароль на следующем шаге."),onResponse:{_ in false})}
   else if screen=="map" {
    let map=NativeCityMapViewController(image:BarvikhaArt.image("radar_atlas"),position:SIMD2(806,2422),players:[],vehicles:[],target:nil)
-   map.updatePlaces([.init(id:1,category:0,name:"Правительство",x:-326.75,y:1748.25,z:4.05),.init(id:2,category:1,name:"Полиция",x:298.25,y:1498.25,z:4.05),.init(id:4,category:2,name:"Автовокзал",x:806.25,y:2422.25,z:8.128)])
+   let places:[BarvikhaPlace]=[.init(id:1,category:0,name:"Правительство",x:-326.75,y:1748.25,z:4.05),.init(id:2,category:1,name:"Полиция",x:298.25,y:1498.25,z:4.05),.init(id:4,category:2,name:"Автовокзал",x:806.25,y:2422.25,z:8.128)]
+   var favorites=BarvikhaGPSFavorites()
+   _=favorites.toggle(4,in:places)
+   map.updatePlaces(places,favorites:favorites)
+   map.onToggleFavorite={id in
+    let change=favorites.toggle(id,in:places)
+    return (favorites,change)
+   }
    controller=map
   }
   else {

@@ -31,7 +31,10 @@ def patch(app:Path):
             else if !consumeBarvikhaName(line) {onChat?(line)}''')
     f='NativeSAMPWorldConnection.swift'
     edit(f,'        client.onChat = {','''        client.onCash = {[weak self] in self?.onEvent?(["t":"cash","amount":$0])}
-        client.onBarvikhaUI = {[weak self] in self?.onEvent?(["t":"barvikhaUI","line":$0])}
+        client.onBarvikhaUI = {[weak self] line in
+            guard let self else{return}
+            self.onEvent?(["t":"barvikhaUI","line":line,"source":self.client,"generation":self.client.gameplayGeneration])
+        }
         client.onChat = {''')
     f='NativeMultiplayerClient.swift'
     edit(f,'            case "chat":if let line=message["text"]', '''            case "cash":if let amount=message["amount"]as?Int{self.cash=amount}
@@ -41,6 +44,7 @@ def patch(app:Path):
     private let barvikhaClientState=BarvikhaClientState()
     private weak var barvikhaInventoryPanel:NativeBarvikhaInventoryController?
     private var barvikhaGeneration:UInt64?
+    private weak var barvikhaObservedClient:NativeSAMPClient?
     private var barvikhaInventoryRequested=false
     private var barvikhaPendingInventory:BarvikhaInventory?
     private var barvikhaWantsMap=false''')
@@ -76,7 +80,7 @@ def patch(app:Path):
             if let panel=barvikhaInventoryPanel,panel.presentingViewController != nil,!panel.isBeingDismissed {panel.update(value)}
             else if open{barvikhaPendingInventory=value}
         case .places(let values,let open):
-            if let map=presentedViewController as? NativeCityMapViewController{map.updatePlaces(values)}
+            if let map=presentedViewController as? NativeCityMapViewController{map.updatePlaces(values,favorites:barvikhaClientState.favorites)}
             else if open{barvikhaWantsMap=true}
         case .waypoint(let place):
             let point=place.map{SIMD2($0.x,$0.y)};gameHUD.radar.waypoint=point
@@ -90,12 +94,27 @@ def patch(app:Path):
             barvikhaInventoryPanel?.invalidate();barvikhaInventoryPanel=nil
         }
         gameHUD.updateBarvikhaNorth()''')
-    edit(f,'        map.modalPresentationStyle = .overFullScreen','''        map.updatePlaces(barvikhaClientState.places)
-        map.onGPS={[weak self] id in self?.network.sendChat("/gps \\(id)")}
+    edit(f,'        map.modalPresentationStyle = .overFullScreen','''        map.updatePlaces(barvikhaClientState.places,favorites:barvikhaClientState.favorites)
+        let mapClient=barvikhaObservedClient,mapGeneration=barvikhaGeneration
+        if mapClient != nil {
+            map.onGPS={[weak self,weak mapClient] id in
+                guard let self,self.isCurrentBarvikhaMapSession(mapClient,mapGeneration),
+                      id==0 || self.barvikhaClientState.places.contains(where:{$0.id==id}) else{return}
+                self.network.sendChat("/gps \\(id)")
+            }
+            map.onToggleFavorite={[weak self,weak mapClient] id in
+                guard let self,self.isCurrentBarvikhaMapSession(mapClient,mapGeneration)else{return nil}
+                let change=self.barvikhaClientState.toggleFavorite(id)
+                return (self.barvikhaClientState.favorites,change)
+            }
+        }
         map.modalPresentationStyle = .overFullScreen''')
-    edit(f,'        heldKeys.removeAll();firePressed=false\n        let map = NativeCityMapViewController','        resetControls()\n        let map = NativeCityMapViewController')
+    edit(f,'        heldKeys.removeAll();firePressed=false\n        let map = NativeCityMapViewController','        resetControls();synchronizeBarvikhaGeneration()\n        let map = NativeCityMapViewController')
     edit(f,'        case "rpc":\n','''        case "cash":gameHUD.updateCash(network.cash)
-        case "barvikhaUI":if let line=event["line"]as?String{receiveBarvikhaUI(line)}
+        case "barvikhaUI":
+            if let line=event["line"]as?String,let source=event["source"]as?NativeSAMPClient,
+               let generation=event["generation"]as?UInt64,source.gameplayGeneration==generation,
+               source===(network.legacy as? NativeSAMPWorldConnection)?.client {receiveBarvikhaUI(line)}
         case "rpc":
 ''')
     patch_pickups(app)
@@ -124,9 +143,18 @@ def patch_pickups(app:Path):
         let inventory=button("",action:''')
     edit(f,'    @objc private func openBarvikhaInventory()', '''    @objc private func useBarvikhaEntrance(){guard sessionPlayable,presentedViewController==nil,let id=barvikhaPickups.nearest else{return};resetControls();_=network.legacy?.send(["t":"rpc","data":BarvikhaEntrancePickup.collect(id)])}
     @objc private func openBarvikhaInventory()''')
-    edit(f,'    private func receiveBarvikhaUI(_ line:String) {','''    private func synchronizeBarvikhaGeneration(){
-        if let client=(network.legacy as? NativeSAMPWorldConnection)?.client,barvikhaGeneration != client.gameplayGeneration {
-            barvikhaGeneration=client.gameplayGeneration;barvikhaClientState.reset();barvikhaInventoryRequested=false;barvikhaPendingInventory=nil;barvikhaWantsMap=false;barvikhaPickups.reset();barvikhaEnter.isHidden=true
+    edit(f,'    private func receiveBarvikhaUI(_ line:String) {','''    private func isCurrentBarvikhaMapSession(_ client:NativeSAMPClient?,_ generation:UInt64?)->Bool{
+        guard !gameStopped,sessionPlayable,let client,let generation,
+              client===(network.legacy as? NativeSAMPWorldConnection)?.client else{return false}
+        return client.gameplayGeneration==generation
+    }
+    private func synchronizeBarvikhaGeneration(){
+        let client=(network.legacy as? NativeSAMPWorldConnection)?.client,generation=client?.gameplayGeneration
+        if barvikhaObservedClient !== client || barvikhaGeneration != generation {
+            barvikhaObservedClient=client;barvikhaGeneration=generation;barvikhaClientState.reset()
+            barvikhaInventoryRequested=false;barvikhaPendingInventory=nil;barvikhaWantsMap=false;barvikhaPickups.reset();barvikhaEnter.isHidden=true
+            gameHUD.radar.waypoint=nil
+            (presentedViewController as? NativeCityMapViewController)?.invalidateServerSession()
             barvikhaInventoryPanel?.invalidate();barvikhaInventoryPanel=nil
         }
     }

@@ -13,6 +13,7 @@ struct BarvikhaInventory:Equatable {let token:Int,capacity:Int,items:[BarvikhaIt
 struct BarvikhaPlace:Equatable {
     let id:Int,category:Int,name:String,x:Float,y:Float,z:Float
     static let categories=["Важные места","Организации","Транспорт","Работы","Услуги"]
+    var displayTitle:String{"#\(id) · \(name)"}
     struct Group {let category:Int,places:[BarvikhaPlace]}
     private static func normalize(_ value:String)->String {
         value.lowercased().replacingOccurrences(of:"ё",with:"е")
@@ -39,15 +40,38 @@ struct BarvikhaPlace:Equatable {
         }
     }
 }
+/// Local preference for one connected session. Never stores coordinates.
+struct BarvikhaGPSFavorites {
+    enum Change:Equatable {case added,removed,unavailable,limit}
+    static let maximum=12
+    private(set) var ids=[Int]()
+
+    func contains(_ id:Int)->Bool{ids.contains(id)}
+    func rows(in places:[BarvikhaPlace])->[BarvikhaPlace] {
+        ids.compactMap{id in places.first{$0.id==id}}
+    }
+    mutating func retain(in places:[BarvikhaPlace]) {
+        let current=Set(places.map(\.id));ids.removeAll{!current.contains($0)}
+    }
+    mutating func toggle(_ id:Int,in places:[BarvikhaPlace])->Change {
+        guard id>0,places.contains(where:{$0.id==id})else{return .unavailable}
+        if let index=ids.firstIndex(of:id){ids.remove(at:index);return .removed}
+        guard ids.count<Self.maximum else{return .limit}
+        ids.append(id);return .added
+    }
+}
 final class BarvikhaClientState {
     static let prefix="~BVU2~"
     private(set) var inventory:BarvikhaInventory?
     private(set) var places=[BarvikhaPlace]()
+    private(set) var favorites=BarvikhaGPSFavorites()
+    private var latestPlacesToken=0
+    func toggleFavorite(_ id:Int)->BarvikhaGPSFavorites.Change{favorites.toggle(id,in:places)}
     private var pending:(token:Int,capacity:Int,count:Int,open:Bool,items:[Int:BarvikhaItem])?
     private var nav:(token:Int,count:Int,places:[Int:BarvikhaPlace])?
     private(set) var latestInventoryToken=0
     enum Event {case inventory(BarvikhaInventory,open:Bool),places([BarvikhaPlace],open:Bool),waypoint(BarvikhaPlace?),closed}
-    func reset(){inventory=nil;places=[];pending=nil;nav=nil;latestInventoryToken=0}
+    func reset(){inventory=nil;places=[];favorites=BarvikhaGPSFavorites();pending=nil;nav=nil;latestInventoryToken=0;latestPlacesToken=0}
     private func hex(_ value:Substring)->String? {
         guard value.count<=160,value.count%2==0 else{return nil}
         let a=Array(value.utf8);var data=Data()
@@ -71,13 +95,14 @@ final class BarvikhaClientState {
             let rows=(0..<next.count).compactMap{next.items[$0]};guard Set(rows.map(\.id)).count==rows.count else{pending=nil;return nil}
             let value=BarvikhaInventory(token:t,capacity:next.capacity,items:rows);latestInventoryToken=t;inventory=value;pending=nil;return .inventory(value,open:next.open)
         case "NB":
-            guard p.count==3,let t=integer(1),let count=integer(2),count<=128 else{return nil};nav=(t,count,[:])
+            guard p.count==3,let t=integer(1),t>latestPlacesToken,t>(nav?.token ?? 0),let count=integer(2),count<=128 else{return nil};nav=(t,count,[:])
         case "N":
             guard p.count==8,let t=integer(1),var next=nav,next.token==t,next.places.count<next.count,let id=integer(2),id>0,let cat=integer(3),BarvikhaPlace.categories.indices.contains(cat),let x=Float(p[4]),let y=Float(p[5]),let z=Float(p[6]),[x,y,z].allSatisfy({$0.isFinite && abs($0)<10000}),let name=hex(p[7]),!name.isEmpty,next.places[id]==nil else{return nil}
             next.places[id]=BarvikhaPlace(id:id,category:cat,name:name,x:x,y:y,z:z);nav=next
         case "NE":
             guard p.count==3,let t=integer(1),let next=nav,next.token==t,next.places.count==next.count,let open=integer(2),open<=1 else{return nil}
-            places=next.places.values.sorted{$0.id<$1.id};nav=nil;return .places(places,open:open==1)
+            places=next.places.values.sorted{$0.id<$1.id};latestPlacesToken=t;nav=nil
+            favorites.retain(in:places);return .places(places,open:open==1)
         case "W":
             guard p.count==2,let id=integer(1) else{return nil}
             if id==0{return .waypoint(nil)}

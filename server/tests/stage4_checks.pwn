@@ -111,6 +111,31 @@ stock QStage4Start() {
     Check(!BVDealer_Call(0,owned) && BVDealer_Call(1,owned),"garage call verifies account ownership");gGarageLast[1]=0;
     Check(!BVDealer_Call(1,owned),"existing world vehicle cannot be cloned by repeated garage calls");
     BV4_Cleanup(1);BVDealer_Garage(1);Check(gGarageRows[1][0]==owned,"cleanup removes world instance while persistent garage ownership remains");
+    new currentGarage=gMenuDialog[1],baseSpawns=qVehiclesCreated, bool:garageSeed=BV_Begin();
+    if(garageSeed){
+        format(query,sizeof query,"UPDATE owned_vehicles SET id=%d WHERE id=%d",owned+100,owned);
+        garageSeed=BV_SQL(query);
+        format(query,sizeof query,"INSERT INTO owned_vehicles(id,account_id,catalog_row,source_model,runtime_model,price,created_at) VALUES(%d,%d,999,0,405,1,0)",owned,gA[1][aID]);
+        garageSeed=garageSeed && BV_SQL(query);
+        if(garageSeed){
+            BV4_Command(1,"/mycars");
+            new legacyText=strfind(qDialogBody[1],"Модель #405"),divoText=strfind(qDialogBody[1],"Bugatti Divo");
+            Check(gGarageRows[1][0]==owned && gGarageRows[1][1]==owned+100 && legacyText>=0 && divoText>legacyText,
+                  "garage renders one line per owned ID including an old catalog row");
+            Check(strfind(qDialogBody[1],"Нужен пакет")>=0 && !BVDealer_ClientModel(1,405) && BVDealer_ClientModel(1,411),
+                  "garage model availability uses the same gate as summon");
+            new garageDialog=gMenuDialog[1];BV4_Dialog(1,currentGarage,1,0,"");
+            Check(gMenuDialog[1]==garageDialog && qVehiclesCreated==baseSpawns,"a stale garage reply cannot summon any vehicle");
+            BV4_Dialog(1,garageDialog,1,0,"");
+            Check(qVehiclesCreated==baseSpawns,"visible unsupported legacy row cannot summon another car");
+            BV4_Command(1,"/mycars");BV4_Dialog(1,gMenuDialog[1],1,1,"");
+            Check(qVehiclesCreated==baseSpawns+1,"second visible garage row summons the selected Divo");
+            BV4_Cleanup(1);
+        }
+        BV_Rollback();
+    }
+    Check(garageSeed && Scalar("SELECT count(*) AS value FROM owned_vehicles")==1,
+          "legacy garage fixture leaves real owned rows and economics unchanged");
     BV4_Menu(1);dialog=gMenuDialog[1];BV4_Dialog(1,dialog,1,0,"");Check(gMenuAction[1]==2,"player menu opens statistics through existing server dialogs");
     Check(!BV4_Dialog(1,dialog,1,0,""),"expired menu response cannot run another action");
     gAuthLastAttempt[1]=0;BV4_PasswordStart(1);gAuthLastAttempt[1]=0;BV4_Dialog(1,BV_D_PASS_OLD,1,0,"Неверный_123!");qSPhase=6;
@@ -139,7 +164,7 @@ stock QStage4Tick() {
         Check(qPassVerified==1,"new account password is verified by real bcrypt against persisted hash");
         new epoch=gPassEpoch[1];BV4_PasswordVerified(1,true,epoch-1,gAuthEpoch[1],gA[1][aID]);
         Check(gPassPhase[1]==0,"stale password callback cannot reopen credentials flow");
-        BV4_Cleanup(1);QStage5();QStage5Bank();QStage5Moderation();QFamily();printf("STAGE_TEST_RESULT_NONCE checks=%d failures=%d",qChecks,qFailures);qPhase=99;qSPhase=99;
+        BV4_Cleanup(1);QStage5();QStage5Bank();QStage5Moderation();QFamily();QMapMarkers();printf("STAGE_TEST_RESULT_NONCE checks=%d failures=%d",qChecks,qFailures);qPhase=99;qSPhase=99;
     }
     return 1;
 }

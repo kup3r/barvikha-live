@@ -7,14 +7,15 @@ def patch(app:Path):
     shutil.copy2(here/'NativeBarvikhaMapIntent.swift',app/'BarvikhaLauncher/NativeBarvikhaMapIntent.swift')
     def edit(name,before,after):
         p=app/name;s=p.read_text(encoding='utf-8');assert s.count(before)==1,(name,before[:80]);p.write_text(s.replace(before,after),encoding='utf-8')
-    edit('NativeGameViewController.swift','        map.modalPresentationStyle = .overFullScreen','''        let mapGeneration=barvikhaGeneration
-        map.onClosed={[weak self] selection in
-            guard let self,self.sessionPlayable,self.barvikhaGeneration==mapGeneration else{return}
+    edit('NativeGameViewController.swift','        map.modalPresentationStyle = .overFullScreen','''        map.onClosed={[weak self,weak mapClient] selection in
+            guard let self,self.isCurrentBarvikhaMapSession(mapClient,mapGeneration)else{return}
             switch selection {
-            case .gps(let id):self.network.sendChat("/bvmapclosed \\(id)")
+            case .gps(let id):
+                guard self.barvikhaClientState.places.contains(where:{$0.id==id})else{return}
+                self.network.sendChat("/bvmapclosed \\(id)")
             case .personal(let point):
-                self.renderer?.barvikhaMapDestination(point){[weak self] position in
-                    guard let self,self.sessionPlayable,self.barvikhaGeneration==mapGeneration else{return}
+                self.renderer?.barvikhaMapDestination(point){[weak self,weak mapClient] position in
+                    guard let self,self.isCurrentBarvikhaMapSession(mapClient,mapGeneration)else{return}
                     guard let position,let command=BarvikhaMapIntent.command(point:position) else{self.status.text="Для этой метки не найдена поверхность. Выберите другую точку.";return}
                     self.network.sendChat(command)
                 }

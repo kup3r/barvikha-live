@@ -1,3 +1,42 @@
+stock QFamilyRosterPages(family,first,second) {
+    // Offline fixtures are inserted out of order and rolled back in this isolated DB.
+    if(!BV_Begin()){Check(false,"open isolated roster fixture transaction");return;}
+    new query[390],loginHex[49],publicHex[49],body[650],label[70],page,pages,seenFamily;
+    BV_Hex("FixturePrivateLogin",loginHex,sizeof loginHex);BV_Hex("Северный_Участник",publicHex,sizeof publicHex);
+    new bool:seeded=true;
+    for(new slot=8;slot>0;slot--){
+        new id=900000+slot;
+        format(query,sizeof query,"INSERT INTO accounts(id,login_key,login_hex,password_hash,rus_hex,rus_enabled,created_at,updated_at) VALUES(%d,'qa_roster_%d','%s','fixture_no_password','%s',%d,1,1)",id,id,loginHex,publicHex,slot==5 ? 1:0);
+        if(!BV_SQL(query))seeded=false;
+        format(query,sizeof query,"INSERT INTO family_members(account_id,family_id,joined_at) VALUES(%d,%d,1)",id,family);
+        if(!BV_SQL(query))seeded=false;
+    }
+    Check(seeded,"seed offline family members with durable account IDs in reverse order");
+    page=1;
+    Check(BVFamily_RosterBody(0,0,page,pages,seenFamily,body,sizeof body)==6 && page==1 && pages==2 && seenFamily==family,"first page is bounded to six rows");
+    new low=strfind(body,"#900001 ·"),high=strfind(body,"#900002 ·");
+    Check(low>=0 && high>low && strfind(body,"#900005 ·")==-1,"first page is ordered by persisted account ID rather than insertion or online state");
+    format(label,sizeof label,"#%d ·",first);low=strfind(body,label);
+    format(label,sizeof label,"#%d ·",second);high=strfind(body,label);
+    Check(low>=0 && high>low && strfind(body,"Онлайн")>=0 && strfind(body,"Офлайн")>=0,"first page shows real online and offline status with stable order");
+    Check(strfind(body,"#900003 · Игрок · Офлайн")>=0 && strfind(body,"FixturePrivateLogin")==-1 && strfind(body,"fixture_no_password")==-1,"offline fallback exposes neither login nor private data");
+
+    BVFamily_Command(0,"/family members");new roster=gMenuDialog[0];
+    Check(gMenuAction[0]==BV_FAMILY_ROSTER_PAGE && gFamilyRosterPage[0]==1,"typing family members opens the first roster page");
+    BV4_Dialog(0,roster,1,0,"");
+    Check(gFamilyRosterPage[0]==2 && strfind(qDialogBody[0],"Страница 2/2")>=0 && !BV4_Dialog(0,roster,1,0,""),"Next opens page two and invalidates the previous dialog response");
+    roster=gMenuDialog[0];BV4_Dialog(0,roster,0,0,"");
+    Check(gFamilyRosterPage[0]==1 && strfind(qDialogBody[0],"Страница 1/2")>=0,"Back returns to page one");
+    BVFamily_Command(0,"/family members 2000000000");
+    Check(gFamilyRosterPage[0]==2 && strfind(qDialogBody[0],"Страница 2/2")>=0,"oversized page is clamped before computing SQL offset");
+    roster=gMenuDialog[0];BVFamily_Command(0,"/family members 0");
+    Check(gMenuDialog[0]==roster && strfind(qSLast[0],"номер страницы от 1")>=0,"zero page is rejected without opening a new dialog");
+    page=2;
+    Check(BVFamily_RosterBody(0,0,page,pages,seenFamily,body,sizeof body)==4 && strfind(body,"#900005 · Северный_Участник · Офлайн")>=0 && strfind(body,"#900004 ·")==-1 && strfind(body,"#900008 ·")>=0,"last page is partial, disjoint, and exposes only an enabled public offline nickname");
+    BV_Rollback();
+    Check(Scalar("SELECT count(*) AS value FROM family_members")==2,"extra pagination fixtures leave no persistent accounts in family");
+}
+
 stock QFamily() {
     new first=gA[0][aID],second=gA[1][aID],family,leader,name[25],ticket,cmd[72],query[240],cash0=qCash[0],cash1=qCash[1];
     BV4_Command(0,"/mm");new dialog=gMenuDialog[0];BV4_Dialog(0,dialog,1,17,"");
@@ -42,6 +81,11 @@ stock QFamily() {
     gFamilyInviteNext[0]=0;BVFamily_Command(0,"/family invite 1");ticket=gFamilyInvite[1][fInviteID];
     format(cmd,sizeof cmd,"/family accept %d",ticket);BVFamily_Command(1,cmd);
     Check(BVFamily_Get(second,family,leader,name,sizeof name) && leader==first && Scalar("SELECT count(*) AS value FROM family_members")==2 && !BVFamily_Answer(1,ticket,true),"matching ticket joins once");
+    BV4_Command(1,"/mm");dialog=gMenuDialog[1];BV4_Dialog(1,dialog,1,17,"");
+    Check(gMenuAction[1]==BV_FAMILY_ROSTER_OPEN,"existing player menu exposes the roster from family status");
+    dialog=gMenuDialog[1];BV4_Dialog(1,dialog,1,0,"");
+    Check(gMenuAction[1]==BV_FAMILY_ROSTER_PAGE && strfind(qDialogBody[1],"Страница 1/1")>=0,"member can open private roster via family menu");
+    QFamilyRosterPages(family,first,second);
     seen=qSCount[1];gChatLast[0]=0;BVChat_Command(0,"/fam Своим участникам");
     Check(gChatFamily[1]==family && qSCount[1]==seen+1 && strfind(qSLast[1],"[Семья]")==0,"accepted invite routes native family chat to fellow member");
     BVFamily_Command(1,"/family create Другая семья");BVFamily_Command(0,"/family disband confirm");
@@ -50,11 +94,27 @@ stock QFamily() {
     Check(BVFamily_Get(first,family,leader,name,sizeof name) && leader==first,"ordinary member cannot transfer leadership");
     BVFamily_Command(0,"/family transfer 1");
     Check(BVFamily_Get(first,family,leader,name,sizeof name) && leader==second,"leader can explicitly transfer to an existing online family member");
+    new currentRoster[650],rosterPage=1,rosterPages,rosterFamily,leaderLabel[35],firstLabel[32],secondLabel[32];
+    format(leaderLabel,sizeof leaderLabel,"лидер #%d",second);
+    format(firstLabel,sizeof firstLabel,"#%d ·",first);format(secondLabel,sizeof secondLabel,"#%d ·",second);
+    Check(BVFamily_RosterBody(0,0,rosterPage,rosterPages,rosterFamily,currentRoster,sizeof currentRoster)==2 &&
+          strfind(currentRoster,leaderLabel)>=0 && strfind(currentRoster,firstLabel)<strfind(currentRoster,secondLabel),
+          "transfer changes the leader marker without reordering account IDs");
     BVFamily_Command(0,"/family leave");
     Check(BVFamily_Get(first,family,leader,name,sizeof name) && family==0 && Scalar("SELECT count(*) AS value FROM family_members")==1,"former leader may leave after transfer");
+    rosterPage=1;
+    Check(BVFamily_RosterBody(1,0,rosterPage,rosterPages,rosterFamily,currentRoster,sizeof currentRoster)==1 &&
+          strfind(currentRoster,firstLabel)==-1 && strfind(currentRoster,secondLabel)>=0,"remaining leader no longer sees former member after leave");
+    dialog=gMenuDialog[0];BVFamily_Command(0,"/family members");
+    Check(gMenuDialog[0]==dialog && strfind(qSLast[0],"только участникам")>=0,"a former member cannot reopen the roster");
+    Check(!BVFamily_Roster(0,1,rosterFamily),"former member cannot request a page from a prior family identity");
     seen=qSCount[1];BVChat_Command(0,"/fam После выхода");
     Check(!gChatFamily[0] && qSCount[1]==seen && strfind(qSLast[0],"Нет доступа")==0,"leaving immediately removes sending access");
     BVFamily_Command(0,"/family create Другая семья");
+    rosterPage=1;
+    Check(!BVFamily_Roster(0,1,rosterFamily) &&
+          BVFamily_RosterBody(0,0,rosterPage,rosterPages,rosterFamily,currentRoster,sizeof currentRoster)==1 &&
+          strfind(currentRoster,firstLabel)>=0 && strfind(currentRoster,secondLabel)==-1,"a member of a different family sees only their own members");
     seen=qSCount[0];gChatLast[1]=0;BVChat_Command(1,"/fam Не другой семье");
     Check(gChatFamily[0]>0 && gChatFamily[0]!=gChatFamily[1] && qSCount[0]==seen,"another family cannot read the sender's channel");
     BVFamily_Command(0,"/family disband confirm");Check(!gChatFamily[0],"disband immediately removes access");
