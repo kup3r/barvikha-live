@@ -839,6 +839,10 @@ stock BVAuth_Apply(playerid) {
 
 // === 06. STAGE-ONE WALLET, INVENTORY, OWN PACKING ORDER AND PLAYER REPORT ===
 new gStageItems[MAX_PLAYERS][BV_INVENTORY_SLOTS],gStageItem[MAX_PLAYERS],bool:gReportPrompt[MAX_PLAYERS];
+#define BV_REPORT_HISTORY_LIMIT (10)
+#define BV_STAGE_REPORT_LIST (5)
+#define BV_STAGE_REPORT_DETAIL (6)
+new gReportHistoryRows[MAX_PLAYERS][BV_REPORT_HISTORY_LIMIT];
 stock BVStage_NewDialog(playerid,action,run=0) {
     gStageSerial[playerid]=(gStageSerial[playerid]+1)%(BV_D_STAGE_MAX-BV_D_STAGE_MIN+1);
     gStageDialog[playerid]=BV_D_STAGE_MIN+gStageSerial[playerid];gStageAction[playerid]=action;gStageRun[playerid]=run;
@@ -1014,6 +1018,40 @@ stock bool:BVStage_Report(playerid,const input[]) {
     if(!BV_SQL(query) || !BV_Int("SELECT last_insert_rowid() AS value",ticket) || !BV_Audit(gA[playerid][aID],"report_created") || !BV_Commit()){BV_Rollback();return false;}
     gReportLast[playerid]=gettime();format(query,sizeof query,"Обращение #%d сохранено. Ответ можно посмотреть через /myreport.",ticket);SendClientMessage(playerid,COLOR_INFO,query);return true;
 }
+stock BV2_MyReport(playerid) {
+    if(!BVAuth_Logged(playerid))return;
+    new account=gA[playerid][aID],query[160],body[450]="Номер\tСтатус\n",line[40],status[16];
+    for(new row=0;row<BV_REPORT_HISTORY_LIMIT;row++)gReportHistoryRows[playerid][row]=0;
+    format(query,sizeof query,"SELECT id,status FROM reports WHERE account_id=%d ORDER BY id DESC LIMIT %d",account,BV_REPORT_HISTORY_LIMIT);
+    new DBResult:r=BVDB_Query(gDatabase,query);
+    if(!r){SendClientMessage(playerid,COLOR_INFO,"История обращений временно недоступна.");return;}
+    new rows=BVDB_Rows(r);
+    if(!rows){BVDB_Free(r);SendClientMessage(playerid,COLOR_INFO,"Вы ещё не отправляли обращения. /report");return;}
+    for(new row=0;row<rows && row<BV_REPORT_HISTORY_LIMIT;row++){
+        new id=BVDB_Int(r,"id");gReportHistoryRows[playerid][row]=id;
+        BVDB_String(r,"status",status,sizeof status);
+        format(line,sizeof line,"#%d\t%s\n",id,!strcmp(status,"closed") ? "Закрыто":"Открыто");
+        strcat(body,line,sizeof body);BVDB_Next(r);
+    }
+    BVDB_Free(r);
+    ShowPlayerDialog(playerid,BVStage_NewDialog(playerid,BV_STAGE_REPORT_LIST,account),DIALOG_STYLE_TABLIST_HEADERS,"Мои обращения · последние 10",body,"Открыть","Закрыть");
+}
+stock bool:BV2_OpenMyReport(playerid,id) {
+    if(!BVAuth_Logged(playerid) || id<1)return false;
+    new account=gA[playerid][aID],query[300],bodyhex[401],replyhex[401],text[201],reply[201],body[700],status[16];
+    format(query,sizeof query,"SELECT r.status,r.body_hex,COALESCE(w.reply_hex,'') AS reply_hex FROM reports r LEFT JOIN report_work w ON w.report_id=r.id WHERE r.id=%d AND r.account_id=%d",id,account);
+    new DBResult:r=BVDB_Query(gDatabase,query);
+    if(!r)return false;
+    if(BVDB_Rows(r)!=1){BVDB_Free(r);return false;}
+    BVDB_String(r,"status",status,sizeof status);
+    BVDB_String(r,"body_hex",bodyhex,sizeof bodyhex);
+    BVDB_String(r,"reply_hex",replyhex,sizeof replyhex);
+    BVDB_Free(r);
+    if(!BV_Unhex(bodyhex,text,sizeof text) || !BV_Unhex(replyhex,reply,sizeof reply))return false;
+    format(body,sizeof body,"Обращение #%d · %s\n%s\n\nОтвет: %s",id,!strcmp(status,"closed") ? "Закрыто":"Открыто",text,reply[0] ? reply:"Пока нет");
+    ShowPlayerDialog(playerid,BVStage_NewDialog(playerid,BV_STAGE_REPORT_DETAIL,account),DIALOG_STYLE_MSGBOX,"Ваше обращение",body,"Назад","Закрыть");
+    return true;
+}
 stock BVStage_Dialog(playerid,dialogid,response,listitem,const input[]) {
     if(dialogid==BV_D_REPORT) {
         if(BVAuth_Logged(playerid) && gReportPrompt[playerid]) {
@@ -1043,7 +1081,11 @@ stock BVStage_Dialog(playerid,dialogid,response,listitem,const input[]) {
     } else if(action==4) {
         if(listitem==0 && !BVStage_Pay(playerid,run))SendClientMessage(playerid,COLOR_INFO,"Заказ не готов, уже закрыт или выплата недоступна. Предмет и деньги не изменены.");
         else if(listitem==1)BVStage_Cancel(playerid,run);
-    }
+    } else if(action==BV_STAGE_REPORT_LIST && run==gA[playerid][aID]) {
+        if(listitem>=0 && listitem<BV_REPORT_HISTORY_LIMIT && gReportHistoryRows[playerid][listitem]>0){
+            if(!BV2_OpenMyReport(playerid,gReportHistoryRows[playerid][listitem]))SendClientMessage(playerid,COLOR_INFO,"Не удалось открыть обращение. /myreports");
+        }
+    } else if(action==BV_STAGE_REPORT_DETAIL && run==gA[playerid][aID])BV2_MyReport(playerid);
     return 1;
 }
 stock BVStage_Command(playerid,const cmd[]) {
@@ -1369,25 +1411,6 @@ stock bool:BVStaff_Reply(playerid,reportid,const text[]) {
         SendClientMessage(target,COLOR_INFO,query);
     }
     return true;
-}
-stock BV2_MyReport(playerid) {
-    new query[300],bodyhex[401],replyhex[401],text[201],reply[201],body[700],status[16];
-    format(query,sizeof query,"SELECT r.id,r.status,r.body_hex,COALESCE(w.reply_hex,'') AS reply_hex FROM reports r LEFT JOIN report_work w ON w.report_id=r.id WHERE r.account_id=%d ORDER BY r.id DESC LIMIT 1",gA[playerid][aID]);
-    new DBResult:r=BVDB_Query(gDatabase,query);
-    if(!r)return;
-    if(!BVDB_Rows(r)){
-        BVDB_Free(r);
-        SendClientMessage(playerid,COLOR_INFO,"Вы ещё не отправляли обращения. /report");
-        return;
-    }
-    new id=BVDB_Int(r,"id");
-    BVDB_String(r,"status",status,sizeof status);
-    BVDB_String(r,"body_hex",bodyhex,sizeof bodyhex);
-    BVDB_String(r,"reply_hex",replyhex,sizeof replyhex);
-    BVDB_Free(r);
-    if(!BV_Unhex(bodyhex,text,sizeof text) || !BV_Unhex(replyhex,reply,sizeof reply))return;
-    format(body,sizeof body,"Обращение #%d · %s\n%s\n\nОтвет: %s",id,!strcmp(status,"closed") ? "Закрыто":"Открыто",text,reply[0] ? reply:"Пока нет");
-    ShowPlayerDialog(playerid,BVStage_NewDialog(playerid,0),DIALOG_STYLE_MSGBOX,"Ваше обращение",body,"Закрыть","");
 }
 stock BVStaff_Players(playerid) {
     if(!BVStaff_Allowed(playerid,BV_STAFF_INFO))return;
@@ -1992,7 +2015,7 @@ stock BV2_Command(playerid,const cmd[]) {
         SendClientMessage(playerid,COLOR_INFO,"Административная сессия завершена.");
         return 1;
     }
-    if(!strcmp(head,"/myreport",true)){
+    if((!strcmp(head,"/myreport",true) || !strcmp(head,"/myreports",true)) && !cmd[cursor]){
         BV2_MyReport(playerid);
         return 1;
     }

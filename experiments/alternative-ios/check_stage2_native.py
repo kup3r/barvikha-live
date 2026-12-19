@@ -8,7 +8,7 @@ import argparse,subprocess,json
 def run(engine:Path,output:Path):
     here=Path(__file__).resolve().parent;output.mkdir(parents=True,exist_ok=True);app=engine/'ios/App'
     sources=[]
-    for name,path in [('Protocol',app/'NativeSAMPProtocol.swift'),('ClientState',here/'NativeBarvikhaClientState.swift'),('MapIntent',here/'NativeBarvikhaMapIntent.swift'),('WorldCollision',app/'WorldCollision.swift')]:
+    for name,path in [('Protocol',app/'NativeSAMPProtocol.swift'),('ClientState',here/'NativeBarvikhaClientState.swift'),('MapIntent',here/'NativeBarvikhaMapIntent.swift'),('PauseActions',here/'NativeBarvikhaPauseActions.swift'),('WorldCollision',app/'WorldCollision.swift')]:
         dest=output/(name+'.swift');dest.write_bytes(path.read_bytes());sources.append(str(dest.resolve()))
     pickup=(here/'NativeBarvikhaPickups.swift').read_text(encoding='utf-8').split('final class BarvikhaPickupOverlay',1)[0].replace('import UIKit','import Foundation')
     dest=output/'Pickup.swift';dest.write_text(pickup,encoding='utf-8');sources.append(str(dest.resolve()))
@@ -72,6 +72,15 @@ check(BarvikhaMapIntent.cell(SIMD2(3000,3000))==255 && BarvikhaMapIntent.cell(SI
 check(BarvikhaMapIntent.cell(SIMD2(3001,0))==nil,"outside map rejected before integer conversion")
 check(BarvikhaMapIntent.command(point:SIMD3(-32,2717,4.05))=="/bvmapclosed 0 -32.000 2717.000 4.050","personal marker wire uses POSIX decimals")
 check(BarvikhaMapIntent.command(point:SIMD3(0,0,Float.infinity))==nil,"nonfinite marker height never sent")
+// BEGIN PAUSE ACTION CHECKS
+check(BarvikhaPauseShortcut.bank.command(openedGeneration:7,currentGeneration:7,playable:true,uncovered:true)=="/bank","pause Bank goes through the existing server command")
+check(BarvikhaPauseShortcut.vip.command(openedGeneration:7,currentGeneration:7,playable:true,uncovered:true)=="/vipmenu","pause VIP goes through the existing server command")
+check(BarvikhaPauseShortcut.bank.command(openedGeneration:7,currentGeneration:8,playable:true,uncovered:true)==nil,"reconnect drops the previous pause action")
+check(BarvikhaPauseShortcut.vip.command(openedGeneration:7,currentGeneration:7,playable:false,uncovered:true)==nil,"disconnected session never dispatches")
+check(BarvikhaPauseShortcut.bank.command(openedGeneration:7,currentGeneration:7,playable:true,uncovered:false)==nil,"a modal must finish dismissing before dispatch")
+var pauseTransition=BarvikhaPauseTransition()
+check(pauseTransition.begin() && pauseTransition.finishing && !pauseTransition.begin(),"two taps start only one pause transition")
+// END PAUSE ACTION CHECKS
 // Actual SCL2 decoder/height query used by map closure, with synthetic floors.
 var cell=Data()
 func u32(_ value:UInt32){var le=value.littleEndian;withUnsafeBytes(of:&le){cell.append(contentsOf:$0)}}
@@ -82,7 +91,7 @@ for index in [UInt32(0),1,2,3,4,5]{u32(index)}
 let collision=try WorldCollision(data:cell)
 check(collision.height(x:0,y:0,near:1400,maxDrop:1450)==12,"marker picks upper physical surface from decoded installed collision format")
 check(collision.height(x:10,y:10,near:1400,maxDrop:1450)==nil,"empty map tile does not invent a floor")
-let report:[String:Any]=["status":"PASS","checks":checks,"scope":"Actual Swift money/UI-state/pickup codecs, GPS search, map selection and SCL2 decoder; real Pawn VM metadata fixtures, synthetic floor fixture. No UIKit rendering, Metal or physical iPhone test."]
+let report:[String:Any]=["status":"PASS","checks":checks,"scope":"Actual Swift money/UI-state/pickup codecs, GPS search, map selection, pause action policy and SCL2 decoder; real Pawn VM metadata fixtures, synthetic floor fixture. No UIKit rendering, Metal or physical iPhone test."]
 try JSONSerialization.data(withJSONObject:report,options:[.prettyPrinted,.sortedKeys]).write(to:URL(fileURLWithPath:CommandLine.arguments[1]));print("Stage2 native checks:",checks)
 '''.replace('FRAMES',json.dumps(frames,ensure_ascii=True))
     dest=output/'main.swift';dest.write_text(main,encoding='utf-8');exe=output/'check-stage2'

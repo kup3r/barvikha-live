@@ -14,6 +14,7 @@ def run(engine,output):
     check_names(engine,output/'name-checks')
     shutil.copy2(output/'name-checks/player-names-validation.json',output/'player-names-validation.json')
     shutil.copy2(here/'NativeBarvikhaInterface.swift',source/'NativeBarvikhaInterface.swift')
+    shutil.copy2(here/'NativeBarvikhaPauseActions.swift',source/'NativeBarvikhaPauseActions.swift')
     shutil.copy2(here/'NativeBarvikhaLatency.swift',source/'NativeBarvikhaLatency.swift')
     shutil.copy2(here/'NativeBarvikhaChatPanel.swift',source/'NativeChatPanel.swift')
     shutil.copy2(here/'NativeBarvikhaChatRouting.swift',source/'NativeBarvikhaChatRouting.swift')
@@ -100,7 +101,11 @@ final class LoadingPreview:UIViewController {
    map.updatePlaces([.init(id:1,category:0,name:"Правительство",x:-326.75,y:1748.25,z:4.05),.init(id:2,category:1,name:"Полиция",x:298.25,y:1498.25,z:4.05),.init(id:4,category:2,name:"Автовокзал",x:806.25,y:2422.25,z:8.128)])
    controller=map
   }
-  else {controller=NativeBarvikhaPauseController(profile:.init(nickname:"Kuper_Test",id:"0",cash:"0",health:100,armour:0))}
+  else {
+   let pause=NativeBarvikhaPauseController(profile:.init(nickname:"Kuper_Test",id:"0",cash:"0",health:100,armour:0))
+   pause.onShortcut={_ in} // Visual fixture only, no network.
+   controller=pause
+  }
   let window=UIWindow(frame:UIScreen.main.bounds);window.rootViewController=controller;window.makeKeyAndVisible();self.window=window
   func capture(_ attempt:Int=0) {
    let bounds=controller.view.bounds

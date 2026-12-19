@@ -47,7 +47,36 @@ stock QStage2Tick() {
         Check(!BVStaff_Reply(0,1,"Проверка ответа игроку"),"reply audit failure rolls back entire operation");
         Check(Scalar("SELECT count(*) AS value FROM reports WHERE id=1 AND status='open'")==1 && Scalar("SELECT length(reply_hex) AS value FROM report_work WHERE report_id=1")==0,"rollback keeps report open without leaked partial reply");
         BV_SQL("DROP TRIGGER qa_fail_reply");Check(BVStaff_Reply(0,1,"Ответ сохранён для игрока"),"staff answer and closure saved atomically");Check(!BVStaff_Reply(0,1,"Повторный ответ"),"closed report cannot be answered twice");
+        Check(BV2_Command(0,"/myreports") && gStageAction[0]==BV_STAGE_REPORT_LIST && gReportHistoryRows[0][0]==1,
+              "own history opens newest stored ticket");
+        new priorList=gStageDialog[0],otherDialog=qDialog[1];
+        Check(!BV2_OpenMyReport(1,1) && qDialog[1]==otherDialog,"another account cannot read a known report ID");
         gReportLast[0]=0;Check(BVStage_Report(0,"Новое обращение после закрытия"),"player can open a new report after closure");
+        BVStage_Dialog(0,priorList,1,0,"");
+        Check(gStageAction[0]==BV_STAGE_REPORT_DETAIL && strfind(qDialogBody[0],"Ответ сохранён для игрока")>=0,
+              "row resolves to displayed older ID even when a newer ticket arrives");
+        new details=gStageDialog[0];
+        BVStage_Dialog(0,priorList,1,0,"");
+        Check(gStageDialog[0]==details,"replayed report list reply cannot replace current detail");
+        BVStage_Dialog(0,details,1,0,"");
+        Check(gStageAction[0]==BV_STAGE_REPORT_LIST && gReportHistoryRows[0][0]==2 && gReportHistoryRows[0][1]==1,
+              "Back refreshes own history in descending stable ID order");
+        new latestList=gStageDialog[0];BVStage_Dialog(0,latestList,1,10,"");
+        Check(gStageDialog[0]==0,"out-of-range history row cannot expose a report");
+        Check(BV2_Command(0,"/myreport") && gStageAction[0]==BV_STAGE_REPORT_LIST,
+              "legacy singular command remains an alias");
+        new bool:reportSeed=BV_Begin();
+        if(reportSeed){
+            for(new i=0;i<10;i++)reportSeed=reportSeed && BV_SQL("INSERT INTO reports(account_id,body_hex,status,created_at) VALUES(1,'46697874757265','closed',0)");
+            if(reportSeed){
+                new lastReport;reportSeed=BV_Int("SELECT last_insert_rowid() AS value",lastReport);
+                BV2_Command(0,"/myreports");
+                Check(gReportHistoryRows[0][0]==lastReport && gReportHistoryRows[0][9]==lastReport-9 &&
+                      strfind(qDialogBody[0],"#2\t")<0,"history shows at most the ten latest reports");
+            }
+            BV_Rollback();
+        }
+        Check(reportSeed && Scalar("SELECT count(*) AS value FROM reports")==2,"history limit fixture leaves existing reports unchanged");
         Check(BVStaff_Claim(1,2),"support claims second report");BVStaff_Close(1);
         Check(Scalar("SELECT COALESCE(assignee,0) AS value FROM report_work WHERE report_id=2")==0,"logout releases unfinished support claim");
         BV_SQL("CREATE TEMP TRIGGER qa_fail_staff BEFORE INSERT ON audit WHEN NEW.kind='staff_login' BEGIN SELECT RAISE(ABORT,'fixture'); END");
