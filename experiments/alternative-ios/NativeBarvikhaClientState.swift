@@ -13,6 +13,31 @@ struct BarvikhaInventory:Equatable {let token:Int,capacity:Int,items:[BarvikhaIt
 struct BarvikhaPlace:Equatable {
     let id:Int,category:Int,name:String,x:Float,y:Float,z:Float
     static let categories=["Важные места","Организации","Транспорт","Работы","Услуги"]
+    struct Group {let category:Int,places:[BarvikhaPlace]}
+    private static func normalize(_ value:String)->String {
+        value.lowercased().replacingOccurrences(of:"ё",with:"е")
+    }
+    /// Display projection only; never reassign an ID or infer a missing point.
+    static func catalogue(_ places:[BarvikhaPlace],query:String)->[Group] {
+        var terms=normalize(query).split(whereSeparator:{ $0.isWhitespace }).map(String.init)
+        func gpsID(_ term:String)->Int? {
+            let number=term.hasPrefix("gps") ? String(term.dropFirst(3)):term
+            return Int(number.trimmingCharacters(in:CharacterSet(charactersIn:"#№")))
+        }
+        if terms.contains(where:{gpsID($0) != nil}) {terms.removeAll{$0=="gps" || $0=="#" || $0=="№"}}
+        return categories.indices.compactMap { category in
+            let title=normalize(categories[category])
+            let rows=places.filter { place in
+                guard place.category==category else{return false}
+                let name=normalize(place.name)
+                return terms.allSatisfy { term in
+                    if let id=gpsID(term) {return place.id==id}
+                    return name.contains(term) || title.contains(term)
+                }
+            }
+            return terms.isEmpty || !rows.isEmpty ? Group(category:category,places:rows) : nil
+        }
+    }
 }
 final class BarvikhaClientState {
     static let prefix="~BVU2~"

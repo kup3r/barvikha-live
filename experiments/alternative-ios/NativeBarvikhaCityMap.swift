@@ -4,14 +4,17 @@ import simd
 
 /// Entire screen is a correctly scaled map, with a collapsible GPS catalogue.
 /// Catalogue coordinates come from the authenticated server snapshot.
-final class NativeCityMapViewController:UIViewController,UITableViewDataSource,UITableViewDelegate {
+final class NativeCityMapViewController:UIViewController,UITableViewDataSource,UITableViewDelegate,UITextFieldDelegate {
     private let map=NativeRadarView(),sidebar=BarvikhaCard(),table=UITableView(frame:.zero,style:.plain)
     private let location:SIMD2<Float>
     private let onWaypoint:((SIMD2<Float>?)->Void)?
     var onGPS:((Int)->Void)?
     var onClosed:((BarvikhaMapIntent.Selection)->Void)?
     private var intent=BarvikhaMapIntent()
-    private var places=[BarvikhaPlace](),expanded=Set([0]),panStart=SIMD2<Float>.zero,pinchStart:CGFloat=6000,initialLayout=true
+    private var places=[BarvikhaPlace](),groups=BarvikhaPlace.catalogue([],query:""),expanded=Set([0])
+    private var panStart=SIMD2<Float>.zero,pinchStart:CGFloat=6000,initialLayout=true
+    private let search=UISearchTextField(),empty=BarvikhaArt.label("",size:13)
+    private var searching:Bool{!(search.text ?? "").trimmingCharacters(in:.whitespacesAndNewlines).isEmpty}
     private let titleLabel=BarvikhaArt.label("Карта · GPS",size:21,bold:true),info=BarvikhaArt.label("Сведите пальцы для масштаба",size:12)
     private let close=BarvikhaTheme.button("Закрыть"),gps=BarvikhaTheme.button("☰ GPS"),centre=BarvikhaTheme.button("Я"),clear=BarvikhaTheme.button("Снять метку"),zoomIn=BarvikhaTheme.button("+"),zoomOut=BarvikhaTheme.button("−")
     init(image:UIImage?,installedTiles:[Int:Data]?=nil,installedSprites:[String:UIImage]=[:],position:SIMD2<Float>,players:[SIMD2<Float>],vehicles:[SIMD2<Float>],target:SIMD2<Float>?,markers:[NativeRadarMarker]=[],heading:Float=0,waypoint:SIMD2<Float>?=nil,onWaypoint:((SIMD2<Float>?)->Void)?=nil){
@@ -22,31 +25,105 @@ final class NativeCityMapViewController:UIViewController,UITableViewDataSource,U
     override var prefersStatusBarHidden:Bool{true}
     override func viewDidLoad(){super.viewDidLoad();view.backgroundColor=UIColor(white:0.08,alpha:1);view.addSubview(map);map.isUserInteractionEnabled=true
         map.addGestureRecognizer(UIPanGestureRecognizer(target:self,action:#selector(pan(_:))));map.addGestureRecognizer(UIPinchGestureRecognizer(target:self,action:#selector(pinch(_:))));map.addGestureRecognizer(UITapGestureRecognizer(target:self,action:#selector(tap(_:))))
-        for v in [sidebar,close,gps,centre,clear,zoomIn,zoomOut,info]{view.addSubview(v)};sidebar.addSubview(titleLabel);sidebar.addSubview(table);info.backgroundColor=BarvikhaTheme.panel;info.layer.cornerRadius=8;info.clipsToBounds=true;info.numberOfLines=2
+        for v in [sidebar,close,gps,centre,clear,zoomIn,zoomOut,info]{view.addSubview(v)};sidebar.addSubview(titleLabel);sidebar.addSubview(search);sidebar.addSubview(table);sidebar.addSubview(empty);info.backgroundColor=BarvikhaTheme.panel;info.layer.cornerRadius=8;info.clipsToBounds=true;info.numberOfLines=2
         table.dataSource=self;table.delegate=self;table.backgroundColor = .clear;table.separatorColor=UIColor.white.withAlphaComponent(0.05);table.rowHeight=42;table.sectionHeaderHeight=36
+        table.keyboardDismissMode = .onDrag
+        search.attributedPlaceholder=NSAttributedString(string:"Место, категория или №",attributes:[.foregroundColor:UIColor(white:0.72,alpha:1)])
+        search.textColor = .white;search.tintColor = .white;search.font=BarvikhaArt.font(12)
+        search.backgroundColor=UIColor.white.withAlphaComponent(0.09);search.overrideUserInterfaceStyle = .dark
+        search.autocorrectionType = .no;search.returnKeyType = .search;search.clearButtonMode = .always
+        search.delegate=self;search.accessibilityLabel="Поиск точек GPS";search.accessibilityIdentifier="barvikha.gps.search"
+        search.addTarget(self,action:#selector(searchChanged),for:.editingChanged)
+        empty.textColor=UIColor(white:0.84,alpha:1);empty.numberOfLines=0;empty.accessibilityIdentifier="barvikha.gps.empty"
+        sidebar.translatesAutoresizingMaskIntoConstraints=false
+        let preferredBottom=sidebar.bottomAnchor.constraint(equalTo:view.safeAreaLayoutGuide.bottomAnchor,constant:-58)
+        preferredBottom.priority = .defaultHigh
+        let proportionalWidth=sidebar.widthAnchor.constraint(equalTo:view.safeAreaLayoutGuide.widthAnchor,multiplier:0.32)
+        proportionalWidth.priority = .defaultHigh
+        let preferredMinimum=sidebar.heightAnchor.constraint(greaterThanOrEqualToConstant:66)
+        preferredMinimum.priority = UILayoutPriority(760)
+        NSLayoutConstraint.activate([
+            sidebar.leadingAnchor.constraint(equalTo:view.safeAreaLayoutGuide.leadingAnchor,constant:10),
+            sidebar.topAnchor.constraint(equalTo:view.safeAreaLayoutGuide.topAnchor,constant:54),
+            sidebar.widthAnchor.constraint(lessThanOrEqualToConstant:238),proportionalWidth,preferredBottom,
+            sidebar.bottomAnchor.constraint(lessThanOrEqualTo:view.keyboardLayoutGuide.topAnchor,constant:-8),
+            preferredMinimum
+        ])
+        refreshCatalogue()
         close.addTarget(self,action:#selector(closeMap),for:.touchUpInside);gps.addTarget(self,action:#selector(toggleGPS),for:.touchUpInside);centre.addTarget(self,action:#selector(findPlayer),for:.touchUpInside);clear.addTarget(self,action:#selector(clearWaypoint),for:.touchUpInside);zoomIn.addTarget(self,action:#selector(increase),for:.touchUpInside);zoomOut.addTarget(self,action:#selector(decrease),for:.touchUpInside)
         map.accessibilityLabel="Полная карта Барвихи";map.accessibilityHint="Перемещение одним пальцем, масштаб двумя. GPS слева.";table.accessibilityIdentifier="barvikha.gps.catalogue"
     }
     private var maximumSpan:CGFloat{6000*max(1,map.bounds.width/max(1,map.bounds.height))}
-    override func viewDidLayoutSubviews(){super.viewDidLayoutSubviews();map.frame=view.bounds;let s=view.bounds.inset(by:view.safeAreaInsets);sidebar.frame=CGRect(x:s.minX+10,y:s.minY+54,width:min(238,s.width*0.32),height:max(80,s.height-112));titleLabel.frame=CGRect(x:16,y:10,width:sidebar.bounds.width-32,height:32);table.frame=CGRect(x:8,y:48,width:sidebar.bounds.width-16,height:sidebar.bounds.height-56)
+    override func viewDidLayoutSubviews(){super.viewDidLayoutSubviews();map.frame=view.bounds;let s=view.bounds.inset(by:view.safeAreaInsets);let width=sidebar.bounds.width,height=sidebar.bounds.height
+        let compact=height<142,searchTop:CGFloat=compact ? 8:40,listTop=searchTop+40
+        titleLabel.isHidden=compact;titleLabel.frame=CGRect(x:16,y:8,width:max(0,width-32),height:28)
+        search.frame=CGRect(x:8,y:searchTop,width:max(0,width-16),height:34)
+        table.frame=CGRect(x:8,y:listTop,width:max(0,width-16),height:max(0,height-listTop-8))
+        empty.frame=CGRect(x:14,y:listTop,width:max(0,width-28),height:max(0,min(68,height-listTop-8)))
         gps.frame=CGRect(x:s.minX+10,y:s.minY+8,width:108,height:36);close.frame=CGRect(x:s.maxX-122,y:s.minY+8,width:112,height:36);centre.frame=CGRect(x:s.maxX-52,y:s.midY-22,width:42,height:40);zoomIn.frame=CGRect(x:s.maxX-52,y:s.midY+26,width:42,height:40);zoomOut.frame=CGRect(x:s.maxX-52,y:s.midY+74,width:42,height:40);clear.frame=CGRect(x:s.maxX-142,y:s.maxY-48,width:132,height:36);info.frame=CGRect(x:s.minX+10,y:s.maxY-48,width:min(420,s.width-170),height:36)
         if initialLayout{map.span=maximumSpan;initialLayout=false}
     }
-    func updatePlaces(_ values:[BarvikhaPlace]){places=values;if isViewLoaded{table.reloadData()}}
+    func updatePlaces(_ values:[BarvikhaPlace]){places=values;refreshCatalogue()}
+    private func refreshCatalogue(resetScroll:Bool=false){
+        groups=BarvikhaPlace.catalogue(places,query:search.text ?? "")
+        guard isViewLoaded else{return}
+        table.isHidden=places.isEmpty || groups.isEmpty
+        empty.isHidden = !table.isHidden
+        empty.text=places.isEmpty ? "Сервер ещё не передал точки GPS." : "Ничего не найдено. Попробуйте другое название или номер."
+        table.reloadData()
+        if resetScroll {table.setContentOffset(CGPoint(x:0,y:-table.adjustedContentInset.top),animated:false)}
+    }
+    @objc private func searchChanged(){refreshCatalogue(resetScroll:true)}
+    func textFieldShouldClear(_ textField:UITextField)->Bool{
+        textField.text=nil;searchChanged();return false
+    }
+    func textFieldShouldReturn(_ textField:UITextField)->Bool{
+        textField.resignFirstResponder();return true
+    }
     func serverWaypoint(_ place:BarvikhaPlace?){guard !intent.hasPersonal else{return};let point=place.map{SIMD2($0.x,$0.y)};map.waypoint=point;onWaypoint?(point);info.text=place.map{"  GPS: \($0.name)"} ?? "  GPS отключён"}
     private func clamp(){map.position=SIMD2(max(-3000,min(3000,map.position.x)),max(-3000,min(3000,map.position.y)))}
     @objc private func pan(_ g:UIPanGestureRecognizer){if g.state == .began{panStart=map.position};let t=g.translation(in:map),scale=Float(map.span/max(1,map.bounds.width));map.position=panStart+SIMD2(-Float(t.x)*scale,Float(t.y)*scale);clamp()}
     @objc private func pinch(_ g:UIPinchGestureRecognizer){if g.state == .began{pinchStart=map.span};map.span=max(150,min(maximumSpan,pinchStart/max(0.01,g.scale)));clamp()}
-    @objc private func tap(_ g:UITapGestureRecognizer){let point=map.world(at:g.location(in:map));guard BarvikhaMapIntent.cell(point) != nil else{return};intent.personal(point);map.waypoint=point;onWaypoint?(point);info.text=String(format:"  Метка: %.0f, %.0f",point.x,point.y)}
-    @objc private func toggleGPS(){sidebar.isHidden.toggle()}
+    @objc private func tap(_ g:UITapGestureRecognizer){if search.isFirstResponder{search.resignFirstResponder();return};let point=map.world(at:g.location(in:map));guard BarvikhaMapIntent.cell(point) != nil else{return};intent.personal(point);map.waypoint=point;onWaypoint?(point);info.text=String(format:"  Метка: %.0f, %.0f",point.x,point.y)}
+    @objc private func toggleGPS(){sidebar.isHidden.toggle();if sidebar.isHidden{search.resignFirstResponder()}}
     @objc private func findPlayer(){map.position=location;map.span=1200;clamp()}
     @objc private func increase(){map.span=max(150,map.span/1.5)}
     @objc private func decrease(){map.span=min(maximumSpan,map.span*1.5)}
     @objc private func clearWaypoint(){intent.clear();map.waypoint=nil;onWaypoint?(nil);onGPS?(0);info.text="  Метка снята"}
-    @objc private func closeMap(){let selection=intent.take(),callback=onClosed;dismiss(animated:true){if let selection{callback?(selection)}}}
-    func numberOfSections(in tableView:UITableView)->Int{BarvikhaPlace.categories.count}
-    func tableView(_ tableView:UITableView,numberOfRowsInSection section:Int)->Int{expanded.contains(section) ? places.filter{$0.category==section}.count:0}
-    func tableView(_ tableView:UITableView,viewForHeaderInSection section:Int)->UIView?{let b=BarvikhaTheme.button((expanded.contains(section) ? "⌄  ":"›  ")+BarvikhaPlace.categories[section]);b.titleLabel?.font=BarvikhaArt.font(14,bold:true);b.addAction(UIAction{[weak self] _ in guard let self else{return};if self.expanded.contains(section){self.expanded.remove(section)}else{self.expanded.insert(section)};self.table.reloadSections(IndexSet(integer:section),with:.automatic)},for:.touchUpInside);return b}
-    func tableView(_ tableView:UITableView,cellForRowAt indexPath:IndexPath)->UITableViewCell{let cell=UITableViewCell(style:.default,reuseIdentifier:nil);let row=places.filter{$0.category==indexPath.section}[indexPath.row];cell.textLabel?.text=row.name;cell.textLabel?.font=BarvikhaArt.font(13);cell.textLabel?.textColor = .white;cell.textLabel?.numberOfLines=2;cell.backgroundColor = .clear;return cell}
-    func tableView(_ tableView:UITableView,didSelectRowAt indexPath:IndexPath){let row=places.filter{$0.category==indexPath.section}[indexPath.row];intent.gps(row.id);map.position=SIMD2(row.x,row.y);map.span=1200;info.text="  Выбрано: \(row.name). Запрос GPS…";onGPS?(row.id)}
+    @objc private func closeMap(){search.resignFirstResponder();let selection=intent.take(),callback=onClosed;dismiss(animated:true){if let selection{callback?(selection)}}}
+    func numberOfSections(in tableView:UITableView)->Int{groups.count}
+    func tableView(_ tableView:UITableView,numberOfRowsInSection section:Int)->Int{
+        let group=groups[section];return searching || expanded.contains(group.category) ? group.places.count:0
+    }
+    func tableView(_ tableView:UITableView,viewForHeaderInSection section:Int)->UIView?{
+        let category=groups[section].category,title=BarvikhaPlace.categories[category]
+        if searching{
+            let label=BarvikhaArt.label("  "+title,size:14,bold:true)
+            label.backgroundColor=BarvikhaTheme.panel;return label
+        }
+        let b=BarvikhaTheme.button((expanded.contains(category) ? "⌄  ":"›  ")+title)
+        b.titleLabel?.font=BarvikhaArt.font(14,bold:true)
+        b.addAction(UIAction{[weak self] _ in
+            guard let self,!self.searching,self.groups.indices.contains(section),self.groups[section].category==category else{return}
+            if self.expanded.contains(category){self.expanded.remove(category)}else{self.expanded.insert(category)}
+            self.table.reloadSections(IndexSet(integer:section),with:.automatic)
+        },for:.touchUpInside)
+        return b
+    }
+    private func place(at indexPath:IndexPath)->BarvikhaPlace?{
+        guard groups.indices.contains(indexPath.section)else{return nil}
+        let rows=groups[indexPath.section].places
+        return rows.indices.contains(indexPath.row) ? rows[indexPath.row] : nil
+    }
+    func tableView(_ tableView:UITableView,cellForRowAt indexPath:IndexPath)->UITableViewCell{
+        let cell=UITableViewCell(style:.default,reuseIdentifier:nil)
+        cell.textLabel?.text=place(at:indexPath)?.name;cell.textLabel?.font=BarvikhaArt.font(13)
+        cell.textLabel?.textColor = .white;cell.textLabel?.numberOfLines=2;cell.backgroundColor = .clear
+        return cell
+    }
+    func tableView(_ tableView:UITableView,didSelectRowAt indexPath:IndexPath){
+        guard let row=place(at:indexPath)else{return}
+        search.resignFirstResponder();intent.gps(row.id);map.position=SIMD2(row.x,row.y);map.span=1200
+        info.text="  Выбрано: \(row.name). Запрос GPS…";onGPS?(row.id)
+    }
 }

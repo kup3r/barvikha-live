@@ -1,3 +1,38 @@
+stock QStage4PromoAdmin() {
+    new cash=qCash[1],shown=qDialog[0];
+    BV5_Command(0,"/promoinfo QA_CODE");
+    Check(qDialog[0]==shown && strfind(qSLast[0],"Основатель6")>=0,"rank4 cannot view exact promo details");
+    BV5_Command(0,"/revokepromo QA_CODE");
+    Check(qDialog[0]==shown && Scalar("SELECT uses_left AS value FROM promo_codes WHERE code='QA_CODE'")==1,"rank4 cannot prepare a promo revocation");
+    BV5_Command(1,"/promoinfo QA_CODE");
+    Check(qDialog[1]==gDonateDialog[1] && gDonateAction[1]==0,"the authenticated owner can inspect exact promo details");
+    BV5_Command(1,"/revokepromo QA_CODE");
+    new pending=gDonateDialog[1];
+    Check(gDonateAction[1]==BV_PROMO_REVOKE_ACTION && gPromoRevokeUntil[1]>gettime() && Scalar("SELECT uses_left AS value FROM promo_codes WHERE code='QA_CODE'")==1,"request alone never closes redemption");
+    BV5_Dialog(1,pending,0,-1,"");
+    Check(gPromoRevokeUntil[1]==0 && !BV5_Dialog(1,pending,1,-1,""),"cancelled promo confirmation cannot be reused");
+
+    BV5_Command(1,"/revokepromo QA_CODE");pending=gDonateDialog[1];gPromoRevokeUntil[1]=gettime();
+    BV5_Dialog(1,pending,1,-1,"");
+    Check(Scalar("SELECT uses_left AS value FROM promo_codes WHERE code='QA_CODE'")==1,"expired promo confirmation cannot modify quota");
+
+    BV5_Command(1,"/revokepromo QA_CODE");pending=gDonateDialog[1];BVStaff_Close(1);
+    Check(BVStaff_Unlock(1),"owner reopens a distinct authenticated session");
+    BV5_Dialog(1,pending,1,-1,"");
+    Check(Scalar("SELECT uses_left AS value FROM promo_codes WHERE code='QA_CODE'")==1,"old confirmation cannot modify quota after a new staff session");
+
+    BV_SQL("CREATE TEMP TRIGGER qa_revoke_fail BEFORE INSERT ON audit WHEN NEW.kind='promo_revoked' BEGIN SELECT RAISE(ABORT,'fixture'); END");
+    BV5_Command(1,"/revokepromo QA_CODE");pending=gDonateDialog[1];BV5_Dialog(1,pending,1,-1,"");
+    Check(Scalar("SELECT uses_left AS value FROM promo_codes WHERE code='QA_CODE'")==1,"failed audit atomically restores promo quota");
+    BV_SQL("DROP TRIGGER qa_revoke_fail");
+
+    BV5_Command(1,"/revokepromo QA_CODE");pending=gDonateDialog[1];BV5_Dialog(1,pending,1,-1,"");
+    Check(Scalar("SELECT uses_left AS value FROM promo_codes WHERE code='QA_CODE'")==0 && !BV4_Redeem(0,"QA_CODE"),"confirmed revocation rejects future claims by another account");
+    Check(Scalar("SELECT count(*) AS value FROM promo_claims")==1 && qCash[1]==cash,"revocation preserves the existing reward and claim");
+    Check(!BV5_Dialog(1,pending,1,-1,"") && Scalar("SELECT count(*) AS value FROM audit WHERE kind='promo_revoked'")==1,"confirmation replay cannot create another revocation audit");
+    Check(!BV4_CreatePromo(1,"QA_CODE",500,2),"revoked name cannot be reissued");
+}
+
 stock QStage4Start() {
     new rank[40],query[400],org,orgRank;
     for(new role=1;role<=6;role++){
@@ -47,6 +82,7 @@ stock QStage4Start() {
     BV_SQL("DROP TRIGGER qa_promo_fail");
     Check(BV4_Redeem(1,"QA_CODE") && qCash[1]==before+500 && !BV4_Redeem(1,"QA_CODE"),"promo rewards exactly once per account");
     Check(Scalar("SELECT uses_left AS value FROM promo_codes WHERE code='QA_CODE'")==1 && Scalar("SELECT count(*) AS value FROM promo_claims")==1,"replayed redemption never consumes another activation");
+    QStage4PromoAdmin();
     gExpandedProfile[1]=false;Check(!BVDealer_Ready(1,4) && BVDealer_Ready(1,12),"old clients retain Divo support but cannot buy an unavailable expanded car");
     gExpandedProfile[1]=true;Check(BVDealer_Ready(1,4) && !BVDealer_Ready(1,9),"expanded profile exposes verified Oka and keeps ambiguous Camry generation closed");
     Check(!BVDealer_Buy(1,0) && !BVDealer_Buy(1,-1) && !BVDealer_Buy(1,13),"catalogued price alone cannot sell an unadmitted or invalid model");
@@ -103,7 +139,7 @@ stock QStage4Tick() {
         Check(qPassVerified==1,"new account password is verified by real bcrypt against persisted hash");
         new epoch=gPassEpoch[1];BV4_PasswordVerified(1,true,epoch-1,gAuthEpoch[1],gA[1][aID]);
         Check(gPassPhase[1]==0,"stale password callback cannot reopen credentials flow");
-        BV4_Cleanup(1);QStage5();QStage5Bank();QStage5Moderation();printf("STAGE_TEST_RESULT_NONCE checks=%d failures=%d",qChecks,qFailures);qPhase=99;qSPhase=99;
+        BV4_Cleanup(1);QStage5();QStage5Bank();QStage5Moderation();QFamily();printf("STAGE_TEST_RESULT_NONCE checks=%d failures=%d",qChecks,qFailures);qPhase=99;qSPhase=99;
     }
     return 1;
 }

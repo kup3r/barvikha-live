@@ -33,6 +33,18 @@ check(opens==[true,false],"operation ACK refresh does not request reopening a cl
 check(model.inventory?.capacity==48 && model.inventory?.items.first?.name=="Хлеб","real CP1251 item title decoded losslessly")
 check(model.places.count==8 && Set(model.places.map(\\.category)).count==5,"all configured GPS groups admitted")
 check(model.places.first?.name=="Правительство","real Cyrillic GPS label")
+let government=model.places.first!
+check(BarvikhaPlace.catalogue(model.places,query:"  ПРАВИТЕЛЬ ").first?.places==[government],"GPS search matches actual Cyrillic snapshot without changing ID or coordinates")
+let searchPlaces:[BarvikhaPlace]=[
+    .init(id:3,category:1,name:"Приёмная",x:1,y:2,z:3),
+    .init(id:8,category:4,name:"Автосалон",x:-32,y:2717,z:4.05),
+    .init(id:18,category:4,name:"Магазин",x:4,y:5,z:6)
+]
+check(BarvikhaPlace.catalogue(searchPlaces,query:"  ")[1].places==[searchPlaces[0]],"clearing the query restores grouped server snapshot")
+check(BarvikhaPlace.catalogue(searchPlaces,query:"услуги  салон").first?.places==[searchPlaces[1]],"multi-word search combines category and place")
+check(["  GPS  №8 ","№ 8","GPS8"].allSatisfy{BarvikhaPlace.catalogue(searchPlaces,query:$0).first?.places==[searchPlaces[1]]},"GPS number selects exact server ID, not a substring")
+check(BarvikhaPlace.catalogue(searchPlaces,query:"приемная").first?.places==[searchPlaces[0]],"Cyrillic search matches е and ё equally")
+check(BarvikhaPlace.catalogue(searchPlaces,query:"дом 33").isEmpty,"search creates neither missing categories nor guessed coordinates")
 if case .waypoint(let value)?=model.consume("~BVU2~W|1"){check(value?.id==1,"server-confirmed GPS target")}else{preconditionFailure("missing waypoint")}
 check(model.consume("~BVU2~W|900")==nil,"unknown target denied")
 let original=model.inventory
@@ -70,7 +82,7 @@ for index in [UInt32(0),1,2,3,4,5]{u32(index)}
 let collision=try WorldCollision(data:cell)
 check(collision.height(x:0,y:0,near:1400,maxDrop:1450)==12,"marker picks upper physical surface from decoded installed collision format")
 check(collision.height(x:10,y:10,near:1400,maxDrop:1450)==nil,"empty map tile does not invent a floor")
-let report:[String:Any]=["status":"PASS","checks":checks,"scope":"Actual Swift money/UI-state/pickup codecs, map selection and SCL2 decoder; real Pawn VM metadata fixtures, synthetic floor fixture. No UIKit rendering, Metal or physical iPhone test."]
+let report:[String:Any]=["status":"PASS","checks":checks,"scope":"Actual Swift money/UI-state/pickup codecs, GPS search, map selection and SCL2 decoder; real Pawn VM metadata fixtures, synthetic floor fixture. No UIKit rendering, Metal or physical iPhone test."]
 try JSONSerialization.data(withJSONObject:report,options:[.prettyPrinted,.sortedKeys]).write(to:URL(fileURLWithPath:CommandLine.arguments[1]));print("Stage2 native checks:",checks)
 '''.replace('FRAMES',json.dumps(frames,ensure_ascii=True))
     dest=output/'main.swift';dest.write_text(main,encoding='utf-8');exe=output/'check-stage2'

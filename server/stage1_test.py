@@ -48,6 +48,8 @@ def run(runtime:Path,report:Path,stage2=False):
         Check(Scalar("SELECT count(*) AS value FROM donate_orders WHERE status=1")==2,"confirmed shop orders survive restart without replay");
         Check(BVLicense_Has(2) && Scalar("SELECT count(*) AS value FROM bank_orders WHERE status=1")==4,"driver document and confirmed bank operations survive actual restart");
         Check(BVMod_Active(1,1)==0 && BVMod_Active(1,2)==0 && Scalar("SELECT count(*) AS value FROM account_moderation")>=4,"moderation expiry/revocations and history survive process restart");
+        Check(Scalar("SELECT count(*) AS value FROM family_members")==2 && Scalar("SELECT leader_account_id AS value FROM families")==2,"both memberships and transferred leadership persist across real restart");
+        Check(gChatFamily[0]>0 && gChatFamily[0]==Scalar("SELECT id AS value FROM families"),"real login after restart reloads family chat rights from persisted membership");
         printf("STAGE_RESTART_RESULT_'''+token)
                 text+='\n'+(source/'tests/stage2_checks.pwn').read_text(encoding='utf-8').replace('NONCE',token)
                 text+='\n'+(source/'tests/stage3_jobs.pwn').read_text(encoding='utf-8')
@@ -55,6 +57,7 @@ def run(runtime:Path,report:Path,stage2=False):
                 text+='\n'+(source/'tests/stage5_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/stage5_bank.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/stage5_moderation.pwn').read_text(encoding='utf-8')
+                text+='\n'+(source/'tests/family_checks.pwn').read_text(encoding='utf-8')
             if restart:text='#define BV_TEST_RESTART\n'+text
             fixture.write_bytes(text.encode('cp1251'))
             subprocess.run([str(compiler),str(fixture),'-i'+str(compiler.parent/'include'),'-i'+str(root/'barvikha-includes'),'-o'+str(fixture.with_suffix('.amx')),'-d0'],cwd=compiler.parent,check=True)

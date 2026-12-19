@@ -7,6 +7,12 @@ stock QStage5Bank() {
     order=gBankOrder[1];dialog=gDonateDialog[1];BV5_Dialog(1,dialog,1,0);
     Check(qCash[1]==4000 && gA[1][aBank]==2000 && !BVBank_Apply(1,order),"deposit commits both balances once and updates live account cache");
     Check(!BV5_Dialog(1,dialog,1,0) && qCash[1]==4000,"deposit dialog replay cannot debit again");
+    new walletLog=Scalar("SELECT count(*) AS value FROM bank_ledger"),walletOrder=gBankOrder[1];
+    Check(BVStage_Command(1,"/wallet")==1 && qDialog[1]==gStageDialog[1] && strfind(qDialogBody[1],"Наличные: 4000 руб.")>=0 &&
+        strfind(qDialogBody[1],"Банк: 2000 руб.")>=0 && strfind(qDialogBody[1],"/bank ")>=0 && strfind(qDialogBody[1],"/bankhistory")>=0,
+        "wallet command shows committed cash and bank totals with current bank actions");
+    Check(qCash[1]==4000 && gA[1][aBank]==2000 && gBankOrder[1]==walletOrder && Scalar("SELECT count(*) AS value FROM bank_ledger")==walletLog,
+        "wallet opens a read-only dialog without modifying balances or bank order");
     Check(BVBank_Request(1,2,1000) && BVBank_Apply(1,gBankOrder[1]) && qCash[1]==5000 && gA[1][aBank]==1000,"withdrawal conserves total cash plus bank");
     BVBank_Request(1,2,1001);Check(!BVBank_Apply(1,gBankOrder[1]) && qCash[1]==5000 && gA[1][aBank]==1000,"withdrawal cannot overdraw canonical bank balance");BVBank_Cancel(1);
     BVBank_Request(1,1,5001);Check(!BVBank_Apply(1,gBankOrder[1]) && qCash[1]==5000,"deposit cannot mint bank funds without cash");BVBank_Cancel(1);

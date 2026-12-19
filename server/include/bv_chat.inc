@@ -115,10 +115,10 @@ stock BVChat_Console(const cmd[])
     new words[4][24],part=0,pos=0;
     for(new i=0;cmd[i]!=0;i++)
     {
-        if(cmd[i]==' '){if(pos>0){words[part][pos]=0;part++;pos=0;if(part>3){print("Usage: chatrole ID vip|admin|family|work VALUE");return 1;}}}
+        if(cmd[i]==' '){if(pos>0){words[part][pos]=0;part++;pos=0;if(part>3){print("Usage: chatrole ID vip|admin|work VALUE");return 1;}}}
         else {if(pos>=23)return 1;words[part][pos++]=cmd[i];}
     }
-    if(part!=3 || pos==0){print("Usage: chatrole ID vip|admin|family|work VALUE");return 1;}
+    if(part!=3 || pos==0){print("Usage: chatrole ID vip|admin|work VALUE");return 1;}
     for(new p=1;p<=3;p+=2)
     {
         if(strlen(words[p])>7){print("ID or VALUE is too large.");return 1;}
@@ -129,9 +129,9 @@ stock BVChat_Console(const cmd[])
     if(value<0 || value>1000000){print("VALUE out of range.");return 1;}
     if(!strcmp(words[2],"vip",true))BVChat_SetVIP(id,value);
     else if(!strcmp(words[2],"admin",true))BVChat_SetAdminLevel(id,value);
-    else if(!strcmp(words[2],"family",true))BVChat_SetFamily(id,value);
+    else if(!strcmp(words[2],"family",true)){print("Family chat access follows persisted membership.");return 1;}
     else if(!strcmp(words[2],"work",true))BVChat_SetWork(id,value);
-    else {print("Unknown role: vip|admin|family|work");return 1;}
+    else {print("Unknown role: vip|admin|work");return 1;}
     printf("[Barvikha chat] session role assigned: player=%d role=%s value=%d",id,words[2],value);
     SendClientMessage(id,COLOR_INFO,"Права чата обновлены сервером.");return 1;
 }

@@ -4,6 +4,7 @@
 #define BV_STAGE_TEST
 #define BV_ACCOUNT_DATABASE "qa_stage_NONCE.sqlite3"
 #define BV_PACK_SECONDS (2)
+new qDialogBody[3][240];
 new bool:qConnected[3],qCash[3],qScore[3],qSkin[3],qDialog[3],qReady[3],qPhase,qChecks,qFailures,qSince;
 new Float:qPos[3][3],Float:qAngle[3],Float:qHealth[3],Float:qArmour[3],qInterior[3],qWorld[3];
 new qLogin[3][25]={"StageQA_NONCE","StageQB_NONCE","StageQC_NONCE"};
@@ -54,6 +55,7 @@ stock QMessage(id,color,const text[]) {
 stock QDialog(id,dialog,style,const title[],const body[],const button1[],const button2[]) {
     #pragma unused style,title,button1,button2
     qDialog[id]=dialog;
+    format(qDialogBody[id],240,"%s",body);
     if(strfind(body,qPassword)>=0){qFailures++;print("STAGE_TEST_FAIL secret in dialog");}
     return 1;
 }
