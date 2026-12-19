@@ -1,0 +1,14 @@
+{
+  "serverStatus": "PASS_WINDOWS_LINUX",
+  "serverCommit": "cd1a07b6f392edb3ae1c6b5c197ebc5d36f0c32a",
+  "serverChecksPerPlatform": 280,
+  "launcherCommit": "0504b3eb1409b94b9edebc325e08f4e4b5ce3032",
+  "clientVersion": "0.19.0",
+  "clientBuild": 27,
+  "buildRun": 49899039343,
+  "interfaceRun": 49899033363,
+  "clientBuildStatus": "IN_PROGRESS",
+  "privateOwnerCodePublished": false,
+  "liveMazeHostUpdated": false,
+  "supersededBy": "Stage4 / server0.7 and iOS0.21.0(29); see CONTINUE-HERE.txt latest block"
+}

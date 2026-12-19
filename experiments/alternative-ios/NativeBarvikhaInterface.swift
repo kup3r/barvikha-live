@@ -42,15 +42,18 @@ struct BarvikhaPauseProfile {
 final class NativeBarvikhaPauseController:UIViewController {
     let profile:BarvikhaPauseProfile
     var onMap:(()->Void)?,onOptions:(()->Void)?,onLeave:(()->Void)?
+    var onShortcut:((BarvikhaPauseShortcut)->Void)?
+    private var transition=BarvikhaPauseTransition()
+    private let titleLabel=BarvikhaArt.label("Пауза  Ⅱ",size:22,bold:true)
     private let card=UIView(),portrait=UIImageView(image:BarvikhaArt.image("pause_portrait"))
-    private let rows=UIStackView(),info=UIStackView()
+    private let rows=UIStackView(),info=UIStackView(),infoScroll=UIScrollView()
     init(profile:BarvikhaPauseProfile) {self.profile=profile;super.init(nibName:nil,bundle:nil)}
     required init?(coder:NSCoder){fatalError("Programmatic pause")}
     override var prefersStatusBarHidden:Bool {true}
     override var supportedInterfaceOrientations:UIInterfaceOrientationMask {.landscape}
     override func viewDidLoad() {
         super.viewDidLoad();_ = BarvikhaArt.background(in:view)
-        let title=BarvikhaArt.label("Пауза  Ⅱ",size:22,bold:true);title.tag=1;view.addSubview(title)
+        titleLabel.accessibilityTraits.insert(.header);view.addSubview(titleLabel)
         rows.axis = .vertical;rows.spacing=9;rows.distribution = .fillEqually;view.addSubview(rows)
         let titles=["Продолжить","Карта","Настройки","Статистика","Справка","Выход из игры"]
         let symbols=["play.fill","map","gearshape","chart.bar.fill","questionmark.circle","rectangle.portrait.and.arrow.right"]
@@ -62,35 +65,84 @@ final class NativeBarvikhaPauseController:UIViewController {
         card.backgroundColor=UIColor.black.withAlphaComponent(0.62);card.layer.cornerRadius=24
         card.layer.borderColor=BarvikhaArt.gold.withAlphaComponent(0.5).cgColor;card.layer.borderWidth=1
         card.clipsToBounds=true;view.addSubview(card);portrait.contentMode = .scaleAspectFit;card.addSubview(portrait)
-        info.axis = .vertical;info.spacing=11;card.addSubview(info);showProfile()
+        infoScroll.contentInsetAdjustmentBehavior = .never
+        card.addSubview(infoScroll);infoScroll.addSubview(info)
+        info.axis = .vertical;info.spacing=8;info.translatesAutoresizingMaskIntoConstraints=false
+        NSLayoutConstraint.activate([
+            info.leadingAnchor.constraint(equalTo:infoScroll.contentLayoutGuide.leadingAnchor),
+            info.trailingAnchor.constraint(equalTo:infoScroll.contentLayoutGuide.trailingAnchor),
+            info.topAnchor.constraint(equalTo:infoScroll.contentLayoutGuide.topAnchor),
+            info.bottomAnchor.constraint(equalTo:infoScroll.contentLayoutGuide.bottomAnchor),
+            info.widthAnchor.constraint(equalTo:infoScroll.frameLayoutGuide.widthAnchor)
+        ])
+        showProfile()
+
     }
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews();let safe=view.bounds.inset(by:view.safeAreaInsets)
         rows.frame=CGRect(x:safe.minX+safe.width*0.055,y:safe.minY+safe.height*0.23,width:safe.width*0.35,height:safe.height*0.72)
         card.frame=CGRect(x:safe.minX+safe.width*0.46,y:safe.minY+safe.height*0.25,width:safe.width*0.49,height:safe.height*0.62)
         portrait.frame=CGRect(x:0,y:14,width:card.bounds.width*0.48,height:card.bounds.height-14)
-        info.frame=CGRect(x:card.bounds.width*0.49,y:20,width:card.bounds.width*0.46,height:card.bounds.height-32)
-        view.viewWithTag(1)?.frame=CGRect(x:safe.maxX-135,y:safe.minY+15,width:130,height:32)
+        infoScroll.frame=CGRect(x:card.bounds.width*0.49,y:14,width:card.bounds.width*0.46,height:max(0,card.bounds.height-26))
+        titleLabel.frame=CGRect(x:safe.maxX-135,y:safe.minY+15,width:130,height:32)
     }
-    private func clearInfo(){info.arrangedSubviews.forEach{info.removeArrangedSubview($0);$0.removeFromSuperview()}}
+    private func clearInfo(){
+        info.arrangedSubviews.forEach{info.removeArrangedSubview($0);$0.removeFromSuperview()}
+        infoScroll.setContentOffset(.zero,animated:false)
+    }
     private func line(_ text:String,_ size:CGFloat=15,_ bold:Bool=false){let label=BarvikhaArt.label(text,size:size,bold:bold);label.numberOfLines=0;info.addArrangedSubview(label)}
     private func showProfile() {
         clearInfo();line(profile.nickname,22,true);line("ID: "+profile.id)
+        if let onShortcut {info.addArrangedSubview(shortcutButton(.quests,symbol:"list.bullet",dispatch:onShortcut))}
         line("Уровень: —    Опыт: —")
-        line("₽ "+profile.cash,19,true);line("Банк: —");line("Премиум: —")
+        line("₽ "+profile.cash,19,true)
+        guard let onShortcut else {line("Задания, банк и VIP доступны онлайн.",13);return}
+        let shortcuts=UIStackView();shortcuts.axis = .horizontal;shortcuts.distribution = .fillEqually;shortcuts.spacing=6
+        for shortcut in BarvikhaPauseShortcut.profilePair {shortcuts.addArrangedSubview(shortcutButton(shortcut,dispatch:onShortcut))}
+        info.addArrangedSubview(shortcuts)
     }
-    private func leavePanel(_ callback:(()->Void)?){dismiss(animated:false){callback?()}}
+    private func shortcutButton(_ shortcut:BarvikhaPauseShortcut,symbol:String?=nil,dispatch:@escaping(BarvikhaPauseShortcut)->Void)->UIButton {
+        let button=BarvikhaArt.button(shortcut.title,symbol:symbol)
+        if var config=button.configuration {
+            config.contentInsets=NSDirectionalEdgeInsets(top:4,leading:4,bottom:4,trailing:4)
+            if symbol != nil {config.imagePadding=6}
+            config.titleTextAttributesTransformer=UIConfigurationTextAttributesTransformer { attributes in
+                var value=attributes;value.font=BarvikhaArt.font(14,bold:true);return value
+            }
+            button.configuration=config
+        }
+        button.contentHorizontalAlignment = .center
+        button.accessibilityIdentifier="barvikha.pause."+shortcut.rawValue
+        button.accessibilityHint=shortcut.accessibilityHint
+        button.heightAnchor.constraint(greaterThanOrEqualToConstant:44).isActive=true
+        button.addAction(UIAction{[weak self] _ in self?.leavePanel{dispatch(shortcut)}},for:.touchUpInside)
+        return button
+    }
+    private func addProfileBack() {
+        let back=BarvikhaArt.button("К профилю")
+        back.accessibilityIdentifier="barvikha.pause.profile"
+        back.heightAnchor.constraint(greaterThanOrEqualToConstant:44).isActive=true
+        back.addAction(UIAction{[weak self] _ in self?.showProfile()},for:.touchUpInside)
+        info.addArrangedSubview(back)
+    }
+    private func leavePanel(_ callback:(()->Void)?=nil){
+        guard transition.begin() else{return}
+        view.isUserInteractionEnabled=false
+        dismiss(animated:false,completion:callback)
+    }
     @objc private func selectRow(_ sender:UIButton) {
         switch sender.tag {
-        case 0:dismiss(animated:false)
+        case 0:leavePanel()
         case 1:leavePanel(onMap)
         case 2:leavePanel(onOptions)
         case 3:
             clearInfo();line("Статистика",21,true);line(profile.nickname,18,true);line("ID: "+profile.id)
-            line("Здоровье: \(profile.health)%");line("Броня: \(profile.armour)%");line("₽ "+profile.cash,18,true)
+            line("Здоровье: \(profile.health)%");line("Броня: \(profile.armour)%");line("₽ "+profile.cash,18,true);addProfileBack()
         case 4:
-            clearInfo();line("Управление",21,true)
-            line("Стик слева — движение.\nСвайп справа — камера.\nУдерживай бег для спринта.\nВ машине: стрелки — руль, справа — педали.")
+            clearInfo();line("Справка",21,true)
+            if let onShortcut {info.addArrangedSubview(shortcutButton(.help,symbol:"questionmark.circle",dispatch:onShortcut))}
+            line("Управление",16,true)
+            line("Стик слева — движение.\nСвайп справа — камера.\nУдерживай бег для спринта.\nВ машине: стрелки — руль, справа — педали.");addProfileBack()
         default:
             clearInfo();line("Выйти из игры?",20,true);line("Ты вернёшься в лаунчер.")
             let yes=BarvikhaArt.button("Выйти",symbol:"rectangle.portrait.and.arrow.right")

@@ -1,0 +1,233 @@
+{
+  "status": "PASS",
+  "checks": 11,
+  "scope": "Actual SCL2 floor ray intersections, point headroom and four nearby floor probes. Not full capsule movement, doorway/signage or physical iPhone acceptance.",
+  "sourceSHA256": "3883322b072710d378dfb65623f1bf55b5de8ba712933d6cb941b4021eaccb2d",
+  "points": [
+    {
+      "id": 1,
+      "name": "Правительство",
+      "kind": "exterior",
+      "position": [
+        -326.75,
+        1748.25,
+        4.05
+      ],
+      "interior": 0,
+      "floorZ": 3.0,
+      "footprintFloorHeights": [
+        3.0,
+        3.0,
+        3.0,
+        3.0
+      ],
+      "collisionFile": "c199.col.bin",
+      "collisionSHA256": "1f88efb7eaa02c2fbc4f342792f69f1b7c22fc974045e3febc058350f01ebd01"
+    },
+    {
+      "id": 1,
+      "name": "Правительство",
+      "kind": "interior",
+      "position": [
+        -0.7,
+        499.3,
+        1001.05
+      ],
+      "interior": 5,
+      "floorZ": 1000.0,
+      "footprintFloorHeights": [
+        1000.0,
+        1000.0,
+        1000.0,
+        1000.0
+      ],
+      "collisionFile": "i151.col.bin",
+      "collisionSHA256": "64ef5729856c7d14190f31a68fb3005e79e2f1d243283b20cff95adf871b04be"
+    },
+    {
+      "id": 2,
+      "name": "Полиция",
+      "kind": "exterior",
+      "position": [
+        298.25,
+        1498.25,
+        4.05
+      ],
+      "interior": 0,
+      "floorZ": 3.0,
+      "footprintFloorHeights": [
+        3.0,
+        3.0,
+        3.0,
+        3.0
+      ],
+      "collisionFile": "c184.col.bin",
+      "collisionSHA256": "9d7f304a4f15e92466e26f5ecd534c7df34e4b502926dac359d71f1d7aded449"
+    },
+    {
+      "id": 2,
+      "name": "Полиция",
+      "kind": "interior",
+      "position": [
+        247.3,
+        -0.7,
+        1001.027
+      ],
+      "interior": 6,
+      "floorZ": 999.977,
+      "footprintFloorHeights": [
+        999.977,
+        999.977,
+        999.977,
+        999.977
+      ],
+      "collisionFile": "i120.col.bin",
+      "collisionSHA256": "baf9345b58ac11936ba77fbe3ea47cb428fa1bc3fcb58a27461d8c5527cc3d63"
+    },
+    {
+      "id": 3,
+      "name": "Городская больница",
+      "kind": "exterior",
+      "position": [
+        -351.75,
+        1448.25,
+        4.047
+      ],
+      "interior": 0,
+      "floorZ": 2.997,
+      "footprintFloorHeights": [
+        2.997,
+        2.997,
+        2.997,
+        2.997
+      ],
+      "collisionFile": "c183.col.bin",
+      "collisionSHA256": "31611ed8f61484247ba9b55f62a5b8d78afaced1471f6fe34bea5959202f4b57"
+    },
+    {
+      "id": 3,
+      "name": "Городская больница",
+      "kind": "interior",
+      "position": [
+        -0.7,
+        249.3,
+        1501.05
+      ],
+      "interior": 6,
+      "floorZ": 1500.0,
+      "footprintFloorHeights": [
+        1500.0,
+        1500.0,
+        1500.0,
+        1500.0
+      ],
+      "collisionFile": "i135.col.bin",
+      "collisionSHA256": "18e22740b3eb47116834914f797b2419b51ffb171f3efe78258b0c501481aa11"
+    },
+    {
+      "id": 4,
+      "name": "Автовокзал · площадка",
+      "kind": "exterior",
+      "position": [
+        806.25,
+        2422.25,
+        8.128
+      ],
+      "interior": 0,
+      "floorZ": 7.078,
+      "footprintFloorHeights": [
+        7.001,
+        7.156,
+        7.088,
+        7.069
+      ],
+      "collisionFile": "c234.col.bin",
+      "collisionSHA256": "d559691f53df67122883204ac3ef21de91d50ca554772b3dd6388a6c07275260"
+    },
+    {
+      "id": 5,
+      "name": "Метро · транспортный узел",
+      "kind": "exterior",
+      "position": [
+        775.0,
+        2275.0,
+        6.803
+      ],
+      "interior": 0,
+      "floorZ": 5.753,
+      "footprintFloorHeights": [
+        5.697,
+        5.809,
+        5.528,
+        5.753
+      ],
+      "collisionFile": "c234.col.bin",
+      "collisionSHA256": "d559691f53df67122883204ac3ef21de91d50ca554772b3dd6388a6c07275260"
+    },
+    {
+      "id": 6,
+      "name": "Тестовая работа · упаковщик",
+      "kind": "exterior",
+      "position": [
+        806.25,
+        2422.25,
+        8.128
+      ],
+      "interior": 0,
+      "floorZ": 7.078,
+      "footprintFloorHeights": [
+        7.001,
+        7.156,
+        7.088,
+        7.069
+      ],
+      "collisionFile": "c234.col.bin",
+      "collisionSHA256": "d559691f53df67122883204ac3ef21de91d50ca554772b3dd6388a6c07275260"
+    },
+    {
+      "id": 7,
+      "name": "МФЦ · место на карте",
+      "kind": "exterior",
+      "position": [
+        -95.0,
+        2263.2,
+        7.793
+      ],
+      "interior": 0,
+      "floorZ": 6.743,
+      "footprintFloorHeights": [
+        6.574,
+        6.745,
+        6.739,
+        6.562
+      ],
+      "collisionFile": "c231.col.bin",
+      "collisionSHA256": "602332e11773cd54e0c1be0c782a6dd0693b20bfe59cc8c9f30bc956dc7d2057"
+    },
+    {
+      "id": 8,
+      "name": "Автошкола · место на карте",
+      "kind": "exterior",
+      "position": [
+        100.0,
+        2050.0,
+        14.047
+      ],
+      "interior": 0,
+      "floorZ": 12.997,
+      "footprintFloorHeights": [
+        12.997,
+        13.153,
+        12.997,
+        13.153
+      ],
+      "collisionFile": "c216.col.bin",
+      "collisionSHA256": "f619ecedbf430dab5db748527a5426e7f853951204455fdf63ea10830a62930c"
+    }
+  ],
+  "railwayStationIdentified": false,
+  "busLocationMeaning": "Our chosen transport spawn near empe_avt compound; semantic inference, not recovered original server spawn",
+  "disabledInteriors": [
+    "barracks: no suitable collision floor found"
+  ]
+}

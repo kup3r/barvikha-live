@@ -1,0 +1,76 @@
+stock QMapMarkers() {
+    new Float:oldX,Float:oldY,Float:oldZ;GetPlayerPos(1,oldX,oldY,oldZ);
+    gLastPacket[0]=gettime();gLastPacket[1]=gettime();
+    Check(BVMarker_Count()==0 && Scalar("SELECT count(*) AS value FROM map_markers")==0,"fresh marker storage has no invented locations");
+    Check(BVMarker_Draft(0,1,"Не из прав")==0 && BVMarker_Draft(1,1,"Без админ-сессии")==0,"player and logged-out founder cannot draft");
+    Check(BVStaff_Unlock(1),"founder opens a real audited staff session for markers");
+    QPos(1,150.25,180.5,12.75);qInterior[1]=1;
+    Check(BVMarker_Draft(1,1,"Тестовый дом")==0,"private interior cannot supply a marker");
+    qInterior[1]=0;qWorld[1]=2;
+    Check(BVMarker_Draft(1,1,"Тестовый дом")==0,"private virtual world cannot supply a marker");
+    qWorld[1]=0;gLastPacket[1]=gettime()-4;
+    Check(BVMarker_Draft(1,1,"Тестовый дом")==0,"stale player position cannot supply a marker");
+    gLastPacket[1]=gettime();QPos(1,3001.0,0.0,0.0);
+    Check(BVMarker_Draft(1,1,"Тестовый дом")==0,"out-of-bounds position cannot supply a marker");
+    QPos(1,150.25,180.5,12.75);
+    BV_SQL("CREATE TEMP TRIGGER qa_marker_draft_fail BEFORE INSERT ON audit WHEN NEW.kind='map_marker_drafted' BEGIN SELECT RAISE(ABORT,'fixture'); END");
+    Check(BVMarker_Draft(1,1,"Не должен сохраниться")==0 && Scalar("SELECT count(*) AS value FROM map_markers")==0,"failed audit rolls back draft");
+    BV_SQL("DROP TRIGGER qa_marker_draft_fail");
+    BVMarker_Command(1,"/gpsmarker draft house Тестовый дом");
+    new id=Scalar("SELECT seq+1000 AS value FROM map_markers"),query[260],label[48],Float:x,Float:y,Float:z;
+    Check(id==1001 && BVMarker_Count()==0 && !BVMarker_Destination(id,label,sizeof label,x,y,z),"draft has stable non-built-in ID and is private");
+    Check(!BVMarker_Change(1,id,true,"Нужен осмотр"),"unreviewed draft cannot publish");
+    QPos(1,300.0,300.0,12.75);
+    Check(!BVMarker_Review(1,id),"draft cannot be reviewed remotely");
+    QPos(1,150.25,180.5,12.75);
+    Check(BVMarker_Review(1,id),"fresh founder at the recorded point can review the draft");
+    QPos(1,300.0,300.0,12.75);
+    Check(!BVMarker_Change(1,id,true,"Ушли с точки") && BVMarker_Count()==0,"publishing rechecks distance to the recorded point");
+    QPos(1,150.25,180.5,12.75);
+    Check(BVMarker_Review(1,id),"draft can be reviewed again at its point");
+    gMarkerReviewUntil[1]=gettime();
+    Check(!BVMarker_Change(1,id,true,"Просроченный осмотр"),"expired review cannot publish");
+    Check(BVMarker_Review(1,id),"new review is available");
+    BVStaff_Close(1);BVStaff_Unlock(1);
+    Check(!BVMarker_Change(1,id,true,"Новая админ сессия"),"staff reconnection invalidates the old review");
+    Check(BVMarker_Review(1,id),"current session can review");
+    BV_SQL("CREATE TEMP TRIGGER qa_marker_publish_fail BEFORE INSERT ON audit WHEN NEW.kind='map_marker_published' BEGIN SELECT RAISE(ABORT,'fixture'); END");
+    Check(!BVMarker_Change(1,id,true,"Ошибка аудита") && BVMarker_Count()==0 &&
+          Scalar("SELECT status AS value FROM map_markers")==1,"failed publish audit preserves private draft");
+    BV_SQL("DROP TRIGGER qa_marker_publish_fail");
+    gNativeUI[0]=true;new frames=qSMessages;
+    BVMarker_Command(1,"/gpsmarker review 1001");
+    BVMarker_Command(1,"/gpsmarker publish 1001 Точка проверена");
+    Check(BVMarker_Count()==1 && BVMarker_Destination(id,label,sizeof label,x,y,z) &&
+          !strcmp(label,"Дом: Тестовый дом") && floatabs(x-150.25)<0.01 && floatabs(y-180.5)<0.01 && floatabs(z-12.75)<0.01,
+          "published home exposes exact checkpoint and legacy category prefix");
+    Check(qSMessages==frames+11,"publish sends complete native snapshot: begin, nine rows, end");
+    Check(!BVMarker_Change(1,id,true,"Повтор подтверждения") &&
+          Scalar("SELECT count(*) AS value FROM audit WHERE kind='map_marker_published'")==1,"one review publishes once");
+    BV2_Command(0,"/gps 8");Check(gGPSNext[0]==8,"built-in GPS 8 unchanged");
+    BV2_Command(0,"/gps markers");new menu=gMarkerMenu[0];
+    Check(menu>0 && gMarkerMenuRows[0][0]==id,"legacy marker list retains stable selection IDs");
+    BVMarker_MenuReply(0,menu,1,0);Check(gGPSNext[0]==id && gMarkerMenu[0]==0,"legacy row selects dynamic marker once");
+    BV2_Command(1,"/gps 1001");
+    Check(gGPSNext[1]==id && !BV5_MapPrompt(1,id),"even selected dynamic GPS is never an admin map-close teleport target");
+    new Float:ox,Float:oy,Float:oz;GetPlayerPos(0,ox,oy,oz);
+    QPos(0,150.25,180.5,12.75);BV2_CheckGPS(0);QPos(0,ox,oy,oz);
+    Check(gGPSNext[0]==0,"arriving at a dynamic marker clears the normal route");
+    BV2_Command(0,"/gps 1001");Check(gGPSNext[0]==id,"direct dynamic GPS command works");
+    QPos(1,400.0,420.0,9.0);gLastPacket[1]=gettime();
+    Check(BVMarker_Review(1,id),"published point can be reviewed for removal remotely");
+    BV_SQL("CREATE TEMP TRIGGER qa_marker_archive_fail BEFORE INSERT ON audit WHEN NEW.kind='map_marker_archived' BEGIN SELECT RAISE(ABORT,'fixture'); END");
+    Check(!BVMarker_Change(1,id,false,"Ошибка архива") && gGPSNext[0]==id && BVMarker_Count()==1,"failed archive audit preserves marker and route");
+    BV_SQL("DROP TRIGGER qa_marker_archive_fail");
+    BV2_Command(0,"/gps markers");menu=gMarkerMenu[0];frames=qSMessages;
+    Check(BVMarker_Review(1,id) && BVMarker_Change(1,id,false,"Метка не нужна"),"fresh explicit archive removes a published marker");
+    Check(gGPSNext[0]==0 && BVMarker_Count()==0 && qSMessages==frames+11,"archive clears active route then refreshes complete native snapshot");
+    BVMarker_MenuReply(0,menu,1,0);BV2_Command(0,"/gps 1001");
+    Check(gGPSNext[0]==0 && !BVMarker_Destination(id,label,sizeof label,x,y,z),"stale list response and direct ID cannot select archived marker");
+    new second=BVMarker_Draft(1,2,"Тестовый бизнес");
+    Check(second>id && BVMarker_Review(1,second) && BVMarker_Change(1,second,true,"Отдельная точка"),"new marker has never-reused ID and persists published");
+    format(query,sizeof query,"SELECT count(*) AS value FROM map_markers WHERE seq=%d AND status=3",id-1000);
+    Check(Scalar(query)==1 && BVMarker_Count()==1,"archive remains queryable without appearing publicly");
+    gNativeUI[0]=false;QPos(1,oldX,oldY,oldZ);BVStaff_Close(1);
+    return 1;
+}

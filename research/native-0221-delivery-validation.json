@@ -1,0 +1,22 @@
+{
+  "status": "PASS_CPU_REGRESSION_AND_DEVICE_BUILD",
+  "version": "0.22.1",
+  "build": 31,
+  "launcherCommit": "74e32bf2a16da71d10e8e1264850a813a766dd39",
+  "engineCommit": "033fd7e8a4ea8bf475858100cb67d63718fa9406",
+  "buildRun": "https://github.com/kup3r/barvikha-live/actions/runs/50380519715",
+  "ipaSHA256": "ba30c0d2986c84b01adcf747db3b182d6a0b6c0c4e93806d0509e305319dc943",
+  "ipaBytes": 104685989,
+  "namespaceChecks": 667,
+  "pedestrians": 300,
+  "vehicles": 7,
+  "modelsContentID": "2baaa66a5fef25a9603f16b258f9b8710bc8a98f93b1839010bd2397be6033cf",
+  "modelExpansionByteIdenticalTo0220": true,
+  "worldResourcesUnchanged": true,
+  "fullCacheUnchanged": true,
+  "physicalIPhoneTested": false,
+  "metalAdmissionTested": false,
+  "ipaModifiedAfterCI": false,
+  "liveMazeHostUpdated": false,
+  "serverUpdateRequired": false
+}

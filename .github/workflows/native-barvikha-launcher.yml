@@ -1,11 +1,27 @@
 name: Build Barvikha with native source engine
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: 'Hosted Mac image (alternate Intel image for runner capacity shortages)'
+        type: choice
+        default: macos-15-intel
+        options: [macos-15-intel, macos-26-intel]
+      models_run:
+        description: 'Optional successful model-artifact run to reuse while rebuilding only client code'
+        type: string
+        default: ''
 permissions:
   contents: read
+  actions: read
 jobs:
+  models:
+    if: ${{ inputs.models_run == '' }}
+    uses: ./.github/workflows/native-barvikha-skins.yml
   candidate:
-    runs-on: macos-15-intel
+    needs: models
+    if: ${{ always() && !cancelled() && (needs.models.result == 'success' || inputs.models_run != '') }}
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 75
     env:
       HOMEBREW_NO_AUTO_UPDATE: '1'
@@ -56,17 +72,32 @@ jobs:
       - name: Prepare the candidate's isolated Rust toolchain
         working-directory: candidate
         run: zsh native-physics/setup.sh
+      - uses: actions/download-artifact@v4
+        if: ${{ inputs.models_run == '' }}
+        with: {name: barvikha-model-expansion, path: model-expansion}
+      - uses: actions/download-artifact@v4
+        if: ${{ inputs.models_run != '' }}
+        with:
+          name: barvikha-model-expansion
+          path: model-expansion
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.models_run }}
       - name: Integrate the Barvikha launcher and real prepared-resource entry
         env:
           BARVIKHA_TEST_ENDPOINT: ${{ secrets.BARVIKHA_TEST_ENDPOINT }}
+          BARVIKHA_EXPANSION_PATH: model-expansion
         run: python3 launcher/experiments/alternative-ios/apply_native_launcher.py candidate
       - name: Test the independent SA-MP transport and Apple C ABI
         working-directory: candidate
         run: python3 build_samp_transport.py --test
+      - name: Admit the exact bundled model namespace and actual skin catalogues
+        run: python3 launcher/experiments/alternative-ios/check_model_namespace.py --engine candidate --expansion model-expansion --output namespace-evidence
       - name: Test Russian chat channels against the actual SA-MP wire codec
         run: python3 launcher/experiments/alternative-ios/check_native_chat.py candidate chat-evidence
       - name: Test server display names, self-chat and Cyrillic tag projection
         run: python3 launcher/experiments/alternative-ios/check_native_names.py candidate names-evidence
+      - name: Test money, inventory and GPS with real server snapshot fixtures
+        run: python3 launcher/experiments/alternative-ios/check_stage2_native.py candidate stage2-evidence
       - name: Check real Barvikha skeletal poses and independent touch camera
         run: python3 launcher/experiments/alternative-ios/check_mobile_core.py candidate mobile-core-evidence
       - name: Build native CPU physics for the real cache regression
@@ -97,5 +128,7 @@ jobs:
             mobile-core-evidence/mobile-core-validation.json
             chat-evidence/chat-wire-validation.json
             names-evidence/player-names-validation.json
+            stage2-evidence/stage2-native-validation.json
+            namespace-evidence/model-namespace-validation.json
             physical-cell-evidence/physical-cell-validation.json
           if-no-files-found: warn

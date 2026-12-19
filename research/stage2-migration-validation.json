@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "checks": 15,
+  "failures": 0,
+  "scope": "Actual production SQLite schema migration in real Windows open.mp VM. Isolated synthetic v1 accounts/items/order/report; no user database touched.",
+  "futureSchemaRejectedWithoutOverwrite": true,
+  "sourceSHA256": "823c004ef0c684db11736bcbea4a555531277a5b7cc8a0fc11df9a1007f90f3e"
+}

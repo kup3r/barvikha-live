@@ -1,4 +1,4 @@
-"""Pinned official open.mp runtime, no third-party server plugins.
+"""Pinned official open.mp runtime and pinned MIT samp-bcrypt plugin.
 
 python server/prepare.py --runtime C:/path/to/private-runtime
 Compile on Windows/Linux; export the AMX with make_package.py for a game host.
@@ -34,12 +34,14 @@ def prepare(root:Path,port:int,platform=None):
                 if item.islnk() and not (root/item.linkname).resolve().is_relative_to(root):raise ValueError('Unsafe archive link')
             z.extractall(root)
     root=next(root.rglob('omp-server.exe' if platform=='windows' else 'omp-server')).parent
+    from bcrypt_dependency import install as install_bcrypt
+    install_bcrypt(root,root.parent/'bcrypt-cache',platform)
     compiler=next(root.rglob('pawncc.exe' if platform=='windows' else 'pawncc'))
     includes=compiler.parent/'include'
     (root/'gamemodes').mkdir(exist_ok=True)
     (root/'scriptfiles/bv_names').mkdir(parents=True,exist_ok=True)
-    pawn=root/'gamemodes/barvikha.pwn'
-    pawn.write_bytes((source/'gamemodes/barvikha.pwn').read_text(encoding='utf-8').encode('cp1251'))
+    pawn=root/'gamemodes/barviha.pwn'
+    pawn.write_bytes((source/'gamemodes/barviha.pwn').read_text(encoding='utf-8').encode('cp1251'))
     chat_includes=root/'barvikha-includes';chat_includes.mkdir(exist_ok=True)
     for inc in (source/'include').glob('*.inc'):
         (chat_includes/inc.name).write_bytes(inc.read_text(encoding='utf-8').encode('cp1251'))
@@ -51,7 +53,7 @@ def prepare(root:Path,port:int,platform=None):
     subprocess.run([str(compiler),str(bridge),'-i'+str(includes),'-o'+str(bridge.with_suffix('.amx')),'-d0'],cwd=compiler.parent,check=True)
     config=json.loads((root/'config.json').read_text())
     config.update(name='Barvikha Live | Foundation',language='Russian',max_players=50,announce=False)
-    config['pawn']['main_scripts']=['barvikha 1'];config['pawn']['side_scripts']=['bv_console'];config['pawn']['legacy_plugins']=[]
+    config['pawn']['main_scripts']=['barviha 1'];config['pawn']['side_scripts']=['filterscripts/bv_console'];config['pawn']['legacy_plugins']=['samp_bcrypt']
     config['network']['port']=port;config['network']['bind']='127.0.0.1'
     config['rcon']['enable']=False;config['rcon']['password']=secrets.token_urlsafe(30)
     (root/'config.json').write_text(json.dumps(config,indent=2),encoding='utf-8')

@@ -1,0 +1,16 @@
+{
+  "channels": [
+    "ordinary",
+    "nrp",
+    "shout",
+    "action",
+    "description",
+    "family",
+    "vip",
+    "admin",
+    "work"
+  ],
+  "checks": 57,
+  "failures": 0,
+  "scope": "Actual Swift routing, NativeSAMPClient.sendChat and wire/text codecs; no UIKit or live server"
+}

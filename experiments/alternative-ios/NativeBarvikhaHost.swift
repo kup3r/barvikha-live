@@ -30,9 +30,19 @@ import UIKit
     }
     func openPanel() { panel = true }
     func cancel() { operation?.cancel();fullCacheTask?.cancel() }
+    private var expectedContentID:String? {
+        if let models=BarvikhaBundledExpansion.bundled{return models.contentID}
+        return Bundle.main.url(forResource:"public-cache",withExtension:"json").flatMap{try? Data(contentsOf:$0)}
+            .flatMap{try? JSONDecoder().decode(BarvikhaPublishedCache.self,from:$0)}?.contentID
+    }
     func install(then continuation:(()->Void)? = nil) {
         guard !busy else { return }
+        let snapshot=NativeResourceStore.shared.snapshot
+        if model.installedResources?.complete == true,snapshot.hasPlayableInstallation,snapshot.installedContentID==expectedContentID {continuation?();return}
         if model.installedResources?.complete != true {installFullCache(then:continuation);return}
+        if let models=BarvikhaBundledExpansion.bundled,snapshot.hasPlayableInstallation,snapshot.installedContentID==models.baseContentID {
+            installModels(models,then:continuation);return
+        }
         if let url=Bundle.main.url(forResource:"public-cache",withExtension:"json"),
            let bytes=try? Data(contentsOf:url),let spec=try? JSONDecoder().decode(BarvikhaPublishedCache.self,from:bytes) {
             installPublished(spec,then:continuation);return
@@ -73,7 +83,7 @@ import UIKit
     private func installPublished(_ spec:BarvikhaPublishedCache,then continuation:(()->Void)?) {
         if NativeResourceStore.shared.snapshot.hasPlayableInstallation,
            NativeResourceStore.shared.snapshot.installedContentID==spec.contentID {
-            message="Полный исходный кэш и подготовленные ресурсы установлены";model.resourceStatus=message;continuation?();return
+            finishBaseInstall(then:continuation);return
         }
         busy=true;progress=0;message="Загрузка ресурсов движка…";model.resourceBusy=true
         NativeGameplayIdleTimer.shared.setResourceActive(idleOwner,true)
@@ -89,16 +99,35 @@ import UIKit
             do {
                 _ = try result.get();try NativeResourceStore.shared.setMode(.installed)
                 guard NativeResourceStore.shared.snapshot.hasPlayableInstallation else {throw CocoaError(.fileReadCorruptFile)}
-                self.message="Кэш установлен и проверен";self.model.resourceStatus=self.message;continuation?()
+                self.finishBaseInstall(then:continuation)
             } catch {self.message="Установка не завершена: "+error.localizedDescription;self.panel=true}
+        })
+    }
+    private func finishBaseInstall(then continuation:(()->Void)?) {
+        if let models=BarvikhaBundledExpansion.bundled {installModels(models,then:continuation);return}
+        message="Кэш установлен и проверен";model.resourceStatus=message;continuation?()
+    }
+    private func installModels(_ spec:BarvikhaBundledExpansion,then continuation:(()->Void)?) {
+        busy=true;model.resourceBusy=true;progress=0;message="Установка дополнительных моделей…"
+        NativeGameplayIdleTimer.shared.setResourceActive(idleOwner,true)
+        operation=NativeResourceStore.shared.installBundled(spec,progress:{[weak self] state in
+            guard let self else{return};self.progress=state.totalBytes>0 ? Double(state.completedBytes)/Double(state.totalBytes):0
+            self.message="Проверка моделей: \(state.completedFiles) / \(state.totalFiles)";self.model.resourceStatus=self.message;self.model.resourceProgress=self.progress
+        },completion:{[weak self] result in
+            guard let self else{return};self.busy=false;self.model.resourceBusy=false;self.operation=nil
+            NativeGameplayIdleTimer.shared.setResourceActive(self.idleOwner,false)
+            do {
+                _ = try result.get();try NativeResourceStore.shared.setMode(.installed)
+                guard NativeResourceStore.shared.snapshot.hasPlayableInstallation,NativeResourceStore.shared.snapshot.installedContentID==spec.contentID else{throw CocoaError(.fileReadCorruptFile)}
+                self.message="Кэш и \(spec.skinCount) скинов установлены";self.model.resourceStatus=self.message;continuation?()
+            }catch{self.message="Модели не установлены: "+error.localizedDescription;self.panel=true}
         })
     }
     func play() -> Bool {
         guard !busy else { return true }
         guard LauncherValidation.validNickname(model.nickname) else { model.alert = LauncherError.badNickname.localizedDescription;return true }
         if panel { panel=false;DispatchQueue.main.asyncAfter(deadline:.now()+0.5){ [weak self] in _ = self?.play() };return true }
-        let expected=Bundle.main.url(forResource:"public-cache",withExtension:"json").flatMap{try? Data(contentsOf:$0)}
-            .flatMap{try? JSONDecoder().decode(BarvikhaPublishedCache.self,from:$0)}?.contentID
+        let expected=expectedContentID
         if model.installedResources?.complete != true || !NativeResourceStore.shared.snapshot.hasPlayableInstallation ||
             NativeResourceStore.shared.snapshot.installedContentID != expected {
             install { [weak self] in _ = self?.play() };return true

@@ -88,6 +88,7 @@ public RunChatTests() {
     ClearMessages();BVChat_Send(0,BV_CHAT_NEAR,"bad\nline");Check(tMessages[1]==0,"control characters rejected");
     Check(!BVChat_Command(0,"/families x"),"exact command boundary");
     Check(!BVChat_Command(0,"/chatrole 1 admin 10"),"no in-game role assignment");
+    BVChat_Console("chatrole 1 family 7");Check(gChatFamily[1]==8,"console family override cannot change trusted family ID");
     BVChat_Console("chatrole 1 admin 2");Check(gChatAdmin[1]==2,"hosting console grants session role");
     BVChat_Console("chatrole 1 admin 0");Check(gChatAdmin[1]==0,"hosting console revokes role");
     BVChat_Console("chatrole 1 admin 999999999999999999999");Check(gChatAdmin[1]==0,"numeric overflow rejected");

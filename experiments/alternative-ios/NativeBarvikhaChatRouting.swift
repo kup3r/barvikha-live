@@ -1,11 +1,14 @@
 import Foundation
 
 enum BarvikhaChatChannel: String, CaseIterable {
-    case ordinary, nrp, family, vip, admin, work
+    case ordinary, nrp, shout, action, description, family, vip, admin, work
     var title: String {
         switch self {
-        case .ordinary: return "Обычный"
-        case .nrp: return "NRP"
+        case .ordinary: return "RP чат"
+        case .nrp: return "NRP чат"
+        case .shout: return "Крик"
+        case .action: return "Действие"
+        case .description: return "Описание"
         case .family: return "Семья"
         case .vip: return "VIP"
         case .admin: return "Админы"
@@ -16,6 +19,9 @@ enum BarvikhaChatChannel: String, CaseIterable {
         switch self {
         case .ordinary: return ""
         case .nrp: return "/b "
+        case .shout: return "/s "
+        case .action: return "/me "
+        case .description: return "/do "
         case .family: return "/fam "
         case .vip: return "/vip "
         case .admin: return "/a "
@@ -26,6 +32,9 @@ enum BarvikhaChatChannel: String, CaseIterable {
         switch self {
         case .ordinary: return "Игроки рядом · 20 м"
         case .nrp: return "Вне роли · игроки рядом · 20 м"
+        case .shout: return "Крик · игроки рядом · 40 м"
+        case .action: return "Ролевое действие · 20 м"
+        case .description: return "Описание ситуации · 20 м"
         case .family: return "Участники вашей семьи"
         case .vip: return "Игроки с VIP"
         case .admin: return "Только администрация"
