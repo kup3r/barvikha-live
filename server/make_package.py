@@ -43,6 +43,8 @@ SOURCE_FILES = (
     'FAMILY_CONTRACTS.md', 'include/bv_family_contract.inc', 'tests/family_contract_checks.pwn',
     'include/bv_home_storage.inc', 'tests/home_storage_checks.pwn',
     'USED_CARS.md', 'include/bv_used_cars.inc', 'tests/used_car_checks.pwn',
+    'EVENT_CALENDAR.md', 'include/bv_event_calendar.inc', 'tests/event_calendar_checks.pwn',
+    'include/bv_missed_calls.inc', 'tests/missed_calls_checks.pwn',
     'PACKAGING.md', 'tests/test_make_package.py',
 )
 DEPENDENCIES = (

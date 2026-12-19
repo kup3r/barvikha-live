@@ -11,10 +11,11 @@
 #define BV_PHONE_RING_SECONDS (30)
 #define BV_PHONE_INBOX_LIMIT (20)
 #define BV_PHONE_INBOX_PAGE (5)
+#define BV_MISSED_BASE (15000)
 #define BV_PHONE_INBOX_NEWER (-1)
 #define BV_PHONE_INBOX_OLDER (-2)
 
-enum BV_PHONE_ACTION {pClosed,pMenu,pShop,pChooseNumber,pBuyPhone,pBuySim,pTopupInput,pTopupConfirm,pSmsNumber,pSmsBody,pDialNumber,pInboxList,pInboxRead,pInboxReply}
+enum BV_PHONE_ACTION {pClosed,pMenu,pShop,pChooseNumber,pBuyPhone,pBuySim,pTopupInput,pTopupConfirm,pSmsNumber,pSmsBody,pDialNumber,pInboxList,pInboxRead,pInboxReply,pMissedList,pMissedConfirm}
 enum BV_PHONE_INTENT {piDialog,BV_PHONE_ACTION:piAction,piAccount,piSession,piEpoch,piUntil,piAmount,piNumber[7],piMessage,piMarker,piShopRevision}
 new gPhoneIntent[MAX_PLAYERS][BV_PHONE_INTENT],gPhoneSerial[MAX_PLAYERS];
 new gPhoneInboxAnchor[MAX_PLAYERS],gPhoneInboxRows[MAX_PLAYERS][BV_PHONE_INBOX_PAGE+2];
@@ -22,7 +23,7 @@ new gPhoneInboxAnchor[MAX_PLAYERS],gPhoneInboxRows[MAX_PLAYERS][BV_PHONE_INBOX_P
 #define BV_PHONE_DIALING (1)
 #define BV_PHONE_RINGING (2)
 #define BV_PHONE_CONNECTED (3)
-enum BV_PHONE_CALL {pcPhase,pcPeer,pcAccount,pcSession,pcEpoch,pcUntil}
+enum BV_PHONE_CALL {pcPhase,pcPeer,pcAccount,pcSession,pcEpoch,pcUntil,pcCallerNumber[7]}
 new gPhoneCall[MAX_PLAYERS][BV_PHONE_CALL],gPhoneNextRing[MAX_PLAYERS],gPhoneNextText[MAX_PLAYERS];
 new bool:gPhoneDnd[MAX_PLAYERS];
 
@@ -175,11 +176,13 @@ stock BVPhone_Reset(playerid) {
     gPhoneNextRing[playerid]=0;gPhoneNextText[playerid]=0;gPhoneDnd[playerid]=false;
 }
 stock BVPhone_Pulse(playerid,now) {
-    if(gPhoneCall[playerid][pcPhase] &&
-       (!BVPhone_Linked(playerid) || (gPhoneCall[playerid][pcPhase]!=BV_PHONE_CONNECTED && now>=gPhoneCall[playerid][pcUntil]))){
-        BVPhone_End(playerid,true);
-        if(BVPhone_Player(playerid))SendClientMessage(playerid,COLOR_INFO,"Вызов завершён.");
-    }
+    if(!gPhoneCall[playerid][pcPhase])return;
+    new bool:linked=BVPhone_Linked(playerid);
+    if(linked && (gPhoneCall[playerid][pcPhase]==BV_PHONE_CONNECTED || now<gPhoneCall[playerid][pcUntil]))return;
+    // Either member can tick first. Close both phases once before the next player's pulse.
+    if(linked)BVMissed_Expire(playerid,now);
+    BVPhone_End(playerid,true);
+    if(BVPhone_Player(playerid))SendClientMessage(playerid,COLOR_INFO,"Вызов завершён.");
 }
 stock bool:BVPhone_Insert(playerid,bool:insert) {
     if(!BVPhone_Player(playerid))return false;
@@ -188,7 +191,7 @@ stock bool:BVPhone_Insert(playerid,bool:insert) {
         prior==_:insert || !BV_Begin())return false;
     format(query,sizeof query,"UPDATE phone_sims SET inserted=%d WHERE account_id=%d AND inserted=%d",_:insert,account,prior);
     if(!BVPhone_Changed(query) || !BV_Audit(account,insert ? "phone_sim_inserted":"phone_sim_ejected") || !BV_Commit()){BV_Rollback();return false;}
-    if(!insert)BVPhone_End(playerid,true);
+    if(!insert){BVMissed_Reset(playerid);BVPhone_End(playerid,true);}
     return true;
 }
 stock BVPhone_SetCall(playerid,peer,phase,until) {
@@ -207,6 +210,7 @@ stock bool:BVPhone_Call(playerid,const target[]) {
        !BVPhone_Active(peer,peerNumber,sizeof peerNumber,peerBalance) || strcmp(peerNumber,target))return false;
     BVPhone_SetCall(playerid,peer,BV_PHONE_DIALING,now+BV_PHONE_RING_SECONDS);
     BVPhone_SetCall(peer,playerid,BV_PHONE_RINGING,now+BV_PHONE_RING_SECONDS);
+    format(gPhoneCall[peer][pcCallerNumber],7,"%s",number);
     new line[145];format(line,sizeof line,"Входящий вызов: %s. /phone answer или /phone decline.",number);
     SendClientMessage(peer,COLOR_INFO,line);return true;
 }
@@ -258,7 +262,7 @@ stock bool:BVPhone_Talk(playerid,const input[]) {
 stock BVPhone_NewDialog(playerid,BV_PHONE_ACTION:action,amount=0,const number[]="",message=0,markerID=0,revision=0) {
     BVContacts_Reset(playerid);
     gPhoneSerial[playerid]=(gPhoneSerial[playerid]+1)%BV_PHONE_DIALOG_COUNT;
-    gPhoneIntent[playerid][piDialog]=BV_PHONE_DIALOG_BASE+gPhoneSerial[playerid];
+    gPhoneIntent[playerid][piDialog]=((action==pMissedList || action==pMissedConfirm) ? BV_MISSED_BASE:BV_PHONE_DIALOG_BASE)+gPhoneSerial[playerid];
     gPhoneIntent[playerid][piAction]=action;gPhoneIntent[playerid][piAccount]=gA[playerid][aID];
     gPhoneIntent[playerid][piSession]=gA[playerid][aSession];gPhoneIntent[playerid][piEpoch]=gAuthEpoch[playerid];
     gPhoneIntent[playerid][piUntil]=gettime()+60;gPhoneIntent[playerid][piAmount]=amount;
@@ -269,7 +273,7 @@ stock BVPhone_NewDialog(playerid,BV_PHONE_ACTION:action,amount=0,const number[]=
 stock BVPhone_Info(playerid) {
     if(!BVPhone_Player(playerid))return 0;
     new number[7],balance,title[70],base[270];
-    format(base,sizeof base,"Вставить SIM\nИзвлечь SIM\nПополнить баланс\nВходящие SMS\nНаписать SMS\nПозвонить\nОтветить\nОтклонить\nЗавершить вызов\nМагазин 24/7\nНе беспокоить: %s\nКонтакты",
+    format(base,sizeof base,"Вставить SIM\nИзвлечь SIM\nПополнить баланс\nВходящие SMS\nНаписать SMS\nПозвонить\nОтветить\nОтклонить\nЗавершить вызов\nМагазин 24/7\nНе беспокоить: %s\nКонтакты\nПропущенные звонки",
         gPhoneDnd[playerid] ? "вкл.":"выкл.");
     if(BVPhone_Active(playerid,number,sizeof number,balance))format(title,sizeof title,"Телефон · %s · %d руб.",number,balance);
     else format(title,sizeof title,"Телефон · %s",BVStage_Qty(gA[playerid][aID],BV_ITEM_PHONE)==1 ? "SIM не вставлена":"нет телефона");
@@ -435,11 +439,13 @@ stock BVPhone_MainChoice(playerid,row) {
         case 8:BVPhone_RunEnd(playerid,false);
         case 9:BVPhone_OpenShop(playerid);
         case 11:BVContacts_Menu(playerid);
+        case 12:BVMissed_List(playerid);
         case 10:{BVPhone_Dnd(playerid,!gPhoneDnd[playerid]);BVPhone_Info(playerid);}
     }
 }
 stock BVPhone_Dialog(playerid,dialog,response,listitem,const input[]) {
-    if(dialog<BV_PHONE_DIALOG_BASE || dialog>=BV_PHONE_DIALOG_BASE+BV_PHONE_DIALOG_COUNT)return 0;
+    if((dialog<BV_PHONE_DIALOG_BASE || dialog>=BV_PHONE_DIALOG_BASE+BV_PHONE_DIALOG_COUNT) &&
+       (dialog<BV_MISSED_BASE || dialog>=BV_MISSED_BASE+BV_PHONE_DIALOG_COUNT))return 0;
     if(dialog!=gPhoneIntent[playerid][piDialog])return 1;
     gPhoneIntent[playerid][piDialog]=0;
     if((response!=0 && response!=1) || !BVPhone_Player(playerid) || gettime()>=gPhoneIntent[playerid][piUntil] ||
@@ -449,12 +455,16 @@ stock BVPhone_Dialog(playerid,dialog,response,listitem,const input[]) {
         message=gPhoneIntent[playerid][piMessage],markerID=gPhoneIntent[playerid][piMarker],
         shopRevision=gPhoneIntent[playerid][piShopRevision],number[7];
     if(!response){
-        if(action==pInboxRead)BVPhone_Inbox(playerid,amount,gPhoneInboxAnchor[playerid]);
+        if(action==pMissedList)BVPhone_Info(playerid);
+        else if(action==pMissedConfirm)BVMissed_List(playerid);
+        else if(action==pInboxRead)BVPhone_Inbox(playerid,amount,gPhoneInboxAnchor[playerid]);
         else if(action==pInboxReply)BVPhone_InboxRead(playerid,amount,message);
         return 1;
     }
     format(number,sizeof number,"%s",gPhoneIntent[playerid][piNumber]);
     switch(action){
+        case pMissedList:BVMissed_Select(playerid,amount,listitem);
+        case pMissedConfirm:BVMissed_Dial(playerid,message,amount,number);
         case pMenu:BVPhone_MainChoice(playerid,listitem);
         case pShop:{
             if(listitem==0)BVPhone_BuyPrompt(playerid,BV_ITEM_PHONE,markerID,shopRevision);
@@ -527,6 +537,7 @@ stock BVPhone_Command(playerid,const cmd[]) {
     else if(!strcmp(action,"insert",true) && !cmd[cursor])BVPhone_ReportInsert(playerid,true);
     else if(!strcmp(action,"eject",true) && !cmd[cursor])BVPhone_ReportInsert(playerid,false);
     else if(!strcmp(action,"inbox",true) && !cmd[cursor])BVPhone_Inbox(playerid);
+    else if(!strcmp(action,"missed",true) && !cmd[cursor])BVMissed_List(playerid);
     else if(!strcmp(action,"contacts",true) && !cmd[cursor])BVContacts_Menu(playerid);
     else if(!strcmp(action,"dnd",true)){
         if(!cmd[cursor])BVPhone_Dnd(playerid,!gPhoneDnd[playerid]);

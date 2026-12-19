@@ -239,9 +239,11 @@ final class NativeBarvikhaOptionsController:UIViewController {
         control.addAction(UIAction{[weak control]_ in if let control {apply(Double(control.value))}},for:.valueChanged)
         column.addArrangedSubview(label);column.addArrangedSubview(control)
     }
-    private func toggle(_ title:String,value:Bool,apply:@escaping(Bool)->Void) {
+    private func toggle(_ title:String,value:Bool,identifier:String?=nil,apply:@escaping(Bool)->Void) {
         let row=UIStackView();row.axis = .horizontal;row.distribution = .equalSpacing
-        let control=UISwitch();control.isOn=value;control.onTintColor=BarvikhaArt.gold
+        let control=UISwitch();control.isOn=value;
+        if let identifier {control.accessibilityIdentifier=identifier;control.accessibilityLabel=title}
+        control.onTintColor=BarvikhaArt.gold
         control.addAction(UIAction{[weak control]_ in if let control {apply(control.isOn)}},for:.valueChanged)
         row.addArrangedSubview(BarvikhaArt.label(title,size:16,bold:true));row.addArrangedSubview(control);column.addArrangedSubview(row)
     }
@@ -269,6 +271,9 @@ final class NativeBarvikhaOptionsController:UIViewController {
             },for:.valueChanged)
             column.addArrangedSubview(BarvikhaArt.label("Ограничение кадров",bold:true));column.addArrangedSubview(fps)
             toggle("Показывать мини-карту",value:s.radarVisible){[weak self]v in self?.settings.update{$0.radarVisible=v}}
+            toggle("До цели GPS по прямой",value:s.gpsDistanceVisible,identifier:"barvikha.options.gpsDistance"){[weak self]v in
+                self?.settings.update{$0.gpsDistanceVisible=v}
+            }
         default:
             slider("Общая громкость",value:s.masterVolume,range:0...1){[weak self]v in self?.settings.update{$0.masterVolume=v}}
             slider("Звуковые эффекты",value:s.effectsVolume,range:0...1){[weak self]v in self?.settings.update{$0.effectsVolume=v}}

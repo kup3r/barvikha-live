@@ -5,7 +5,7 @@ enum BarvikhaPhonePage:Equatable {
     case home,sim
     var apps:[BarvikhaPhoneApp] {
         switch self{
-        case .home:return [.account,.call,.inbox,.write,.sim,.accept,.decline,.hangup,.conversation,.contacts]
+        case .home:return [.account,.call,.inbox,.write,.sim,.accept,.decline,.hangup,.conversation,.contacts,.missed]
         case .sim:return [.account,.shop,.insertSIM,.ejectSIM,.topUp,.backToPhone]
         }
     }
@@ -26,10 +26,11 @@ struct BarvikhaPhoneGrid {
 }
 
 enum BarvikhaPhoneApp: String {
-    case account,call,inbox,write,sim,shop,insertSIM,ejectSIM,topUp,backToPhone,accept,decline,hangup,conversation,contacts
+    case account,call,inbox,write,sim,shop,insertSIM,ejectSIM,topUp,backToPhone,accept,decline,hangup,conversation,contacts,missed
 
     var title: String {
         switch self{
+        case .missed:return "Пропущенные"
         case .contacts:return "Контакты"
         case .account:return "Мой номер"
         case .call:return "Позвонить"
@@ -49,6 +50,7 @@ enum BarvikhaPhoneApp: String {
     }
     var symbol:String {
         switch self{
+        case .missed:return "clock.arrow.circlepath"
         case .contacts:return "person.2.fill"
         case .account:return "simcard.fill"
         case .call:return "phone.fill"
@@ -74,6 +76,7 @@ enum BarvikhaPhoneApp: String {
     }
     var command:String? {
         switch self{
+        case .missed:return "/phone missed"
         case .contacts:return "/phone contacts"
         case .account:return "/phone"
         case .inbox:return "/phone inbox"

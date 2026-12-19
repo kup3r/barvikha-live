@@ -14,6 +14,7 @@ private final class TestGraphicsStore: NativeAppSettingsStorage {
             precondition(condition(), label); checks += 1
         }
         let old = try JSONDecoder().decode(Snapshot.self, from: Data(#"{"frameRate":90,"renderScale":0.75}"#.utf8))
+        check(!old.gpsDistanceVisible && !Snapshot().gpsDistanceVisible,"existing and new installs opt out of GPS distance")
         check(old.groundShadows && old.renderScale == 0.75, "legacy stores keep visuals and scale")
         let invalid = try JSONDecoder().decode(Snapshot.self, from: Data(#"{"groundShadows":"bad","renderScale":0.9}"#.utf8))
         check(invalid.groundShadows && invalid.renderScale == 0.9, "wrong shadow type does not erase unrelated values")
@@ -37,10 +38,12 @@ private final class TestGraphicsStore: NativeAppSettingsStorage {
         check(snapshot == beforeInvalid, "invalid preset is a no-op")
         let storage = TestGraphicsStore()
         let store = NativeAppSettings(storage: storage)
-        store.update { $0.applyGraphicsPreset(0) }
+        store.update { $0.gpsDistanceVisible=true; $0.applyGraphicsPreset(0) }
         let reopened = NativeAppSettings(storage: storage)
         check(!reopened.snapshot.groundShadows && reopened.snapshot.renderScale == 0.65, "real store roundtrip preserves opt-out")
+        check(reopened.snapshot.gpsDistanceVisible,"GPS toggle survives presets and restart")
         reopened.reset()
+        check(!NativeAppSettings(storage:storage).snapshot.gpsDistanceVisible,"reset opts out of distance")
         check(NativeAppSettings(storage: storage).snapshot.groundShadows, "reset restores original shadows")
         print("Graphics settings checks: \(checks)")
     }

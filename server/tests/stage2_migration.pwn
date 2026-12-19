@@ -141,6 +141,14 @@ public OnGameModeInit(){
     BVDB_Close(gDatabase);gDatabase=DB:0;
     QMCheck(BV_StoreOpen() && QMScalar("SELECT count(*) AS value FROM family_opg_notices WHERE family_id=91 AND notice_hex='4d61696e7461696e6564'")==1,
         "a v13 reopening preserves the board");
+    QMCheck(gCalReady && BV_SQL("DROP TABLE city_calendar_rsvps") && BV_SQL("DROP TABLE city_calendar_events") &&
+        BV_SQL("CREATE TABLE city_calendar_rsvps(unrelated TEXT)") && BV_SQL("INSERT INTO city_calendar_rsvps VALUES('sentinel')"),
+        "isolate incompatible second calendar table in disposable migration test");
+    BVCal_Init();
+    QMCheck(!gCalReady && !gInTransaction && QMScalar("SELECT count(*) AS value FROM sqlite_master WHERE name='city_calendar_events'")==0 &&
+        QMScalar("SELECT count(*) AS value FROM city_calendar_rsvps WHERE unrelated='sentinel'")==1,
+        "incompatible calendar leaves unknown data intact and rolls back first table creation");
+    QMCheck(BV_SQL("DROP TABLE city_calendar_rsvps"),"remove only synthetic calendar fixture");
     QMCheck(gCFReady && BV_SQL("ALTER TABLE family_civic_runs RENAME TO qa_saved_civic") &&
             BV_SQL("CREATE TABLE family_civic_runs(unrelated TEXT)") && BV_SQL("INSERT INTO family_civic_runs VALUES('keep')"),
             "isolate an incompatible optional civic table in this disposable migration database");
@@ -149,6 +157,9 @@ public OnGameModeInit(){
             "optional civic feature disables without repairing or replacing an unknown table");
     BV_SQL("DROP TABLE family_civic_runs");
     BV_SQL("PRAGMA user_version=99");BVCF_Init();
+    BVCal_Init();
+    QMCheck(!gCalReady && QMScalar("SELECT count(*) AS value FROM sqlite_master WHERE name IN ('city_calendar_events','city_calendar_rsvps')")==0,
+            "optional calendar refuses unsupported schema and writes nothing");
     QMCheck(!gCFReady && QMScalar("SELECT COUNT(*) AS value FROM sqlite_master WHERE name='family_civic_runs'")==0,
             "optional civic init writes no schema on unsupported core version");
     BVDB_Close(gDatabase);gDatabase=DB:0;

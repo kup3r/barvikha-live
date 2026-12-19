@@ -4,6 +4,7 @@
     private let barvikhaFood=BarvikhaArt.label("—",size:10,bold:true)
     private let barvikhaDate=BarvikhaArt.label("",size:8,bold:true)
     private let barvikhaMetrics=BarvikhaArt.label("PING: —  FPS: —",size:8,bold:true)
+    private let barvikhaRouteBadge=BarvikhaArt.label("",size:10,bold:true)
     private let barvikhaStars=UILabel()
     private let barvikhaNorth=BarvikhaArt.label("N",size:10,bold:true)
     private var barvikhaIcons=[UIImageView]()
@@ -28,6 +29,12 @@
         for label in [barvikhaHealth,barvikhaArmour,barvikhaFood,barvikhaDate,barvikhaStars] {stats.addSubview(label)}
         barvikhaStars.font=BarvikhaArt.font(10,bold:true);barvikhaDate.textAlignment = .right
         addSubview(barvikhaMetrics)
+        barvikhaRouteBadge.textAlignment = .center
+        barvikhaRouteBadge.backgroundColor=UIColor.black.withAlphaComponent(0.78)
+        barvikhaRouteBadge.layer.cornerRadius=7;barvikhaRouteBadge.clipsToBounds=true
+        barvikhaRouteBadge.accessibilityIdentifier="barvikha.hud.gpsDistance"
+        barvikhaRouteBadge.accessibilityTraits.insert(.updatesFrequently)
+        barvikhaRouteBadge.isHidden=true;addSubview(barvikhaRouteBadge)
         addSubview(barvikhaNorth);barvikhaNorth.textAlignment = .center
         barvikhaNorth.backgroundColor=BarvikhaArt.panel;barvikhaNorth.layer.cornerRadius=8;barvikhaNorth.clipsToBounds=true
         for name in ["hud1_icon_health","hud2_icon_armour","hud2_icon_satiety","global_wallet_icon"] {
@@ -41,6 +48,16 @@
         weaponIcon.layer.borderColor=UIColor.white.withAlphaComponent(0.3).cgColor
         let date=DateFormatter();date.dateFormat="dd.MM.yyyy";barvikhaDate.text=date.string(from:Date())
         updateBarvikhaMetrics(fps:nil)
+    }
+    func setBarvikhaRouteRange(_ range:String?) {
+        let hidden=range==nil
+        if barvikhaRouteBadge.isHidden != hidden {barvikhaRouteBadge.isHidden=hidden}
+        guard let range else{return}
+        let text="GPS · "+range
+        if barvikhaRouteBadge.text != text {
+            barvikhaRouteBadge.text=text
+            barvikhaRouteBadge.accessibilityLabel="До цели GPS по прямой: "+range
+        }
     }
     func updateBarvikhaMetrics(fps:Int?,ping:Int?=nil) {
         let battery=UIDevice.current.batteryLevel
@@ -71,6 +88,8 @@
         wanted.isHidden=true
         barvikhaMetrics.frame=CGRect(x:0,y:0,width:190,height:13)
         radar.frame=CGRect(x:0,y:16,width:118,height:118)
+        // Inside the lower map edge, not over the inventory/phone touch row.
+        barvikhaRouteBadge.frame=CGRect(x:radar.frame.minX+12,y:radar.frame.maxY-24,width:radar.frame.width-24,height:17)
         updateBarvikhaNorth()
         aim.frame=bounds
     }

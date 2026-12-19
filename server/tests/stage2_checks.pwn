@@ -189,6 +189,7 @@ stock QStage2Tick() {
         QClassifieds();
         QLandmarks();
         QCommunityChecks();
+        QCalendarChecks();
         QStage4Start();
     }
     return 1;

@@ -94,6 +94,7 @@ def run(runtime:Path,report:Path,stage2=False):
             "business purchases do not replay when restarted");
         Check(Scalar("SELECT count(*) AS value FROM phone_sims WHERE (number='00123' AND balance=85 AND inserted=1) OR (number='000456' AND inserted=0)")==2 &&
               Scalar("SELECT count(*) AS value FROM phone_sms")==1,"real restart preserves inserted and uninserted SIM state, balance and private SMS");
+        QMissedRestart();
         BVPhone_Command(0,"/phone contacts");
         Check(gContactUI[0][ctRowCount]==1 && strfind(qDialogBody[0],"Ёж-2 · 000456")>=0,"after process restart the reconnected player opens the same private address book");
         Check(!gPhoneCall[0][pcPhase] && !gPhoneCall[1][pcPhase],"calls are never persisted across restart");
@@ -113,6 +114,7 @@ def run(runtime:Path,report:Path,stage2=False):
         Check(Scalar("SELECT site_id AS value FROM account_spawn WHERE account_id=1")==5,"the chosen death respawn preference survives restart");
         Check(Scalar("SELECT count(*) AS value FROM family_opg o JOIN families f ON f.id=o.family_id WHERE f.leader_account_id=2")==1,
               "consenting OPG membership and transferred leader survive restart");
+        QCalendarRestart();
         QUsedRestart();
         Check(Scalar("SELECT count(*) AS value FROM dealer_showrooms")==3,"three class showroom assignments persist through restart");
         Check(Scalar("SELECT count(*) AS value FROM rp_classifieds WHERE kind=3 AND site=8 AND status=0")==1 &&
@@ -140,7 +142,9 @@ def run(runtime:Path,report:Path,stage2=False):
                 text+='\n'+(source/'tests/business_finance_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/phone_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/contacts_checks.pwn').read_text(encoding='utf-8')
+                text+='\n'+(source/'tests/missed_calls_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/community_poll_checks.pwn').read_text(encoding='utf-8')
+                text+='\n'+(source/'tests/event_calendar_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/classifieds_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/roleplay_scene_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/clothes_checks.pwn').read_text(encoding='utf-8')

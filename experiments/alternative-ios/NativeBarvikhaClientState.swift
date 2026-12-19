@@ -114,10 +114,28 @@ struct BarvikhaGPSQuickAccess {
         return ranked.prefix(maximum).map{$0.0}
     }
 }
+/// An on-screen distance is meaningful only for the exact server-acknowledged row.
+struct BarvikhaRouteDistance {
+    private(set) var confirmed:BarvikhaPlace?
+    mutating func acknowledge(_ place:BarvikhaPlace?) { confirmed=place }
+    mutating func retain(in places:[BarvikhaPlace]) {
+        if let confirmed,!places.contains(confirmed) { self.confirmed=nil }
+    }
+    func range(from origin:SIMD2<Float>,visiblePin:SIMD2<Float>?)->String? {
+        guard let place=confirmed,visiblePin==SIMD2(place.x,place.y),
+              let metres=BarvikhaGPSQuickAccess.distance(place,from:origin),
+              let rounded=Int(exactly:metres.rounded()) else{return nil}
+        if rounded<1000 {return "\(rounded) м"}
+        guard let tenths=Int(exactly:(metres/100).rounded()) else{return nil}
+        return tenths%10==0 ? "\(tenths/10) км" : "\(tenths/10),\(tenths%10) км"
+    }
+}
 final class BarvikhaClientState {
     static let prefix="~BVU2~"
     private(set) var inventory:BarvikhaInventory?
     private(set) var places=[BarvikhaPlace]()
+    private(set) var routeDistance=BarvikhaRouteDistance()
+    func suppressLocalPinRange(){routeDistance.acknowledge(nil)}
     private var activeWaypointID:Int?
     var activeWaypoint:BarvikhaPlace?{
         guard let id=activeWaypointID else{return nil}
@@ -133,7 +151,7 @@ final class BarvikhaClientState {
     private var nav:(token:Int,count:Int,places:[Int:BarvikhaPlace])?
     private(set) var latestInventoryToken=0
     enum Event {case inventory(BarvikhaInventory,open:Bool),places([BarvikhaPlace],open:Bool),waypoint(BarvikhaPlace?),phoneSupport,closed}
-    func reset(){inventory=nil;places=[];activeWaypointID=nil;favorites=BarvikhaGPSFavorites();quickGPS=BarvikhaGPSQuickAccess();pending=nil;nav=nil;latestInventoryToken=0;latestPlacesToken=0;phoneSupported=false}
+    func reset(){routeDistance.acknowledge(nil);inventory=nil;places=[];activeWaypointID=nil;favorites=BarvikhaGPSFavorites();quickGPS=BarvikhaGPSQuickAccess();pending=nil;nav=nil;latestInventoryToken=0;latestPlacesToken=0;phoneSupported=false}
     private func hex(_ value:Substring)->String? {
         guard value.count<=160,value.count%2==0 else{return nil}
         let a=Array(value.utf8);var data=Data()
@@ -167,13 +185,14 @@ final class BarvikhaClientState {
         case "NE":
             guard p.count==3,let t=integer(1),let next=nav,next.token==t,next.places.count==next.count,let open=integer(2),open<=1 else{return nil}
             places=next.places.values.sorted{$0.id<$1.id};latestPlacesToken=t;nav=nil
+            routeDistance.retain(in:places)
             if activeWaypoint==nil {activeWaypointID=nil}
             favorites.retain(in:places);quickGPS.retain(in:places);return .places(places,open:open==1)
         case "W":
             guard p.count==2,let id=integer(1) else{return nil}
-            if id==0{activeWaypointID=nil;return .waypoint(nil)}
+            if id==0{routeDistance.acknowledge(nil);activeWaypointID=nil;return .waypoint(nil)}
             guard let place=places.first(where:{$0.id==id})else{return nil}
-            activeWaypointID=id;return .waypoint(place)
+            activeWaypointID=id;routeDistance.acknowledge(place);return .waypoint(place)
         default:break
         }
         return nil

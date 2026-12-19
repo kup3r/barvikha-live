@@ -80,11 +80,13 @@ def patch(app:Path):
             if let panel=barvikhaInventoryPanel,panel.presentingViewController != nil,!panel.isBeingDismissed {panel.update(value)}
             else if open{barvikhaPendingInventory=value}
         case .places(let values,let open):
+            if barvikhaClientState.routeDistance.confirmed==nil {gameHUD.setBarvikhaRouteRange(nil)}
             if let map=presentedViewController as? NativeCityMapViewController{map.updatePlaces(values,favorites:barvikhaClientState.favorites,quickGPS:barvikhaClientState.quickGPS)}
             else if open{barvikhaWantsMap=true}
         case .waypoint(let place):
             let point=place.map{SIMD2($0.x,$0.y)};gameHUD.radar.waypoint=point
             (presentedViewController as? NativeCityMapViewController)?.serverWaypoint(place)
+            refreshBarvikhaRouteRange()
         case .closed:break
         }
     }
@@ -102,6 +104,10 @@ def patch(app:Path):
             map.focusActiveRoute(focus)
         }
         if mapClient != nil {
+            map.onPersonalPin={[weak self,weak mapClient] in
+                guard let self,self.isCurrentBarvikhaMapSession(mapClient,mapGeneration) else{return}
+                self.barvikhaClientState.suppressLocalPinRange();self.gameHUD.setBarvikhaRouteRange(nil)
+            }
             map.onGPS={[weak self,weak mapClient] id in
                 guard let self,self.isCurrentBarvikhaMapSession(mapClient,mapGeneration),
                       id==0 || self.barvikhaClientState.places.contains(where:{$0.id==id}) else{return false}
@@ -164,7 +170,7 @@ def patch_pickups(app:Path):
         if barvikhaObservedClient !== client || barvikhaGeneration != generation {
             barvikhaObservedClient=client;barvikhaGeneration=generation;barvikhaClientState.reset()
             barvikhaInventoryRequested=false;barvikhaPendingInventory=nil;barvikhaWantsMap=false;barvikhaPickups.reset();barvikhaEnter.isHidden=true
-            gameHUD.radar.waypoint=nil
+            gameHUD.radar.waypoint=nil;gameHUD.setBarvikhaRouteRange(nil)
             (presentedViewController as? NativeCityMapViewController)?.invalidateServerSession()
             barvikhaInventoryPanel?.invalidate();barvikhaInventoryPanel=nil
         }

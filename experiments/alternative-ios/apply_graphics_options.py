@@ -11,6 +11,12 @@ def edit(path: Path, old: str, new: str):
 
 def patch(app: Path):
     settings = app / 'NativeAppSettings.swift'
+    edit(settings, '        var radarVisible = true\n',
+         '        var radarVisible = true\n        var gpsDistanceVisible = false\n')
+    edit(settings, '            case radarVisible, radarCircular,',
+         '            case gpsDistanceVisible, radarVisible, radarCircular,')
+    old = '            radarVisible = (try? values.decode(Bool.self, forKey: .radarVisible)) ?? radarVisible\n'
+    edit(settings, old, old+'            gpsDistanceVisible = (try? values.decode(Bool.self, forKey: .gpsDistanceVisible)) ?? gpsDistanceVisible\n')
     edit(settings, '        var renderScale: Double = 1\n',
          '        var renderScale: Double = 1\n        var groundShadows = true\n')
     edit(settings, '            case renderScale, frameRate, cameraSensitivity, invertY, footView, vehicleView\n',

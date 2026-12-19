@@ -63,6 +63,19 @@
         }
         stick.alpha=opacity
     }
+    /// Sample on the existing one-second metrics clock, not every display frame.
+    private func refreshBarvikhaRouteRange() {
+        guard appSettings.snapshot.gpsDistanceVisible,!gameHUD.radar.isHidden,
+              !gameStopped,sessionPlayable,presentedViewController==nil,
+              let client=barvikhaObservedClient,isCurrentBarvikhaMapSession(client,barvikhaGeneration),
+              client.state == .spawned,!client.spectating,client.interior==0,
+              let renderer,renderer.installedGameplayArea==0 else{
+            gameHUD.setBarvikhaRouteRange(nil);return
+        }
+        let position=renderer.position
+        gameHUD.setBarvikhaRouteRange(barvikhaClientState.routeDistance.range(
+            from:SIMD2(position.x,position.y),visiblePin:gameHUD.radar.waypoint))
+    }
     private func updateBarvikhaPresentation(_ link:CADisplayLink) {
         guard let renderer else{return}
         gameHUD.updateBarvikhaNorth()
@@ -82,6 +95,7 @@
         if barvikhaFPSStart==0 {barvikhaFPSStart=link.timestamp;barvikhaDrawStart=renderer.barvikhaDrawCount}
         let elapsed=link.timestamp-barvikhaFPSStart
         if elapsed>=1 {
+            refreshBarvikhaRouteRange()
             let frames=max(0,renderer.barvikhaDrawCount-barvikhaDrawStart)
             gameHUD.updateBarvikhaMetrics(fps:Int((Double(frames)/elapsed).rounded()),ping:barvikhaLatency.milliseconds)
             barvikhaDrawStart=renderer.barvikhaDrawCount;barvikhaFPSStart=link.timestamp

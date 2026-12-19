@@ -316,6 +316,7 @@ stock QPhone() {
     BVPhone_Pulse(1,gettime());
     Check(!gPhoneCall[0][pcPhase] && !gPhoneCall[1][pcPhase] && BVPhone_Active(0,number,sizeof number,balance) &&
           balance==85,"unanswered call expires without any charge");
+    QMissedCalls(first,second);
     BVPhone_Command(1,"/phone eject");
     Check(BVPhone_Sim(second,number,sizeof number,balance,inserted) && !inserted && BVStage_Qty(second,BV_ITEM_SIM)==1,"second SIM remains in inventory without being inserted before restart");
     Check(Scalar("SELECT count(*) AS value FROM business_income_receipts WHERE kind IN(4,5)")==2,
