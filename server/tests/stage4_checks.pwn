@@ -164,7 +164,7 @@ stock QStage4Tick() {
         Check(qPassVerified==1,"new account password is verified by real bcrypt against persisted hash");
         new epoch=gPassEpoch[1];BV4_PasswordVerified(1,true,epoch-1,gAuthEpoch[1],gA[1][aID]);
         Check(gPassPhase[1]==0,"stale password callback cannot reopen credentials flow");
-        BV4_Cleanup(1);QStage5();QStage5Bank();QStage5Moderation();QFamily();QMapMarkers();printf("STAGE_TEST_RESULT_NONCE checks=%d failures=%d",qChecks,qFailures);qPhase=99;qSPhase=99;
+        BV4_Cleanup(1);QStage5();QStage5Bank();QStage5Moderation();QFamily();QMapMarkers();QHousing();printf("STAGE_TEST_RESULT_NONCE checks=%d failures=%d",qChecks,qFailures);qPhase=99;qSPhase=99;
     }
     return 1;
 }

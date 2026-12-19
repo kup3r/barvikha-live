@@ -13,6 +13,7 @@ def run(engine:Path,output:Path):
     pickup=(here/'NativeBarvikhaPickups.swift').read_text(encoding='utf-8').split('final class BarvikhaPickupOverlay',1)[0].replace('import UIKit','import Foundation')
     dest=output/'Pickup.swift';dest.write_text(pickup,encoding='utf-8');sources.append(str(dest.resolve()))
     frames=json.loads((here.parents[1]/'research/stage3-server-validation.json').read_text())['nativeUIFrames']
+    marker_snapshots=json.loads((here/'gps-marker-filter-fixture.json').read_text())['snapshots']
     main='''import Foundation
 import simd
 var checks=0
@@ -113,6 +114,40 @@ gpsSession.reset()
 acceptGPS(gpsSession,1)
 check(gpsSession.favorites.ids.isEmpty && gpsSession.places.first?.id==8,"new connection accepts new revision but does not inherit stars")
 // END GPS FAVORITES CHECKS
+// BEGIN GPS MARKER FILTER CHECKS
+let markerSnapshots:[[String]]=MARKER_SNAPSHOTS
+let markerState=BarvikhaClientState()
+func filteredGPS(_ filter:BarvikhaGPSFilter,_ query:String="")->[BarvikhaPlace]{
+    BarvikhaPlace.catalogue(markerState.places,query:query,filter:filter).flatMap{$0.places}
+}
+for line in markerSnapshots[0]{_=markerState.consume(line)}
+let house=filteredGPS(.houses)
+check(house.count==1 && house[0].id==1001 && house[0].category==4 && house[0].name.hasPrefix("Дом: "),"real published house uses dedicated filter without reassigning ID or category")
+check(filteredGPS(.businesses).isEmpty && filteredGPS(.all).count==9,"All still contains the eight built-ins and the house")
+check(filteredGPS(.houses,"GPS 1001")==house && filteredGPS(.businesses,"1001").isEmpty,"exact ID search stays inside selected marker kind")
+check(filteredGPS(.houses,"тестовый")==house,"case-insensitive name search is combined with the filter")
+check(markerState.toggleFavorite(1001) == .added && markerState.favorites.rows(in:markerState.places)==house,"published filtered row can be favorited")
+_=filteredGPS(.businesses)
+check(markerState.favorites.ids==[1001] && markerState.places.count==9,"switching filters never mutates stars or snapshot")
+for line in markerSnapshots[1]{_=markerState.consume(line)}
+check(filteredGPS(.houses).isEmpty && markerState.favorites.ids.isEmpty && filteredGPS(.all).count==8,"new real archive snapshot removes house from filter and favorites")
+for line in markerSnapshots[0]{_=markerState.consume(line)}
+check(filteredGPS(.houses).isEmpty && markerState.toggleFavorite(1001) == .unavailable,"replayed publication cannot revive archived points")
+for line in markerSnapshots[2]{_=markerState.consume(line)}
+let business=filteredGPS(.businesses)
+check(business.count==1 && business[0].id==1002 && business[0].category==4 && business[0].name.hasPrefix("Бизнес: "),"real published business uses new snapshot and existing category")
+check(filteredGPS(.houses).isEmpty && filteredGPS(.all,"#1002")==business,"clear filter preserves exact ID search and archives")
+let lookalikes=[
+    BarvikhaPlace(id:8,category:4,name:"Дом: Старый",x:0,y:0,z:0),
+    BarvikhaPlace(id:1501,category:1,name:"Дом: С другой категорией",x:0,y:0,z:0),
+    BarvikhaPlace(id:1502,category:4,name:"Мой Бизнес: Не метка",x:0,y:0,z:0),
+    BarvikhaPlace(id:1503,category:4,name:"Бизнес:   ",x:0,y:0,z:0),
+    BarvikhaPlace(id:1504,category:4,name:"дом: Не серверный префикс",x:0,y:0,z:0),
+    BarvikhaPlace(id:1505,category:4,name:"Бизнес:Нет пробела",x:0,y:0,z:0)
+]
+check(BarvikhaPlace.catalogue(lookalikes,query:"",filter:.houses).isEmpty && BarvikhaPlace.catalogue(lookalikes,query:"",filter:.businesses).isEmpty,"filter rejects low IDs, wrong categories, malformed or incidental labels")
+check(BarvikhaPlace.catalogue(lookalikes,query:"").flatMap{$0.places}.count==lookalikes.count,"classification does not remove anything from All")
+// END GPS MARKER FILTER CHECKS
 // BEGIN PAUSE ACTION CHECKS
 check(BarvikhaPauseShortcut.bank.command(openedGeneration:7,currentGeneration:7,playable:true,uncovered:true)=="/bank","pause Bank goes through the existing server command")
 check(BarvikhaPauseShortcut.vip.command(openedGeneration:7,currentGeneration:7,playable:true,uncovered:true)=="/vipmenu","pause VIP goes through the existing server command")
@@ -132,9 +167,9 @@ for index in [UInt32(0),1,2,3,4,5]{u32(index)}
 let collision=try WorldCollision(data:cell)
 check(collision.height(x:0,y:0,near:1400,maxDrop:1450)==12,"marker picks upper physical surface from decoded installed collision format")
 check(collision.height(x:10,y:10,near:1400,maxDrop:1450)==nil,"empty map tile does not invent a floor")
-let report:[String:Any]=["status":"PASS","checks":checks,"scope":"Actual Swift money/UI-state/pickup codecs, GPS search and favorites, map selection, pause action policy and SCL2 decoder; real Pawn VM metadata fixtures, synthetic floor fixture. No UIKit rendering, Metal or physical iPhone test."]
+let report:[String:Any]=["status":"PASS","checks":checks,"scope":"Actual Swift money/UI-state/pickup codecs, GPS search, favorites and house/business filters, map selection, pause action policy and SCL2 decoder; real Pawn VM metadata fixtures, synthetic floor fixture. No UIKit rendering, Metal or physical iPhone test."]
 try JSONSerialization.data(withJSONObject:report,options:[.prettyPrinted,.sortedKeys]).write(to:URL(fileURLWithPath:CommandLine.arguments[1]));print("Stage2 native checks:",checks)
-'''.replace('FRAMES',json.dumps(frames,ensure_ascii=True))
+'''.replace('FRAMES',json.dumps(frames,ensure_ascii=True)).replace('MARKER_SNAPSHOTS',json.dumps(marker_snapshots,ensure_ascii=True))
     dest=output/'main.swift';dest.write_text(main,encoding='utf-8');exe=output/'check-stage2'
     subprocess.run(['xcrun','swiftc','-swift-version','5',*sources,str(dest.resolve()),'-o',str(exe.resolve())],check=True)
     subprocess.run([str(exe.resolve()),str((output/'stage2-native-validation.json').resolve())],check=True)

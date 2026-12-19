@@ -13,7 +13,7 @@ main(){}
 public OnGameModeInit(){
     QMCheck(BV_StoreOpen(),"existing v1 database migrates in actual VM");
     if(!gDatabase){print("MIGRATION_TEST_FATAL database");return 1;}
-    new DBResult:r=BVDB_Query(gDatabase,"PRAGMA user_version");QMCheck(r!=DBResult:0 && BVDB_Int(r,"user_version")==7,"schema version advanced to seven");if(r)BVDB_Free(r);
+    new DBResult:r=BVDB_Query(gDatabase,"PRAGMA user_version");QMCheck(r!=DBResult:0 && BVDB_Int(r,"user_version")==8,"schema version advanced to eight");if(r)BVDB_Free(r);
     QMCheck(QMScalar("SELECT cash AS value FROM accounts WHERE id=101")==54321,"cash preserved");
     QMCheck(QMScalar("SELECT bank AS value FROM accounts WHERE id=101")==1234,"bank preserved");
     QMCheck(QMScalar("SELECT level AS value FROM accounts WHERE id=101")==9 && QMScalar("SELECT xp AS value FROM accounts WHERE id=101")==17,"progression preserved");
@@ -49,7 +49,7 @@ public OnGameModeInit(){
     BV_SQL("INSERT INTO account_moderation(account_id,kind,issuer,reason_hex,created_at,expires_at) VALUES(101,3,101,'74657374',1,0)");
     BV_SQL("INSERT INTO bank_orders(account_id,session,target,kind,amount,created_at) VALUES(101,999,101,1,10,1)");
     BV_SQL("PRAGMA user_version=4");BVDB_Close(gDatabase);gDatabase=DB:0;
-    QMCheck(BV_StoreOpen(),"existing schema4 opens and migrates to seven");
+    QMCheck(BV_StoreOpen(),"existing schema4 opens and migrates to eight");
     QMCheck(BV5_Coins(101)==321 && BVVIP_ReserveCount(101)==1,"repeated migration preserves coins and reserved VIP");
     QMCheck(QMScalar("SELECT cash AS value FROM accounts WHERE id=101")==54321 && BVStaff_Role(101)==6,"schema4 migration retains cash and owner");
     QMCheck(QMScalar("SELECT CAST(x AS INTEGER) AS value FROM gps_overrides WHERE site_id=1")==605,"GPS overrides persist across reopening");
@@ -60,15 +60,22 @@ public OnGameModeInit(){
     QMCheck(BV_SQL("DROP TABLE family_members") && BV_SQL("DROP TABLE families"),"prepare v5 fixture without family tables");
     BV_SQL("PRAGMA user_version=5");BVDB_Close(gDatabase);gDatabase=DB:0;
     QMCheck(BV_StoreOpen(),"existing schema5 opens and adds family storage");
-    r=BVDB_Query(gDatabase,"PRAGMA user_version");QMCheck(r!=DBResult:0 && BVDB_Int(r,"user_version")==7,"schema5 is advanced to seven");if(r)BVDB_Free(r);
+    r=BVDB_Query(gDatabase,"PRAGMA user_version");QMCheck(r!=DBResult:0 && BVDB_Int(r,"user_version")==8,"schema5 is advanced to eight");if(r)BVDB_Free(r);
     QMCheck(QMScalar("SELECT count(*) AS value FROM families")==0 && QMScalar("SELECT count(*) AS value FROM family_members")==0,"existing players receive no automatic family");
     QMCheck(QMScalar("SELECT cash AS value FROM accounts WHERE id=101")==54321 && BV5_Coins(101)==321 && BVStaff_Role(101)==6,"schema5 family migration preserves cash, coins and owner");
     QMCheck(BV_SQL("DROP TABLE map_markers"),"prepare actual schema6 fixture without marker storage");
     BV_SQL("PRAGMA user_version=6");BVDB_Close(gDatabase);gDatabase=DB:0;
     QMCheck(BV_StoreOpen(),"actual schema6 opens and adds map marker storage");
-    r=BVDB_Query(gDatabase,"PRAGMA user_version");QMCheck(r!=DBResult:0 && BVDB_Int(r,"user_version")==7,"schema6 upgrades to seven");if(r)BVDB_Free(r);
+    r=BVDB_Query(gDatabase,"PRAGMA user_version");QMCheck(r!=DBResult:0 && BVDB_Int(r,"user_version")==8,"schema6 upgrades to eight");if(r)BVDB_Free(r);
     QMCheck(QMScalar("SELECT count(*) AS value FROM map_markers")==0 && BVMarker_Count()==0,"version7 adds no synthetic locations");
     QMCheck(QMScalar("SELECT cash AS value FROM accounts WHERE id=101")==54321 && BV5_Coins(101)==321 && BVStaff_Role(101)==6,"map marker migration preserves progression and owner");
+    QMCheck(BV_SQL("DROP TABLE housing_rentals") && BV_SQL("DROP TABLE housing_listings"),"prepare actual schema7 fixture without housing tables");
+    QMCheck(BV_SQL("INSERT INTO map_markers(kind,status,name_hex,x,y,z,created_by,created_at,changed_by,changed_at) VALUES(1,2,'5465737420486f757365',100,50,8,101,100,101,100)"),"schema7 fixture already has a published house marker");
+    BV_SQL("PRAGMA user_version=7");BVDB_Close(gDatabase);gDatabase=DB:0;
+    QMCheck(BV_StoreOpen(),"actual schema7 preserves markers and adds housing storage");
+    r=BVDB_Query(gDatabase,"PRAGMA user_version");QMCheck(r!=DBResult:0 && BVDB_Int(r,"user_version")==8,"schema7 upgrades to eight");if(r)BVDB_Free(r);
+    QMCheck(QMScalar("SELECT count(*) AS value FROM housing_listings")==0 && QMScalar("SELECT count(*) AS value FROM housing_rentals")==0,"schema8 adds no starting prices or leases");
+    QMCheck(BVMarker_Count()==1 && QMScalar("SELECT cash AS value FROM accounts WHERE id=101")==54321 && BV5_Coins(101)==321 && BVStaff_Role(101)==6,"schema7 migration preserves marker, progression and owner");
     BV_SQL("PRAGMA user_version=99");BVDB_Close(gDatabase);gDatabase=DB:0;
     QMCheck(!BV_StoreOpen(),"unknown future schema is rejected");
     QMCheck(QMScalar("SELECT cash AS value FROM accounts WHERE id=101")==54321,"future-schema rejection preserves balances");

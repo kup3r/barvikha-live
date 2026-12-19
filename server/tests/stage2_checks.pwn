@@ -51,6 +51,9 @@ stock QStage2Tick() {
               "own history opens newest stored ticket");
         new priorList=gStageDialog[0],otherDialog=qDialog[1];
         Check(!BV2_OpenMyReport(1,1) && qDialog[1]==otherDialog,"another account cannot read a known report ID");
+        gReportLast[0]=gettime();BVStage_Command(0,"/report");
+        Check(gStageDialog[0]==priorList && strfind(qSLast[0],"Новое обращение можно отправить через")==0,
+              "closed ticket cooldown reports remaining time without opening a doomed form");
         gReportLast[0]=0;Check(BVStage_Report(0,"Новое обращение после закрытия"),"player can open a new report after closure");
         BVStage_Dialog(0,priorList,1,0,"");
         Check(gStageAction[0]==BV_STAGE_REPORT_DETAIL && strfind(qDialogBody[0],"Ответ сохранён для игрока")>=0,

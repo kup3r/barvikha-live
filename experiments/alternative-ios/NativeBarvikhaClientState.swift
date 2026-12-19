@@ -10,16 +10,38 @@ struct BarvikhaItem:Equatable {
     var usable:Bool {id==1}
 }
 struct BarvikhaInventory:Equatable {let token:Int,capacity:Int,items:[BarvikhaItem]}
+enum BarvikhaGPSFilter:Int,CaseIterable {
+    case all,houses,businesses
+    var title:String{
+        switch self{case .all:return "Все";case .houses:return "Дома";case .businesses:return "Бизнес"}
+    }
+    var placeholder:String{
+        switch self{case .all:return "Место, категория или №";case .houses:return "Название дома или №";case .businesses:return "Название бизнеса или №"}
+    }
+    var emptyText:String{
+        switch self{case .all:return "Нет точек GPS.";case .houses:return "Нет опубликованных домов.";case .businesses:return "Нет опубликованных бизнесов."}
+    }
+    func includes(_ place:BarvikhaPlace)->Bool{self == .all || place.publishedMarkerKind==self}
+}
 struct BarvikhaPlace:Equatable {
     let id:Int,category:Int,name:String,x:Float,y:Float,z:Float
     static let categories=["Важные места","Организации","Транспорт","Работы","Услуги"]
     var displayTitle:String{"#\(id) · \(name)"}
     struct Group {let category:Int,places:[BarvikhaPlace]}
+    /// Legacy NAV has no type field. Only the published-marker namespace and
+    /// exact server label are compatible with the house/business filters.
+    var publishedMarkerKind:BarvikhaGPSFilter?{
+        guard category==4,(1001...2_000_000_000).contains(id)else{return nil}
+        for (prefix,kind) in [("Дом: ",BarvikhaGPSFilter.houses),("Бизнес: ",.businesses)] {
+            if name.hasPrefix(prefix),!name.dropFirst(prefix.count).trimmingCharacters(in:.whitespacesAndNewlines).isEmpty{return kind}
+        }
+        return nil
+    }
     private static func normalize(_ value:String)->String {
         value.lowercased().replacingOccurrences(of:"ё",with:"е")
     }
     /// Display projection only; never reassign an ID or infer a missing point.
-    static func catalogue(_ places:[BarvikhaPlace],query:String)->[Group] {
+    static func catalogue(_ places:[BarvikhaPlace],query:String,filter:BarvikhaGPSFilter = .all)->[Group] {
         var terms=normalize(query).split(whereSeparator:{ $0.isWhitespace }).map(String.init)
         func gpsID(_ term:String)->Int? {
             let number=term.hasPrefix("gps") ? String(term.dropFirst(3)):term
@@ -29,14 +51,14 @@ struct BarvikhaPlace:Equatable {
         return categories.indices.compactMap { category in
             let title=normalize(categories[category])
             let rows=places.filter { place in
-                guard place.category==category else{return false}
+                guard place.category==category,filter.includes(place)else{return false}
                 let name=normalize(place.name)
                 return terms.allSatisfy { term in
                     if let id=gpsID(term) {return place.id==id}
                     return name.contains(term) || title.contains(term)
                 }
             }
-            return terms.isEmpty || !rows.isEmpty ? Group(category:category,places:rows) : nil
+            return (filter == .all && terms.isEmpty) || !rows.isEmpty ? Group(category:category,places:rows) : nil
         }
     }
 }

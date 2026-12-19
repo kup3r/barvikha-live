@@ -17,8 +17,10 @@ final class NativeCityMapViewController:UIViewController,UITableViewDataSource,U
     private var favorites=BarvikhaGPSFavorites(),serverSessionInvalidated=false
     private var panStart=SIMD2<Float>.zero,pinchStart:CGFloat=6000,initialLayout=true
     private let search=UISearchTextField(),empty=BarvikhaArt.label("",size:13)
+    private let filters=UISegmentedControl(items:BarvikhaGPSFilter.allCases.map(\.title))
+    private var filter:BarvikhaGPSFilter{BarvikhaGPSFilter(rawValue:filters.selectedSegmentIndex) ?? .all}
     private var searching:Bool{!(search.text ?? "").trimmingCharacters(in:.whitespacesAndNewlines).isEmpty}
-    private let titleLabel=BarvikhaArt.label("Карта · GPS",size:21,bold:true),info=BarvikhaArt.label("Сведите пальцы для масштаба",size:12)
+    private let info=BarvikhaArt.label("Сведите пальцы для масштаба",size:12)
     private let close=BarvikhaTheme.button("Закрыть"),gps=BarvikhaTheme.button("☰ GPS"),centre=BarvikhaTheme.button("Я"),clear=BarvikhaTheme.button("Снять метку"),zoomIn=BarvikhaTheme.button("+"),zoomOut=BarvikhaTheme.button("−")
     init(image:UIImage?,installedTiles:[Int:Data]?=nil,installedSprites:[String:UIImage]=[:],position:SIMD2<Float>,players:[SIMD2<Float>],vehicles:[SIMD2<Float>],target:SIMD2<Float>?,markers:[NativeRadarMarker]=[],heading:Float=0,waypoint:SIMD2<Float>?=nil,onWaypoint:((SIMD2<Float>?)->Void)?=nil){
         location=position;self.onWaypoint=onWaypoint;super.init(nibName:nil,bundle:nil);modalPresentationStyle = .overFullScreen
@@ -28,10 +30,16 @@ final class NativeCityMapViewController:UIViewController,UITableViewDataSource,U
     override var prefersStatusBarHidden:Bool{true}
     override func viewDidLoad(){super.viewDidLoad();view.backgroundColor=UIColor(white:0.08,alpha:1);view.addSubview(map);map.isUserInteractionEnabled=true
         map.addGestureRecognizer(UIPanGestureRecognizer(target:self,action:#selector(pan(_:))));map.addGestureRecognizer(UIPinchGestureRecognizer(target:self,action:#selector(pinch(_:))));map.addGestureRecognizer(UITapGestureRecognizer(target:self,action:#selector(tap(_:))))
-        for v in [sidebar,close,gps,centre,clear,zoomIn,zoomOut,info]{view.addSubview(v)};sidebar.addSubview(titleLabel);sidebar.addSubview(search);sidebar.addSubview(table);sidebar.addSubview(empty);info.backgroundColor=BarvikhaTheme.panel;info.layer.cornerRadius=8;info.clipsToBounds=true;info.numberOfLines=2
+        for v in [sidebar,close,gps,centre,clear,zoomIn,zoomOut,info]{view.addSubview(v)};sidebar.addSubview(filters);sidebar.addSubview(search);sidebar.addSubview(table);sidebar.addSubview(empty);info.backgroundColor=BarvikhaTheme.panel;info.layer.cornerRadius=8;info.clipsToBounds=true;info.numberOfLines=2
         table.dataSource=self;table.delegate=self;table.backgroundColor = .clear;table.separatorColor=UIColor.white.withAlphaComponent(0.05);table.rowHeight=44;table.sectionHeaderHeight=36
         table.keyboardDismissMode = .onDrag
-        search.attributedPlaceholder=NSAttributedString(string:"Место, категория или №",attributes:[.foregroundColor:UIColor(white:0.72,alpha:1)])
+        filters.selectedSegmentIndex=BarvikhaGPSFilter.all.rawValue
+        filters.selectedSegmentTintColor=BarvikhaArt.gold
+        filters.setTitleTextAttributes([.foregroundColor:UIColor.white,.font:BarvikhaArt.font(12,bold:true)],for:.normal)
+        filters.setTitleTextAttributes([.foregroundColor:UIColor.black,.font:BarvikhaArt.font(12,bold:true)],for:.selected)
+        filters.accessibilityLabel="Фильтр точек GPS";filters.accessibilityIdentifier="barvikha.gps.filters"
+        filters.addTarget(self,action:#selector(filterChanged),for:.valueChanged)
+        updateSearchPlaceholder()
         search.textColor = .white;search.tintColor = .white;search.font=BarvikhaArt.font(12)
         search.backgroundColor=UIColor.white.withAlphaComponent(0.09);search.overrideUserInterfaceStyle = .dark
         search.autocorrectionType = .no;search.returnKeyType = .search;search.clearButtonMode = .always
@@ -58,8 +66,9 @@ final class NativeCityMapViewController:UIViewController,UITableViewDataSource,U
     }
     private var maximumSpan:CGFloat{6000*max(1,map.bounds.width/max(1,map.bounds.height))}
     override func viewDidLayoutSubviews(){super.viewDidLayoutSubviews();map.frame=view.bounds;let s=view.bounds.inset(by:view.safeAreaInsets);let width=sidebar.bounds.width,height=sidebar.bounds.height
-        let compact=height<142,searchTop:CGFloat=compact ? 8:40,listTop=searchTop+40
-        titleLabel.isHidden=compact;titleLabel.frame=CGRect(x:16,y:8,width:max(0,width-32),height:28)
+        // With a very short keyboard-safe sidebar, keep the search field and results.
+        let keyboardCompacts=search.isFirstResponder && height<142,searchTop:CGFloat=keyboardCompacts ? 8:44,listTop=searchTop+40
+        filters.isHidden=keyboardCompacts;filters.frame=CGRect(x:8,y:6,width:max(0,width-16),height:34)
         search.frame=CGRect(x:8,y:searchTop,width:max(0,width-16),height:34)
         table.frame=CGRect(x:8,y:listTop,width:max(0,width-16),height:max(0,height-listTop-8))
         empty.frame=CGRect(x:14,y:listTop,width:max(0,width-28),height:max(0,min(68,height-listTop-8)))
@@ -78,17 +87,24 @@ final class NativeCityMapViewController:UIViewController,UITableViewDataSource,U
         info.text="  Подключение изменилось. Откройте карту заново."
     }
     private func refreshCatalogue(resetScroll:Bool=false){
-        sections=BarvikhaPlace.catalogue(places,query:search.text ?? "").map{Section(category:$0.category,places:$0.places)}
+        sections=BarvikhaPlace.catalogue(places,query:search.text ?? "",filter:filter).map{Section(category:$0.category,places:$0.places)}
         let pinned=favorites.rows(in:places)
-        if !searching,!pinned.isEmpty {sections.insert(Section(category:nil,places:pinned),at:0)}
+        if filter == .all,!searching,!pinned.isEmpty {sections.insert(Section(category:nil,places:pinned),at:0)}
         guard isViewLoaded else{return}
         table.isHidden=places.isEmpty || sections.isEmpty
         empty.isHidden = !table.isHidden
-        empty.text=places.isEmpty ? "Сервер ещё не передал точки GPS." : "Ничего не найдено. Попробуйте другое название или номер."
+        empty.text=places.isEmpty ? "Сервер ещё не передал точки GPS." :
+            searching ? "Ничего не найдено. Попробуйте другое название или номер." : filter.emptyText
         table.reloadData()
         if resetScroll {table.setContentOffset(CGPoint(x:0,y:-table.adjustedContentInset.top),animated:false)}
     }
+    private func updateSearchPlaceholder(){
+        search.attributedPlaceholder=NSAttributedString(string:filter.placeholder,attributes:[.foregroundColor:UIColor(white:0.72,alpha:1)])
+    }
+    @objc private func filterChanged(){updateSearchPlaceholder();refreshCatalogue(resetScroll:true)}
     @objc private func searchChanged(){refreshCatalogue(resetScroll:true)}
+    func textFieldDidBeginEditing(_ textField:UITextField){view.setNeedsLayout()}
+    func textFieldDidEndEditing(_ textField:UITextField){view.setNeedsLayout()}
     func textFieldShouldClear(_ textField:UITextField)->Bool{
         textField.text=nil;searchChanged();return false
     }
@@ -110,14 +126,14 @@ final class NativeCityMapViewController:UIViewController,UITableViewDataSource,U
     func tableView(_ tableView:UITableView,numberOfRowsInSection section:Int)->Int{
         guard sections.indices.contains(section)else{return 0}
         let group=sections[section]
-        if let category=group.category,!searching,!expanded.contains(category){return 0}
+        if filter == .all,let category=group.category,!searching,!expanded.contains(category){return 0}
         return group.places.count
     }
     func tableView(_ tableView:UITableView,viewForHeaderInSection section:Int)->UIView?{
         guard sections.indices.contains(section)else{return nil}
         let category=sections[section].category
-        let title=category.map{BarvikhaPlace.categories[$0]} ?? "★ Избранное"
-        if searching || category==nil{
+        let title=filter == .all ? (category.map{BarvikhaPlace.categories[$0]} ?? "★ Избранное") : filter.title
+        if searching || filter != .all || category==nil{
             let label=BarvikhaArt.label("  "+title,size:14,bold:true)
             label.backgroundColor=BarvikhaTheme.panel;label.accessibilityTraits.insert(.header);return label
         }
@@ -125,7 +141,7 @@ final class NativeCityMapViewController:UIViewController,UITableViewDataSource,U
         let b=BarvikhaTheme.button((expanded.contains(category) ? "⌄  ":"›  ")+title)
         b.titleLabel?.font=BarvikhaArt.font(14,bold:true)
         b.addAction(UIAction{[weak self] _ in
-            guard let self,!self.searching,self.sections.indices.contains(section),self.sections[section].category==category else{return}
+            guard let self,self.filter == .all,!self.searching,self.sections.indices.contains(section),self.sections[section].category==category else{return}
             if self.expanded.contains(category){self.expanded.remove(category)}else{self.expanded.insert(category)}
             self.table.reloadSections(IndexSet(integer:section),with:.automatic)
         },for:.touchUpInside)

@@ -184,8 +184,20 @@ public QStep() {
         Check(qCash[0]==BV_START_CASH+BV_PACK_PAY && gA[0][aXP]==BV_PACK_XP,"cash and XP issued once");
         Check(Scalar("SELECT count(*) AS value FROM wallet_ledger WHERE cause='packing_pay'")==1,"one ledger entry for one order");
         Check(Scalar("SELECT sum(amount) AS value FROM wallet_ledger")==qCash[0],"ledger reconciles with wallet");
-        Check(BVStage_Report(0,"Проверка сохранения обращения"),"player report persisted without staff tooling");
-        Check(!BVStage_Report(0,"Дубликат обращения"),"report duplicate/flood blocked");
+        Check(BVStage_Command(0,"/report") && gStageAction[0]==BV_STAGE_REPORT_COMPOSE,"empty report queue opens an account-bound composer");
+        new oldComposer=gStageDialog[0];BVStage_Dialog(0,oldComposer,0,0,"");
+        Check(Scalar("SELECT count(*) AS value FROM reports")==0,"closing report does not submit");
+        BVStage_Command(0,"/report");new reportComposer=gStageDialog[0];
+        BVStage_Dialog(0,oldComposer,1,0,"Устаревшая форма обращения");
+        Check(gStageDialog[0]==reportComposer && Scalar("SELECT count(*) AS value FROM reports")==0,
+              "superseded composer cannot submit a report");
+        BVStage_Dialog(0,reportComposer,1,0,"Проверка сохранения обращения");
+        Check(Scalar("SELECT count(*) AS value FROM reports")==1,"player report persisted through the authenticated composer");
+        BVStage_Dialog(0,reportComposer,1,0,"Повтор подтверждения обращения");
+        Check(BVStage_Command(0,"/report") && gStageAction[0]==BV_STAGE_REPORT_DETAIL &&
+              strfind(qDialogBody[0],"Проверка сохранения обращения")>=0 && Scalar("SELECT count(*) AS value FROM reports")==1,
+              "repeat report shows the existing own ticket instead of opening a redundant form");
+        gReportLast[0]=0;Check(!BVStage_Report(0,"Дубликат обращения"),"the transaction blocks another open report even without a cooldown");
         qPos[0][0]=9.5;qPos[0][1]=33.5;qPos[0][2]=8.5;qAngle[0]=67.0;qHealth[0]=80.0;qArmour[0]=20.0;qSkin[0]=7;
         BVAuth_Capture(0);Check(BVAuth_Save(0),"progress snapshot saved");
         BV_SQL("UPDATE accounts SET bank=500,level=3,xp=42");BVStage_RefreshWallet(0);
