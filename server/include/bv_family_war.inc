@@ -1,0 +1,150 @@
+// Consensual in-game territory rounds. No cash, inventory, combat or world changes.
+#define BV_WAR_OFFER_SECONDS (60)
+#define BV_WAR_ROUND_SECONDS (300)
+#define BV_WAR_HOLD_SECONDS (15)
+#define BV_WAR_DIALOG (7000)
+
+enum BV_WAR_STATE {
+    wFirst,wSecond,wFirstLeader,wSecondLeader,wMarker,wOfferUntil,wTicket,wEnd,
+    wFirstScore,wSecondScore,wHolder,wHoldUntil,wLastTick
+}
+new gWar[BV_WAR_STATE],gWarSide[MAX_PLAYERS],gWarAccount[MAX_PLAYERS],gWarEpoch[MAX_PLAYERS];
+new gWarArena,gWarStatus[220],gWarTicket,gWarNextOffer[MAX_PLAYERS];
+
+stock BVWar_ResetPlayer(playerid) {
+    gWarSide[playerid]=0;gWarAccount[playerid]=0;gWarEpoch[playerid]=0;
+    if(gWar[wHolder]==playerid+1){gWar[wHolder]=0;gWar[wHoldUntil]=0;}
+}
+stock BVWar_Clear() {
+    for(new i=0;i<sizeof gWar;i++)gWar[BV_WAR_STATE:i]=0;
+    for(new i=0;i<MAX_PLAYERS;i++)BVWar_ResetPlayer(i);
+}
+stock bool:BVWar_Player(playerid) {
+    return playerid>=0 && playerid<MAX_PLAYERS && IsPlayerConnected(playerid) &&
+        BVAuth_Logged(playerid) && gEntered[playerid] && gA[playerid][aSession]>0;
+}
+stock bool:BVWar_Arena(id,row[BV_MARKER_ROW]) {
+    return id>=BV_MARKER_FIRST && BVMarker_FindRow(id,row) && row[mkStatus]==BV_MARKER_PUBLISHED;
+}
+stock BVWar_Family(playerid,&leader) {
+    new id,name[25];leader=0;
+    if(BVWar_Player(playerid) && BVFamily_Get(gA[playerid][aID],id,leader,name,sizeof name))return id;
+    return 0;
+}
+stock BVWar_Side(playerid) {
+    if(playerid<0 || playerid>=MAX_PLAYERS || !gWar[wEnd] || !BVWar_Player(playerid) || !gWarSide[playerid] ||
+       gWarAccount[playerid]!=gA[playerid][aID] || gWarEpoch[playerid]!=gAuthEpoch[playerid])return 0;
+    new side=gWarSide[playerid],leader,id=BVWar_Family(playerid,leader);
+    if(id!=(side==1 ? gWar[wFirst] : gWar[wSecond])){BVWar_ResetPlayer(playerid);return 0;}
+    return side;
+}
+stock bool:BVWar_Near(playerid,const row[BV_MARKER_ROW],now) {
+    new age=now-gLastPacket[playerid];
+    return gSpawned[playerid] && gA[playerid][aHealth]>0.0 && !gStaffFrozen[playerid] &&
+        age>=0 && age<=3 && GetPlayerState(playerid)==PLAYER_STATE_ONFOOT &&
+        GetPlayerInterior(playerid)==0 && GetPlayerVirtualWorld(playerid)==0 &&
+        IsPlayerInRangeOfPoint(playerid,18.0,row[mkX],row[mkY],row[mkZ]);
+}
+stock BVWar_Tell(const line[]) {
+    for(new i=0;i<MAX_PLAYERS;i++)if(BVWar_Side(i))SendClientMessage(i,COLOR_INFO,line);
+}
+stock BVWar_Finish(const reason[],bool:completed=true) {
+    new detail[45];
+    if(!completed)format(detail,sizeof detail,"Без результата");
+    else if(gWar[wFirstScore]==gWar[wSecondScore])format(detail,sizeof detail,"Ничья");
+    else format(detail,sizeof detail,"Победа семьи #%d",gWar[wFirstScore]>gWar[wSecondScore] ? gWar[wFirst] : gWar[wSecond]);
+    format(gWarStatus,sizeof gWarStatus,"%s · #%d %d:%d #%d · %s",reason,gWar[wFirst],gWar[wFirstScore],gWar[wSecondScore],gWar[wSecond],detail);
+    BVWar_Tell(gWarStatus);BVWar_Clear();
+}
+public BVWar_Pulse(now) {
+    if(!gWar[wFirst])return;
+    if(!gWar[wEnd]){
+        if(now>=gWar[wOfferUntil])BVWar_Clear();
+        return;
+    }
+    new row[BV_MARKER_ROW];
+    if(!BVWar_Arena(gWar[wMarker],row)){BVWar_Finish("Раунд отменён: точка снята с карты",false);return;}
+    if(now>=gWar[wEnd] || gWar[wFirstScore]>=3 || gWar[wSecondScore]>=3){BVWar_Finish("Раунд завершён");return;}
+    if(!gWar[wHolder])return;
+    new playerid=gWar[wHolder]-1,side=BVWar_Side(playerid);
+    if(!side || !BVWar_Near(playerid,row,now) || now<gWar[wLastTick] || now-gWar[wLastTick]>2){
+        gWar[wHolder]=0;gWar[wHoldUntil]=0;return;
+    }
+    new bool:opponent;
+    for(new i=0;i<MAX_PLAYERS;i++)if(gWarSide[i] && BVWar_Side(i)==3-side){
+        opponent=true;
+        if(BVWar_Near(i,row,now)){BVWar_Tell("Захват сорван соперником на точке.");gWar[wHolder]=0;gWar[wHoldUntil]=0;return;}
+    }
+    if(!opponent){gWar[wHolder]=0;gWar[wHoldUntil]=0;return;}
+    gWar[wLastTick]=now;
+    if(now>=gWar[wHoldUntil]){
+        if(side==1)gWar[wFirstScore]++;else gWar[wSecondScore]++;
+        gWar[wHolder]=0;gWar[wHoldUntil]=0;
+        new line[100];format(line,sizeof line,"Точка захвачена. Счёт %d:%d.",gWar[wFirstScore],gWar[wSecondScore]);BVWar_Tell(line);
+        if(gWar[wFirstScore]>=3 || gWar[wSecondScore]>=3)BVWar_Finish("Раунд завершён");
+    }
+}
+stock bool:BVWar_Challenge(playerid,target,now) {
+    new leader,otherLeader,id=BVWar_Family(playerid,leader),other=BVWar_Family(target,otherLeader),row[BV_MARKER_ROW];
+    if(gWar[wFirst] || now<gWarNextOffer[playerid] || gWarTicket>=2000000000 || !id || !other || id==other || leader!=gA[playerid][aID] || otherLeader!=gA[target][aID] ||
+       !BVWar_Arena(gWarArena,row))return false;
+    gWar[wFirst]=id;gWar[wSecond]=other;gWar[wFirstLeader]=leader;gWar[wSecondLeader]=otherLeader;
+    gWar[wMarker]=gWarArena;gWar[wOfferUntil]=now+BV_WAR_OFFER_SECONDS;
+    gWar[wTicket]=++gWarTicket;gWarNextOffer[playerid]=now+20;
+    new line[140];format(line,sizeof line,"Семья #%d зовёт на захват точки. /fwar accept %d (60 сек.)",id,gWar[wTicket]);
+    SendClientMessage(target,COLOR_INFO,line);return true;
+}
+stock bool:BVWar_Answer(playerid,expected,bool:accept,now) {
+    new leader,id=BVWar_Family(playerid,leader),row[BV_MARKER_ROW],firstLeaderNow;
+    if(!gWar[wFirst] || gWar[wTicket]!=expected || gWar[wEnd] || now>=gWar[wOfferUntil] ||
+       id!=gWar[wSecond] || leader!=gA[playerid][aID] || leader!=gWar[wSecondLeader])return false;
+    if(!accept){BVWar_Clear();return true;}
+    new query[128];format(query,sizeof query,"SELECT leader_account_id AS value FROM families WHERE id=%d",gWar[wFirst]);
+    if(!BV_Int(query,firstLeaderNow) || firstLeaderNow!=gWar[wFirstLeader] || !BVWar_Arena(gWar[wMarker],row)){BVWar_Clear();return false;}
+    gWar[wEnd]=now+BV_WAR_ROUND_SECONDS;
+    for(new i=0;i<MAX_PLAYERS;i++)if(BVWar_Player(i)){
+        new currentLeader,current=BVWar_Family(i,currentLeader);
+        if(current==gWar[wFirst] || current==gWar[wSecond])SendClientMessage(i,COLOR_INFO,"Семейный раунд начался. Участвовать: /fwar join; маршрут: /fwar gps.");
+    }
+    return true;
+}
+stock BVWar_Menu(playerid) {
+    new body[600],leader,family=BVWar_Family(playerid,leader);
+    if(gWar[wEnd] && (family==gWar[wFirst] || family==gWar[wSecond]))
+        format(body,sizeof body,"Семья #%d %d:%d #%d · осталось %d с.\n/fwar join — участвовать\n/fwar gps — маршрут\n/fwar capture — удержать точку 15 секунд\n/fwar leave — выйти",gWar[wFirst],gWar[wFirstScore],gWar[wSecondScore],gWar[wSecond],gWar[wEnd]-gettime());
+    else if(gWar[wFirst] && !gWar[wEnd] && family==gWar[wSecond] && leader==gA[playerid][aID])
+        format(body,sizeof body,"Вызов от семьи #%d.\n/fwar accept %d — принять\n/fwar decline %d — отклонить",gWar[wFirst],gWar[wTicket],gWar[wTicket]);
+    else format(body,sizeof body,"Захват точки: лидеры обеих семей дают согласие.\n/fwar invite ID — бросить вызов лидеру онлайн.\n%s",gWarStatus);
+    ShowPlayerDialog(playerid,BV_WAR_DIALOG,DIALOG_STYLE_MSGBOX,"Семейные войны",body,"Закрыть","");
+}
+stock BVWar_Command(playerid,const cmd[]) {
+    new cursor,head[8],action[12],word[16],value,leader,id,now=gettime(),row[BV_MARKER_ROW],bool:ok;
+    if(!BV2_Word(cmd,cursor,head,sizeof head) || strcmp(head,"/fwar",true))return 0;
+    if(!BVWar_Player(playerid))return 1;
+    BVWar_Pulse(now);
+    if(!BV2_Word(cmd,cursor,action,sizeof action)){BVWar_Menu(playerid);return 1;}
+    id=BVWar_Family(playerid,leader);
+    if(!strcmp(action,"setarena",true) && BV2_Word(cmd,cursor,word,sizeof word) && !cmd[cursor] && BV2_Number(word,value)){
+        if(!gWar[wFirst] && BVStaff_Level(playerid,6) && BVWar_Arena(value,row) &&
+           BV_Audit(gA[playerid][aID],"family_war_arena",word)){gWarArena=value;ok=true;}
+    }else if(!strcmp(action,"invite",true) && BV2_Word(cmd,cursor,word,sizeof word) && !cmd[cursor] && BV2_Number(word,value)){
+        ok=BVWar_Challenge(playerid,value,now);
+    }else if((!strcmp(action,"accept",true) || !strcmp(action,"decline",true)) && BV2_Word(cmd,cursor,word,sizeof word) && !cmd[cursor] && BV2_Number(word,value)){
+        ok=BVWar_Answer(playerid,value,!strcmp(action,"accept",true),now);
+    }else if(!strcmp(action,"cancel",true) && !cmd[cursor] && gWar[wFirst] && !gWar[wEnd] && id==gWar[wFirst] && leader==gA[playerid][aID]){
+        BVWar_Clear();ok=true;
+    }else if(!strcmp(action,"join",true) && !cmd[cursor] && gWar[wEnd] && (id==gWar[wFirst] || id==gWar[wSecond])){
+        BVWar_ResetPlayer(playerid);gWarSide[playerid]=(id==gWar[wFirst] ? 1 : 2);
+        gWarAccount[playerid]=gA[playerid][aID];gWarEpoch[playerid]=gAuthEpoch[playerid];ok=true;
+    }else if(!strcmp(action,"leave",true) && !cmd[cursor]){
+        ok=BVWar_Side(playerid)!=0;BVWar_ResetPlayer(playerid);
+    }else if(!strcmp(action,"gps",true) && !cmd[cursor] && BVWar_Side(playerid)){
+        BV2_GPS(playerid,gWar[wMarker]);ok=true;
+    }else if(!strcmp(action,"capture",true) && !cmd[cursor] && BVWar_Side(playerid) && !gWar[wHolder] &&
+            BVWar_Arena(gWar[wMarker],row) && BVWar_Near(playerid,row,now)){
+        gWar[wHolder]=playerid+1;gWar[wHoldUntil]=now+BV_WAR_HOLD_SECONDS;gWar[wLastTick]=now;
+        BVWar_Pulse(now);ok=gWar[wHolder]==playerid+1;
+        if(ok)SendClientMessage(playerid,COLOR_INFO,"Удерживайте точку 15 секунд.");
+    }else{BVWar_Menu(playerid);return 1;}
+    SendClientMessage(playerid,COLOR_INFO,ok ? "Готово. /fwar":"Действие недоступно. Проверьте права, приглашение и точку. /fwar");return 1;
+}

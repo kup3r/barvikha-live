@@ -42,7 +42,15 @@ stock QStage3Jobs() {
     BV_SQL("DROP TRIGGER qa_route_fail");
     Check(BVJobs_Complete(1,run,0) && qCash[1]==base+BV_COURIER_PAY,"first courier stage pays once after commit");
     Check(!BVJobs_Complete(1,run,0) && qCash[1]==base+BV_COURIER_PAY,"repeated stage confirmation cannot duplicate cash");
-    for(new step=1;step<3;step++){QJobReady(run);QJobPlace(1,BVJobs_Site(1,step));Check(BVJobs_Complete(1,run,step),"later courier stages advance in server order");}
+    Check(BVQuest_Stage(account)==2,"partial work does not complete starter job objective");
+    QJobReady(run);QJobPlace(1,BVJobs_Site(1,1));BVJobs_Command(1,"/work");
+    QJobReady(run);QJobPlace(1,BVJobs_Site(1,2));
+    BV_SQL("CREATE TEMP TRIGGER qa_quest_work_audit BEFORE INSERT ON audit WHEN NEW.kind='route_completed' BEGIN SELECT RAISE(ABORT,'fixture'); END");
+    BVJobs_Command(1,"/work");
+    Check(BVQuest_Stage(account)==2 && BVJobs_Active(account)==run,"final job audit rollback also rolls back quest advancement");
+    BV_SQL("DROP TRIGGER qa_quest_work_audit");
+    BVJobs_Command(1,"/work");
+    Check(BVQuest_Stage(account)==3,"actual final /work handover advances job objective");
     Check(BVJobs_Active(account)==0 && BVStage_Qty(account,BV_ITEM_COURIER)==0,"finished courier route removes only its bound parcel");
     Check(!BVJobs_Complete(1,run,2) && qCash[1]==base+3*BV_COURIER_PAY,"completed route cannot be paid again");
     Check(BVJobs_Progress(account,1)==3 && gA[1][aXP]==6,"courier professional and character progress are stored");

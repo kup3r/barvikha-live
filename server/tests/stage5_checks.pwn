@@ -3,6 +3,84 @@ stock QStage5Request(target,kind,amount=0,tier=0,days=0) {
     if(!BV5_Request(1,target,kind,amount,tier,days,"Проверка выдачи"))return 0;
     return gStaffOperation[1];
 }
+stock QStaffEdits(ordinary,owner) {
+    new cash=qCash[0],level=gA[0][aLevel],xp=gA[0][aXP],query[220],dialog;
+    new staffEdits=Scalar("SELECT count(*) AS value FROM audit WHERE kind='staff_stat'");
+    BV5_Command(0,"/setstat 0 level 17 Проверка прав");
+    Check(gStaffEdit[0][seField]==0 && gA[0][aLevel]==level,"rank4 cannot edit even own progression");
+    BV5_Command(1,"/setstat 0 cash 9000 Запрещенное поле");
+    BV5_Command(1,"/setstat 0 level 0 Нарушение минимального уровня");
+    BV5_Command(1,"/setstat 0 xp 100 Нарушение порога опыта");
+    BV5_Command(1,"/setstat 0 xp 7 нет");
+    Check(gStaffEdit[1][seField]==0 && qCash[0]==cash,"stats command rejects money fields, invalid boundaries and short reasons");
+    BV5_Command(1,"/setstat 0 level 17 Проверка с отменой");dialog=qDialog[1];
+    BV5_Dialog(1,dialog,0,0);BV5_Dialog(1,dialog,1,0);
+    Check(gA[0][aLevel]==level && Scalar("SELECT count(*) AS value FROM audit WHERE kind='staff_stat'")==staffEdits,
+        "cancelled stats dialog consumes confirmation without writes");
+    BV5_Command(1,"/setstat 0 level 17 Проверка наложения");dialog=qDialog[1];
+    format(query,sizeof query,"UPDATE accounts SET level=%d WHERE id=%d",level+1,ordinary);BV_SQL(query);
+    BV5_Dialog(1,dialog,1,0);
+    format(query,sizeof query,"SELECT level AS value FROM accounts WHERE id=%d",ordinary);
+    Check(Scalar(query)==level+1,"changed database stat refuses overwrite from earlier confirmation");
+    format(query,sizeof query,"UPDATE accounts SET level=%d WHERE id=%d",level,ordinary);BV_SQL(query);
+    BV5_Command(1,"/setstat 0 level 17 Проверка сессии");dialog=qDialog[1];
+    gA[0][aSession]++;BV5_Dialog(1,dialog,1,0);gA[0][aSession]--;
+    Check(gA[0][aLevel]==level,"stat confirmation cannot cross target login session");
+    BV5_Command(1,"/setstat 0 level 17 Проверка повышения");dialog=qDialog[1];BVStaff_Grant(ordinary,6);
+    BV5_Dialog(1,dialog,1,0);BVStaff_Grant(ordinary,4);BVStaff_Unlock(0);
+    Check(gA[0][aLevel]==level,"stats confirmation respects target rank changes");
+    BV5_Command(1,"/setstat 0 level 17 Проверка выхода");dialog=qDialog[1];BVStaff_Close(1);BVStaff_Unlock(1);
+    BV5_Dialog(1,dialog,1,0);
+    Check(gA[0][aLevel]==level,"stats confirmation cannot cross actor staff re-login");
+    BV5_Command(1,"/setstat 0 level 17 Проверка времени");dialog=qDialog[1];
+    gStaffEdit[1][seUntil]=gettime();BV5_Dialog(1,dialog,1,0);
+    Check(gA[0][aLevel]==level,"expired stats confirmation cannot change progression");
+    BV5_Command(1,"/setstat 0 level 17 Исправление уровня");dialog=qDialog[1];
+    BV_SQL("CREATE TEMP TRIGGER qa_stat_fail BEFORE INSERT ON audit WHEN NEW.kind='staff_stat' BEGIN SELECT RAISE(ABORT,'fixture'); END");
+    BV5_Dialog(1,dialog,1,0);BV_SQL("DROP TRIGGER qa_stat_fail");
+    format(query,sizeof query,"SELECT level AS value FROM accounts WHERE id=%d",ordinary);
+    Check(Scalar(query)==level && gA[0][aLevel]==level,"stats audit failure rolls back persisted and live changes");
+    BV5_Command(1,"/setstat 0 level 17 Исправление уровня");dialog=qDialog[1];
+    Check(strfind(qDialogBody[1],"Исправление уровня")>=0 && gA[0][aLevel]==level,"stats dialog previews edit and reason before mutation");
+    BV5_Dialog(1,dialog,1,0);BV5_Dialog(1,dialog,1,0);
+    Check(Scalar(query)==17 && gA[0][aLevel]==17 && qScore[0]==17,
+        "confirmed stats command updates the stored level and live scoreboard exactly once");
+    BV5_Command(1,"/setstat 0 xp 41 Исправление опыта");BV5_Dialog(1,qDialog[1],1,0);
+    BV4_Command(0,"/stats");
+    Check(gA[0][aXP]==41 && qCash[0]==cash && strfind(qDialogBody[0],"Опыт: 41 / 100")>=0 &&
+        Scalar("SELECT count(*) AS value FROM audit WHERE kind='staff_stat'")==staffEdits+2,
+        "XP and level are displayed by normal stats, with two audits and no wallet change");
+    format(query,sizeof query,"UPDATE accounts SET level=%d,xp=%d WHERE id=%d",level,xp,ordinary);
+    BV_SQL(query);BVStage_RefreshWallet(0);
+
+    BV5_Command(0,"/giveacc cap Проверка роли");
+    BV5_Command(1,"/giveacc 99999 Проверка произвольного предмета");
+    Check(gStaffEdit[0][seField]==0 && gStaffEdit[1][seField]==0 && BVStage_Qty(owner,BV_ITEM_STAFF_CAP)==0,
+        "rank4 and arbitrary accessory IDs cannot get an inventory item");
+    BV5_Command(1,"/giveacc cap Кепка для проверки");dialog=qDialog[1];
+    format(query,sizeof query,"WITH RECURSIVE n(i) AS (SELECT 100 UNION ALL SELECT i+1 FROM n WHERE i<147) INSERT INTO inventory SELECT %d,i,1 FROM n",owner);
+    Check(BV_SQL(query),"synthetic inventory filled after accessory offer");
+    BV5_Dialog(1,dialog,1,0);
+    Check(BVStage_Qty(owner,BV_ITEM_STAFF_CAP)==0,"accessory confirmation rechecks inventory capacity");
+    format(query,sizeof query,"DELETE FROM inventory WHERE account_id=%d AND item_id BETWEEN 100 AND 147",owner);BV_SQL(query);
+    BV5_Command(1,"/giveacc cap Кепка для проверки");dialog=qDialog[1];
+    BV_SQL("CREATE TEMP TRIGGER qa_accessory_fail BEFORE INSERT ON audit WHEN NEW.kind='staff_accessory' BEGIN SELECT RAISE(ABORT,'fixture'); END");
+    BV5_Dialog(1,dialog,1,0);BV_SQL("DROP TRIGGER qa_accessory_fail");
+    Check(BVStage_Qty(owner,BV_ITEM_STAFF_CAP)==0,"accessory audit failure rolls back inventory grant");
+    BV5_Command(1,"/giveacc cap Кепка для проверки");dialog=qDialog[1];
+    Check(strfind(qDialogBody[1],"Экипировка и продажа не доступны")>=0 && BVStage_Qty(owner,BV_ITEM_STAFF_CAP)==0,
+        "self-grant previews inventory-only accessory without immediate mutation");
+    BV5_Dialog(1,dialog,1,0);BV5_Dialog(1,dialog,1,0);
+    BV5_Command(1,"/giveacc cap Дубликат запрещен");
+    BVStage_Inventory(1);
+    Check(BVStage_Qty(owner,BV_ITEM_STAFF_CAP)==1 && BVStage_Qty(ordinary,BV_ITEM_STAFF_CAP)==0 &&
+        strfind(qDialogBody[1],"Кепка администратора (без экипировки)")>=0 &&
+        Scalar("SELECT count(*) AS value FROM audit WHERE kind='staff_accessory'")==1,
+        "one persisted self-granted cap appears in normal inventory and replay cannot grant a duplicate");
+    gNativeUI[1]=true;BV2_InventorySnapshot(1,false);
+    Check(!BV2_UseItem(1,gInvToken[1],BV_ITEM_STAFF_CAP),"inventory-only accessory cannot be used as another item or equipped");
+    gNativeUI[1]=false;
+}
 stock QStage5() {
     new account=gA[1][aID],other=gA[0][aID],query[500],base0=qCash[0],base1=qCash[1],op,dialog;
     gNativeUI[0]=false;gNativeUI[1]=false;gExpandedProfile[1]=true;gSpawned[0]=true;gSpawned[1]=true;
@@ -14,6 +92,16 @@ stock QStage5() {
     Check(!BV5_Request(0,0,1,1000001,0,0,"Проверка выдачи") && !BV5_Request(0,0,3,100,0,0,"Проверка выдачи"),"rank5 is cash limited and cannot grant coins");
     Check(!BV5_Request(0,1,1,1,0,0,"Проверка выдачи"),"economy commands protect higher rank targets");
     Check(BV5_Request(0,0,1,100,0,0,"Проверка выдачи"),"rank5 can prepare bounded cash adjustment");BV5_CancelStaff(0);
+    Check(BVStaff_Grant(account,0) && BVStaff_Role(account)==0 && qConnected[1] && BVAuth_Logged(1),"fixture has a logged-in ordinary target with staff rank zero");
+    new previousProgress=gA[1][aLevel];
+    gA[1][aLevel]=0; // Only the fixture; persisted progression starts at one.
+    BV5_Command(0,"/givemoney 1 11 Проверка обычного игрока");dialog=qDialog[0];
+    Check(gStaffOperation[0]>0 && qCash[1]==base1,"actual rank5 command opens confirmation for ordinary recipient, regardless of progression display");
+    BV5_Dialog(0,dialog,1,0);BV5_Dialog(0,dialog,1,0);
+    Check(qCash[1]==base1+11,"confirmed rank5 cash grant reaches ordinary target exactly once");
+    gA[1][aLevel]=previousProgress;
+    format(query,sizeof query,"UPDATE accounts SET cash=%d WHERE id=%d",base1,account);BV_SQL(query);BV5_SyncCash(account);
+    Check(BVStaff_Grant(account,6) && BVStaff_Unlock(1),"synthetic owner credentials restored for the rest of the suite");
     Check(BVStaff_Grant(other,4) && BVStaff_Unlock(0),"rank4 restored without changing ownership");
     Check(!QStage5Request(0,1,-1) && !QStage5Request(0,1,100000001) && !BV5_Request(1,0,1,1,0,0,"bad"),"invalid amounts and short reasons cannot create drafts");
     op=QStage5Request(0,1,5000);Check(op>0 && qCash[0]==base0,"money draft never changes HUD or balance before confirmation");
@@ -30,9 +118,15 @@ stock QStage5() {
     Check(!BV5_ApplyStaff(1,op) && qCash[0]==base0+99,"admin logout cancels pending economic authority");Check(BVStaff_Unlock(1),"owner logs in again");
     op=QStage5Request(0,1,1);BVStaff_Grant(other,6);
     Check(!BV5_ApplyStaff(1,op),"role changes are rechecked at confirmation");BV5_CancelStaff(1);BVStaff_Grant(other,4);BVStaff_Unlock(0);
-    op=QStage5Request(0,1,7);gA[0][aID]=999999;
-    Check(BV5_ApplyStaff(1,op) && qCash[0]==base0+99,"disconnected original account is credited without paying reused player ID");
-    gA[0][aID]=other;BV5_SyncCash(other);Check(qCash[0]==base0+106,"offline grant belongs to stable account identity");
+    BV5_Command(1,"/givemoney 0 7 Проверка смены игрока");dialog=qDialog[1];gA[0][aID]=999999;
+    BV5_Dialog(1,dialog,1,0);
+    Check(qCash[0]==base0+99,"cash confirmation refuses reused player slot");
+    gA[0][aID]=other;BV5_SyncCash(other);Check(qCash[0]==base0+99,"no cash credit posts to the now offline original recipient");
+    BV5_Command(1,"/givemoney 0 7 Проверка отключения");dialog=qDialog[1];qConnected[0]=false;
+    BV5_Dialog(1,dialog,1,0);qConnected[0]=true;
+    Check(qCash[0]==base0+99,"cash confirmation refuses disconnected target");
+    BV5_Command(1,"/givemoney 0 7 Проверка истечения");dialog=qDialog[1];gCashTarget[1][ctUntil]=gettime();
+    BV5_Dialog(1,dialog,1,0);Check(qCash[0]==base0+99,"expired cash confirmation does not post money");
     format(query,sizeof query,"UPDATE accounts SET cash=%d WHERE id=%d",base0,other);BV_SQL(query);BV5_SyncCash(other);
     op=QStage5Request(1,3,1000);Check(op>0 && BV5_ApplyStaff(1,op) && BV5_Coins(account)==1000,"coins have a separate persisted balance");
     Check(!BV5_ApplyStaff(1,op) && BV5_Coins(account)==1000,"coins operation is exactly once");
@@ -108,9 +202,40 @@ stock QStage5() {
     BVStaff_Unlock(1);Check(BVStaff_Grant(other,2) && BVStaff_Unlock(0) && !BV5_MapPrompt(0,0,380.0,1515.0,4.079),"rank2 cannot use map teleport");
     BVStaff_Grant(other,3);BVStaff_Unlock(0);gLastPacket[0]=gettime();Check(BV5_MapPrompt(0,0,380.0,1515.0,4.079),"rank3 authorised staff may request map teleport");
     BVStaff_Grant(other,2);Check(!BV5_MapTeleport(0),"role revoked after prompt blocks actual teleport");BVStaff_Grant(other,4);BVStaff_Unlock(0);
+    Check(BVStaff_Unlock(1),"owner authorised for stats and accessory commands");
+    QStaffEdits(other,account);
     // Restore legacy restart invariants, retaining new coins/Gold as restart evidence.
     BV_SQL("DELETE FROM owned_vehicles WHERE account_id=2 AND id<>(SELECT min(id) FROM owned_vehicles WHERE account_id=2)");
     format(query,sizeof query,"UPDATE accounts SET cash=%d WHERE id=%d",base1,account);BV_SQL(query);BV5_SyncCash(account);
     QJobPlace(1,4);Check(BVJobs_Start(1,1),"new route can start after administrative teleport cancels previous work");QJobPlace(1,7);BVJobs_Tick(1);
     gNativeUI[0]=false;gNativeUI[1]=false;BVStaff_Close(1);return 1;
+}
+
+stock QStage5WeeklyShop() {
+    new other=gA[0][aID];
+    Check(BV5_Command(0,"/donate")==1 && gDonateAction[0]==2,"donate command opens the coins-only shop");
+    BV5_Dialog(0,gDonateDialog[0],1,0);
+    Check(gDonateAction[0]==5 && strfind(qDialogBody[0],"Silver\t30\t100")>=0 && strfind(qDialogBody[0],"Platinum\t7\t117")>=0,"catalogue exposes monthly and weekly offers");
+    BV5_Dialog(0,gDonateDialog[0],1,3);
+    new dialog=gDonateDialog[0],order=gDonateOrder[0],query[240];
+    Check(order>0 && strfind(qDialogBody[0],"24 coins")>=0 && BV5_Coins(other)==0,"weekly menu quotes without spending coins");
+    BV5_Dialog(0,dialog,1,0);
+    Check(!BV5_Dialog(0,dialog,1,0) && BV5_Coins(other)==0 && BVVIP_ReserveCount(other)==0,"insufficient coins/repeat confirm grant nothing");
+    Check(BVStaff_Unlock(1),"weekly fixture opens a separate founder session");
+    new grant=QStage5Request(0,3,24);
+    Check(grant>0 && BV5_ApplyStaff(1,grant) && BV5_Coins(other)==24,"weekly fixture funds one purchase");
+    Check(BV5_Command(0,"/donat")==1 && gDonateAction[0]==2,"legacy shop alias still works");
+    BV5_Dialog(0,gDonateDialog[0],1,0);BV5_Dialog(0,gDonateDialog[0],1,3);
+    order=gDonateOrder[0];dialog=gDonateDialog[0];
+    format(query,sizeof query,"SELECT count(*) AS value FROM donate_orders WHERE id=%d AND account_id=%d AND tier=1 AND days=7 AND cost=24 AND status=0",order,other);
+    Check(order>0 && Scalar(query)==1,"weekly SKU snapshots terms in the order");
+    BV5_Dialog(0,dialog,1,0);
+    Check(BV5_Coins(other)==0 && BVVIP_ReserveCount(other)==1 && BVVIP_Slots(other)==3,"weekly debit and reserved pass commit without auto-activation");
+    format(query,sizeof query,"SELECT count(*) AS value FROM coin_ledger WHERE account_id=%d AND operation_key='vipshop:%d' AND amount=-24",other,order);
+    Check(!BV5_Dialog(0,dialog,1,0) && !BV5_Buy(0,order) && Scalar(query)==1 && BVVIP_ReserveCount(other)==1,"weekly buy replay cannot debit or award twice");
+    BV5_Command(0,"/back");BV5_Dialog(0,gDonateDialog[0],1,0);
+    new started=gettime();BV5_Dialog(0,gDonateDialog[0],1,0);
+    new tier,expires;BVVIP_Get(other,tier,expires);
+    Check(tier==1 && expires>=started+7*86400 && expires<=gettime()+7*86400 && BVVIP_ReserveCount(other)==0,"reserve confirmation activates exactly seven days");
+    BVStaff_Close(1);
 }

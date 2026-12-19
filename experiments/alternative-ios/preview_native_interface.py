@@ -19,7 +19,7 @@ def run(engine,output):
     shutil.copy2(here/'NativeBarvikhaChatPanel.swift',source/'NativeChatPanel.swift')
     shutil.copy2(here/'NativeBarvikhaChatRouting.swift',source/'NativeBarvikhaChatRouting.swift')
     shutil.copy2(here/'NativeBarvikhaNameTags.swift',source/'NativeBarvikhaNameTags.swift')
-    for name in ['NativeBarvikhaClientState','NativeBarvikhaDialogs','NativeBarvikhaInventory','NativeBarvikhaChatStyle','NativeBarvikhaMapIntent']:
+    for name in ['NativeBarvikhaClientState','NativeBarvikhaDialogs','NativeBarvikhaInventory','NativeBarvikhaChatStyle','NativeBarvikhaMapIntent','NativeBarvikhaPhone','NativeBarvikhaPhoneActions']:
         shutil.copy2(here/(name+'.swift'),source/(name+'.swift'))
     for name in ['NativeSAMPServerUI','NativeSAMPProtocol','NativeSAMPTextCodec','NativeCityMapViewController']:
         shutil.copy2(engine/'ios/App'/(name+'.swift'),source/(name+'.swift'))
@@ -96,6 +96,7 @@ final class LoadingPreview:UIViewController {
   else if screen=="inventory" {controller=NativeBarvikhaInventoryController(snapshot:.init(token:1,capacity:48,items:[]),name:"Тестовый_Игрок")}
   else if screen=="dialog" {controller=NativeSAMPDialogController(dialog:.init(id:100,style:.list,title:"Анимации",button1:"Выбрать",button2:"Закрыть",message:"Помахать рукой\\nПрисесть\\nСесть\\nСесть на корточки\\nСесть на землю\\nЛечь"),onResponse:{_ in true})}
   else if screen=="registration" {controller=NativeSAMPDialogController(dialog:.init(id:1501,style:.password,title:"Регистрация",button1:"Продолжить",button2:"Выход",message:"Новый аккаунт: Kuper_Test\\nПридумайте пароль: 8–32 символа.\\nПовторите пароль на следующем шаге."),onResponse:{_ in false})}
+  else if screen=="phone" {controller=NativeBarvikhaPhoneController(supported:true)}
   else if screen=="map" {
    let map=NativeCityMapViewController(image:BarvikhaArt.image("radar_atlas"),position:SIMD2(806,2422),players:[],vehicles:[],target:nil)
    let places:[BarvikhaPlace]=[.init(id:1,category:0,name:"Правительство",x:-326.75,y:1748.25,z:4.05),.init(id:2,category:1,name:"Полиция",x:298.25,y:1498.25,z:4.05),.init(id:4,category:2,name:"Автовокзал",x:806.25,y:2422.25,z:8.128)]
@@ -222,7 +223,7 @@ targets:
     subprocess.run(['xcrun','simctl','install',device,str(output/'build/Build/Products/Debug-iphonesimulator/BarvikhaPreview.app')],check=True)
     container=Path(subprocess.check_output(['xcrun','simctl','get_app_container',device,'com.barvikha.interface.preview','data'],text=True).strip())/'Documents'
     try:
-        for screen in ['loading','hud','pause','settings','chat','names','dialog','registration','inventory','map']:
+        for screen in ['loading','hud','pause','settings','chat','names','dialog','registration','inventory','phone','map']:
             for suffix in ['.png','.json']:(container/(screen+suffix)).unlink(missing_ok=True)
             launch=subprocess.check_output(['xcrun','simctl','launch',device,'com.barvikha.interface.preview','--screen='+screen],text=True)
             print(launch.strip(),flush=True)
@@ -242,7 +243,7 @@ targets:
                 subprocess.run(['xcrun','simctl','spawn',device,'log','show','--last','2m','--style','compact','--predicate','process == "BarvikhaPreview"'],stdout=log,stderr=subprocess.STDOUT,timeout=30)
             except subprocess.TimeoutExpired:
                 print('Simulator log collection exceeded 30 seconds; rendered screen evidence is preserved.',flush=True)
-    (output/'scope.json').write_text(json.dumps(dict(scope='Actual UIKit interface, native secure registration/chat fields, inventory and map on iPhone simulator; fixture profile; no engine, live messages or device gameplay',simulatorRuntime=runtime['version'],bootAttempts=attempt+1,screens=['pause','settings','loading','hud','chat','names','dialog','registration','inventory','map']),indent=2))
+    (output/'scope.json').write_text(json.dumps(dict(scope='Actual UIKit interface, native secure registration/chat fields, phone, inventory and map on iPhone simulator; fixture profile; no engine, live messages or device gameplay',simulatorRuntime=runtime['version'],bootAttempts=attempt+1,screens=['pause','settings','loading','hud','chat','names','dialog','registration','inventory','phone','map']),indent=2))
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('engine',type=Path);p.add_argument('output',type=Path);a=p.parse_args();run(a.engine,a.output)

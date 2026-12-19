@@ -7,6 +7,7 @@
 new qDialogBody[3][240],qDialogTitle[3][65],qDialogStyle[3],qDialogCancel[3][24];
 new bool:qConnected[3],qCash[3],qScore[3],qSkin[3],qDialog[3],qReady[3],qPhase,qChecks,qFailures,qSince;
 new Float:qPos[3][3],Float:qAngle[3],Float:qHealth[3],Float:qArmour[3],qInterior[3],qWorld[3];
+new PLAYER_STATE:qTestVehicleState[3];
 new qLogin[3][25]={"StageQA_NONCE","StageQB_NONCE","StageQC_NONCE"};
 new const qPassword[]="Пароль_123!";
 stock QConnected(id) {return id>=0 && id<3 && qConnected[id];}
@@ -32,8 +33,7 @@ stock QGetInterior(id) {return qInterior[id];}
 stock QWorld(id,value) {qWorld[id]=value;return 1;}
 stock QGetWorld(id) {return qWorld[id];}
 stock PLAYER_STATE:QState(id) {
-    #pragma unused id
-    return PLAYER_STATE_ONFOOT;
+    return qTestVehicleState[id] == PLAYER_STATE_NONE ? PLAYER_STATE_ONFOOT:qTestVehicleState[id];
 }
 stock QCamera(id) {
     #pragma unused id

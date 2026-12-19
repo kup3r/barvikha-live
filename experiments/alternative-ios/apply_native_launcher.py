@@ -119,6 +119,8 @@ def apply(candidate):
     patch_stage5(app)
     from apply_model_namespace_fix import patch as patch_model_namespace
     patch_model_namespace(app)
+    from apply_phone import patch as patch_phone
+    patch_phone(app)
     project=candidate/'ios/project.yml'
     replace(project,'\ntargets:\n','''
 packages:

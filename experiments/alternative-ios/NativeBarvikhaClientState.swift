@@ -6,8 +6,8 @@ import Foundation
 /// become actionable items. The server still owns every item and permission.
 struct BarvikhaItem:Equatable {
     let id:Int,quantity:Int,name:String
-    var symbol:String {switch id {case 1:return "takeoutbag.and.cup.and.straw.fill";case 2:return "shippingbox";case 3:return "shippingbox.fill";case 4:return "envelope.fill";case 5:return "wrench.and.screwdriver.fill";default:return "cube.box"}}
-    var usable:Bool {id==1}
+    var symbol:String {switch id {case 1:return "takeoutbag.and.cup.and.straw.fill";case 2:return "shippingbox";case 3:return "shippingbox.fill";case 4:return "envelope.fill";case 5:return "wrench.and.screwdriver.fill";case 6:return "simcard.fill";case 7:return "iphone";default:return "cube.box"}}
+    func usable(phoneSupported:Bool)->Bool{id==1 || (phoneSupported && (id==6 || id==7))}
 }
 struct BarvikhaInventory:Equatable {let token:Int,capacity:Int,items:[BarvikhaItem]}
 enum BarvikhaGPSFilter:Int,CaseIterable {
@@ -88,12 +88,13 @@ final class BarvikhaClientState {
     private(set) var places=[BarvikhaPlace]()
     private(set) var favorites=BarvikhaGPSFavorites()
     private var latestPlacesToken=0
+    private(set) var phoneSupported=false
     func toggleFavorite(_ id:Int)->BarvikhaGPSFavorites.Change{favorites.toggle(id,in:places)}
     private var pending:(token:Int,capacity:Int,count:Int,open:Bool,items:[Int:BarvikhaItem])?
     private var nav:(token:Int,count:Int,places:[Int:BarvikhaPlace])?
     private(set) var latestInventoryToken=0
-    enum Event {case inventory(BarvikhaInventory,open:Bool),places([BarvikhaPlace],open:Bool),waypoint(BarvikhaPlace?),closed}
-    func reset(){inventory=nil;places=[];favorites=BarvikhaGPSFavorites();pending=nil;nav=nil;latestInventoryToken=0;latestPlacesToken=0}
+    enum Event {case inventory(BarvikhaInventory,open:Bool),places([BarvikhaPlace],open:Bool),waypoint(BarvikhaPlace?),phoneSupport,closed}
+    func reset(){inventory=nil;places=[];favorites=BarvikhaGPSFavorites();pending=nil;nav=nil;latestInventoryToken=0;latestPlacesToken=0;phoneSupported=false}
     private func hex(_ value:Substring)->String? {
         guard value.count<=160,value.count%2==0 else{return nil}
         let a=Array(value.utf8);var data=Data()
@@ -106,6 +107,9 @@ final class BarvikhaClientState {
         guard let kind=p.first else{return nil}
         func integer(_ i:Int)->Int? {guard p.indices.contains(i),let n=Int(p[i]),n>=0,n<=2_000_000_000 else{return nil};return n}
         switch kind {
+        case "P":
+            guard p.count==2,p[1]=="1",!phoneSupported else{return nil}
+            phoneSupported=true;return .phoneSupport
         case "B":
             guard p.count==5,let t=integer(1),t>latestInventoryToken,let cap=integer(2),(1...48).contains(cap),let count=integer(3),count<=cap,let open=integer(4),open<=1 else{return nil}
             pending=(t,cap,count,open==1,[:])

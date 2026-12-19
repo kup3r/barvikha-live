@@ -44,6 +44,9 @@
 #define BV_ITEM_PARCEL (3)
 #define BV_ITEM_COURIER (4)
 #define BV_ITEM_TOOLS (5)
+#define BV_ITEM_STAFF_CAP (8)
+#define BV_ITEM_SIM (6)
+#define BV_ITEM_PHONE (7)
 #define BV_COURIER_SECONDS (20)
 #define BV_MAINTENANCE_SECONDS (25)
 #define BV_COURIER_PAY (180)
@@ -90,12 +93,18 @@ new gMenuSerial[MAX_PLAYERS],gMenuDialog[MAX_PLAYERS],gMenuAction[MAX_PLAYERS],g
 new gPassEpoch[MAX_PLAYERS],gPassPhase[MAX_PLAYERS],gPassStarted[MAX_PLAYERS],gPassPending[MAX_PLAYERS][65],gPassOldHash[MAX_PLAYERS][61];
 new Float:gSiteOriginal[8][3],bool:gSiteDefaultsSaved=false,bool:gWorldPickupsReady=false;
 new gDonateDialog[MAX_PLAYERS],gDonateSerial[MAX_PLAYERS],gDonateAction[MAX_PLAYERS],gDonateTarget[MAX_PLAYERS];
+enum BV_CASH_TARGET {ctSlot,ctSession,ctEpoch,ctUntil}
+new gCashTarget[MAX_PLAYERS][BV_CASH_TARGET];
+enum BV_STAFF_EDIT {seField,seValue,seBefore,seTarget,seAccount,seSession,seEpoch,seActor,seStaffSession,seUntil,seReason[101]}
+new gStaffEdit[MAX_PLAYERS][BV_STAFF_EDIT];
 new gStaffOperation[MAX_PLAYERS],gDonateOrder[MAX_PLAYERS],gVIPRows[MAX_PLAYERS][20];
 new bool:gStaffFrozen[MAX_PLAYERS],gFreezeIssuer[MAX_PLAYERS];
 new gModTarget[MAX_PLAYERS],gModKind[MAX_PLAYERS],gModDuration[MAX_PLAYERS],gModUntil[MAX_PLAYERS],gModSession[MAX_PLAYERS],gModReason[MAX_PLAYERS][101];
 new gBankOrder[MAX_PLAYERS],gLicenseStep[MAX_PLAYERS],gLicenseUntil[MAX_PLAYERS],gLicenseRetry[MAX_PLAYERS];
 new gMapTeleportUntil[MAX_PLAYERS],gMapTeleportSession[MAX_PLAYERS],gMapTeleportSite[MAX_PLAYERS];
 #define BV_PROMO_REVOKE_ACTION (31)
+#define BV_STAFF_EDIT_ACTION (32)
+#define BV_STAFF_ACTION_SECONDS (60)
 new gPromoRevokeUntil[MAX_PLAYERS],gPromoRevokeSession[MAX_PLAYERS];
 new Float:gMapTeleportPosition[MAX_PLAYERS][3];
 new gGarageRows[MAX_PLAYERS][6],gOwnedWorld[MAX_PLAYERS],gGarageLast[MAX_PLAYERS];
@@ -134,7 +143,16 @@ forward bool:BV2_Migrate(version);
 forward bool:BVFamily_Migrate();
 forward bool:BVMarker_Migrate();
 forward bool:BVHousing_Migrate();
+forward bool:BVQuest_Migrate();
+forward bool:BVQuest_InTxAdvance(account,expected,&advanced);
+forward bool:BVBusiness_Migrate();
+forward bool:BVPhone_Migrate();
+forward bool:BVClothes_Migrate();
+forward BVClothes_Shop(playerid,markerID);
+forward bool:BVFuel_Migrate();
+forward bool:BVFuel_Read(account,owned,&units);
 forward bool:BVHousing_ExpireDue(now);
+forward BVWar_Pulse(now);
 forward bool:BVMarker_LoadPublished();
 forward bool:BVMarker_Destination(id,label[],size,&Float:x,&Float:y,&Float:z);
 forward BV_OnAccountReady(playerid);
@@ -194,7 +212,7 @@ stock bool:BV_StoreOpen() {
     new DBResult:schemaVersion=BVDB_Query(gDatabase,"PRAGMA user_version");
     if(!schemaVersion)return false;
     new version=BVDB_Int(schemaVersion,"user_version");BVDB_Free(schemaVersion);
-    if(version>8){print("[Barviha] Unsupported database schema; refusing to overwrite progress.");return false;}
+    if(version>9){print("[Barviha] Unsupported database schema; refusing to overwrite progress.");return false;}
     if(!BV_Begin())return false;
     static const schema[][]={
         "CREATE TABLE IF NOT EXISTS accounts(id INTEGER PRIMARY KEY AUTOINCREMENT,login_key TEXT NOT NULL UNIQUE,login_hex TEXT NOT NULL,password_hash TEXT NOT NULL,password_scheme TEXT NOT NULL DEFAULT 'bcrypt-cp1251hex-v1',rus_hex TEXT NOT NULL,rus_enabled INTEGER NOT NULL CHECK(rus_enabled IN(0,1)),cash INTEGER NOT NULL DEFAULT 0 CHECK(cash>=0 AND cash<=2000000000),bank INTEGER NOT NULL DEFAULT 0 CHECK(bank>=0 AND bank<=2000000000),level INTEGER NOT NULL DEFAULT 1 CHECK(level>=1),xp INTEGER NOT NULL DEFAULT 0 CHECK(xp>=0),skin INTEGER NOT NULL DEFAULT 8,health REAL NOT NULL DEFAULT 100,armour REAL NOT NULL DEFAULT 0,x REAL NOT NULL DEFAULT 7,y REAL NOT NULL DEFAULT 20,z REAL NOT NULL DEFAULT 8,angle REAL NOT NULL DEFAULT 90,interior INTEGER NOT NULL DEFAULT 0,world INTEGER NOT NULL DEFAULT 0,play_seconds INTEGER NOT NULL DEFAULT 0,created_at INTEGER NOT NULL,last_login INTEGER NOT NULL DEFAULT 0,updated_at INTEGER NOT NULL)",
@@ -662,7 +680,7 @@ stock BVAuth_Form(playerid,const error[]="") {
     }
 }
 stock BVAuth_Begin(playerid) {
-    BV4_Cleanup(playerid);BV5_Reset(playerid);BVFamily_Reset(playerid);BVMarker_Reset(playerid);BVHousing_Reset(playerid);
+    BV4_Cleanup(playerid);BV5_Reset(playerid);BVFamily_Reset(playerid);BVMarker_Reset(playerid);BVHousing_Reset(playerid);BVQuest_Reset(playerid);BVBusiness_Reset(playerid);BVPhone_Reset(playerid);BVClothes_Reset(playerid);
     BVStaff_Close(playerid);gNativeUI[playerid]=false;gOrgDuty[playerid]=false;gStaffFailures[playerid]=0;gStaffLock[playerid]=0;gWorldSelection[playerid]=0;gGPSNext[playerid]=0;
     gAuthEpoch[playerid]++;BVAuth_Wipe(playerid);gAuthHash[playerid][0]=0;
     for(new i=0;i<_:BV_ACCOUNT_DATA;i++)gA[playerid][BV_ACCOUNT_DATA:i]=0;
@@ -690,7 +708,7 @@ stock bool:BVWallet_InTxCredit(accountid,amount,const key[],const cause[]) {
     if(!gInTransaction || amount<=0 || amount>BV_MONEY_LIMIT)return false;
     // Keys and causes are fixed server identifiers, not client strings.
     for(new i=0;key[i]!=0;i++)if(!(key[i]>='0' && key[i]<='9' || key[i]>='a' && key[i]<='z' || key[i]==':' || key[i]=='_'))return false;
-    if(strcmp(cause,"starter") && strcmp(cause,"packing_pay") && strcmp(cause,"route_pay") && strcmp(cause,"promo_pay") && strcmp(cause,"vip_bonus"))return false;
+    if(strcmp(cause,"starter") && strcmp(cause,"packing_pay") && strcmp(cause,"route_pay") && strcmp(cause,"promo_pay") && strcmp(cause,"vip_bonus") && strcmp(cause,"starter_quest"))return false;
     new query[400],changes;
     format(query,sizeof query,"INSERT INTO wallet_ledger(account_id,operation_key,amount,cause,at) VALUES(%d,'%s',%d,'%s',%d)",accountid,key,amount,cause,gettime());
     if(!BV_SQL(query))return false;
@@ -823,7 +841,7 @@ stock bool:BVAuth_Save(playerid) {
     if(!BV_SQL(query))return false;gLastSave[playerid]=gettime();return true;
 }
 stock BVAuth_Disconnect(playerid) {
-    BV4_Cleanup(playerid);BV5_Reset(playerid);BVFamily_Reset(playerid);BVMarker_Reset(playerid);BVHousing_Reset(playerid);
+    BV4_Cleanup(playerid);BV5_Reset(playerid);BVFamily_Reset(playerid);BVMarker_Reset(playerid);BVHousing_Reset(playerid);BVQuest_Reset(playerid);BVBusiness_Reset(playerid);BVPhone_Reset(playerid);BVClothes_Reset(playerid);
     BVStaff_Close(playerid);gOrgDuty[playerid]=false;gNativeUI[playerid]=false;
     // Use the last live snapshot; disconnected-player getters may return zero.
     if(BVAuth_Logged(playerid))BVAuth_Save(playerid);
@@ -870,6 +888,9 @@ stock BVStage_ItemName(item,dest[],size) {
         case BV_ITEM_PARCEL:format(dest,size,"Упакованный заказ (привязан)");
         case BV_ITEM_COURIER:format(dest,size,"Документы курьера (привязаны)");
         case BV_ITEM_TOOLS:format(dest,size,"Рабочий инструмент (привязан)");
+        case BV_ITEM_STAFF_CAP:format(dest,size,"Кепка администратора (без экипировки)");
+        case BV_ITEM_SIM:format(dest,size,"SIM-карта");
+        case BV_ITEM_PHONE:format(dest,size,"Телефон");
         default:format(dest,size,"Предмет %d",item);
     }
 }
@@ -1096,7 +1117,8 @@ stock BVStage_Dialog(playerid,dialogid,response,listitem,const input[]) {
         if(item==BV_ITEM_BREAD) {
             gStageItem[playerid]=item;
             ShowPlayerDialog(playerid,BVStage_NewDialog(playerid,2),DIALOG_STYLE_MSGBOX,"Использовать хлеб","Будет использован 1 хлеб, здоровье повысится на 10 (до 100).","Использовать","Отмена");
-        } else SendClientMessage(playerid,COLOR_INFO,"Это привязанный предмет заказа. Операции доступны через /job.");
+        } else if(item==BV_ITEM_SIM || item==BV_ITEM_PHONE)BVPhone_Use(playerid,item);
+        else SendClientMessage(playerid,COLOR_INFO,"Это привязанный предмет заказа. Операции доступны через /job.");
     } else if(action==2) {if(gStageItem[playerid]==BV_ITEM_BREAD)BVStage_UseBread(playerid);gStageItem[playerid]=0;}
     else if(action==3) {
         if(listitem==0)BVStage_Start(playerid);
@@ -1128,13 +1150,14 @@ stock BVStage_Command(playerid,const cmd[]) {
 }
 forward BV_Pulse();
 public BV_Pulse() {
-    new now=gettime();BVHousing_Pulse(now);
+    new now=gettime();BVHousing_Pulse(now);BVWar_Pulse(now);
     for(new id=0;id<MAX_PLAYERS;id++)if(IsPlayerConnected(id)) {
         if(gAuth[id]!=AUTH_OK && gAuth[id]!=AUTH_NONE && gAuth[id]!=AUTH_CLOSING && now-gAuthStart[id]>BV_AUTH_SECONDS){BVAuth_Close(id,"Время входа истекло.");continue;}
+        BVPhone_Pulse(id,now);
         if(!BVAuth_Logged(id))continue;
         if(gPassPhase[id]!=0 && now-gPassStarted[id]>120)BV4_ClearSecurity(id);
         if((gStaffPhase[id]!=0 && now-gStaffStarted[id]>120) || (gStaffUnlocked[id] && now>=gStaffExpires[id])){BVStaff_Close(id);SendClientMessage(id,COLOR_INFO,"Административная сессия завершена. /alogin");}
-        BV2_CheckGPS(id);BVVIP_Refresh(id);
+        BV2_CheckGPS(id);BVVIP_Refresh(id);BVFuel_Pulse(id,now);
         if(now>gLastPulse[id]) {
             new elapsed=now-gLastPulse[id];gLastPulse[id]=now;
             if(gSpawned[id]){gA[id][aPlaySeconds]+=min(elapsed,2);BVAuth_Capture(id);if(!gStaffFrozen[id]){BVStage_TickJob(id);BVJobs_Tick(id);}}
@@ -1176,7 +1199,7 @@ public bool:BV2_Migrate(version) {
         "CREATE INDEX IF NOT EXISTS owned_vehicles_owner ON owned_vehicles(account_id,id)"
     };
     for(new k=0;k<sizeof nextSchema;k++)if(!BV_SQL(nextSchema[k]))return false;
-    return BV5_Migrate() && BVBank_Migrate() && BVMod_Migrate() && BVFamily_Migrate() && BVMarker_Migrate() && BVHousing_Migrate() && BV_SQL("PRAGMA user_version=8");
+    return BV5_Migrate() && BVBank_Migrate() && BVMod_Migrate() && BVFamily_Migrate() && BVMarker_Migrate() && BVHousing_Migrate() && BVQuest_Migrate() && BVBusiness_Migrate() && BVPhone_Migrate() && BVClothes_Migrate() && BVFuel_Migrate() && BV_SQL("PRAGMA user_version=9");
 }
 stock bool:BV2_Word(const text[],&cursor,dest[],size) {
     while(text[cursor]==' ')cursor++;
@@ -1615,9 +1638,12 @@ stock BV2_InventorySnapshot(playerid,bool:open) {
     SendClientMessage(playerid,0xFFFFFFFF,line);
 }
 stock bool:BV2_UseItem(playerid,token,item) {
-    if(!BVAuth_Logged(playerid) || !gNativeUI[playerid] || token!=gInvToken[playerid] || token<1 || gettime()-gInvIssued[playerid]>120 || item!=BV_ITEM_BREAD || !gSpawned[playerid])return false;
+    new age=gettime()-gInvIssued[playerid];
+    if(!BVAuth_Logged(playerid) || !gNativeUI[playerid] || token!=gInvToken[playerid] || token<1 || age<0 || age>120 ||
+       (item!=BV_ITEM_BREAD && item!=BV_ITEM_SIM && item!=BV_ITEM_PHONE) || !gSpawned[playerid])return false;
     gInvToken[playerid]++;
-    return BVStage_UseBread(playerid);
+    if(item==BV_ITEM_BREAD)return BVStage_UseBread(playerid);
+    return BVPhone_Use(playerid,item)!=0;
 }
 stock bool:BVStaff_Teleport(playerid,id) {
     if(!BVStaff_Allowed(playerid,BV_STAFF_TELEPORT) || id<1 || id>sizeof gSites || !gSpawned[playerid] || GetPlayerState(playerid)!=PLAYER_STATE_ONFOOT || gA[playerid][aHealth]<=0.0)return false;
@@ -1811,6 +1837,7 @@ stock BV2_CheckGPS(playerid) {
         BV2_GPS(playerid,0);return 1;
     }
     if(IsPlayerInRangeOfPoint(playerid,6.0,x,y,z)){
+        BVQuest_Arrived(playerid,id);
         BV2_GPS(playerid,0);SendClientMessage(playerid,COLOR_INFO,"Вы прибыли к цели GPS.");
     }
     return 1;
@@ -2025,6 +2052,7 @@ stock BV2_Command(playerid,const cmd[]) {
     if(!BV2_Word(cmd,cursor,head,sizeof head))return 0;
     if(!strcmp(head,"/bvui2",true)){
         gNativeUI[playerid]=true;
+        SendClientMessage(playerid,0xFFFFFFFF,"~BVU2~P|1");
         BV2_SendPlaces(playerid);
         ResetPlayerMoney(playerid);
         GivePlayerMoney(playerid,gA[playerid][aCash]);
@@ -2273,12 +2301,14 @@ stock bool:BVJobs_Complete(playerid,run,step) {
     format(query,sizeof query,"INSERT OR IGNORE INTO job_skills(account_id,kind,completed,xp) VALUES(%d,%d,0,0)",account,data[jrKind]);
     if(!BV_SQL(query)){BV_Rollback();return false;}
     format(query,sizeof query,"UPDATE job_skills SET completed=completed+1,xp=xp+%d WHERE account_id=%d AND kind=%d",data[jrXP],account,data[jrKind]);
-    if(!BV_SQL(query) || !BV_Audit(account,done ? "route_completed":"route_step_paid",operation) || !BV_Commit()){BV_Rollback();return false;}
+    new questAdvanced;
+    if(!BV_SQL(query) || (done && !BVQuest_InTxAdvance(account,2,questAdvanced)) || !BV_Audit(account,done ? "route_completed":"route_step_paid",operation) || !BV_Commit()){BV_Rollback();return false;}
     gA[playerid][aCash]=cash+data[jrPay];gA[playerid][aBank]=bank;gA[playerid][aLevel]=level;gA[playerid][aXP]=xp;
     ResetPlayerMoney(playerid);GivePlayerMoney(playerid,gA[playerid][aCash]);SetPlayerScore(playerid,level);
     new message[140];format(message,sizeof message,"Этап %d/3 сдан. +%d руб. и %d опыта. %s",step+1,data[jrPay],data[jrXP],done ? "Заказ завершён.":"Следующая точка отмечена на карте.");
     SendClientMessage(playerid,COLOR_INFO,message);BV2_InventorySnapshot(playerid,false);
     if(done)BV2_GPS(playerid,0);else BVJobs_Mark(playerid);
+    if(questAdvanced)SendClientMessage(playerid,COLOR_INFO,"Первые шаги: заказ завершён. Внесите деньги на свой счёт через /deposit или откройте /quests.");
     return true;
 }
 stock bool:BVJobs_Cancel(playerid,run) {
@@ -2498,7 +2528,7 @@ stock BV4_DialogID(playerid,action,target=0) {
 }
 stock BV4_Menu(playerid) {
     BV4_ClearSecurity(playerid);
-    ShowPlayerDialog(playerid,BV4_DialogID(playerid,1),DIALOG_STYLE_LIST,"Меню игрока","Статистика\nБезопасность\nВвод промокода\nИнвентарь\nРаботы\nОрганизация\nНавигатор GPS\nЛичный транспорт\nАвтосалон\nРусский ник\nПомощь и репорт\nДонат-магазин\nVIP и резерв\nБанк\nДокументы\nВодительские права\nМои наказания\nСемья\nЖильё","Выбрать","Закрыть");
+    ShowPlayerDialog(playerid,BV4_DialogID(playerid,1),DIALOG_STYLE_LIST,"Меню игрока","Статистика\nБезопасность\nВвод промокода\nИнвентарь\nРаботы\nОрганизация\nНавигатор GPS\nЛичный транспорт\nАвтосалон\nРусский ник\nПомощь и репорт\nДонат-магазин\nVIP и резерв\nБанк\nДокументы\nВодительские права\nМои наказания\nСемья\nЖильё\nПервые шаги\nТелефон","Выбрать","Закрыть");
 }
 stock BV4_Stats(playerid) {
     new name[25],body[500];BVName_GetDisplay(playerid,name,sizeof name);
@@ -2613,14 +2643,16 @@ stock bool:BVDealer_Call(playerid,owned) {
         if(IsValidVehicle(gOwnedWorld[playerid]))return false;
         gOwnedWorld[playerid]=INVALID_VEHICLE_ID;
     }
+    new units;if(!BVFuel_Read(gA[playerid][aID],owned,units))return false;
     new Float:x,Float:y,Float:z;GetPlayerPos(playerid,x,y,z);
     new world=CreateVehicle(model,x+4.0,y,z+0.8,90.0,0,1,-1);
     if(world==0 || world==INVALID_VEHICLE_ID)return false;
-    gOwnedWorld[playerid]=world;gGarageLast[playerid]=gettime();return true;
+    gOwnedWorld[playerid]=world;gGarageLast[playerid]=gettime();BVFuel_Bind(playerid,owned,world,units);return true;
 }
 stock BV4_Cleanup(playerid) {
     gExpandedProfile[playerid]=false;
     BV4_ClearSecurity(playerid);gMenuDialog[playerid]=0;gMenuAction[playerid]=0;
+    BVFuel_Clear(playerid);
     if(gOwnedWorld[playerid]!=0 && gOwnedWorld[playerid]!=INVALID_VEHICLE_ID)DestroyVehicle(gOwnedWorld[playerid]);gOwnedWorld[playerid]=INVALID_VEHICLE_ID;
     gGarageLast[playerid]=0;gAdminCarLast[playerid]=0;
 }
@@ -2679,6 +2711,8 @@ stock BV4_Dialog(playerid,dialogid,response,listitem,const input[]) {
             case 16:BVMod_History(playerid,gA[playerid][aID]);
             case 17:BVFamily_Menu(playerid);
             case 18:BVHousing_Browse(playerid);
+            case 19:BVQuest_Show(playerid);
+            case 20:BVPhone_Info(playerid);
         }
     }
     else if(action==2)BV4_Menu(playerid);
@@ -2786,8 +2820,13 @@ stock bool:BV5_SaveGPS(playerid,id,bool:reset,const input[]) {
     }
     return true;
 }
-enum BV_VIP_OFFER {vName[16],vPrice,vDays,vBonus}
-new const gVIPOffers[][BV_VIP_OFFER]={{"Silver",100,30,1000},{"Gold",250,30,2500},{"Platinum",500,30,5000}};
+enum BV_VIP_TIER {vName[16],vBonus}
+new const gVIPOffers[][BV_VIP_TIER]={{"Silver",1000},{"Gold",2500},{"Platinum",5000}};
+enum BV_VIP_OFFER {vSKU,vTier,vDays,vPrice}
+new const gVIPShopOffers[][BV_VIP_OFFER]={
+    {1,1,30,100},{2,2,30,250},{3,3,30,500},
+    {101,1,7,24},{102,2,7,59},{103,3,7,117}
+};
 
 public bool:BV5_Migrate() {
     static const sql[][]={
@@ -2858,16 +2897,34 @@ stock bool:BV5_StaffCan(playerid,kind) {
     if(kind<1 || kind>6)return false;
     return BVStaff_Level(playerid,kind==1 || kind==2 ? 5:6);
 }
+// Staff rank authorizes the actor only. A recipient does not need any
+// staff rank or a minimum character level; the normal hierarchy still applies.
+stock bool:BV5_TargetAllowed(playerid,account) {
+    new actor=gA[playerid][aID],query[240],rolesAllowed;
+    if(account<1 || actor<1)return false;
+    if(account==actor)return true;
+    format(query,sizeof query,"SELECT (SELECT role FROM staff_credentials WHERE account_id=%d)>COALESCE((SELECT role FROM staff_credentials WHERE account_id=%d),0) AS value",actor,account);
+    return BV_Int(query,rolesAllowed) && rolesAllowed==1;
+}
+stock bool:BV5_TargetSession(slot,account,session,epoch) {
+    return slot>=0 && slot<MAX_PLAYERS && account>0 && session>0 &&
+        IsPlayerConnected(slot) && BVAuth_Logged(slot) && gEntered[slot] &&
+        gA[slot][aID]==account && gA[slot][aSession]==session && gAuthEpoch[slot]==epoch;
+}
+stock BV5_ClearEdit(playerid) {
+    gStaffEdit[playerid][seUntil]=0;gStaffEdit[playerid][seField]=0;
+    gStaffEdit[playerid][seReason][0]=0;
+}
 stock BV5_CancelStaff(playerid) {
     if(gStaffOperation[playerid]>0){new query[240];format(query,sizeof query,"UPDATE staff_adjustments SET status=2 WHERE id=%d AND actor=%d AND status=0",gStaffOperation[playerid],gA[playerid][aID]);BV_SQL(query);}
-    gStaffOperation[playerid]=0;
+    gStaffOperation[playerid]=0;gCashTarget[playerid][ctUntil]=0;
 }
 stock BV5_CancelOrder(playerid) {
     if(gDonateOrder[playerid]>0){new query[200];format(query,sizeof query,"UPDATE donate_orders SET status=2 WHERE id=%d AND account_id=%d AND status=0",gDonateOrder[playerid],gA[playerid][aID]);BV_SQL(query);}
     gDonateOrder[playerid]=0;
 }
 stock BV5_CloseStaff(playerid) {
-    BV5_CancelStaff(playerid);BVMarker_ClearReview(playerid);gModUntil[playerid]=0;gMapTeleportUntil[playerid]=0;gPromoRevokeUntil[playerid]=0;new actor=gA[playerid][aID];
+    BV5_CancelStaff(playerid);BV5_ClearEdit(playerid);BVMarker_ClearReview(playerid);gModUntil[playerid]=0;gMapTeleportUntil[playerid]=0;gPromoRevokeUntil[playerid]=0;new actor=gA[playerid][aID];
     for(new id=0;id<MAX_PLAYERS;id++)if(gStaffFrozen[id] && (id==playerid || (actor>0 && gFreezeIssuer[id]==actor))){
         gStaffFrozen[id]=false;gFreezeIssuer[id]=0;if(IsPlayerConnected(id) && BVAuth_Logged(id) && gSpawned[id])TogglePlayerControllable(id,true);
     }
@@ -2879,7 +2936,8 @@ stock BV5_NewDialog(playerid,action,target=0) {
 }
 stock bool:BV5_Request(playerid,target,kind,amount,tier,days,const input[]) {
     if(!BV5_StaffCan(playerid,kind) || target<0 || target>=MAX_PLAYERS || !IsPlayerConnected(target) || !BVAuth_Logged(target))return false;
-    if(target!=playerid && BVStaff_Role(gA[target][aID])>=BVStaff_Role(gA[playerid][aID]))return false;
+    if(!BV5_TargetAllowed(playerid,gA[target][aID]))return false;
+    if(kind==1 && !BV5_TargetSession(target,gA[target][aID],gA[target][aSession],gAuthEpoch[target]))return false;
     new reason[101],hex[201];if(!BV4_Clean(input,reason,sizeof reason) || strlen(reason)<5)return false;
     if(kind==1 || kind==2){if(amount<1 || amount>(BVStaff_Level(playerid,6) ? 100000000:1000000))return false;}
     if(kind==3 || kind==6){if(amount<1 || amount>1000000)return false;}
@@ -2888,7 +2946,12 @@ stock bool:BV5_Request(playerid,target,kind,amount,tier,days,const input[]) {
     new query[600],operation;
     format(query,sizeof query,"INSERT INTO staff_adjustments(actor,session,target,kind,amount,tier,days,reason_hex,created_at) VALUES(%d,%d,%d,%d,%d,%d,%d,'%s',%d)",gA[playerid][aID],gStaffSession[playerid],gA[target][aID],kind,amount,tier,days,hex,gettime());
     if(!BV_SQL(query) || !BV_Int("SELECT last_insert_rowid() AS value",operation) || !BV_Commit()){BV_Rollback();return false;}
-    gStaffOperation[playerid]=operation;new name[25],body[500];BVName_GetDisplay(target,name,sizeof name);
+    gStaffOperation[playerid]=operation;
+    if(kind==1){
+        gCashTarget[playerid][ctSlot]=target;gCashTarget[playerid][ctSession]=gA[target][aSession];
+        gCashTarget[playerid][ctEpoch]=gAuthEpoch[target];gCashTarget[playerid][ctUntil]=gettime()+BV_STAFF_ACTION_SECONDS;
+    }
+    new name[25],body[500];BVName_GetDisplay(target,name,sizeof name);
     format(body,sizeof body,"Игрок: %s[%d], аккаунт #%d\nОперация: %s\nСумма: %d\nVIP: категория %d, дней %d\nПричина: %s\n\nПодтвердите операцию. Она будет сохранена в журнале. Выдача VIP поступает в /back.",name,target,gA[target][aID],kind==1 ? "Выдать деньги":kind==2 ? "Изъять деньги":kind==3 ? "Выдать coins":kind==4 ? "Выдать VIP в резерв":kind==5 ? "Снять действующий VIP":"Изъять coins",amount,tier,days,reason);
     ShowPlayerDialog(playerid,BV5_NewDialog(playerid,1,operation),DIALOG_STYLE_MSGBOX,"Подтверждение администратора",body,"Подтвердить","Отмена");return true;
 }
@@ -2899,7 +2962,11 @@ stock bool:BV5_ApplyStaff(playerid,operation) {
     if(!r){BV_Rollback();return false;}
     if(BVDB_Rows(r)!=1){BVDB_Free(r);BV_Rollback();return false;}
     kind=BVDB_Int(r,"kind");amount=BVDB_Int(r,"amount");tier=BVDB_Int(r,"tier");days=BVDB_Int(r,"days");target=BVDB_Int(r,"target");actor=BVDB_Int(r,"actor");session=BVDB_Int(r,"session");status=BVDB_Int(r,"status");BVDB_Free(r);
-    if(status!=0 || actor!=gA[playerid][aID] || session!=gStaffSession[playerid] || !BV5_StaffCan(playerid,kind) || (kind<=2 && amount>(BVStaff_Level(playerid,6) ? 100000000:1000000)) || (target!=actor && BVStaff_Role(target)>=BVStaff_Role(actor))){BV_Rollback();return false;}
+    if(status!=0 || actor!=gA[playerid][aID] || session!=gStaffSession[playerid] || !BV5_StaffCan(playerid,kind) || (kind<=2 && amount>(BVStaff_Level(playerid,6) ? 100000000:1000000)) || !BV5_TargetAllowed(playerid,target)){BV_Rollback();return false;}
+    if(kind==1 && (gettime()>=gCashTarget[playerid][ctUntil] ||
+        !BV5_TargetSession(gCashTarget[playerid][ctSlot],target,gCashTarget[playerid][ctSession],gCashTarget[playerid][ctEpoch]))){
+        BV_Rollback();return false;
+    }
     new key[64],bool:ok=false;format(key,sizeof key,"staff:%d",operation);
     switch(kind){
         case 1:ok=BV5_InTxCash(target,amount,key);
@@ -2916,11 +2983,92 @@ stock bool:BV5_ApplyStaff(playerid,operation) {
     if(id!=INVALID_PLAYER_ID){BVVIP_Refresh(id);SendClientMessage(id,COLOR_INFO,kind==4 ? "VIP поступил в резерв. /back — активация.":"Администратор выполнил операцию по вашему аккаунту. Действие записано в журнале.");}
     return true;
 }
+// The field name used in SQL comes only from this allowlist, never the command.
+stock bool:BV5_EditValue(field,value) {
+    switch(field){
+        case 1:return value>=1 && value<=1000;
+        case 2:return value>=0 && value<BV_XP_PER_LEVEL;
+        case 3:return value==1;
+    }
+    return false;
+}
+stock bool:BV5_EditRead(account,field,&value) {
+    new query[180];
+    if(field==3){value=BVStage_Qty(account,BV_ITEM_STAFF_CAP);return value>=0;}
+    if(field!=1 && field!=2)return false;
+    format(query,sizeof query,"SELECT %s AS value FROM accounts WHERE id=%d",field==1 ? "level" : "xp",account);
+    return BV_Int(query,value);
+}
+stock bool:BV5_EditRequest(playerid,target,field,value,const input[]) {
+    if(!BVStaff_Level(playerid,5) || target<0 || target>=MAX_PLAYERS ||
+        !BV5_EditValue(field,value) || (field==3 && target!=playerid))return false;
+    new account=gA[target][aID],reason[101],before;
+    if(!BV5_TargetSession(target,account,gA[target][aSession],gAuthEpoch[target]) ||
+        !BV5_TargetAllowed(playerid,account) || !BV4_Clean(input,reason,sizeof reason) || strlen(reason)<5 ||
+        !BV5_EditRead(account,field,before) || before==value)return false;
+    if(field==3){
+        new count=BVStage_CountItems(account);
+        if(before!=0 || count<0 || count>=BV_INVENTORY_SLOTS)return false;
+    }
+    BV5_ClearEdit(playerid);
+    gStaffEdit[playerid][seField]=field;gStaffEdit[playerid][seValue]=value;gStaffEdit[playerid][seBefore]=before;
+    gStaffEdit[playerid][seTarget]=target;gStaffEdit[playerid][seAccount]=account;gStaffEdit[playerid][seSession]=gA[target][aSession];
+    gStaffEdit[playerid][seEpoch]=gAuthEpoch[target];gStaffEdit[playerid][seActor]=gA[playerid][aID];
+    gStaffEdit[playerid][seStaffSession]=gStaffSession[playerid];gStaffEdit[playerid][seUntil]=gettime()+BV_STAFF_ACTION_SECONDS;
+    format(gStaffEdit[playerid][seReason],101,"%s",reason);
+    new body[380],name[25];BVName_GetDisplay(target,name,sizeof name);
+    if(field==3)format(body,sizeof body,"Получатель: вы (аккаунт #%d)\nКепка администратора · 1 шт.\nПредмет появится в инвентаре. Экипировка и продажа не доступны.\nПричина: %s",account,reason);
+    else format(body,sizeof body,"%s[%d] · аккаунт #%d\n%s: %d -> %d\nПричина: %s\n\nИзменение записывается в аудит.",name,target,account,field==1 ? "Уровень" : "Опыт",before,value,reason);
+    ShowPlayerDialog(playerid,BV5_NewDialog(playerid,BV_STAFF_EDIT_ACTION),DIALOG_STYLE_MSGBOX,
+        field==3 ? "Выдать себе аксессуар" : "Изменить статистику",body,"Подтвердить","Отмена");
+    return true;
+}
+stock bool:BV5_EditApply(playerid) {
+    new field=gStaffEdit[playerid][seField],value=gStaffEdit[playerid][seValue],before=gStaffEdit[playerid][seBefore],
+        slot=gStaffEdit[playerid][seTarget],account=gStaffEdit[playerid][seAccount],author=gStaffEdit[playerid][seActor],
+        session=gStaffEdit[playerid][seSession],epoch=gStaffEdit[playerid][seEpoch],staffSession=gStaffEdit[playerid][seStaffSession],
+        until=gStaffEdit[playerid][seUntil],reason[101];
+    format(reason,sizeof reason,"%s",gStaffEdit[playerid][seReason]);BV5_ClearEdit(playerid);
+    if(staffSession<1 || gettime()>=until || author!=gA[playerid][aID] || staffSession!=gStaffSession[playerid] ||
+        !BV5_EditValue(field,value) || !BV_Begin())return false;
+    new current,changes,query[250],detail[230];
+    if(!BVStaff_Level(playerid,5) || !BV5_TargetSession(slot,account,session,epoch) ||
+        !BV5_TargetAllowed(playerid,account) || !BV5_EditRead(account,field,current) || before!=current || current==value){
+        BV_Rollback();return false;
+    }
+    if(field==3){
+        new count=BVStage_CountItems(account);
+        if(slot!=playerid || account!=author || current!=0 || count<0 || count>=BV_INVENTORY_SLOTS){BV_Rollback();return false;}
+        format(query,sizeof query,"INSERT INTO inventory(account_id,item_id,qty) VALUES(%d,%d,1)",account,BV_ITEM_STAFF_CAP);
+    }else{
+        format(query,sizeof query,"UPDATE accounts SET %s=%d,updated_at=%d WHERE id=%d",field==1 ? "level" : "xp",value,gettime(),account);
+    }
+    format(detail,sizeof detail,"target:%d staff_session:%d field:%s old:%d new:%d reason:%s",
+        account,staffSession,field==1 ? "level" : field==2 ? "xp" : "cap",before,value,reason);
+    if(!BV_SQL(query) || !BV_Int("SELECT changes() AS value",changes) || changes!=1 ||
+        !BV_Audit(author,field==3 ? "staff_accessory" : "staff_stat",detail) || !BV_Commit()){BV_Rollback();return false;}
+    if(field==3)BV2_InventorySnapshot(playerid,false);
+    else{
+        if(field==1){gA[slot][aLevel]=value;SetPlayerScore(slot,value);}
+        else gA[slot][aXP]=value;
+        if(slot!=playerid)SendClientMessage(slot,COLOR_INFO,"Администратор обновил вашу статистику. /stats");
+    }
+    return true;
+}
 stock BV5_Shop(playerid) {
-    new body[650],line[160],coins=BV5_Coins(gA[playerid][aID]);
-    format(body,sizeof body,"На счёте: %d coins\nCoins — отдельная игровая валюта. Онлайн-оплата ещё не подключена.\n\n",coins);
-    for(new k=0;k<sizeof gVIPOffers;k++){format(line,sizeof line,"VIP %s · %d дней · %d coins\n",gVIPOffers[k][vName],gVIPOffers[k][vDays],gVIPOffers[k][vPrice]);strcat(body,line,sizeof body);}
+    BV5_CancelOrder(playerid);
+    new body[400],coins=BV5_Coins(gA[playerid][aID]);
+    format(body,sizeof body,"На счёте: %d coins\nVIP: Silver, Gold и Platinum на 7 или 30 дней.\nCoins — отдельная игровая валюта. Онлайн-оплата не подключена.",coins);
     ShowPlayerDialog(playerid,BV5_NewDialog(playerid,2),DIALOG_STYLE_MSGBOX,"Донат-магазин",body,"Каталог VIP","Закрыть");
+}
+stock BV5_ShopCatalogue(playerid) {
+    new body[650]="VIP\tДней\tCoins\n",line[80];
+    for(new row=0;row<sizeof gVIPShopOffers;row++){
+        new tier=gVIPShopOffers[row][vTier];
+        format(line,sizeof line,"%s\t%d\t%d\n",gVIPOffers[tier-1][vName],gVIPShopOffers[row][vDays],gVIPShopOffers[row][vPrice]);
+        strcat(body,line,sizeof body);
+    }
+    ShowPlayerDialog(playerid,BV5_NewDialog(playerid,5),DIALOG_STYLE_TABLIST_HEADERS,"VIP за coins",body,"Выбрать","Закрыть");
 }
 stock BVVIP_Menu(playerid) {
     new tier,expires,body[450];BVVIP_Get(gA[playerid][aID],tier,expires);
@@ -2965,11 +3113,16 @@ stock bool:BVVIP_Bonus(playerid) {
     if(!BVWallet_InTxCredit(account,gVIPOffers[tier-1][vBonus],key,"vip_bonus") || !BV_Audit(account,"vip_bonus") || !BV_Commit()){BV_Rollback();return false;}
     BV5_SyncCash(account);return true;
 }
-stock BV5_Order(playerid,tier) {
-    if(tier<1 || tier>3)return 0;BV5_CancelOrder(playerid);
-    new query[260],order;format(query,sizeof query,"INSERT INTO donate_orders(account_id,tier,days,cost,created_at) VALUES(%d,%d,%d,%d,%d)",gA[playerid][aID],tier,gVIPOffers[tier-1][vDays],gVIPOffers[tier-1][vPrice],gettime());
+stock BV5_Order(playerid,sku) {
+    if(!BVAuth_Logged(playerid))return 0;
+    new row=-1;
+    for(new k=0;k<sizeof gVIPShopOffers;k++)if(gVIPShopOffers[k][vSKU]==sku){row=k;break;}
+    if(row<0)return 0;
+    BV5_CancelOrder(playerid);
+    new query[260],order,tier=gVIPShopOffers[row][vTier],days=gVIPShopOffers[row][vDays],price=gVIPShopOffers[row][vPrice];
+    format(query,sizeof query,"INSERT INTO donate_orders(account_id,tier,days,cost,created_at) VALUES(%d,%d,%d,%d,%d)",gA[playerid][aID],tier,days,price,gettime());
     if(!BV_SQL(query) || !BV_Int("SELECT last_insert_rowid() AS value",order))return 0;gDonateOrder[playerid]=order;
-    new body[420];format(body,sizeof body,"VIP %s · %d дней\nЦена: %d coins\n\nVIP-чат, лимит транспорта %d, бонус раз в 24 часа %d руб.\nПокупка поступит в /back. Активация — когда нет действующего VIP.\nДеньги в реальной валюте здесь не списываются.",gVIPOffers[tier-1][vName],gVIPOffers[tier-1][vDays],gVIPOffers[tier-1][vPrice],3+tier,gVIPOffers[tier-1][vBonus]);
+    new body[420];format(body,sizeof body,"VIP %s · %d дней\nЦена: %d coins\n\nVIP-чат, лимит транспорта %d, бонус раз в 24 часа %d руб.\nПокупка поступит в /back. Активация — когда нет действующего VIP.\nДеньги в реальной валюте здесь не списываются.",gVIPOffers[tier-1][vName],days,price,3+tier,gVIPOffers[tier-1][vBonus]);
     ShowPlayerDialog(playerid,BV5_NewDialog(playerid,6,order),DIALOG_STYLE_MSGBOX,"Подтверждение покупки VIP",body,"Купить","Отмена");return order;
 }
 stock bool:BV5_Buy(playerid,order) {
@@ -3095,15 +3248,21 @@ stock BV5_Dialog(playerid,dialogid,response,listitem,const input[]="") {
         else gPromoRevokeUntil[playerid]=0;
         return 1;
     }
+    if(action==BV_STAFF_EDIT_ACTION){
+        if(response)SendClientMessage(playerid,COLOR_INFO,BV5_EditApply(playerid) ? "Изменение сохранено и записано." :
+            "Изменение отклонено: права, данные или сессия изменились.");
+        else BV5_ClearEdit(playerid);
+        return 1;
+    }
     if(action>=9 && action<=14)return BVBank_Dialog(playerid,action,target,response,listitem,input);
     if(action==20 || action==21)return BVLicense_Dialog(playerid,action,target,response,listitem);
     if(!response){if(action==1)BV5_CancelStaff(playerid);if(action==6)BV5_CancelOrder(playerid);if(action==8)gMapTeleportUntil[playerid]=0;return 1;}
     switch(action){
         case 1:{SendClientMessage(playerid,COLOR_INFO,BV5_ApplyStaff(playerid,target) ? "Операция выполнена и записана.":"Операция отклонена. Проверьте права, остаток и состояние получателя.");BV5_CancelStaff(playerid);}
-        case 2:ShowPlayerDialog(playerid,BV5_NewDialog(playerid,5),DIALOG_STYLE_LIST,"VIP за coins · 30 дней","Silver · 100 coins\nGold · 250 coins\nPlatinum · 500 coins","Выбрать","Закрыть");
+        case 2:BV5_ShopCatalogue(playerid);
         case 3:BVVIP_Reserve(playerid);
         case 4:if(listitem>=0 && listitem<20 && gVIPRows[playerid][listitem]>0)ShowPlayerDialog(playerid,BV5_NewDialog(playerid,7,gVIPRows[playerid][listitem]),DIALOG_STYLE_MSGBOX,"Активация VIP","Активировать выбранную VIP-награду? Срок начнётся сейчас. Действующего VIP быть не должно.","Активировать","Отмена");
-        case 5:if(listitem>=0 && listitem<3)BV5_Order(playerid,listitem+1);
+        case 5:if(listitem>=0 && listitem<sizeof gVIPShopOffers)BV5_Order(playerid,gVIPShopOffers[listitem][vSKU]);
         case 6:{SendClientMessage(playerid,COLOR_INFO,BV5_Buy(playerid,target) ? "VIP куплен и помещён в /back.":"Покупка не выполнена: проверьте coins и место в резерве. Средства не списаны.");BV5_CancelOrder(playerid);}
         case 7:SendClientMessage(playerid,COLOR_INFO,BVVIP_Activate(playerid,target) ? "VIP активирован. /vipmenu — возможности.":"Активация недоступна: уже есть VIP или награда использована.");
         case 8:SendClientMessage(playerid,COLOR_INFO,BV5_MapTeleport(playerid) ? "Вы телепортированы на метку.":"Телепорт отменён: истёк запрос или изменились права/состояние игрока.");
@@ -3113,7 +3272,22 @@ stock BV5_Dialog(playerid,dialogid,response,listitem,const input[]="") {
 stock BV5_Command(playerid,const cmd[]) {
     new cursor=0,head[32],one[32],two[32],three[32],a,b,c;
     if(!BV2_Word(cmd,cursor,head,sizeof head))return 0;
-    if(!strcmp(head,"/ahelp",true)){if(BVStaff_Level(playerid,1))ShowPlayerDialog(playerid,BV5_NewDialog(playerid,0),DIALOG_STYLE_MSGBOX,"Команды администрации","/alogin /alogout — отдельная сессия\n2+: /freeze /unfreeze ID причина; /mute ID минуты причина\n3+: /heal /goto /gethere ID причина; /warn ID причина\n3+: /armour ID 0..100 причина\n3+: /agps 1..8; метка на карте > закрыть > Телепорт\n3+: /car MODEL, /skin MODEL, /setskin ID MODEL\n3+: /ao текст — всем; /a текст — админчат\n5+: /makeleader ID ORG, /setleader ACCOUNT ORG\n5+: /ban ID дни причина; /unban ACCOUNT причина\n/unmute ACCOUNT причина; /unwarn ACCOUNT WARNING причина\n/ahistory ACCOUNT; /warnings — свои наказания\n5+: /givemoney /takemoney ID сумма причина\n6: /givecoins /takedonate ID coins причина\n6: /givevip ID 1..3 дни причина, /takevip ID причина\n6: /savegps /resetgps 1..8 причина\n6: /gpsmarker — черновики меток\n6: /housing set ID тариф причина\n6: /setadmin ACCOUNT 0..6, /createpromo CODE MONEY LIMIT\n6: /promoinfo CODE, /revokepromo CODE\nВыдача экономики требует отдельного подтверждения.","Закрыть","");return 1;}
+    if(!strcmp(head,"/ahelp",true)){if(BVStaff_Level(playerid,1))ShowPlayerDialog(playerid,BV5_NewDialog(playerid,0),DIALOG_STYLE_MSGBOX,"Команды администрации","/alogin /alogout — отдельная сессия\n2+: /freeze /unfreeze ID причина; /mute ID минуты причина\n3+: /heal /goto /gethere ID причина; /warn ID причина\n3+: /armour ID 0..100 причина\n3+: /agps 1..8; метка на карте > закрыть > Телепорт\n3+: /car MODEL, /skin MODEL, /setskin ID MODEL\n3+: /ao текст — всем; /a текст — админчат\n5+: /makeleader ID ORG, /setleader ACCOUNT ORG\n5+: /ban ID дни причина; /unban ACCOUNT причина\n/unmute ACCOUNT причина; /unwarn ACCOUNT WARNING причина\n/ahistory ACCOUNT; /warnings — свои наказания\n5+: /givemoney /takemoney ID сумма причина\n5+: /setstat ID level|xp число причина; /giveacc cap причина\n6: /givecoins /takedonate ID coins причина\n6: /givevip ID 1..3 дни причина, /takevip ID причина\n6: /savegps /resetgps 1..8 причина\n6: /gpsmarker — черновики меток\n6: /housing set ID тариф причина\n6: /setadmin ACCOUNT 0..6, /createpromo CODE MONEY LIMIT\n6: /promoinfo CODE, /revokepromo CODE\nВыдача экономики требует отдельного подтверждения.","Закрыть","");return 1;}
+    if(!strcmp(head,"/setstat",true)){
+        new field;
+        if(BV2_Word(cmd,cursor,one,sizeof one) && BV2_Number(one,a) && BV2_Word(cmd,cursor,two,sizeof two) &&
+           BV2_Word(cmd,cursor,three,sizeof three) && BV2_Number(three,b))
+            field=!strcmp(two,"level",true) ? 1 : !strcmp(two,"xp",true) ? 2 : 0;
+        if(!field || !BV5_EditRequest(playerid,a,field,b,cmd[cursor]))
+            SendClientMessage(playerid,COLOR_INFO,"/setstat ID level|xp число причина. /alogin, 5+; уровень 1–1000, опыт 0–99.");
+        return 1;
+    }
+    if(!strcmp(head,"/giveacc",true)){
+        if(!BV2_Word(cmd,cursor,one,sizeof one) || strcmp(one,"cap",true) ||
+           !BV5_EditRequest(playerid,playerid,3,1,cmd[cursor]))
+            SendClientMessage(playerid,COLOR_INFO,"/giveacc cap причина. /alogin, 5+; одна кепка, при свободном слоте.");
+        return 1;
+    }
     if(!strcmp(head,"/promoinfo",true) || !strcmp(head,"/revokepromo",true)){
         if(!BV2_Word(cmd,cursor,one,sizeof one) || cmd[cursor])SendClientMessage(playerid,COLOR_INFO,"Используйте /promoinfo CODE или /revokepromo CODE.");
         else BV5_PromoAdmin(playerid,one,!strcmp(head,"/revokepromo",true));
@@ -3229,8 +3403,11 @@ stock bool:BVBank_Apply(playerid,order) {
     }
     format(query,sizeof query,"UPDATE bank_orders SET status=1 WHERE id=%d AND account_id=%d AND status=0",order,account);
     new detail[120];format(detail,sizeof detail,"order:%d kind:%d amount:%d target:%d",order,kind,amount,target);
-    if(!BV_SQL(query) || !BV_Int("SELECT changes() AS value",changes) || changes!=1 || !BV_Audit(account,"bank_operation",detail) || !BV_Commit()){BV_Rollback();return false;}
+    new questAdvanced;
+    if(!BV_SQL(query) || !BV_Int("SELECT changes() AS value",changes) || changes!=1 ||
+       (kind==1 && !BVQuest_InTxAdvance(account,3,questAdvanced)) || !BV_Audit(account,"bank_operation",detail) || !BV_Commit()){BV_Rollback();return false;}
     gBankOrder[playerid]=0;BV5_SyncCash(account);BV5_SyncCash(target);
+    if(questAdvanced)SendClientMessage(playerid,COLOR_INFO,"Первые шаги выполнены. Заберите награду через /quests.");
     new online=BV2_Online(target);if(target!=account && online!=INVALID_PLAYER_ID){new line[145];format(line,sizeof line,"Получен %s: %d руб. от аккаунта #%d.",kind==3 ? "банковский перевод":"платёж наличными",amount,account);SendClientMessage(online,COLOR_INFO,line);}
     return true;
 }
@@ -3240,11 +3417,18 @@ stock BVBank_Menu(playerid) {
 }
 stock BVBank_Cause(const cause[],dest[],size) {
     if(!strcmp(cause,"starter"))format(dest,size,"Начальный баланс");
+    else if(!strcmp(cause,"starter_quest"))format(dest,size,"Первые шаги");
     else if(!strcmp(cause,"packing_pay"))format(dest,size,"Работа: упаковка");
     else if(!strcmp(cause,"route_pay"))format(dest,size,"Оплата работы");
     else if(!strcmp(cause,"promo_pay"))format(dest,size,"Промокод");
     else if(!strcmp(cause,"vehicle_buy"))format(dest,size,"Покупка транспорта");
     else if(!strcmp(cause,"housing_rent"))format(dest,size,"Аренда жилья");
+    else if(!strcmp(cause,"phone_shop"))format(dest,size,"Телефон или SIM");
+    else if(!strcmp(cause,"phone_topup"))format(dest,size,"Пополнение SIM");
+    else if(!strcmp(cause,"fuel_refill"))format(dest,size,"Заправка автомобиля");
+    else if(!strcmp(cause,"business_buy"))format(dest,size,"Покупка бизнеса");
+    else if(!strcmp(cause,"business_bread"))format(dest,size,"Магазин 24/7");
+    else if(!strcmp(cause,"clothes_buy"))format(dest,size,"Магазин одежды");
     else if(!strcmp(cause,"staff_money"))format(dest,size,"Операция администрации");
     else if(!strcmp(cause,"vip_bonus"))format(dest,size,"Бонус VIP");
     else if(!strcmp(cause,"bank_exchange") || !strcmp(cause,"cash_exchange"))format(dest,size,"Обмен счёт / наличные");
@@ -3435,6 +3619,12 @@ stock BVMod_Command(playerid,const cmd[]) {
 #include <bv_family>
 #include <bv_map_markers>
 #include <bv_housing>
+#include <bv_family_war>
+#include <bv_starter_quests>
+#include <bv_business>
+#include <bv_phone>
+#include <bv_clothes>
+#include <bv_fuel>
 
 // === 08. STANDARD SA-MP CALLBACKS AND EXISTING DEVELOPMENT COMMANDS ===
 #if !defined BV_STAGE_TEST
@@ -3460,12 +3650,18 @@ public BV_OnAccountReady(playerid) {
     TogglePlayerSpectating(playerid,false);return 1;
 }
 public OnDialogResponse(playerid,dialogid,response,listitem,inputtext[]) {
+    if(dialogid==BV_WAR_DIALOG)return 1;
     if(BVAuth_Dialog(playerid,dialogid,response,inputtext))return 1;
     if(BV5_Dialog(playerid,dialogid,response,listitem,inputtext))return 1;
     if(BV4_Dialog(playerid,dialogid,response,listitem,inputtext))return 1;
     if(BVJobs_Dialog(playerid,dialogid,response,listitem))return 1;
     if(BVMarker_MenuReply(playerid,dialogid,response,listitem))return 1;
     if(BVHousing_Dialog(playerid,dialogid,response,listitem))return 1;
+    if(BVQuest_Reply(playerid,dialogid,response))return 1;
+    if(BVBusiness_Dialog(playerid,dialogid,response,listitem))return 1;
+    if(BVPhone_Dialog(playerid,dialogid,response,listitem,inputtext))return 1;
+    if(BVClothes_Dialog(playerid,dialogid,response,listitem))return 1;
+    if(BVFuel_Dialog(playerid,dialogid,response))return 1;
     if(BV2_Dialog(playerid,dialogid,response,listitem,inputtext))return 1;
     if(!gEntered[playerid] || !BVAuth_Logged(playerid))return 0;
     if(BVName_Dialog(playerid,dialogid,response,listitem,inputtext))return 1;
@@ -3479,7 +3675,7 @@ public OnPlayerRequestClass(playerid,classid) {
 public OnPlayerRequestSpawn(playerid) {return BVAuth_Logged(playerid) && gSpawnAllowed[playerid];}
 public OnPlayerSpawn(playerid) {
     new completion=BVAuth_FinishSpawn(playerid);
-    if(completion==2)SendClientMessage(playerid,COLOR_INFO,"Вход выполнен. /mm — меню игрока. /inv /jobs /gps /report");
+    if(completion==2)SendClientMessage(playerid,COLOR_INFO,"Вход выполнен. /mm — меню игрока. /inv /jobs /gps /report /quests");
     return 1;
 }
 public OnPlayerUpdate(playerid) {
@@ -3494,11 +3690,21 @@ public BV_Respawn(playerid,epoch) {
     BV2_RespawnPoint(playerid);BVAuth_Save(playerid);gSpawnAllowed[playerid]=true;
     SetSpawnInfo(playerid,NO_TEAM,gA[playerid][aSkin],gA[playerid][aX],gA[playerid][aY],gA[playerid][aZ],BV_START_ANGLE,WEAPON_FIST,0,WEAPON_FIST,0,WEAPON_FIST,0);SpawnPlayer(playerid);return 1;
 }
+public OnPlayerStateChange(playerid,PLAYER_STATE:newstate,PLAYER_STATE:oldstate) {
+    #pragma unused oldstate
+    if(newstate==PLAYER_STATE_DRIVER)BVFuel_DriverEnter(playerid);
+    else gFuelSample[playerid]=0;
+    return 1;
+}
+public OnVehicleDeath(vehicleid,killerid) {
+    #pragma unused killerid
+    BVFuel_Destroyed(vehicleid);return 1;
+}
 public OnPlayerDeath(playerid,killerid,WEAPON:reason) {
     #pragma unused killerid,reason
     if(!BVAuth_Logged(playerid))return 1;
-    gOrgDuty[playerid]=false;BVChat_SetWork(playerid,0);gLicenseUntil[playerid]=0;BVBank_Cancel(playerid);
-    gA[playerid][aHealth]=0.0;gA[playerid][aArmour]=0.0;gSpawned[playerid]=false;
+    gOrgDuty[playerid]=false;BVChat_SetWork(playerid,0);gLicenseUntil[playerid]=0;BVBank_Cancel(playerid);BVFuel_Cancel(playerid);gFuelSample[playerid]=0;
+    gA[playerid][aHealth]=0.0;gA[playerid][aArmour]=0.0;gSpawned[playerid]=false;BVPhone_End(playerid,true);
     new run=BVStage_ActiveRun(gA[playerid][aID]);if(run>0)BVStage_Cancel(playerid,run);
     BVJobs_Stop(playerid);
     BVAuth_Save(playerid);SetTimerEx("BV_Respawn",3000,false,"dd",playerid,gAuthEpoch[playerid]);return 1;
@@ -3507,6 +3713,12 @@ public OnPlayerCommandText(playerid,cmdtext[]) {
     if(!BVAuth_Logged(playerid) || !gEntered[playerid])return 1;
     if(BVMarker_Command(playerid,cmdtext))return 1;
     if(BVHousing_Command(playerid,cmdtext))return 1;
+    if(BVWar_Command(playerid,cmdtext))return 1;
+    if(BVQuest_Command(playerid,cmdtext))return 1;
+    if(BVBusiness_Command(playerid,cmdtext))return 1;
+    if(BVPhone_Command(playerid,cmdtext))return 1;
+    if(BVClothes_Command(playerid,cmdtext))return 1;
+    if(BVFuel_Command(playerid,cmdtext))return 1;
     if(BVFamily_Command(playerid,cmdtext))return 1;
     if(BVMod_Command(playerid,cmdtext))return 1;
     if(BVBank_Command(playerid,cmdtext))return 1;
@@ -3533,6 +3745,7 @@ public OnPlayerPickUpPickup(playerid,pickupid) {
 public OnPlayerEnterCheckpoint(playerid) {return BV2_CheckGPS(playerid);}
 public OnPlayerDisconnect(playerid,reason) {
     #pragma unused reason
+    BVWar_ResetPlayer(playerid);
     BVAuth_Disconnect(playerid);BVName_Disconnect(playerid);BVChat_Reset(playerid);
     if(gVehicle[playerid]!=INVALID_VEHICLE_ID)DestroyVehicle(gVehicle[playerid]);gVehicle[playerid]=INVALID_VEHICLE_ID;return 1;
 }

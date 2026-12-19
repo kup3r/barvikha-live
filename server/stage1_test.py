@@ -45,15 +45,35 @@ def run(runtime:Path,report:Path,stage2=False):
         Check(Scalar("SELECT completed AS value FROM job_skills WHERE account_id=2 AND kind=1")==3 && Scalar("SELECT completed AS value FROM job_skills WHERE account_id=2 AND kind=2")==1,"real restart preserves both job progression records");
         Check(Scalar("SELECT count(*) AS value FROM server_security WHERE name='owner_bootstrap'")==1 && !gOwnerCode[0],"consumed owner bootstrap stays closed after process restart");
         Check(BV5_Coins(2)==650 && BVVIP_Slots(2)==5,"coins and active Gold persist across real process restart");
-        Check(Scalar("SELECT count(*) AS value FROM donate_orders WHERE status=1")==2,"confirmed shop orders survive restart without replay");
+        Check(Scalar("SELECT count(*) AS value FROM donate_orders WHERE status=1")==3,"confirmed shop orders survive restart without replay");
+        Check(BV5_Coins(1)==0 && BVVIP_Slots(1)==4 && Scalar("SELECT count(*) AS value FROM vip_passes WHERE account_id=1 AND tier=1 AND days=7 AND used=1")==1,
+              "seven-day entitlement survives restart without renewing or charging again");
         Check(BVLicense_Has(2) && Scalar("SELECT count(*) AS value FROM bank_orders WHERE status=1")==4,"driver document and confirmed bank operations survive actual restart");
         Check(BVMod_Active(1,1)==0 && BVMod_Active(1,2)==0 && Scalar("SELECT count(*) AS value FROM account_moderation")>=4,"moderation expiry/revocations and history survive process restart");
         Check(Scalar("SELECT count(*) AS value FROM family_members")==2 && Scalar("SELECT leader_account_id AS value FROM families")==2,"both memberships and transferred leadership persist across real restart");
         Check(gChatFamily[0]>0 && gChatFamily[0]==Scalar("SELECT id AS value FROM families"),"real login after restart reloads family chat rights from persisted membership");
         Check(BVMarker_Count()>=1 && Scalar("SELECT count(*) AS value FROM map_markers WHERE seq=1 AND status=3")==1 && Scalar("SELECT count(*) AS value FROM map_markers WHERE seq=2 AND status=2")==1,"published cache and archived marker persist across real restart");
+        Check(BVStage_Qty(2,BV_ITEM_STAFF_CAP)==1 && Scalar("SELECT count(*) AS value FROM audit WHERE kind='staff_accessory'")==1,
+            "confirmed self-grant stays once in real restart inventory");
         Check(Scalar("SELECT count(*) AS value FROM housing_rentals WHERE status=1 AND account_id=2")==1 &&
               Scalar("SELECT count(*) AS value FROM housing_rentals WHERE status=3")==2,"paid rental persists but offline-expired rental closes at real restart");
         Check(Scalar("SELECT count(*) AS value FROM wallet_ledger WHERE cause='housing_rent'")==3,"real restart does not replay rent payments");
+        Check(BVQuest_Stage(2)==5 && BVQuest_Stage(1)==0 &&
+              Scalar("SELECT count(*) AS value FROM wallet_ledger WHERE cause='starter_quest'")==1,"real restart retains the completed quest and its single reward");
+        Check(Scalar("SELECT count(*) AS value FROM business_ownership WHERE buyer=2 AND price_paid=65")==1 &&
+            Scalar("SELECT count(*) AS value FROM business_retail_receipts WHERE buyer=2 AND amount=10")==1,
+            "business title and retail receipt survive an actual process restart");
+        Check(Scalar("SELECT count(*) AS value FROM wallet_ledger WHERE cause IN('business_buy','business_bread')")==2,
+            "business purchases do not replay when restarted");
+        Check(Scalar("SELECT count(*) AS value FROM phone_sims WHERE (number='00123' AND balance=85 AND inserted=1) OR (number='000456' AND inserted=0)")==2 &&
+              Scalar("SELECT count(*) AS value FROM phone_sms")==1,"real restart preserves inserted and uninserted SIM state, balance and private SMS");
+        Check(!gPhoneCall[0][pcPhase] && !gPhoneCall[1][pcPhase],"calls are never persisted across restart");
+        Check(Scalar("SELECT count(*) AS value FROM clothing_wardrobe WHERE account_id=2 AND skin=7 AND paid=17")==1 &&
+            Scalar("SELECT count(*) AS value FROM accounts WHERE id=2 AND skin=7")==1 &&
+            Scalar("SELECT count(*) AS value FROM wallet_ledger WHERE cause='clothes_buy'")==1,
+            "outfit ownership and equipped snapshot survive a process restart without replay");
+        Check(Scalar("SELECT units AS value FROM vehicle_fuel")==25 && Scalar("SELECT count(*) AS value FROM fuel_receipts WHERE units=25 AND unit_price=3")==1 &&
+            Scalar("SELECT count(*) AS value FROM wallet_ledger WHERE cause='fuel_refill' AND amount=-75")==1,"vehicle fuel and single refill persist after actual restart");
         printf("STAGE_RESTART_RESULT_'''+token)
                 text+='\n'+(source/'tests/stage2_checks.pwn').read_text(encoding='utf-8').replace('NONCE',token)
                 text+='\n'+(source/'tests/stage3_jobs.pwn').read_text(encoding='utf-8')
@@ -64,6 +84,12 @@ def run(runtime:Path,report:Path,stage2=False):
                 text+='\n'+(source/'tests/family_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/map_marker_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/housing_checks.pwn').read_text(encoding='utf-8')
+                text+='\n'+(source/'tests/family_war_checks.pwn').read_text(encoding='utf-8')
+                text+='\n'+(source/'tests/starter_quest_checks.pwn').read_text(encoding='utf-8')
+                text+='\n'+(source/'tests/business_checks.pwn').read_text(encoding='utf-8')
+                text+='\n'+(source/'tests/phone_checks.pwn').read_text(encoding='utf-8')
+                text+='\n'+(source/'tests/clothes_checks.pwn').read_text(encoding='utf-8')
+                text+='\n'+(source/'tests/fuel_checks.pwn').read_text(encoding='utf-8')
             if restart:text='#define BV_TEST_RESTART\n'+text
             fixture.write_bytes(text.encode('cp1251'))
             subprocess.run([str(compiler),str(fixture),'-i'+str(compiler.parent/'include'),'-i'+str(root/'barvikha-includes'),'-o'+str(fixture.with_suffix('.amx')),'-d0'],cwd=compiler.parent,check=True)

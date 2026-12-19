@@ -140,6 +140,7 @@ stock QStage2Tick() {
         Check(!BVStaff_Allowed(0,BV_STAFF_MANAGE) && !BVStaff_Allowed(1,BV_STAFF_MANAGE),"lower rank and locked owner cannot use staff-management commands");
         BV2_Command(1,"/setadmin 1 5");Check(BVStaff_Role(gA[0][aID])==4,"locked owner cannot assign staff through the actual chat command");
         Check(!BVStaff_Grant(gA[1][aID],0,gA[1][aID]) && BVStaff_Role(gA[1][aID])==6,"in-game staff assignment cannot remove the last owner");
+        QQuest_Arrival();
         QStage3Jobs();
         QStage4Start();
     }

@@ -52,6 +52,8 @@ final class NativeBarvikhaInventoryController:UIViewController,UICollectionViewD
     private var gearSlots=[UIView](),sideIcons=[UIButton](),storageLabels=[UILabel](),topIcons=[UIButton]()
     private var selected:Int?,pending=false,requestToken=UUID()
     private var backpackSide:CGFloat=48
+    private var phoneSupported=false
+    func updatePhoneSupport(_ supported:Bool){phoneSupported=supported;if isViewLoaded{render()}}
     init(snapshot:BarvikhaInventory,name:String){self.snapshot=snapshot;self.name=name;super.init(nibName:nil,bundle:nil);modalPresentationStyle = .overFullScreen}
     required init?(coder:NSCoder){fatalError("Programmatic")}
     override var prefersStatusBarHidden:Bool{true}
@@ -107,11 +109,11 @@ final class NativeBarvikhaInventoryController:UIViewController,UICollectionViewD
     func invalidate(){onUse=nil;onRefresh=nil;requestToken=UUID();dismiss(animated:false)}
     private func render(){
         caption.text="КОЛИЧЕСТВО ПРЕДМЕТОВ: \(snapshot.items.count) из \(snapshot.capacity)";grid.reloadData()
-        let item=snapshot.items.first{$0.id==selected};use.isHidden=item==nil;use.isEnabled=item?.usable==true && !pending;use.alpha=use.isEnabled ? 1:0.4;refresh.isEnabled = !pending
+        let item=snapshot.items.first{$0.id==selected};use.isHidden=item==nil;use.isEnabled=item?.usable(phoneSupported:phoneSupported)==true && !pending;use.alpha=use.isEnabled ? 1:0.4;refresh.isEnabled = !pending
         if pending{hint.text="Ожидаем ответ…"}else if let item{hint.text="\(item.name) · \(item.quantity) шт."}else{hint.text=nil}
     }
     private func wait(){pending=true;let token=UUID();requestToken=token;render();DispatchQueue.main.asyncAfter(deadline:.now()+6){[weak self] in guard let self,self.requestToken==token,self.pending else{return};self.pending=false;self.render();self.hint.text="Нет ответа. Обновите рюкзак."}}
-    @objc private func useSelected(){guard !pending,let id=selected,snapshot.items.contains(where:{$0.id==id && $0.usable})else{return};wait();onUse?(snapshot.token,id)}
+    @objc private func useSelected(){guard !pending,let id=selected,snapshot.items.contains(where:{$0.id==id && $0.usable(phoneSupported:phoneSupported)})else{return};wait();onUse?(snapshot.token,id)}
     @objc private func reload(){guard !pending else{return};wait();onRefresh?()}
     @objc private func closeInventory(){requestToken=UUID();dismiss(animated:true)}
     func collectionView(_ collectionView:UICollectionView,numberOfItemsInSection section:Int)->Int{snapshot.capacity}

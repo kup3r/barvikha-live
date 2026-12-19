@@ -254,7 +254,7 @@ stock BVFamily_Menu(playerid) {
         }
         else format(body,sizeof body,"%s\nВы участник · участников: %d\n/family leave — выйти из семьи",name,count);
     }
-    if(id>0)strcat(body,"\n\n/fam Текст — семейный чат",sizeof body);
+    if(id>0)strcat(body,"\n\n/fam Текст — семейный чат\n/fwar — семейные войны",sizeof body);
     if(id>0)ShowPlayerDialog(playerid,BV4_DialogID(playerid,BV_FAMILY_ROSTER_OPEN,id),DIALOG_STYLE_MSGBOX,"Семья",body,"Участники","Закрыть");
     else ShowPlayerDialog(playerid,BV4_DialogID(playerid,0),DIALOG_STYLE_MSGBOX,"Семья",body,"Закрыть","");
 }
