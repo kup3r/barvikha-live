@@ -60,7 +60,7 @@ def patch(app:Path):
     edit(file,'        chatFeed.heavy = UserDefaults.standard.bool(forKey:"boldGameFont")',
          '        chatFeed.heavy = UserDefaults.standard.bool(forKey:"boldGameFont");chatFeed.font=BarvikhaArt.font(11,bold:chatFeed.heavy)')
     method(file,'    @objc private func openPause() {','''    @objc private func openPause() {
-        guard presentedViewController==nil else{return};resetControls()
+        guard presentedViewController==nil else{return};resetControls();synchronizeBarvikhaGeneration()
         let samp=(network.legacy as? NativeSAMPWorldConnection)?.client
         let nick=samp?.nickname ?? UserDefaults.standard.string(forKey:"nickname") ?? "Игрок"
         let id=samp?.localID.map{String($0)} ?? "—"
@@ -77,6 +77,16 @@ def patch(app:Path):
         }
         if sessionPlayable,let samp,samp.state == .spawned,!samp.spectating {
             let pausedGeneration=samp.gameplayGeneration
+            if let target=barvikhaClientState.activeWaypoint {
+                panel.routePreviewTitle=target.displayTitle
+                panel.onRoutePreview={[weak self,weak samp] in
+                    guard let self,let samp,self.viewIfLoaded?.window != nil,
+                          self.presentedViewController==nil,self.legacyDialog==nil,
+                          self.isCurrentBarvikhaMapSession(samp,pausedGeneration),samp.state == .spawned,!samp.spectating,
+                          self.barvikhaClientState.activeWaypoint==target else{return}
+                    self.openBarvikhaMap(focus:target)
+                }
+            }
             panel.onShortcut={[weak self,weak samp] shortcut in
                 guard let self,let samp,!self.gameStopped,self.viewIfLoaded?.window != nil,self.legacyDialog==nil,
                       let active=(self.network.legacy as? NativeSAMPWorldConnection)?.client,active===samp,

@@ -94,8 +94,13 @@ def patch(app:Path):
             barvikhaInventoryPanel?.invalidate();barvikhaInventoryPanel=nil
         }
         gameHUD.updateBarvikhaNorth()''')
+    edit(f,'    @objc private func openMap() {','''    @objc private func openMap() {openBarvikhaMap()}
+    private func openBarvikhaMap(focus:BarvikhaPlace?=nil) {''')
     edit(f,'        map.modalPresentationStyle = .overFullScreen','''        map.updatePlaces(barvikhaClientState.places,favorites:barvikhaClientState.favorites)
         let mapClient=barvikhaObservedClient,mapGeneration=barvikhaGeneration
+        if let focus,isCurrentBarvikhaMapSession(mapClient,mapGeneration),barvikhaClientState.activeWaypoint==focus {
+            map.focusActiveRoute(focus)
+        }
         if mapClient != nil {
             map.onGPS={[weak self,weak mapClient] id in
                 guard let self,self.isCurrentBarvikhaMapSession(mapClient,mapGeneration),

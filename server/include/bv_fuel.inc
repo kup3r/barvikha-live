@@ -189,6 +189,14 @@ stock bool:BVFuel_Park(playerid) {
     if(!DestroyVehicle(vehicle))return false;
     BVFuel_Clear(playerid);gOwnedWorld[playerid]=INVALID_VEHICLE_ID;return true;
 }
+stock BVFuel_GarageIdentity(playerid,&world,&epoch) {
+    if(!BVFuel_OwnCar(playerid))return 0;
+    world=gFuelWorld[playerid];epoch=gFuelCarEpoch[playerid];return gFuelOwned[playerid];
+}
+stock bool:BVFuel_ParkBound(playerid,owned,world,epoch) {
+    return owned>0 && owned==gFuelOwned[playerid] && world==gFuelWorld[playerid] && epoch==gFuelCarEpoch[playerid] &&
+        BVFuel_Park(playerid);
+}
 stock BVFuel_Command(playerid,const cmd[]) {
     new cursor,head[16],value[13],marker,units;
     if(!BV2_Word(cmd,cursor,head,sizeof head))return 0;

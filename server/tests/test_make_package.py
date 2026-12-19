@@ -32,6 +32,10 @@ class ReviewPackageTest(unittest.TestCase):
         self.amx = self.runtime / 'gamemodes/barviha.amx'
         self.final = self.root / 'out/review.zip'
         self.raw = 'new title[] = "Проверка";\nmain() {}\n'.encode()
+        self.raw += (
+            b'if(version>13){print("[Barviha] Unsupported database schema");return false;}\n'
+            b'return BV_SQL("PRAGMA user_version=13");\n'
+        )
         self.compiled_source = self.raw.decode().encode('cp1251').replace(b'\n', b'\r\n')
         self.binary = b'\x00\x00\x00\x00' + struct.pack('<H', 0xF1E0) + b'synthetic-mode'
         self.write(self.amx, self.binary)
@@ -88,6 +92,21 @@ class ReviewPackageTest(unittest.TestCase):
             self.package()
         self.assertFalse(self.final.parent.exists())
         self.install.assert_not_called()
+
+    def test_manifest_schema_uses_mode_declaration(self):
+        self.package()
+        with zipfile.ZipFile(self.final) as z:
+            self.assertEqual(json.loads(z.read('build.json'))['schemaVersion'], 13)
+
+    def test_unknown_or_inconsistent_schema_not_packaged(self):
+        for changed in [
+            self.raw.replace(b'PRAGMA user_version=13', b'PRAGMA user_version=12'),
+            self.raw + b'BV_SQL("PRAGMA user_version=13");',
+        ]:
+            with self.subTest(changed=changed):
+                self.write(self.source / 'gamemodes/barviha.pwn', changed)
+                self.write(self.runtime / 'gamemodes/barviha.pwn', changed.decode().encode('cp1251'))
+                self.assert_closed('consistent declared SQLite schema version')
 
     def test_amx_mismatch_has_no_output_or_dependency_download(self):
         self.proof['results'][1]['amxSHA256'] = 'a' * 64

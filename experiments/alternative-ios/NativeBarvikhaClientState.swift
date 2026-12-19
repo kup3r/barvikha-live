@@ -86,6 +86,11 @@ final class BarvikhaClientState {
     static let prefix="~BVU2~"
     private(set) var inventory:BarvikhaInventory?
     private(set) var places=[BarvikhaPlace]()
+    private var activeWaypointID:Int?
+    var activeWaypoint:BarvikhaPlace?{
+        guard let id=activeWaypointID else{return nil}
+        return places.first{$0.id==id}
+    }
     private(set) var favorites=BarvikhaGPSFavorites()
     private var latestPlacesToken=0
     private(set) var phoneSupported=false
@@ -94,7 +99,7 @@ final class BarvikhaClientState {
     private var nav:(token:Int,count:Int,places:[Int:BarvikhaPlace])?
     private(set) var latestInventoryToken=0
     enum Event {case inventory(BarvikhaInventory,open:Bool),places([BarvikhaPlace],open:Bool),waypoint(BarvikhaPlace?),phoneSupport,closed}
-    func reset(){inventory=nil;places=[];favorites=BarvikhaGPSFavorites();pending=nil;nav=nil;latestInventoryToken=0;latestPlacesToken=0;phoneSupported=false}
+    func reset(){inventory=nil;places=[];activeWaypointID=nil;favorites=BarvikhaGPSFavorites();pending=nil;nav=nil;latestInventoryToken=0;latestPlacesToken=0;phoneSupported=false}
     private func hex(_ value:Substring)->String? {
         guard value.count<=160,value.count%2==0 else{return nil}
         let a=Array(value.utf8);var data=Data()
@@ -128,11 +133,13 @@ final class BarvikhaClientState {
         case "NE":
             guard p.count==3,let t=integer(1),let next=nav,next.token==t,next.places.count==next.count,let open=integer(2),open<=1 else{return nil}
             places=next.places.values.sorted{$0.id<$1.id};latestPlacesToken=t;nav=nil
+            if activeWaypoint==nil {activeWaypointID=nil}
             favorites.retain(in:places);return .places(places,open:open==1)
         case "W":
             guard p.count==2,let id=integer(1) else{return nil}
-            if id==0{return .waypoint(nil)}
-            guard let place=places.first(where:{$0.id==id})else{return nil};return .waypoint(place)
+            if id==0{activeWaypointID=nil;return .waypoint(nil)}
+            guard let place=places.first(where:{$0.id==id})else{return nil}
+            activeWaypointID=id;return .waypoint(place)
         default:break
         }
         return nil

@@ -42,6 +42,14 @@ def run(runtime:Path,report:Path,stage2=False):
                 text=text.replace('    if(strfind(text,qPassword)>=0)', '    if(id>=0 && id<3){format(qSLast[id],145,"%s",text);qSColor[id]=color;qSCount[id]++;}\n    QStage2Record(id,text);\n    if(strfind(text,qPassword)>=0)')
                 text=text.replace('    if(qPhase==0) {','    if(qPhase==7){QStage2Tick();return 1;}\n    if(qPhase==0) {')
                 text=text.replace(f'        printf("STAGE_TEST_RESULT_{token} checks=%d failures=%d",qChecks,qFailures);qPhase=99;', '        QStage2Start();')
+                # Observe the reopened journal before the legacy fixture cancels its resumed packing job.
+                cancel='        Check(BVStage_Cancel(0,run),"restored order can be cancelled normally");'
+                assert text.count(cancel)==1
+                text=text.replace(cancel,'''        BV4_Command(0,"/journal");
+        Check(!strcmp(qDialogTitle[0],"Журнал дел") && strfind(qDialogBody[0],"Упаковщик · 1/2 с")>=0 &&
+            strfind(qDialogBody[0],"Первые шаги ещё не начаты")>=0 && strfind(qDialogBody[0],"Метка не выбрана")>=0 &&
+            gGPSNext[0]==0,"actual post-restart journal reads resumed packing and no invented waypoint");
+'''+cancel,1)
                 text=text.replace(f'        printf("STAGE_RESTART_RESULT_{token}', '''        Check(BVStaff_Role(gA[0][aID])==4 && !gStaffUnlocked[0],"role persists but staff login is required after real restart");
         new org,rank;BVOrg_Get(gA[0][aID],org,rank);Check(org==1 && rank==6 && !gOrgDuty[0],"membership persists but duty does not survive reconnect/restart");
         Check(Scalar("SELECT role AS value FROM staff_credentials WHERE account_id=2")==6 && !gStaffUnlocked[1],"owner6 persists but never stays authenticated after restart");
@@ -96,6 +104,7 @@ def run(runtime:Path,report:Path,stage2=False):
         printf("STAGE_RESTART_RESULT_'''+token)
                 text+='\n'+(source/'tests/stage2_checks.pwn').read_text(encoding='utf-8').replace('NONCE',token)
                 text+='\n'+(source/'tests/stage3_jobs.pwn').read_text(encoding='utf-8')
+                text+='\n'+(source/'tests/player_journal_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/stage4_checks.pwn').read_text(encoding='utf-8').replace('NONCE',token)
                 text+='\n'+(source/'tests/mp_event_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/stage5_checks.pwn').read_text(encoding='utf-8')

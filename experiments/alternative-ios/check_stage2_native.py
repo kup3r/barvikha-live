@@ -8,7 +8,7 @@ import argparse,subprocess,json
 def run(engine:Path,output:Path):
     here=Path(__file__).resolve().parent;output.mkdir(parents=True,exist_ok=True);app=engine/'ios/App'
     sources=[]
-    for name,path in [('Protocol',app/'NativeSAMPProtocol.swift'),('ClientState',here/'NativeBarvikhaClientState.swift'),('MapIntent',here/'NativeBarvikhaMapIntent.swift'),('PauseActions',here/'NativeBarvikhaPauseActions.swift'),('PhoneActions',here/'NativeBarvikhaPhoneActions.swift'),('WorldCollision',app/'WorldCollision.swift')]:
+    for name,path in [('Protocol',app/'NativeSAMPProtocol.swift'),('ClientState',here/'NativeBarvikhaClientState.swift'),('MapIntent',here/'NativeBarvikhaMapIntent.swift'),('PauseActions',here/'NativeBarvikhaPauseActions.swift'),('ServerUI',app/'NativeSAMPServerUI.swift'),('TextCodec',app/'NativeSAMPTextCodec.swift'),('PhoneActions',here/'NativeBarvikhaPhoneActions.swift'),('WorldCollision',app/'WorldCollision.swift')]:
         dest=output/(name+'.swift');dest.write_bytes(path.read_bytes());sources.append(str(dest.resolve()))
     pickup=(here/'NativeBarvikhaPickups.swift').read_text(encoding='utf-8').split('final class BarvikhaPickupOverlay',1)[0].replace('import UIKit','import Foundation')
     dest=output/'Pickup.swift';dest.write_text(pickup,encoding='utf-8');sources.append(str(dest.resolve()))
@@ -47,7 +47,9 @@ check(["  GPS  №8 ","№ 8","GPS8"].allSatisfy{BarvikhaPlace.catalogue(searchP
 check(BarvikhaPlace.catalogue(searchPlaces,query:"приемная").first?.places==[searchPlaces[0]],"Cyrillic search matches е and ё equally")
 check(BarvikhaPlace.catalogue(searchPlaces,query:"дом 33").isEmpty,"search creates neither missing categories nor guessed coordinates")
 if case .waypoint(let value)?=model.consume("~BVU2~W|1"){check(value?.id==1,"server-confirmed GPS target")}else{preconditionFailure("missing waypoint")}
-check(model.consume("~BVU2~W|900")==nil,"unknown target denied")
+check(model.activeWaypoint?.id==1 && model.consume("~BVU2~W|900")==nil,"pause only sees an actual acknowledged catalogue target")
+_ = model.consume("~BVU2~W|0");check(model.activeWaypoint==nil,"server clearing GPS hides pause preview")
+_ = model.consume("~BVU2~W|1")
 let original=model.inventory
 check(model.consume("~BVU2~E|1")==nil && model.inventory==original,"stale end cannot reapply a snapshot")
 _ = model.consume("~BVU2~B|99|8|1|1");check(model.inventory==original,"begin does not erase current items")
@@ -57,7 +59,7 @@ if case .inventory(let value,_)?=model.consume("~BVU2~E|100"){check(value.items.
 check(model.consume("~BVU2~B|99|8|1|1")==nil,"old revision denied")
 check(model.consume("~BVU2~B|101|999|1|1")==nil,"unbounded slots denied")
 _ = model.consume("~BVU2~B|101|8|2|1");_ = model.consume("~BVU2~I|101|0|1|1|d5ebe5e1");_ = model.consume("~BVU2~I|101|1|1|1|d5ebe5e1");check(model.consume("~BVU2~E|101")==nil,"duplicate item IDs cannot become actionable slots")
-model.reset();check(model.inventory==nil && model.places.isEmpty && model.latestInventoryToken==0,"disconnect clears account-specific UI state")
+model.reset();check(model.inventory==nil && model.places.isEmpty && model.activeWaypoint==nil && model.latestInventoryToken==0,"disconnect clears account-specific UI state including pause preview")
 var w=NativeSAMPProtocol.Writer();w.integer(3,size:4);w.integer(1318,size:4);w.integer(1,size:4);w.vector(SIMD3(1,2,3))
 if case .create(let value)?=try BarvikhaEntrancePickup.decode(.init(id:95,data:w.data,bits:w.bits)){check(value.id==3 && value.position==SIMD3(1,2,3),"actual standard CreatePickup payload")}else{preconditionFailure("no entrance")}
 let collected=try NativeSAMPProtocol.rpc(BarvikhaEntrancePickup.collect(3));check(collected.id==131 && collected.bits==32,"pickup collect is standard RPC131")
@@ -221,14 +223,26 @@ check(BarvikhaPauseShortcut.vip.command(openedGeneration:7,currentGeneration:7,p
 check(BarvikhaPauseShortcut.bank.command(openedGeneration:7,currentGeneration:7,playable:true,uncovered:false)==nil,"a modal must finish dismissing before dispatch")
 check(BarvikhaPauseShortcut.profilePair==[.bank,.vip],"new long labels do not crowd the Bank/VIP pair")
 check(BarvikhaPauseShortcut.quests.command(openedGeneration:7,currentGeneration:7,playable:true,uncovered:true)=="/quests","tasks go through the server-owned quest menu")
-check(BarvikhaPauseShortcut.help.command(openedGeneration:7,currentGeneration:7,playable:true,uncovered:true)=="/help","quick help uses the established help command")
-for action in [BarvikhaPauseShortcut.quests,.help] {
+check(BarvikhaPauseShortcut.journal.command(openedGeneration:7,currentGeneration:7,playable:true,uncovered:true)=="/journal","same server journal accessed from pause")
+check(BarvikhaPauseShortcut.help.command(openedGeneration:7,currentGeneration:7,playable:true,uncovered:true)=="/help","ordinary help remains separately available")
+for action in [BarvikhaPauseShortcut.quests,.journal,.help] {
     check(action.command(openedGeneration:7,currentGeneration:8,playable:true,uncovered:true)==nil,"online menu for a stale generation is blocked")
     check(action.command(openedGeneration:7,currentGeneration:7,playable:false,uncovered:true)==nil,"online menu is blocked when no longer playable")
     check(action.command(openedGeneration:7,currentGeneration:7,playable:true,uncovered:false)==nil,"online menu dispatch waits for the game screen")
 }
 var pauseTransition=BarvikhaPauseTransition()
 check(pauseTransition.begin() && pauseTransition.finishing && !pauseTransition.begin(),"two taps start only one pause transition")
+let journalStatus=String(repeating:"Длинное описание текущего задания. ",count:20)
+let journal=NativeSAMPServerUI.Dialog(id:4550,style:.headers,title:"Журнал дел",button1:"Открыть",button2:"Закрыть",
+    message:"Раздел\\tСостояние\\nРабота\\t"+journalStatus+"\\nПервые шаги\\tЦель\\nНавигатор GPS\\tНе выбран")
+check(journal.rows.count==3 && journal.rows[0].hasSuffix(journalStatus),"long Cyrillic details are distinct from actionable row index")
+check(try NativeSAMPTextCodec.encode(journalStatus,maxBytes:2048).count>255,"the long Cyrillic row uses actual CP1251 bytes")
+let reply=try NativeSAMPProtocol.rpc(NativeSAMPServerUI.dialogResponse(journal,accepted:true,selectedRow:0))
+var replyReader=try NativeSAMPProtocol.Reader(reply.data,bits:reply.bits)
+let journalID=try replyReader.integer(2),journalAccepted=try replyReader.integer(1),journalRow=try replyReader.integer(2)
+let sentLabel=try replyReader.text8()
+check(reply.id==62 && journalID==4550 && journalAccepted==1 && journalRow==0 && sentLabel=="Работа" && replyReader.remaining==0,
+    "unchanged legacy reply sends index and only the short column, never the long description")
 // END PAUSE ACTION CHECKS
 // Actual SCL2 decoder/height query used by map closure, with synthetic floors.
 var cell=Data()

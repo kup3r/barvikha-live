@@ -43,6 +43,7 @@ final class NativeBarvikhaPauseController:UIViewController {
     let profile:BarvikhaPauseProfile
     var onMap:(()->Void)?,onOptions:(()->Void)?,onLeave:(()->Void)?
     var onShortcut:((BarvikhaPauseShortcut)->Void)?
+    var routePreviewTitle:String?,onRoutePreview:(()->Void)?
     var worldEvidence:(()->String?)?
     private var transition=BarvikhaPauseTransition()
     private let titleLabel=BarvikhaArt.label("Пауза  Ⅱ",size:22,bold:true)
@@ -141,7 +142,19 @@ final class NativeBarvikhaPauseController:UIViewController {
             line("Здоровье: \(profile.health)%");line("Броня: \(profile.armour)%");line("₽ "+profile.cash,18,true);addProfileBack()
         case 4:
             clearInfo();line("Справка",21,true)
-            if let onShortcut {info.addArrangedSubview(shortcutButton(.help,symbol:"questionmark.circle",dispatch:onShortcut))}
+            if let onShortcut {
+                info.addArrangedSubview(shortcutButton(.journal,symbol:"list.bullet.rectangle",dispatch:onShortcut))
+                if let routePreviewTitle,let onRoutePreview {
+                    line("Цель GPS: "+routePreviewTitle,14,true)
+                    let preview=BarvikhaArt.button("Показать на карте",symbol:"mappin.circle")
+                    preview.accessibilityIdentifier="barvikha.pause.routePreview"
+                    preview.accessibilityHint="Открывает карту, не меняя текущую метку GPS"
+                    preview.heightAnchor.constraint(greaterThanOrEqualToConstant:44).isActive=true
+                    preview.addAction(UIAction{[weak self] _ in self?.leavePanel(onRoutePreview)},for:.touchUpInside)
+                    info.addArrangedSubview(preview)
+                }
+                info.addArrangedSubview(shortcutButton(.help,symbol:"questionmark.circle",dispatch:onShortcut))
+            }
             if worldEvidence != nil {
                 let report=BarvikhaArt.button("Отчёт о текстурах",symbol:"square.and.arrow.up")
                 report.accessibilityIdentifier="barvikha.pause.worldEvidence"

@@ -25,6 +25,7 @@ SOURCE_FILES = (
     'PHONE.md', 'include/bv_phone.inc', 'tests/phone_checks.pwn',
     'ADMIN_WORLD.md', 'include/bv_admin_world.inc',
     'ADMIN_EVENTS.md', 'include/bv_mp_events.inc', 'tests/mp_event_checks.pwn',
+    'PLAYER_JOURNAL.md', 'include/bv_player_journal.inc', 'tests/player_journal_checks.pwn',
     'STARTER_QUESTS.md', 'include/bv_starter_quests.inc', 'tests/starter_quest_checks.pwn',
     'filterscripts/bv_console.pwn', 'prepare.py', 'bcrypt_dependency.py', 'make_package.py',
     'stage1_test.py', 'migration_test.py', 'smoke_test.py', 'tests/stage1_test.pwn',
@@ -52,6 +53,15 @@ def _source_directory() -> Path:
 
 def _sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def _declared_schema_version(raw_source: bytes) -> int:
+    """Bind package metadata to the production migration and future-schema guard."""
+    writes = re.findall(rb'BV_SQL\("PRAGMA user_version=([1-9][0-9]{0,3})"\)', raw_source)
+    guards = re.findall(rb'if\(version>([1-9][0-9]{0,3})\)\{print\("\[Barviha\] Unsupported database schema', raw_source)
+    if len(writes) != 1 or writes != guards:
+        raise ValueError('Cannot establish one consistent declared SQLite schema version.')
+    return int(writes[0])
 
 
 def _normalized(data: bytes) -> bytes:
@@ -146,6 +156,7 @@ def package(amx: Path, output: Path, owner_key: Path | None = None,
     compiled_source = (root / 'gamemodes/barviha.pwn').read_bytes()
     if _normalized(compiled_source).decode('cp1251') != _normalized(raw_source).decode('utf-8'):
         raise ValueError('Compiled runtime copy does not match the Pawn source in this checkout.')
+    schema_version = _declared_schema_version(raw_source)
     amx_sha, src_sha = _sha(data), _sha(raw_source)
     ci = _verify_ci(ci_evidence or reports / CI_PROOF, amx_sha, raw_source)
 
@@ -155,7 +166,7 @@ def package(amx: Path, output: Path, owner_key: Path | None = None,
         if not re.fullmatch(rb'[a-f0-9]{48}', private_code):
             raise ValueError('Invalid owner bootstrap key format.')
     manifest = {
-        'gamemode': 'Barviha Stage 5 / 0.8', 'schemaVersion': 8,
+        'gamemode': 'Barviha Stage 5 / 0.8', 'schemaVersion': schema_version,
         'nativeUIRequires': 'iOS 0.22.0(30) for map-close teleport; 0.21 supports expanded models/coloured chat, basic dialogs and Divo also support 0.18',
         'runtimeTested': 'Matching evidence reports open.mp v1.6.7.3218 Windows x86 and Linux x86 in GitHub Actions; loopback only',
         'linuxPlugin': 'ELF32 i386 verified; see CI evidence for runtime scope',

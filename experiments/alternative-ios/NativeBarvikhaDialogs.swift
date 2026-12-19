@@ -19,9 +19,36 @@ final class BarvikhaCard:UIView {
     override func layoutSubviews(){super.layoutSubviews();gradient.frame=bounds}
 }
 final class BarvikhaDialogCell:UITableViewCell {
-    override init(style:UITableViewCell.CellStyle,reuseIdentifier:String?){super.init(style:style,reuseIdentifier:reuseIdentifier);let base=UIView();base.backgroundColor=UIColor.white.withAlphaComponent(0.055);base.layer.cornerRadius=12;backgroundView=base;let selected=UIView();selected.backgroundColor=BarvikhaTheme.red.withAlphaComponent(0.4);selected.layer.cornerRadius=12;selected.layer.borderWidth=1;selected.layer.borderColor=BarvikhaTheme.red.withAlphaComponent(0.7).cgColor;selectedBackgroundView=selected}
+    private let caption=BarvikhaArt.label("",size:16,bold:true),detail=BarvikhaArt.label("",size:13)
+    private let marker=UIImageView(),chevron=UIImageView(image:BarvikhaTheme.symbol("chevron.right"))
+    override init(style:UITableViewCell.CellStyle,reuseIdentifier:String?){
+        super.init(style:style,reuseIdentifier:reuseIdentifier)
+        backgroundColor = .clear
+        let base=UIView();base.backgroundColor=UIColor.white.withAlphaComponent(0.055);base.layer.cornerRadius=12;backgroundView=base
+        let selected=UIView();selected.backgroundColor=BarvikhaTheme.red.withAlphaComponent(0.4);selected.layer.cornerRadius=12;selectedBackgroundView=selected
+        for label in [caption,detail]{label.numberOfLines=0;label.lineBreakMode = .byWordWrapping}
+        detail.textColor=UIColor(white:0.82,alpha:1)
+        let text=UIStackView(arrangedSubviews:[caption,detail]);text.axis = .vertical;text.spacing=3
+        for icon in [marker,chevron]{icon.contentMode = .scaleAspectFit;icon.tintColor=UIColor.white.withAlphaComponent(0.48)}
+        let row=UIStackView(arrangedSubviews:[marker,text,chevron]);row.alignment = .center;row.spacing=10
+        contentView.addSubview(row);row.translatesAutoresizingMaskIntoConstraints=false
+        NSLayoutConstraint.activate([
+            row.leadingAnchor.constraint(equalTo:contentView.leadingAnchor,constant:13),
+            row.trailingAnchor.constraint(equalTo:contentView.trailingAnchor,constant:-13),
+            row.topAnchor.constraint(equalTo:contentView.topAnchor,constant:9),
+            row.bottomAnchor.constraint(equalTo:contentView.bottomAnchor,constant:-9),
+            contentView.heightAnchor.constraint(greaterThanOrEqualToConstant:52),
+            marker.widthAnchor.constraint(equalToConstant:22),marker.heightAnchor.constraint(equalToConstant:22),
+            chevron.widthAnchor.constraint(equalToConstant:11),chevron.heightAnchor.constraint(equalToConstant:16)
+        ])
+    }
     required init?(coder:NSCoder){fatalError("Programmatic")}
     override func layoutSubviews(){super.layoutSubviews();backgroundView?.frame=bounds.insetBy(dx:0,dy:3);selectedBackgroundView?.frame=bounds.insetBy(dx:0,dy:3)}
+    func apply(title:String,description:String?,symbol:String){
+        caption.text=title;detail.text=description;detail.isHidden=description?.isEmpty != false
+        marker.image=BarvikhaTheme.symbol(symbol);isAccessibilityElement=true
+        accessibilityLabel=[title,description ?? ""].filter{!$0.isEmpty}.joined(separator:", ")
+    }
 }
 
 /// One theme for all actual server dialogs; keeps the original SA-MP response,
@@ -34,6 +61,7 @@ final class NativeSAMPDialogController:UIViewController,UITableViewDataSource,UI
     private var active=true,selectedRow:Int?
     private let field=UITextField(),table=UITableView(frame:.zero,style:.plain),errorLabel=UILabel()
     private let panel=BarvikhaCard(),content=UIScrollView(),body=UIStackView()
+    private var tableHeight:NSLayoutConstraint?,dialogTableHeader:UILabel?
     init(dialog:NativeSAMPServerUI.Dialog,encoding:NativeSAMPTextCodec.Encoding = .windows1251,onResponse:@escaping(Data)->Bool){self.dialog=dialog;self.encoding=encoding;submit=onResponse;selectedRow=dialog.rows.isEmpty ? nil:0;super.init(nibName:nil,bundle:nil);modalPresentationStyle = .overFullScreen}
     required init?(coder:NSCoder){fatalError("Programmatic")}
     override var prefersStatusBarHidden:Bool{true}
@@ -57,10 +85,24 @@ final class NativeSAMPDialogController:UIViewController,UITableViewDataSource,UI
         view.addSubview(panel);for v in [header,content,footer]{panel.addSubview(v);v.translatesAutoresizingMaskIntoConstraints=false};panel.translatesAutoresizingMaskIntoConstraints=false
         body.axis = .vertical;body.spacing=10;content.addSubview(body);body.translatesAutoresizingMaskIntoConstraints=false
         if dialog.style.isList{
-            table.dataSource=self;table.delegate=self;table.backgroundColor = .clear;table.separatorStyle = .none;table.rowHeight=52;body.addArrangedSubview(table)
-            table.heightAnchor.constraint(equalToConstant:max(52,min(312,CGFloat(dialog.rows.count)*52))).isActive=true
-            if let text=dialog.header{let label=BarvikhaArt.label(NativeSAMPTextCodec.stripColors(text),size:12);label.frame=CGRect(x:8,y:0,width:400,height:26);table.tableHeaderView=label}
-        }else{let text=BarvikhaArt.label(NativeSAMPTextCodec.stripColors(dialog.message),size:14);text.numberOfLines=0;body.addArrangedSubview(text)}
+            table.dataSource=self;table.delegate=self;table.backgroundColor = .clear;table.separatorStyle = .none
+            table.rowHeight=UITableView.automaticDimension;table.estimatedRowHeight=60
+            table.contentInsetAdjustmentBehavior = .never
+            table.register(BarvikhaDialogCell.self,forCellReuseIdentifier:"item")
+            table.accessibilityIdentifier="barvikha.dialog.rows"
+            body.addArrangedSubview(table)
+            let height=table.heightAnchor.constraint(equalToConstant:max(52,min(312,CGFloat(dialog.rows.count)*60)))
+            height.isActive=true;tableHeight=height
+            if let text=dialog.header {
+                let label=BarvikhaArt.label(NativeSAMPTextCodec.stripColors(text).replacingOccurrences(of:"\t",with:" · "),size:12,bold:true)
+                label.numberOfLines=0;label.lineBreakMode = .byWordWrapping;label.accessibilityTraits.insert(.header)
+                dialogTableHeader=label;table.tableHeaderView=label
+            }
+        }else{
+            let text=BarvikhaArt.label(NativeSAMPTextCodec.stripColors(dialog.message),size:14)
+            text.numberOfLines=0;text.lineBreakMode = .byWordWrapping;text.accessibilityIdentifier="barvikha.dialog.message"
+            body.addArrangedSubview(text)
+        }
         if dialog.style == .input || dialog.style == .password{
             field.backgroundColor=UIColor.white.withAlphaComponent(0.07);field.textColor = .white;field.layer.cornerRadius=10;field.layer.borderWidth=1;field.layer.borderColor=UIColor.white.withAlphaComponent(0.10).cgColor
             field.leftView=UIView(frame:CGRect(x:0,y:0,width:12,height:1));field.leftViewMode = .always;field.font=BarvikhaArt.font(17);field.isSecureTextEntry=dialog.style == .password
@@ -75,12 +117,30 @@ final class NativeSAMPDialogController:UIViewController,UITableViewDataSource,UI
         NSLayoutConstraint.activate([panel.centerXAnchor.constraint(equalTo:view.centerXAnchor),panel.widthAnchor.constraint(lessThanOrEqualToConstant:620),panel.leadingAnchor.constraint(greaterThanOrEqualTo:view.safeAreaLayoutGuide.leadingAnchor,constant:12),panel.topAnchor.constraint(greaterThanOrEqualTo:view.safeAreaLayoutGuide.topAnchor,constant:8),panel.bottomAnchor.constraint(lessThanOrEqualTo:view.keyboardLayoutGuide.topAnchor,constant:-8),header.leadingAnchor.constraint(equalTo:panel.leadingAnchor,constant:20),header.trailingAnchor.constraint(equalTo:panel.trailingAnchor,constant:-20),header.topAnchor.constraint(equalTo:panel.topAnchor,constant:14),header.heightAnchor.constraint(equalToConstant:48),content.topAnchor.constraint(equalTo:header.bottomAnchor,constant:8),content.leadingAnchor.constraint(equalTo:header.leadingAnchor),content.trailingAnchor.constraint(equalTo:header.trailingAnchor),content.heightAnchor.constraint(greaterThanOrEqualToConstant:28),content.bottomAnchor.constraint(equalTo:footer.topAnchor,constant:-8),footer.leadingAnchor.constraint(equalTo:header.leadingAnchor),footer.trailingAnchor.constraint(equalTo:header.trailingAnchor),footer.bottomAnchor.constraint(equalTo:panel.bottomAnchor,constant:-14),footer.heightAnchor.constraint(equalToConstant:38),body.leadingAnchor.constraint(equalTo:content.contentLayoutGuide.leadingAnchor),body.trailingAnchor.constraint(equalTo:content.contentLayoutGuide.trailingAnchor),body.topAnchor.constraint(equalTo:content.contentLayoutGuide.topAnchor),body.bottomAnchor.constraint(equalTo:content.contentLayoutGuide.bottomAnchor),body.widthAnchor.constraint(equalTo:content.frameLayoutGuide.widthAnchor)])
     }
     override func viewDidAppear(_ animated:Bool){super.viewDidAppear(animated);if dialog.style == .input || dialog.style == .password{field.becomeFirstResponder()}else{becomeFirstResponder()};if let selectedRow{table.selectRow(at:IndexPath(row:selectedRow,section:0),animated:false,scrollPosition:.none)}}
-    override func viewDidLayoutSubviews(){super.viewDidLayoutSubviews();if field.isFirstResponder{content.scrollRectToVisible(field.convert(field.bounds,to:body),animated:false)}}
+    override func viewDidLayoutSubviews(){
+        super.viewDidLayoutSubviews()
+        if field.isFirstResponder{content.scrollRectToVisible(field.convert(field.bounds,to:body),animated:false)}
+        guard let tableHeight,table.bounds.width>0 else{return}
+        if let label=dialogTableHeader {
+            let width=table.bounds.width
+            let height=ceil(label.sizeThatFits(CGSize(width:width,height:.greatestFiniteMagnitude)).height)+10
+            if abs(label.frame.width-width)>0.5 || abs(label.frame.height-height)>0.5 {
+                label.frame=CGRect(x:0,y:0,width:width,height:height);table.tableHeaderView=label
+            }
+        }
+        table.layoutIfNeeded()
+        let goal=max(52,min(312,table.contentSize.height))
+        if abs(tableHeight.constant-goal)>0.5{tableHeight.constant=goal}
+    }
     func tableView(_ tableView:UITableView,numberOfRowsInSection section:Int)->Int{dialog.rows.count}
     func tableView(_ tableView:UITableView,cellForRowAt indexPath:IndexPath)->UITableViewCell{
-        let cell=BarvikhaDialogCell(style:.default,reuseIdentifier:nil);cell.backgroundColor = .clear;let text=NativeSAMPTextCodec.stripColors(dialog.rows[indexPath.row]).replacingOccurrences(of:"\t",with:"    ");cell.textLabel?.text=text;cell.textLabel?.textColor = .white;cell.textLabel?.font=BarvikhaArt.font(16,bold:true);cell.textLabel?.numberOfLines=2
-        let lower=text.lowercased(),symbol=lower.contains("помах") ? "hand.wave":lower.contains("присест") ? "figure.strengthtraining.functional":lower.contains("сесть") ? "chair.lounge":lower.contains("лечь") ? "bed.double":lower.contains("игрок") ? "person.2":lower.contains("организац") ? "building.2":lower.contains("обращен") ? "envelope":lower.contains("настрой") ? "gearshape":"circle"
-        cell.imageView?.image=BarvikhaTheme.symbol(symbol);cell.imageView?.tintColor=UIColor.white.withAlphaComponent(0.55);let arrow=UIImageView(image:BarvikhaTheme.symbol("chevron.right"));arrow.tintColor=UIColor.white.withAlphaComponent(0.4);arrow.frame=CGRect(x:0,y:0,width:12,height:18);cell.accessoryView=arrow;return cell
+        let cell=tableView.dequeueReusableCell(withIdentifier:"item",for:indexPath) as! BarvikhaDialogCell
+        let raw=NativeSAMPTextCodec.stripColors(dialog.rows[indexPath.row])
+        let cells=dialog.style == .list ? [raw.replacingOccurrences(of:"\t",with:"    ")]:raw.components(separatedBy:"\t")
+        let title=cells.first ?? "",details=cells.count>1 ? cells.dropFirst().joined(separator:" · "):nil
+        let lower=title.lowercased(),symbol=lower.contains("помах") ? "hand.wave":lower.contains("присест") ? "figure.strengthtraining.functional":lower.contains("сесть") ? "chair.lounge":lower.contains("лечь") ? "bed.double":lower.contains("игрок") ? "person.2":lower.contains("организац") ? "building.2":lower.contains("обращен") ? "envelope":lower.contains("настрой") ? "gearshape":"circle"
+        cell.apply(title:title,description:details,symbol:symbol)
+        return cell
     }
     func tableView(_ tableView:UITableView,didSelectRowAt indexPath:IndexPath){selectedRow=indexPath.row}
     @objc private func acceptDialog(){answer(true)}

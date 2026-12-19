@@ -14,6 +14,7 @@ final class NativeCityMapViewController:UIViewController,UITableViewDataSource,U
     private var intent=BarvikhaMapIntent()
     private var closing=false,gpsRequestSerial:UInt64=0,activeServerGPS:Int?
     private var routeStatus="Сведите пальцы для масштаба"
+    private var focusedActiveRoute:BarvikhaPlace?
     private struct Section {let category:Int?,places:[BarvikhaPlace]}
     private var places=[BarvikhaPlace](),sections=[Section](),expanded=Set([0])
     private var favorites=BarvikhaGPSFavorites(),serverSessionInvalidated=false
@@ -77,6 +78,7 @@ final class NativeCityMapViewController:UIViewController,UITableViewDataSource,U
         setGPS.addTarget(self,action:#selector(requestPreview),for:.touchUpInside)
         cancelPreview.addTarget(self,action:#selector(dismissPreview),for:.touchUpInside)
         map.accessibilityLabel="Полная карта Барвихи";map.accessibilityHint="Перемещение одним пальцем, масштаб двумя. GPS слева.";table.accessibilityIdentifier="barvikha.gps.catalogue"
+        renderPreview()
     }
     private var maximumSpan:CGFloat{6000*max(1,map.bounds.width/max(1,map.bounds.height))}
     override func viewDidLayoutSubviews(){super.viewDidLayoutSubviews();map.frame=view.bounds;let s=view.bounds.inset(by:view.safeAreaInsets);let width=sidebar.bounds.width,height=sidebar.bounds.height
@@ -95,9 +97,20 @@ final class NativeCityMapViewController:UIViewController,UITableViewDataSource,U
         if initialLayout{map.span=maximumSpan;initialLayout=false}
         positionPreviewPin()
     }
+    /// Preview the already acknowledged server route. Centering is visual
+    /// only: no waypoint request, personal pin or map-close travel intent.
+    func focusActiveRoute(_ place:BarvikhaPlace){
+        guard !serverSessionInvalidated,!closing,places.contains(place) else{return}
+        focusedActiveRoute=place;initialLayout=false
+        map.position=SIMD2(place.x,place.y);map.span=1200;map.setNeedsDisplay()
+        showStatus("Активная цель: "+place.displayTitle)
+    }
     func updatePlaces(_ values:[BarvikhaPlace],favorites:BarvikhaGPSFavorites=BarvikhaGPSFavorites()){
         guard !serverSessionInvalidated else{return}
         places=values;self.favorites=favorites
+        if let focusedActiveRoute,!values.contains(focusedActiveRoute){
+            self.focusedActiveRoute=nil;routeStatus="Цель GPS изменилась или больше недоступна"
+        }
         if intent.discardStaleGPS(in:values){routeStatus="Точка GPS изменилась или больше недоступна"}
         if let id=activeServerGPS,!values.contains(where:{$0.id==id}),!intent.hasPersonal {
             activeServerGPS=nil;map.waypoint=nil;onWaypoint?(nil)
@@ -106,7 +119,7 @@ final class NativeCityMapViewController:UIViewController,UITableViewDataSource,U
         refreshCatalogue()
     }
     func invalidateServerSession(){
-        onGPS=nil;onToggleFavorite=nil;onClosed=nil;activeServerGPS=nil;intent.clear();search.resignFirstResponder()
+        onGPS=nil;onToggleFavorite=nil;onClosed=nil;activeServerGPS=nil;focusedActiveRoute=nil;intent.clear();search.resignFirstResponder()
         map.waypoint=nil;onWaypoint?(nil);updatePlaces([]);serverSessionInvalidated=true
         showStatus("Подключение изменилось. Откройте карту заново.")
     }
@@ -137,6 +150,9 @@ final class NativeCityMapViewController:UIViewController,UITableViewDataSource,U
     }
     func serverWaypoint(_ place:BarvikhaPlace?){
         guard !serverSessionInvalidated,!closing else{return}
+        if let focusedActiveRoute,place != focusedActiveRoute {
+            self.focusedActiveRoute=nil;routeStatus="Цель GPS изменилась"
+        }
         intent.acknowledgeGPS(place)
         guard !intent.hasPersonal else{return}
         activeServerGPS=place?.id
@@ -153,7 +169,7 @@ final class NativeCityMapViewController:UIViewController,UITableViewDataSource,U
         positionPreviewPin();view.setNeedsLayout()
     }
     private func positionPreviewPin(){
-        guard let place=intent.previewedPlace,!map.bounds.isEmpty else{previewPin.isHidden=true;return}
+        guard let place=intent.previewedPlace ?? focusedActiveRoute,!map.bounds.isEmpty else{previewPin.isHidden=true;return}
         let point=map.screen(SIMD2(place.x,place.y),in:map.bounds)
         previewPin.center=point
         previewPin.isHidden = !map.bounds.contains(point)
@@ -175,12 +191,12 @@ final class NativeCityMapViewController:UIViewController,UITableViewDataSource,U
     private func clamp(){map.position=SIMD2(max(-3000,min(3000,map.position.x)),max(-3000,min(3000,map.position.y)));positionPreviewPin()}
     @objc private func pan(_ g:UIPanGestureRecognizer){if g.state == .began{panStart=map.position};let t=g.translation(in:map),scale=Float(map.span/max(1,map.bounds.width));map.position=panStart+SIMD2(-Float(t.x)*scale,Float(t.y)*scale);clamp()}
     @objc private func pinch(_ g:UIPinchGestureRecognizer){if g.state == .began{pinchStart=map.span};map.span=max(150,min(maximumSpan,pinchStart/max(0.01,g.scale)));clamp()}
-    @objc private func tap(_ g:UITapGestureRecognizer){if search.isFirstResponder{search.resignFirstResponder();return};let point=map.world(at:g.location(in:map));guard !closing,!serverSessionInvalidated,intent.previewedPlace==nil,BarvikhaMapIntent.cell(point) != nil else{return};intent.personal(point);map.waypoint=point;onWaypoint?(point);showStatus(String(format:"Метка: %.0f, %.0f",point.x,point.y))}
+    @objc private func tap(_ g:UITapGestureRecognizer){if search.isFirstResponder{search.resignFirstResponder();return};let point=map.world(at:g.location(in:map));guard !closing,!serverSessionInvalidated,intent.previewedPlace==nil,BarvikhaMapIntent.cell(point) != nil else{return};focusedActiveRoute=nil;intent.personal(point);map.waypoint=point;onWaypoint?(point);showStatus(String(format:"Метка: %.0f, %.0f",point.x,point.y))}
     @objc private func toggleGPS(){sidebar.isHidden.toggle();if sidebar.isHidden{search.resignFirstResponder()}}
     @objc private func findPlayer(){map.position=location;map.span=1200;clamp()}
     @objc private func increase(){map.span=max(150,map.span/1.5);positionPreviewPin()}
     @objc private func decrease(){map.span=min(maximumSpan,map.span*1.5);positionPreviewPin()}
-    @objc private func clearWaypoint(){guard !closing,!serverSessionInvalidated else{return};intent.clear();activeServerGPS=nil;map.waypoint=nil;onWaypoint?(nil);_=onGPS?(0);showStatus("Метка снята")}
+    @objc private func clearWaypoint(){guard !closing,!serverSessionInvalidated else{return};intent.clear();activeServerGPS=nil;focusedActiveRoute=nil;map.waypoint=nil;onWaypoint?(nil);_=onGPS?(0);showStatus("Метка снята")}
     @objc private func closeMap(){guard !closing else{return};closing=true;search.resignFirstResponder();let selection=intent.take(),callback=onClosed;dismiss(animated:true){if let selection{callback?(selection)}}}
     func numberOfSections(in tableView:UITableView)->Int{sections.count}
     func tableView(_ tableView:UITableView,numberOfRowsInSection section:Int)->Int{
@@ -246,7 +262,7 @@ final class NativeCityMapViewController:UIViewController,UITableViewDataSource,U
         tableView.deselectRow(at:indexPath,animated:true)
         guard !closing,!serverSessionInvalidated,let row=place(at:indexPath),onGPS != nil else{return}
         if intent.awaitingGPS != nil {routeStatus="Выберите точку для GPS"}
-        search.resignFirstResponder();intent.preview(row);map.position=SIMD2(row.x,row.y);map.span=1200
+        search.resignFirstResponder();focusedActiveRoute=nil;intent.preview(row);map.position=SIMD2(row.x,row.y);map.span=1200
         renderPreview()
     }
 }

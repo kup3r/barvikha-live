@@ -76,8 +76,22 @@ stock QFuelTest() {
     Check(Scalar(sql)==7,"fuel accrual reaches owned station cashdesk exactly once");
 
     qFuelDriver[0]=vehicle;BVFuel_Command(1,"/parkcar");Check(IsValidVehicle(vehicle),"park command cannot remove vehicle with a passenger");
-    qFuelDriver[0]=0;BVFuel_Command(1,"/parkcar");
-    Check(!IsValidVehicle(vehicle) && !gFuelOwned[1] && BVFuel_Read(account,owned,units) && units==25,"parking removes the world vehicle but retains stored fuel");
+    BV4_Command(1,"/mycars");dialog=qDialog[1];new parkRow=gGaragePark[1][gpRow];
+    Check(gGarageRows[1][0]==owned && parkRow==1 && strfind(qDialogBody[1]," · в мире")>=0 &&
+        strfind(qDialogBody[1],"Припарковать активную")>=0,"garage labels exact active row and appends a separate park action");
+    BV4_Dialog(1,dialog,1,parkRow,"");Check(IsValidVehicle(vehicle),"garage park uses the existing passenger guard");qFuelDriver[0]=0;
+    BV4_Command(1,"/mycars");dialog=qDialog[1];qWorld[1]=9;
+    BV4_Dialog(1,dialog,1,parkRow,"");qWorld[1]=0;
+    Check(IsValidVehicle(vehicle),"garage park cannot cross worlds");
+    BV4_Command(1,"/mycars");dialog=qDialog[1];gA[1][aSession]++;
+    BV4_Dialog(1,dialog,1,parkRow,"");gA[1][aSession]=originalSession;
+    Check(IsValidVehicle(vehicle),"old garage reply cannot park after session replacement");
+    BV4_Command(1,"/mycars");dialog=qDialog[1];BVFuel_Bind(1,owned,vehicle,25);
+    BV4_Dialog(1,dialog,1,parkRow,"");
+    Check(IsValidVehicle(vehicle) && gFuelOwned[1]==owned,"old garage reply cannot park a new car epoch even with reused owned and world IDs");
+    BV4_Command(1,"/mycars");dialog=qDialog[1];
+    BV4_Dialog(1,dialog,1,parkRow,"");Check(!BV4_Dialog(1,dialog,1,parkRow,""),"successful garage park cannot be replayed");
+    Check(!IsValidVehicle(vehicle) && !gFuelOwned[1] && BVFuel_Read(account,owned,units) && units==25,"garage parking removes the world vehicle but retains stored fuel");
     BV4_Command(1,"/mycars");
     Check(strfind(qDialogBody[1],"25 / 100")>=0 && gGarageRows[1][0]==owned && !gFuelOwned[1],"garage reads the saved fuel after parking without summoning");
     BV4_Command(0,"/mycars");

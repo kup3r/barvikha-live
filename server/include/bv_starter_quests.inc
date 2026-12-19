@@ -138,7 +138,7 @@ stock BVQuest_Reply(playerid,dialogid,response,listitem=0) {
                 new data[BV_ROUTE_DATA];
                 if(BVJobs_Read(gA[playerid][aID],0,data)){
                     if(data[jrID]!=gQuestIntent[playerid][5] || data[jrStep]!=gQuestIntent[playerid][6])return BVQuest_Show(playerid);
-                    BV2_GPS(playerid,BVJobs_Site(data[jrKind],data[jrStep]));
+                    BVJobs_GPS(playerid,data[jrID],BVJobs_Site(data[jrKind],data[jrStep]));
                 }else if(gQuestIntent[playerid][5] || BVJobs_Active(gA[playerid][aID])!=0)return BVQuest_Show(playerid);
                 else BV2_GPS(playerid,4);
             }

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 enum BarvikhaPauseShortcut: String, CaseIterable {
-    case bank, vip, quests, help
+    case bank, vip, quests, journal, help
 
     static let profilePair:[Self]=[.bank,.vip]
     var title:String {
@@ -9,7 +9,8 @@ enum BarvikhaPauseShortcut: String, CaseIterable {
         case .bank:return "Банк"
         case .vip:return "VIP"
         case .quests:return "Задания"
-        case .help:return "Куда дальше?"
+        case .journal:return "Куда дальше?"
+        case .help:return "Справка сервера"
         }
     }
     var accessibilityHint:String {
@@ -17,7 +18,8 @@ enum BarvikhaPauseShortcut: String, CaseIterable {
         case .bank:return "Открывает банковское меню сервера"
         case .vip:return "Открывает меню VIP сервера"
         case .quests:return "Открывает серверный список заданий и прогресс"
-        case .help:return "Открывает справочник игровых возможностей на сервере"
+        case .journal:return "Открывает серверный журнал дел: работа, первые шаги и GPS"
+        case .help:return "Открывает обычную справку сервера"
         }
     }
 
@@ -27,6 +29,7 @@ enum BarvikhaPauseShortcut: String, CaseIterable {
         case .bank:return "/bank"
         case .vip:return "/vipmenu"
         case .quests:return "/quests"
+        case .journal:return "/journal"
         case .help:return "/help"
         }
     }
