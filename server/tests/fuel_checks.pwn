@@ -27,6 +27,9 @@ stock QFuelTest() {
     qFuelPos[vehicle][0]=250.0;qFuelPos[vehicle][1]=281.0;qFuelPos[vehicle][2]=10.0;
     format(cmd,sizeof cmd,"/fuel %d 25",marker);BVFuel_Command(1,cmd);
     Check(!gFuelQuote[1][fqDialog] && qCash[1]==base,"published station without founder unit price cannot sell fuel");
+    BVFuel_Command(1,"/fuel stations");
+    Check(gBizRowCount[1]==0 && strfind(qDialogBody[1],"действующей ценой")>=0,"unpriced stations are absent from navigation list");
+
     Check(BVStaff_Unlock(1),"founder fuel configuration session unlocked");
     format(cmd,sizeof cmd,"/fuelprice %d 2 Цена для проверки",marker);BVFuel_Command(0,cmd);
     Check(Scalar("SELECT count(*) AS value FROM fuel_prices")==0 && !BVFuel_SetPrice(1,store,2,"Не АЗС"),"ordinary player and nonstation cannot set fuel price");
@@ -68,5 +71,37 @@ stock QFuelTest() {
     gGarageLast[1]=0;Check(BVDealer_Call(1,owned) && gFuelLevel[1]==25,"resummoning vehicle cannot refill it for free");
     vehicle=gFuelWorld[1];BVFuel_Destroyed(vehicle);
     Check(!gFuelOwned[1] && gOwnedWorld[1]==INVALID_VEHICLE_ID && BVFuel_Read(account,owned,units) && units==25,"destroyed owned instance clears tracking but keeps fuel");
+    new Float:navX,Float:navY,Float:navZ,navPacket=gLastPacket[1],navGPS=gGPSNext[1];
+    GetPlayerPos(1,navX,navY,navZ);
+    QPos(1,340.0,388.0,10.0);gLastPacket[1]=gettime();
+    new secondStation=BVMarker_Draft(1,2,"Ближайшая АЗС");
+    Check(secondStation>marker && BVMarker_Review(1,secondStation) && BVMarker_Change(1,secondStation,true,"Проверка навигации") &&
+        BVBusiness_SetListing(1,secondStation,BV_BUSINESS_FUEL,0,0,"Продажа не нужна") &&
+        BVFuel_SetPrice(1,secondStation,7,"Тест второй цены"),"fixture enables an active station not for property sale");
+    BVFuel_Command(1,"/fuel stations");
+    Check(gBizIntent[1][biAction]==bizFuelStations && gBizRowCount[1]==2 && gBizRows[1][0]==secondStation &&
+        gBizRows[1][1]==marker && strfind(qDialogBody[1],"\t7\t0 м")>=0,"fresh position puts the nearer priced station first");
+    dialog=qDialog[1];gBizIntent[1][biUntil]=gettime();
+    BVBusiness_Dialog(1,dialog,1,0);
+    Check(gGPSNext[1]==navGPS,"expired station list cannot set a waypoint");
+    gLastPacket[1]=gettime()-4;BVFuel_Command(1,"/fuel stations");
+    Check(gBizRowCount[1]==2 && gBizRows[1][0]==marker,"without fresh position fallback preserves stable marker order");
+    gLastPacket[1]=gettime();BVFuel_Command(1,"/fuel stations");dialog=qDialog[1];
+    BVBusiness_Dialog(1,dialog,1,0);BVBusiness_Dialog(1,dialog,1,1);
+    Check(gGPSNext[1]==secondStation && qCash[1]==base-75 && !gFuelQuote[1][fqDialog] &&
+        Scalar("SELECT count(*) AS value FROM fuel_receipts")==1,"selected station sets only one waypoint, not a quote, receipt or debit");
+    BV2_GPS(1,0);
+    BVFuel_Command(1,"/fuel stations");dialog=qDialog[1];
+    Check(BVFuel_SetPrice(1,secondStation,0,"Топливо закончилось"),"second station closes after rendering menu");
+    BVBusiness_Dialog(1,dialog,1,0);
+    Check(gGPSNext[1]==0,"closing fuel price suppresses stale GPS selection");
+    BVFuel_Command(1,"/fuel stations");
+    Check(gBizRowCount[1]==1 && gBizRows[1][0]==marker,"refresh excludes fuel-disabled station");
+    Check(BVFuel_SetPrice(1,secondStation,7,"Снова есть топливо"),"station reopens before archive test");
+    BVFuel_Command(1,"/fuel stations");dialog=qDialog[1];
+    Check(BVMarker_Review(1,secondStation) && BVMarker_Change(1,secondStation,false,"Сняли со справочника"),"archive a listed fuel station");
+    BVBusiness_Dialog(1,dialog,1,0);
+    Check(gGPSNext[1]==0 && qCash[1]==base-75,"archive revalidation leaves GPS and money unchanged");
+    BV2_GPS(1,navGPS);QPos(1,navX,navY,navZ);gLastPacket[1]=navPacket;
     BVStaff_Close(1);return 1;
 }

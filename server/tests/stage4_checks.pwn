@@ -159,7 +159,7 @@ stock QQuickHelp() {
     BV4_Dialog(0,gMenuDialog[0],1,999,"");
     Check(!gMenuDialog[0] && qCash[0]==base,"out-of-range help selection cannot dispatch an action");
     BV4_Command(0,"/help");BV4_Dialog(0,gMenuDialog[0],1,0,"");
-    Check(!strcmp(qDialogTitle[0],"Первые шаги") && BVQuest_Stage(gA[0][aID])==original,"quick help opens the genuine starter quest dialog without starting it");
+    Check(strfind(qDialogTitle[0],"Первые шаги")==0 && BVQuest_Stage(gA[0][aID])==original,"quick help opens the genuine starter quest dialog without starting it");
     BV4_Command(0,"/help");menu=gMenuDialog[0];gEntered[0]=false;
     BV4_Dialog(0,menu,1,0,"");gEntered[0]=true;
     Check(qDialog[0]==menu && qCash[0]==base,"quick help does not route any menu after the player leaves play");

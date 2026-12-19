@@ -14,6 +14,24 @@ new gWarArena,gWarStatus[220],gWarTicket,gWarNextOffer[MAX_PLAYERS];
 enum BV_WAR_MENU {wmDialog,wmTicket,wmAccount,wmSession,wmEpoch,wmEnd,wmJoined,wmDeadline}
 new gWarMenu[MAX_PLAYERS][BV_WAR_MENU],gWarMenuSerial[MAX_PLAYERS];
 
+// Stable family IDs are snapshots. Do not block disbanding or depend on
+// ephemeral tickets, account IDs, map markers or participant details.
+public bool:BVWar_MigrateHistory() {
+    return BV_SQL("CREATE TABLE IF NOT EXISTS family_war_results(id INTEGER PRIMARY KEY AUTOINCREMENT,first_family INTEGER NOT NULL CHECK(first_family>0),second_family INTEGER NOT NULL CHECK(second_family>0),first_score INTEGER NOT NULL CHECK(first_score BETWEEN 0 AND 3),second_score INTEGER NOT NULL CHECK(second_score BETWEEN 0 AND 3),finished_at INTEGER NOT NULL CHECK(finished_at>0),CHECK(first_family<>second_family),CHECK(first_score<3 OR second_score<3))") &&
+           BV_SQL("CREATE INDEX IF NOT EXISTS family_war_results_first ON family_war_results(first_family,finished_at DESC,id DESC)") &&
+           BV_SQL("CREATE INDEX IF NOT EXISTS family_war_results_second ON family_war_results(second_family,finished_at DESC,id DESC)");
+}
+stock bool:BVWar_RecordResult(now) {
+    if(!gWar[wEnd] || now<=0 || !BV_Begin())return false;
+    new query[310],changed;
+    format(query,sizeof query,"INSERT INTO family_war_results(first_family,second_family,first_score,second_score,finished_at) VALUES(%d,%d,%d,%d,%d)",
+        gWar[wFirst],gWar[wSecond],gWar[wFirstScore],gWar[wSecondScore],now);
+    if(!BV_SQL(query) || !BV_Int("SELECT changes() AS value",changed) || changed!=1 || !BV_Commit()){
+        BV_Rollback();return false;
+    }
+    return true;
+}
+
 stock BVWar_ResetPlayer(playerid) {
     gWarMenu[playerid][wmDialog]=0;
     gWarSide[playerid]=0;gWarAccount[playerid]=0;gWarEpoch[playerid]=0;
@@ -28,7 +46,7 @@ stock bool:BVWar_Player(playerid) {
         BVAuth_Logged(playerid) && gEntered[playerid] && gA[playerid][aSession]>0;
 }
 stock bool:BVWar_Arena(id,row[BV_MARKER_ROW]) {
-    return id>=BV_MARKER_FIRST && BVMarker_FindRow(id,row) && row[mkStatus]==BV_MARKER_PUBLISHED;
+    return id>=BV_MARKER_FIRST && BVMarker_FindRow(id,row) && row[mkKind]==BV_MARKER_ARENA && row[mkStatus]==BV_MARKER_PUBLISHED;
 }
 stock BVWar_Family(playerid,&leader) {
     new id,name[25];leader=0;
@@ -52,23 +70,31 @@ stock bool:BVWar_Near(playerid,const row[BV_MARKER_ROW],now) {
 stock BVWar_Tell(const line[]) {
     for(new i=0;i<MAX_PLAYERS;i++)if(BVWar_Side(i))SendClientMessage(i,COLOR_INFO,line);
 }
-stock BVWar_Finish(const reason[],bool:completed=true) {
+stock BVWar_Finish(const reason[],bool:completed,now) {
+    if(!gWar[wEnd])return;
     new detail[45];
     if(!completed)format(detail,sizeof detail,"Без результата");
     else if(gWar[wFirstScore]==gWar[wSecondScore])format(detail,sizeof detail,"Ничья");
     else format(detail,sizeof detail,"Победа семьи #%d",gWar[wFirstScore]>gWar[wSecondScore] ? gWar[wFirst] : gWar[wSecond]);
     format(gWarStatus,sizeof gWarStatus,"%s · #%d %d:%d #%d · %s",reason,gWar[wFirst],gWar[wFirstScore],gWar[wSecondScore],gWar[wSecond],detail);
-    BVWar_Tell(gWarStatus);BVWar_Clear();
+    new bool:saved=!completed || BVWar_RecordResult(now);
+    BVWar_Tell(gWarStatus);
+    if(!saved){
+        BVWar_Tell("История недоступна: результат этого раунда не сохранён.");
+        print("[Barviha] A completed family round could not be written to history.");
+    }
+    BVWar_Clear();
 }
 public BVWar_Pulse(now) {
     if(!gWar[wFirst])return;
     if(!gWar[wEnd]){
-        if(now>=gWar[wOfferUntil])BVWar_Clear();
+        new pending[BV_MARKER_ROW];
+        if(now>=gWar[wOfferUntil] || !BVWar_Arena(gWar[wMarker],pending))BVWar_Clear();
         return;
     }
     new row[BV_MARKER_ROW];
-    if(!BVWar_Arena(gWar[wMarker],row)){BVWar_Finish("Раунд отменён: точка снята с карты",false);return;}
-    if(now>=gWar[wEnd] || gWar[wFirstScore]>=3 || gWar[wSecondScore]>=3){BVWar_Finish("Раунд завершён");return;}
+    if(!BVWar_Arena(gWar[wMarker],row)){BVWar_Finish("Раунд отменён: точка снята с карты",false,now);return;}
+    if(now>=gWar[wEnd] || gWar[wFirstScore]>=3 || gWar[wSecondScore]>=3){BVWar_Finish("Раунд завершён",true,now);return;}
     if(!gWar[wHolder])return;
     new playerid=gWar[wHolder]-1,side=BVWar_Side(playerid);
     if(!side || !BVWar_Near(playerid,row,now) || now<gWar[wLastTick] || now-gWar[wLastTick]>2){
@@ -85,7 +111,7 @@ public BVWar_Pulse(now) {
         if(side==1)gWar[wFirstScore]++;else gWar[wSecondScore]++;
         gWar[wHolder]=0;gWar[wHoldUntil]=0;
         new line[100];format(line,sizeof line,"Точка захвачена. Счёт %d:%d.",gWar[wFirstScore],gWar[wSecondScore]);BVWar_Tell(line);
-        if(gWar[wFirstScore]>=3 || gWar[wSecondScore]>=3)BVWar_Finish("Раунд завершён");
+        if(gWar[wFirstScore]>=3 || gWar[wSecondScore]>=3)BVWar_Finish("Раунд завершён",true,now);
     }
 }
 stock bool:BVWar_Challenge(playerid,target,now) {
@@ -112,6 +138,33 @@ stock bool:BVWar_Answer(playerid,expected,bool:accept,now) {
     }
     return true;
 }
+stock BVWar_History(playerid) {
+    gWarMenu[playerid][wmDialog]=0;
+    new leader,family=BVWar_Family(playerid,leader);
+    if(!family){
+        SendClientMessage(playerid,COLOR_INFO,"История раундов доступна участникам семьи.");
+        return;
+    }
+    new query[690],body[440],line[82],date[20];
+    format(query,sizeof query,"SELECT id,first_family,second_family,first_score,second_score,strftime('%%Y-%%m-%%d %%H:%%M',finished_at,'unixepoch') AS finished_utc FROM (SELECT * FROM (SELECT * FROM family_war_results WHERE first_family=%d ORDER BY finished_at DESC,id DESC LIMIT 5) UNION ALL SELECT * FROM (SELECT * FROM family_war_results WHERE second_family=%d ORDER BY finished_at DESC,id DESC LIMIT 5)) ORDER BY finished_at DESC,id DESC LIMIT 5",family,family);
+    new DBResult:r=BVDB_Query(gDatabase,query);
+    if(!r){SendClientMessage(playerid,COLOR_INFO,"История раундов сейчас недоступна.");return;}
+    new count=BVDB_Rows(r),bool:first,opponent,ownScore,otherScore;
+    if(count)strcat(body,"Последние завершённые раунды (UTC):\n",sizeof body);
+    else strcat(body,"У вашей семьи пока нет завершённых раундов в истории.",sizeof body);
+    for(new i=0;i<count;i++){
+        first=BVDB_Int(r,"first_family")==family;
+        opponent=BVDB_Int(r,first ? "second_family" : "first_family");
+        ownScore=BVDB_Int(r,first ? "first_score" : "second_score");
+        otherScore=BVDB_Int(r,first ? "second_score" : "first_score");
+        BVDB_String(r,"finished_utc",date,sizeof date);
+        format(line,sizeof line,"#%d · %s · семья #%d · %d:%d\n",BVDB_Int(r,"id"),date,opponent,ownScore,otherScore);
+        strcat(body,line,sizeof body);BVDB_Next(r);
+    }
+    BVDB_Free(r);
+    gWarMenuSerial[playerid]=(gWarMenuSerial[playerid]+1)%BV_WAR_DIALOG_COUNT;
+    ShowPlayerDialog(playerid,BV_WAR_DIALOG+gWarMenuSerial[playerid],DIALOG_STYLE_MSGBOX,"История раундов семьи",body,"Закрыть","");
+}
 stock BVWar_Menu(playerid) {
     gWarMenu[playerid][wmDialog]=0;
     if(!BVWar_Player(playerid))return;
@@ -122,7 +175,7 @@ stock BVWar_Menu(playerid) {
     gWarMenuSerial[playerid]=(gWarMenuSerial[playerid]+1)%BV_WAR_DIALOG_COUNT;
     new dialog=BV_WAR_DIALOG+gWarMenuSerial[playerid];
     if(!live && !offer){
-        format(body,sizeof body,"Захват точки: лидеры обеих семей дают согласие.\n/fwar invite ID — бросить вызов лидеру онлайн.\n%s",gWarStatus);
+        format(body,sizeof body,"Захват точки: лидеры обеих семей дают согласие.\n/fwar invite ID — бросить вызов лидеру онлайн.\n/fwar history — последние раунды вашей семьи.");
         ShowPlayerDialog(playerid,dialog,DIALOG_STYLE_MSGBOX,"Семейные войны",body,"Закрыть","");return;
     }
     if(live){
@@ -143,8 +196,10 @@ stock BVWar_Command(playerid,const cmd[]) {
     new cursor,head[8],action[12],word[16],value,leader,id,now=gettime(),row[BV_MARKER_ROW],bool:ok;
     if(!BV2_Word(cmd,cursor,head,sizeof head) || strcmp(head,"/fwar",true))return 0;
     if(!BVWar_Player(playerid))return 1;
+    new bool:hasAction=BV2_Word(cmd,cursor,action,sizeof action);
+    if(hasAction && !strcmp(action,"history",true) && !cmd[cursor]){BVWar_History(playerid);return 1;}
     BVWar_Pulse(now);
-    if(!BV2_Word(cmd,cursor,action,sizeof action)){BVWar_Menu(playerid);return 1;}
+    if(!hasAction){BVWar_Menu(playerid);return 1;}
     id=BVWar_Family(playerid,leader);
     if(!strcmp(action,"setarena",true) && BV2_Word(cmd,cursor,word,sizeof word) && !cmd[cursor] && BV2_Number(word,value)){
         if(!gWar[wFirst] && BVStaff_Level(playerid,6) && BVWar_Arena(value,row) &&

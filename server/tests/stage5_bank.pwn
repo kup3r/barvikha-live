@@ -2,6 +2,12 @@ stock QStage5Bank() {
     new account=gA[1][aID],other=gA[0][aID],base1=qCash[1],base0=qCash[0],bank1=gA[1][aBank],bank0=gA[0][aBank],query[350],order,dialog;
     BV_SQL("UPDATE accounts SET cash=5000,bank=1000 WHERE id=2");BV5_SyncCash(account);
     gSpawned[0]=true;gSpawned[1]=true;gA[0][aHealth]=100.0;gA[1][aHealth]=100.0;
+    BVQuest_Command(1,"/quests");
+    Check(strfind(qDialogTitle[1],"2/3")>=0,"journal updates to two completed objectives");
+    BVQuest_Reply(1,gQuestDialog[1],1,0);
+    Check(gDonateAction[1]==10 && gDonateTarget[1]==1 && gBankOrder[1]==0 && qCash[1]==5000 && BVQuest_Stage(account)==3,
+        "quest opens own deposit amount input with no order, debit or progress");
+
     Check(!BVBank_Request(1,1,0) && !BVBank_Request(1,1,1000001) && !BVBank_Request(1,3,100,1),"bank rejects invalid amounts and self transfers");
     Check(BVBank_Command(1,"/deposit 1000") && gBankOrder[1]>0 && qCash[1]==5000 && gA[1][aBank]==1000 && BVQuest_Stage(account)==3,"deposit proposal never moves funds or completes the quest before confirmation");
     order=gBankOrder[1];dialog=gDonateDialog[1];

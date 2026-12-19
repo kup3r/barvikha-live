@@ -8,7 +8,7 @@
 #define BV_BUSINESS_FUEL (2)
 #define BV_BUSINESS_CLOTHES (3)
 
-enum BV_BIZ_ACTION {bizNone,bizOffers,bizOwned,bizBuy,bizShop,bizBread,bizCategories,bizDirectory,bizPlace}
+enum BV_BIZ_ACTION {bizNone,bizOffers,bizOwned,bizBuy,bizShop,bizBread,bizCategories,bizDirectory,bizPlace,bizFuelStations}
 enum BV_BIZ_INTENT {
     biDialog,BV_BIZ_ACTION:biAction,biAccount,biSession,biEpoch,biUntil,biMarker,biPrice,biRevision
 }
@@ -115,8 +115,8 @@ stock bool:BVBusiness_Bound(playerid) {
 stock BVBusiness_Browse(playerid,bool:mine=false) {
     BVBusiness_Reset(playerid);
     new query[440],body[2000],line[100],hex[57],name[29];
-    if(mine)format(query,sizeof query,"SELECT m.seq,m.name_hex,m.status,o.price_paid AS price FROM business_ownership o JOIN map_markers m ON m.seq=o.marker_seq WHERE o.buyer=%d ORDER BY m.seq",gA[playerid][aID]);
-    else format(query,sizeof query,"SELECT m.seq,m.name_hex,m.status,l.sale_price AS price FROM business_listings l JOIN map_markers m ON m.seq=l.marker_seq LEFT JOIN business_ownership o ON o.marker_seq=l.marker_seq WHERE m.kind=2 AND m.status=2 AND l.sale_price>0 AND o.buyer IS NULL ORDER BY m.seq LIMIT %d",BV_MARKER_PUBLISHED_CAP);
+    if(mine)format(query,sizeof query,"SELECT m.seq,m.name_hex,m.status,o.price_paid AS price FROM business_ownership o JOIN map_marker_rows m ON m.seq=o.marker_seq WHERE o.buyer=%d ORDER BY m.seq",gA[playerid][aID]);
+    else format(query,sizeof query,"SELECT m.seq,m.name_hex,m.status,l.sale_price AS price FROM business_listings l JOIN map_marker_rows m ON m.seq=l.marker_seq LEFT JOIN business_ownership o ON o.marker_seq=l.marker_seq WHERE m.kind=2 AND m.status=2 AND l.sale_price>0 AND o.buyer IS NULL ORDER BY m.seq LIMIT %d",BV_MARKER_PUBLISHED_CAP);
     new DBResult:r=BVDB_Query(gDatabase,query);
     if(!r){SendClientMessage(playerid,COLOR_INFO,"Бизнесы временно недоступны.");return;}
     new count=BVDB_Rows(r),shown;
@@ -270,7 +270,7 @@ stock BVBusiness_SaleText(playerid,price,buyer,dest[],size) {
 stock BVBusiness_Directory(playerid,category) {
     BVBusiness_Reset(playerid);
     new query[405],body[2048],line[87],title[40],sale[32],shown;
-    format(query,sizeof query,"SELECT m.seq,m.kind,m.status,m.name_hex,m.x,m.y,m.z,l.sale_price,COALESCE(o.buyer,0) AS buyer FROM business_listings l JOIN map_markers m ON m.seq=l.marker_seq LEFT JOIN business_ownership o ON o.marker_seq=l.marker_seq WHERE m.kind=2 AND m.status=2 AND l.category=%d ORDER BY m.seq LIMIT %d",category,BV_MARKER_PUBLISHED_CAP);
+    format(query,sizeof query,"SELECT m.seq,m.kind,m.status,m.name_hex,m.x,m.y,m.z,l.sale_price,COALESCE(o.buyer,0) AS buyer FROM business_listings l JOIN map_marker_rows m ON m.seq=l.marker_seq LEFT JOIN business_ownership o ON o.marker_seq=l.marker_seq WHERE m.kind=2 AND m.status=2 AND l.category=%d ORDER BY m.seq LIMIT %d",category,BV_MARKER_PUBLISHED_CAP);
     new DBResult:r=BVDB_Query(gDatabase,query);
     if(!r){SendClientMessage(playerid,COLOR_INFO,"Справочник временно недоступен.");return;}
     format(body,sizeof body,"Место\tБизнес\n");
@@ -330,12 +330,79 @@ stock BVBusiness_PlaceReply(playerid,listitem) {
     }
 }
 
+enum BV_BIZ_FUEL_ROW {bfsID,bfsName[29],bfsRate,Float:bfsDist}
+stock BVBusiness_FuelStations(playerid) {
+    BVBusiness_Reset(playerid);
+    if(!BVBusiness_Player(playerid))return;
+    new query[385];format(query,sizeof query,
+        "SELECT m.seq,m.kind,m.status,m.name_hex,m.x,m.y,m.z,f.unit_price FROM fuel_prices f JOIN business_listings l ON l.marker_seq=f.marker_seq JOIN map_marker_rows m ON m.seq=l.marker_seq WHERE m.kind=2 AND m.status=2 AND l.category=%d AND f.unit_price>0 ORDER BY m.seq LIMIT %d",
+        BV_BUSINESS_FUEL,BV_MARKER_PUBLISHED_CAP);
+    new DBResult:r=BVDB_Query(gDatabase,query);
+    if(!r){SendClientMessage(playerid,COLOR_INFO,"Список АЗС временно недоступен.");return;}
+    new Float:x,Float:y,Float:z,age=gettime()-gLastPacket[playerid];
+    new bool:nearby=gSpawned[playerid] && age>=0 && age<=3 && GetPlayerInterior(playerid)==0 &&
+        GetPlayerVirtualWorld(playerid)==0 && GetPlayerPos(playerid,x,y,z) && BVMarker_ValidPosition(x,y,z);
+    new stations[BV_MARKER_PUBLISHED_CAP][BV_BIZ_FUEL_ROW],count=BVDB_Rows(r),shown,data[BV_MARKER_ROW];
+    for(new row=0;row<count && shown<BV_MARKER_PUBLISHED_CAP;row++){
+        if(BVMarker_ReadRow(r,data)){
+            new Float:distance=0.0;
+            if(nearby){
+                new Float:dx=x-data[mkX],Float:dy=y-data[mkY],Float:dz=z-data[mkZ];
+                distance=dx*dx+dy*dy+dz*dz;
+            }
+            new at=shown;
+            // Stable on ties, since rows arrive in marker ID order.
+            while(at>0 && stations[at-1][bfsDist]>distance){
+                stations[at][bfsID]=stations[at-1][bfsID];stations[at][bfsRate]=stations[at-1][bfsRate];
+                stations[at][bfsDist]=stations[at-1][bfsDist];
+                format(stations[at][bfsName],29,"%s",stations[at-1][bfsName]);at--;
+            }
+            stations[at][bfsID]=data[mkID];stations[at][bfsRate]=BVDB_Int(r,"unit_price");
+            stations[at][bfsDist]=distance;format(stations[at][bfsName],29,"%s",data[mkName]);shown++;
+        }
+        BVDB_Next(r);
+    }
+    BVDB_Free(r);
+    if(!shown){
+        ShowPlayerDialog(playerid,BVBusiness_NewDialog(playerid,bizOwned),DIALOG_STYLE_MSGBOX,"Действующие АЗС",
+            "Пока нет опубликованных АЗС с действующей ценой.","Закрыть","");
+        return;
+    }
+    new body[1900],line[80],distanceText[18];format(body,sizeof body,"АЗС\tруб./ед.\tПо прямой\n");
+    for(new i=0;i<shown;i++){
+        if(nearby)format(distanceText,sizeof distanceText,"%d м",floatround(floatsqroot(stations[i][bfsDist])));
+        else format(distanceText,sizeof distanceText,"—");
+        format(line,sizeof line,"#%d · %s\t%d\t%s\n",stations[i][bfsID],stations[i][bfsName],stations[i][bfsRate],distanceText);
+        gBizRows[playerid][i]=stations[i][bfsID];strcat(body,line,sizeof body);
+    }
+    gBizRowCount[playerid]=shown;
+    ShowPlayerDialog(playerid,BVBusiness_NewDialog(playerid,bizFuelStations),DIALOG_STYLE_TABLIST_HEADERS,
+        "Действующие АЗС",body,"Поставить GPS","Закрыть");
+}
+
 stock BVBusiness_Dialog(playerid,dialogid,response,listitem) {
     if(dialogid<BV_BUSINESS_DIALOG_BASE || dialogid>=BV_BUSINESS_DIALOG_BASE+BV_BUSINESS_DIALOG_COUNT)return 0;
     if(dialogid!=gBizIntent[playerid][biDialog] || !BVBusiness_Bound(playerid))return 1;
     if(!response){BVBusiness_Reset(playerid);return 1;}
     gBizIntent[playerid][biDialog]=0;
     switch(gBizIntent[playerid][biAction]){
+        case bizFuelStations:{
+            new markerID=0;
+            if(listitem>=0 && listitem<gBizRowCount[playerid])markerID=gBizRows[playerid][listitem];
+            BVBusiness_Reset(playerid);
+            if(!markerID)return 1;
+            if(!BVFuel_DirectoryRate(markerID)){
+                SendClientMessage(playerid,COLOR_INFO,"АЗС больше не активна. Обновите список: /fuel stations.");return 1;
+            }
+            if(GetPlayerInterior(playerid)!=0 || GetPlayerVirtualWorld(playerid)!=0){
+                SendClientMessage(playerid,COLOR_INFO,"Выйдите на улицу, затем выберите АЗС заново.");return 1;
+            }
+            BV2_GPS(playerid,markerID);
+            if(gGPSNext[playerid]==markerID){
+                new tip[125];format(tip,sizeof tip,"У АЗС остановите личную машину и введите /fuel %d [ед.].",markerID);
+                SendClientMessage(playerid,COLOR_INFO,tip);
+            }
+        }
         case bizCategories:{
             switch(listitem){
                 case 0:BVBusiness_Directory(playerid,BV_BUSINESS_247);

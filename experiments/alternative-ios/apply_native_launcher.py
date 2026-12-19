@@ -7,6 +7,8 @@ from pathlib import Path
 import argparse,hashlib,json,os,plistlib,shutil,subprocess
 
 PIN='033fd7e8a4ea8bf475858100cb67d63718fa9406'
+LAUNCHER_VERSION='0.23.0'
+LAUNCHER_BUILD=32
 def replace(path,before,after):
     text=path.read_text(encoding='utf-8')
     if text.count(before)!=1:raise ValueError('Pinned patch anchor mismatch: '+str(path)+' / '+before[:70])
@@ -131,13 +133,13 @@ targets:
     replace(project,'PRODUCT_BUNDLE_IDENTIFIER: com.zema.zgtasa','PRODUCT_BUNDLE_IDENTIFIER: com.barvikha.revival.ios')
     replace(project,'    dependencies:\n','    dependencies:\n      - package: ZIPFoundation\n')
     info=app/'Info.plist';p=plistlib.loads(info.read_bytes())
-    p.update(CFBundleDisplayName='Барвиха Live',CFBundleShortVersionString='0.22.1',CFBundleVersion='31',
+    p.update(CFBundleDisplayName='Барвиха Live',CFBundleShortVersionString=LAUNCHER_VERSION,CFBundleVersion=str(LAUNCHER_BUILD),
         NSLocalNetworkUsageDescription='Подключение к локальному тестовому серверу, если его адрес задан в настройках.',
         UIAppFonts=['ttnorms_bold.ttf','ttnorms_extralight.ttf','ttnorms_bolditalic.ttf','ttnorms_blackitalic.ttf'])
     info.write_bytes(plistlib.dumps(p))
     # Raw file hashes include private bootstrap endpoints. Do not print its contents.
     changed=subprocess.check_output(['git','-C',str(candidate),'diff','--name-only'],text=True).splitlines()
-    report={'engineCommit':PIN,'version':'0.22.1','build':31,'bundleID':p['CFBundleIdentifier'],
+    report={'engineCommit':PIN,'version':LAUNCHER_VERSION,'build':LAUNCHER_BUILD,'bundleID':p['CFBundleIdentifier'],
         'launcherIntegrated':True,'resourceProfile':'barvikha-mobile-v16','firstInstall':'public HTTPS full source cache, then verified prepared runtime',
         'sourceFiles':{name:hashlib.sha256((candidate/name).read_bytes()).hexdigest() for name in changed},
         'deviceGameplayValidated':False}

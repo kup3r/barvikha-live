@@ -52,6 +52,10 @@ def run(runtime:Path,report:Path,stage2=False):
         Check(BVMod_Active(1,1)==0 && BVMod_Active(1,2)==0 && Scalar("SELECT count(*) AS value FROM account_moderation")>=4,"moderation expiry/revocations and history survive process restart");
         Check(Scalar("SELECT count(*) AS value FROM family_members")==2 && Scalar("SELECT leader_account_id AS value FROM families")==2,"both memberships and transferred leadership persist across real restart");
         Check(gChatFamily[0]>0 && gChatFamily[0]==Scalar("SELECT id AS value FROM families"),"real login after restart reloads family chat rights from persisted membership");
+        Check(Scalar("SELECT count(*) AS value FROM family_war_results WHERE first_score=1 AND second_score=0")==1,
+            "completed family round persists once after process restart and opponent disbanding");
+        BVWar_Command(0,"/fwar history");
+        Check(strfind(qDialogBody[0]," · 1:0")>=0,"family round history remains visible to a current family member on re-login");
         Check(BVMarker_Count()>=1 && Scalar("SELECT count(*) AS value FROM map_markers WHERE seq=1 AND status=3")==1 && Scalar("SELECT count(*) AS value FROM map_markers WHERE seq=2 AND status=2")==1,"published cache and archived marker persist across real restart");
         Check(BVStage_Qty(2,BV_ITEM_STAFF_CAP)==1 && Scalar("SELECT count(*) AS value FROM audit WHERE kind='staff_accessory'")==1,
             "confirmed self-grant stays once in real restart inventory");

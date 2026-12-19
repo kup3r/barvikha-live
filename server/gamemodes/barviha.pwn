@@ -152,6 +152,7 @@ forward bool:BVPhone_Migrate();
 forward bool:BVClothes_Migrate();
 forward BVClothes_Shop(playerid,markerID);
 forward bool:BVFuel_Migrate();
+forward bool:BVWar_MigrateHistory();
 forward bool:BVFuel_Read(account,owned,&units);
 forward bool:BVHousing_ExpireDue(now);
 forward BVWar_Pulse(now);
@@ -214,7 +215,7 @@ stock bool:BV_StoreOpen() {
     new DBResult:schemaVersion=BVDB_Query(gDatabase,"PRAGMA user_version");
     if(!schemaVersion)return false;
     new version=BVDB_Int(schemaVersion,"user_version");BVDB_Free(schemaVersion);
-    if(version>9){print("[Barviha] Unsupported database schema; refusing to overwrite progress.");return false;}
+    if(version>10){print("[Barviha] Unsupported database schema; refusing to overwrite progress.");return false;}
     if(!BV_Begin())return false;
     static const schema[][]={
         "CREATE TABLE IF NOT EXISTS accounts(id INTEGER PRIMARY KEY AUTOINCREMENT,login_key TEXT NOT NULL UNIQUE,login_hex TEXT NOT NULL,password_hash TEXT NOT NULL,password_scheme TEXT NOT NULL DEFAULT 'bcrypt-cp1251hex-v1',rus_hex TEXT NOT NULL,rus_enabled INTEGER NOT NULL CHECK(rus_enabled IN(0,1)),cash INTEGER NOT NULL DEFAULT 0 CHECK(cash>=0 AND cash<=2000000000),bank INTEGER NOT NULL DEFAULT 0 CHECK(bank>=0 AND bank<=2000000000),level INTEGER NOT NULL DEFAULT 1 CHECK(level>=1),xp INTEGER NOT NULL DEFAULT 0 CHECK(xp>=0),skin INTEGER NOT NULL DEFAULT 8,health REAL NOT NULL DEFAULT 100,armour REAL NOT NULL DEFAULT 0,x REAL NOT NULL DEFAULT 7,y REAL NOT NULL DEFAULT 20,z REAL NOT NULL DEFAULT 8,angle REAL NOT NULL DEFAULT 90,interior INTEGER NOT NULL DEFAULT 0,world INTEGER NOT NULL DEFAULT 0,play_seconds INTEGER NOT NULL DEFAULT 0,created_at INTEGER NOT NULL,last_login INTEGER NOT NULL DEFAULT 0,updated_at INTEGER NOT NULL)",
@@ -1201,7 +1202,7 @@ public bool:BV2_Migrate(version) {
         "CREATE INDEX IF NOT EXISTS owned_vehicles_owner ON owned_vehicles(account_id,id)"
     };
     for(new k=0;k<sizeof nextSchema;k++)if(!BV_SQL(nextSchema[k]))return false;
-    return BV5_Migrate() && BVBank_Migrate() && BVMod_Migrate() && BVFamily_Migrate() && BVMarker_Migrate() && BVHousing_Migrate() && BVQuest_Migrate() && BVBusiness_Migrate() && BVPhone_Migrate() && BVClothes_Migrate() && BVFuel_Migrate() && BV_SQL("PRAGMA user_version=9");
+    return BV5_Migrate() && BVBank_Migrate() && BVMod_Migrate() && BVFamily_Migrate() && BVMarker_Migrate() && BVHousing_Migrate() && BVQuest_Migrate() && BVBusiness_Migrate() && BVPhone_Migrate() && BVClothes_Migrate() && BVFuel_Migrate() && BVWar_MigrateHistory() && BV_SQL("PRAGMA user_version=10");
 }
 stock bool:BV2_Word(const text[],&cursor,dest[],size) {
     while(text[cursor]==' ')cursor++;
@@ -2221,6 +2222,10 @@ stock BVJobs_Active(account) {
     format(query,sizeof query,"SELECT COALESCE(max(id),0) AS value FROM route_runs WHERE account_id=%d AND status=1 AND active_key=1",account);
     return BV_Int(query,run) ? run:-1;
 }
+stock BVJobs_SiteLabel(site,label[],size) {
+    if(site<1 || site>sizeof gSites)return 0;
+    format(label,size,"%s",gSites[site-1][sName]);return 1;
+}
 stock BVJobs_Site(kind,step) {
     if(step<0 || step>2)return 0;
     static const courier[]={7,8,1},maintenance[]={1,3,7};
@@ -2310,7 +2315,7 @@ stock bool:BVJobs_Complete(playerid,run,step) {
     new message[140];format(message,sizeof message,"Этап %d/3 сдан. +%d руб. и %d опыта. %s",step+1,data[jrPay],data[jrXP],done ? "Заказ завершён.":"Следующая точка отмечена на карте.");
     SendClientMessage(playerid,COLOR_INFO,message);BV2_InventorySnapshot(playerid,false);
     if(done)BV2_GPS(playerid,0);else BVJobs_Mark(playerid);
-    if(questAdvanced)SendClientMessage(playerid,COLOR_INFO,"Первые шаги: заказ завершён. Внесите деньги на свой счёт через /deposit или откройте /quests.");
+    if(questAdvanced)BVQuest_Notify(playerid,3);
     return true;
 }
 stock bool:BVJobs_Cancel(playerid,run) {
@@ -3436,7 +3441,7 @@ stock bool:BVBank_Apply(playerid,order) {
     if(!BV_SQL(query) || !BV_Int("SELECT changes() AS value",changes) || changes!=1 ||
        (kind==1 && !BVQuest_InTxAdvance(account,3,questAdvanced)) || !BV_Audit(account,"bank_operation",detail) || !BV_Commit()){BV_Rollback();return false;}
     gBankOrder[playerid]=0;BV5_SyncCash(account);BV5_SyncCash(target);
-    if(questAdvanced)SendClientMessage(playerid,COLOR_INFO,"Первые шаги выполнены. Заберите награду через /quests.");
+    if(questAdvanced)BVQuest_Notify(playerid,4);
     new online=BV2_Online(target);if(target!=account && online!=INVALID_PLAYER_ID){new line[145];format(line,sizeof line,"Получен %s: %d руб. от аккаунта #%d.",kind==3 ? "банковский перевод":"платёж наличными",amount,account);SendClientMessage(online,COLOR_INFO,line);}
     return true;
 }
@@ -3475,10 +3480,14 @@ stock BVBank_History(playerid) {
     BVDB_Free(r);
     if(!count)format(body,sizeof body,"Операций пока нет.");ShowPlayerDialog(playerid,BV5_NewDialog(playerid,14),DIALOG_STYLE_MSGBOX,"Последние 10 операций",body,"В банк","Закрыть");
 }
+stock BVBank_Amount(playerid,kind) {
+    if(kind!=1 && kind!=2)return;
+    ShowPlayerDialog(playerid,BV5_NewDialog(playerid,10,kind),DIALOG_STYLE_INPUT,"Сумма операции","Введите сумму в рублях, 1–1000000.","Далее","Отмена");
+}
 stock BVBank_Dialog(playerid,action,target,response,listitem,const input[]) {
     if(!response){if(action==13)BVBank_Cancel(playerid);return 1;}
     if(action==9){
-        if(listitem>=0 && listitem<2)ShowPlayerDialog(playerid,BV5_NewDialog(playerid,10,listitem+1),DIALOG_STYLE_INPUT,"Сумма операции","Введите сумму в рублях, 1–1000000.","Далее","Отмена");
+        if(listitem>=0 && listitem<2)BVBank_Amount(playerid,listitem+1);
         else if(listitem==2)ShowPlayerDialog(playerid,BV5_NewDialog(playerid,11),DIALOG_STYLE_INPUT,"Банковский перевод","Введите онлайн ID получателя и сумму через пробел. Например: 5 1000. Комиссия 0.","Далее","Отмена");
         else if(listitem==3)BVBank_History(playerid);
     }else if(action==10){new amount;if(!BV2_Number(input,amount) || !BVBank_Request(playerid,target,amount))SendClientMessage(playerid,COLOR_INFO,"Недопустимая сумма или состояние игрока. /bank");}
@@ -3686,7 +3695,7 @@ public OnDialogResponse(playerid,dialogid,response,listitem,inputtext[]) {
     if(BVJobs_Dialog(playerid,dialogid,response,listitem))return 1;
     if(BVMarker_MenuReply(playerid,dialogid,response,listitem))return 1;
     if(BVHousing_Dialog(playerid,dialogid,response,listitem))return 1;
-    if(BVQuest_Reply(playerid,dialogid,response))return 1;
+    if(BVQuest_Reply(playerid,dialogid,response,listitem))return 1;
     if(BVBusiness_Dialog(playerid,dialogid,response,listitem))return 1;
     if(BVPhone_Dialog(playerid,dialogid,response,listitem,inputtext))return 1;
     if(BVClothes_Dialog(playerid,dialogid,response,listitem))return 1;

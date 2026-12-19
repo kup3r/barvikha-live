@@ -5,7 +5,7 @@
 #define BV_QUEST_REWARD (200)
 #define BV_QUEST_INTENT_SECONDS (60)
 
-new gQuestDialog[MAX_PLAYERS],gQuestSerial[MAX_PLAYERS],gQuestIntent[MAX_PLAYERS][5];
+new gQuestDialog[MAX_PLAYERS],gQuestSerial[MAX_PLAYERS],gQuestIntent[MAX_PLAYERS][7];
 
 public bool:BVQuest_Migrate() {
     return BV_SQL("CREATE TABLE IF NOT EXISTS starter_quest(account_id INTEGER PRIMARY KEY REFERENCES accounts(id),stage INTEGER NOT NULL CHECK(stage BETWEEN 1 AND 5),started_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,claimed_at INTEGER,CHECK((stage=5 AND claimed_at IS NOT NULL) OR (stage<5 AND claimed_at IS NULL)))");
@@ -19,6 +19,14 @@ stock BVQuest_Stage(account) {
     new query[240],stage;
     format(query,sizeof query,"SELECT COALESCE(max(stage),0) AS value FROM starter_quest WHERE account_id=%d",account);
     return BV_Int(query,stage) ? stage:-1;
+}
+stock BVQuest_Notify(playerid,stage) {
+    switch(stage){
+        case 2:SendClientMessage(playerid,COLOR_INFO,"Первые шаги · 1/3: вокзал найден. /quests — работа и GPS до остановки.");
+        case 3:SendClientMessage(playerid,COLOR_INFO,"Первые шаги · 2/3: заказ завершён. /quests — внести деньги на свой счёт.");
+        case 4:SendClientMessage(playerid,COLOR_INFO,"Первые шаги · 3/3: взнос подтверждён. /quests — забрать награду.");
+        case 5:{new line[100];format(line,sizeof line,"Первые шаги · 3/3: награда получена, +%d игровых руб.",BV_QUEST_REWARD);SendClientMessage(playerid,COLOR_INFO,line);}
+    }
 }
 // Stage 2 to 3 and 3 to 4 join the existing paid job/bank transaction. If the quest
 // is absent or at another stage this is an ordinary successful no-op.
@@ -37,7 +45,7 @@ stock BVQuest_Arrived(playerid,site) {
     // Called only by the real GPS arrival path, which rechecks server position.
     new advanced;
     if(!BVQuest_InTxAdvance(gA[playerid][aID],1,advanced) || !BV_Commit()){BV_Rollback();return;}
-    if(advanced)SendClientMessage(playerid,COLOR_INFO,"Первые шаги: вокзал найден. Теперь завершите заказ через /jobs. Подробности: /quests.");
+    if(advanced)BVQuest_Notify(playerid,2);
 }
 stock bool:BVQuest_Start(playerid) {
     if(!BVQuest_Player(playerid) || !BV_Begin())return false;
@@ -61,8 +69,10 @@ stock bool:BVQuest_Claim(playerid) {
 }
 stock BVQuest_Show(playerid) {
     if(!BVQuest_Player(playerid))return SendClientMessage(playerid,COLOR_INFO,"Первые шаги откроются после входа в игру.");
-    new stage=BVQuest_Stage(gA[playerid][aID]),body[490],button[12];
+    new stage=BVQuest_Stage(gA[playerid][aID]),body[490],button[12],title[58];
     if(stage<0)return SendClientMessage(playerid,COLOR_INFO,"Не удалось открыть задания. Повторите позже.");
+    format(title,sizeof title,"Первые шаги · %d/3 выполнено",min(3,max(0,stage-1)));
+    gQuestIntent[playerid][5]=0;gQuestIntent[playerid][6]=0;
     switch(stage){
         case 0:{
             format(body,sizeof body,"Три первых задания: добраться до вокзала, выполнить заказ и пополнить свой банковский счёт. Награда: %d игровых руб. за все три. Задания необязательны.",BV_QUEST_REWARD);
@@ -73,12 +83,23 @@ stock BVQuest_Show(playerid) {
             format(button,sizeof button,"Маршрут");
         }
         case 2:{
-            format(body,sizeof body,"2/3 · Первый заказ\n\nУ остановки (/gps 4) откройте /jobs и выберите курьера или подсобного рабочего. У каждой задачи дождитесь готовности и сдайте этап через /work. Нужен один полный заказ из трёх этапов и свободная ячейка для рабочего предмета.");
-            format(button,sizeof button,"Работы");
+            new data[BV_ROUTE_DATA],progress[75],target[65];
+            if(BVJobs_Read(gA[playerid][aID],0,data)){
+                new site=BVJobs_Site(data[jrKind],data[jrStep]);
+                if(!BVJobs_SiteLabel(site,target,sizeof target))return SendClientMessage(playerid,COLOR_INFO,"Маршрут задания временно недоступен.");
+                gQuestIntent[playerid][5]=data[jrID];gQuestIntent[playerid][6]=data[jrStep];
+                format(progress,sizeof progress,"Этап %d/3 · %d/%d с",data[jrStep]+1,data[jrSeconds],data[jrRequired]);
+            }else{
+                format(progress,sizeof progress,"%s",BVStage_ActiveRun(gA[playerid][aID])>0 ?
+                    "Упаковка не засчитывается" : "Выберите курьера или рабочего");
+                format(target,sizeof target,"Остановка · GPS 4");
+            }
+            format(body,sizeof body,"Действие\tТекущая цель\nОткрыть работы\t%s\nПоставить GPS\t%s",progress,target);
+            format(button,sizeof button,"Выбрать");
         }
         case 3:{
             format(body,sizeof body,"3/3 · Свой банковский счёт\n\nВнесите любую допустимую сумму от 1 руб. через /deposit или в меню банка, затем подтвердите. Это ваши деньги: их можно снять позже.");
-            format(button,sizeof button,"Банк");
+            format(button,sizeof button,"К взносу");
         }
         case 4:{
             format(body,sizeof body,"Все три задания выполнены. Заберите %d игровых руб. Награда выдаётся только один раз на аккаунт.",BV_QUEST_REWARD);
@@ -93,10 +114,11 @@ stock BVQuest_Show(playerid) {
     gQuestDialog[playerid]=BV_QUEST_DIALOG_BASE+gQuestSerial[playerid];
     gQuestIntent[playerid][0]=gA[playerid][aID];gQuestIntent[playerid][1]=gA[playerid][aSession];
     gQuestIntent[playerid][2]=gAuthEpoch[playerid];gQuestIntent[playerid][3]=gettime();gQuestIntent[playerid][4]=stage;
-    ShowPlayerDialog(playerid,gQuestDialog[playerid],DIALOG_STYLE_MSGBOX,"Первые шаги",body,button,stage<5 ? "Отмена":"");
+    ShowPlayerDialog(playerid,gQuestDialog[playerid],stage==2 ? DIALOG_STYLE_TABLIST_HEADERS:DIALOG_STYLE_MSGBOX,
+        title,body,button,stage==2 ? "Закрыть":stage<5 ? "Отмена":"");
     return 1;
 }
-stock BVQuest_Reply(playerid,dialogid,response) {
+stock BVQuest_Reply(playerid,dialogid,response,listitem=0) {
     if(dialogid<BV_QUEST_DIALOG_BASE || dialogid>=BV_QUEST_DIALOG_BASE+BV_QUEST_DIALOG_COUNT || dialogid!=gQuestDialog[playerid])return 0;
     BVQuest_Reset(playerid);
     new age=gettime()-gQuestIntent[playerid][3];
@@ -110,14 +132,21 @@ stock BVQuest_Reply(playerid,dialogid,response) {
             SendClientMessage(playerid,COLOR_INFO,"Не удалось начать задания. Повторите /quests.");
         }
         case 1:BV2_GPS(playerid,BV_QUEST_STATION);
-        case 2:BVJobs_Menu(playerid);
-        case 3:BVBank_Menu(playerid);
+        case 2:{
+            if(listitem==0)BVJobs_Menu(playerid);
+            else if(listitem==1){
+                new data[BV_ROUTE_DATA];
+                if(BVJobs_Read(gA[playerid][aID],0,data)){
+                    if(data[jrID]!=gQuestIntent[playerid][5] || data[jrStep]!=gQuestIntent[playerid][6])return BVQuest_Show(playerid);
+                    BV2_GPS(playerid,BVJobs_Site(data[jrKind],data[jrStep]));
+                }else if(gQuestIntent[playerid][5] || BVJobs_Active(gA[playerid][aID])!=0)return BVQuest_Show(playerid);
+                else BV2_GPS(playerid,4);
+            }
+        }
+        case 3:BVBank_Amount(playerid,1);
         case 4:{
             if(!BVQuest_Claim(playerid))SendClientMessage(playerid,COLOR_INFO,"Награда не выдана. Проверьте лимит наличных и повторите /quests.");
-            else{
-                new line[120];format(line,sizeof line,"Первые шаги завершены. Получено %d игровых руб.",BV_QUEST_REWARD);
-                SendClientMessage(playerid,COLOR_INFO,line);return BVQuest_Show(playerid);
-            }
+            else{BVQuest_Notify(playerid,5);return BVQuest_Show(playerid);}
         }
     }
     return 1;

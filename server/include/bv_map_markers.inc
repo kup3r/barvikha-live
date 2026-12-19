@@ -9,6 +9,9 @@
 #define BV_MARKER_DRAFT (1)
 #define BV_MARKER_PUBLISHED (2)
 #define BV_MARKER_ARCHIVED (3)
+#define BV_MARKER_HOUSE (1)
+#define BV_MARKER_BUSINESS (2)
+#define BV_MARKER_ARENA (3)
 
 enum BV_MARKER_ROW {mkID,mkKind,mkStatus,mkName[29],Float:mkX,Float:mkY,Float:mkZ}
 new gMarkerPublished[BV_MARKER_PUBLISHED_CAP][BV_MARKER_ROW],gMarkerPublishedCount;
@@ -19,7 +22,9 @@ new gMarkerMenuRows[MAX_PLAYERS][BV_MARKER_PUBLISHED_CAP];
 
 public bool:BVMarker_Migrate() {
     return BV_SQL("CREATE TABLE IF NOT EXISTS map_markers(seq INTEGER PRIMARY KEY AUTOINCREMENT CHECK(seq BETWEEN 1 AND 1999999000),kind INTEGER NOT NULL CHECK(kind IN(1,2)),status INTEGER NOT NULL CHECK(status IN(1,2,3)),name_hex TEXT NOT NULL CHECK(length(name_hex) BETWEEN 6 AND 56),x REAL NOT NULL CHECK(x BETWEEN -3000 AND 3000),y REAL NOT NULL CHECK(y BETWEEN -3000 AND 3000),z REAL NOT NULL CHECK(z BETWEEN -50 AND 1500),created_by INTEGER NOT NULL REFERENCES accounts(id),created_at INTEGER NOT NULL,changed_by INTEGER NOT NULL REFERENCES accounts(id),changed_at INTEGER NOT NULL)") &&
-           BV_SQL("CREATE INDEX IF NOT EXISTS map_markers_status ON map_markers(status,seq)");
+           BV_SQL("CREATE INDEX IF NOT EXISTS map_markers_status ON map_markers(status,seq)") &&
+           BV_SQL("CREATE TABLE IF NOT EXISTS map_marker_arenas(marker_seq INTEGER PRIMARY KEY REFERENCES map_markers(seq))") &&
+           BV_SQL("CREATE VIEW IF NOT EXISTS map_marker_rows AS SELECT m.seq,CASE WHEN a.marker_seq IS NULL THEN m.kind ELSE 3 END AS kind,m.status,m.name_hex,m.x,m.y,m.z FROM map_markers m LEFT JOIN map_marker_arenas a ON a.marker_seq=m.seq");
 }
 
 stock bool:BVMarker_ValidPosition(Float:x,Float:y,Float:z) {
@@ -34,14 +39,14 @@ stock bool:BVMarker_ReadRow(DBResult:result,data[BV_MARKER_ROW]) {
     BVDB_String(result,"name_hex",hex,sizeof hex);
     if(!BV_Unhex(hex,data[mkName],29) || strlen(data[mkName])<3)return false;
     for(new i=0;data[mkName][i];i++)if(data[mkName][i]<32 || data[mkName][i]==127 || data[mkName][i]==152)return false;
-    return data[mkKind]>=1 && data[mkKind]<=2 && data[mkStatus]>=1 && data[mkStatus]<=3 &&
+    return data[mkKind]>=BV_MARKER_HOUSE && data[mkKind]<=BV_MARKER_ARENA && data[mkStatus]>=1 && data[mkStatus]<=3 &&
            BVMarker_ValidPosition(data[mkX],data[mkY],data[mkZ]);
 }
 
 public bool:BVMarker_LoadPublished() {
     gMarkerPublishedCount=0;
     new query[190];
-    format(query,sizeof query,"SELECT seq,kind,status,name_hex,x,y,z FROM map_markers WHERE status=2 ORDER BY seq LIMIT %d",BV_MARKER_PUBLISHED_CAP+1);
+    format(query,sizeof query,"SELECT seq,kind,status,name_hex,x,y,z FROM map_marker_rows WHERE status=2 ORDER BY seq LIMIT %d",BV_MARKER_PUBLISHED_CAP+1);
     new DBResult:result=BVDB_Query(gDatabase,query);
     if(!result)return false;
     new count=BVDB_Rows(result);
@@ -55,7 +60,13 @@ public bool:BVMarker_LoadPublished() {
 
 stock BVMarker_Count(){return gMarkerPublishedCount;}
 stock BVMarker_Label(const data[BV_MARKER_ROW],label[],size) {
-    format(label,size,"%s: %s",data[mkKind]==1 ? "Дом":"Бизнес",data[mkName]);
+    new kind[14];
+    switch(data[mkKind]){
+        case BV_MARKER_HOUSE:format(kind,sizeof kind,"Дом");
+        case BV_MARKER_ARENA:format(kind,sizeof kind,"Арена");
+        default:format(kind,sizeof kind,"Бизнес");
+    }
+    format(label,size,"%s: %s",kind,data[mkName]);
 }
 public bool:BVMarker_Destination(id,label[],size,&Float:x,&Float:y,&Float:z) {
     for(new i=0;i<gMarkerPublishedCount;i++)if(gMarkerPublished[i][mkID]==id){
@@ -83,7 +94,7 @@ stock BVMarker_Reset(playerid) {
 }
 stock BVMarker_Menu(playerid) {
     new body[1500],line[62],label[40],count=gMarkerPublishedCount;
-    if(!count){SendClientMessage(playerid,COLOR_INFO,"Пока нет опубликованных меток домов и бизнесов.");return;}
+    if(!count){SendClientMessage(playerid,COLOR_INFO,"Пока нет опубликованных меток домов, бизнесов и арен.");return;}
     for(new i=0;i<count;i++){
         BVMarker_Label(gMarkerPublished[i],label,sizeof label);
         format(line,sizeof line,"%d · %s\n",gMarkerPublished[i][mkID],label);strcat(body,line,sizeof body);
@@ -91,7 +102,7 @@ stock BVMarker_Menu(playerid) {
     }
     gMarkerMenu[playerid]=BV_MARKER_DIALOG_BASE+(gMarkerMenuSerial[playerid]++ % BV_MARKER_DIALOG_COUNT);
     gMarkerMenuEpoch[playerid]=gAuthEpoch[playerid];gMarkerMenuCount[playerid]=count;
-    ShowPlayerDialog(playerid,gMarkerMenu[playerid],DIALOG_STYLE_LIST,"GPS · дома и бизнесы",body,"Выбрать","Закрыть");
+    ShowPlayerDialog(playerid,gMarkerMenu[playerid],DIALOG_STYLE_LIST,"GPS · дома, бизнесы и арены",body,"Выбрать","Закрыть");
 }
 stock BVMarker_MenuReply(playerid,dialogid,response,listitem) {
     if(dialogid<BV_MARKER_DIALOG_BASE || dialogid>=BV_MARKER_DIALOG_BASE+BV_MARKER_DIALOG_COUNT)return 0;
@@ -109,7 +120,7 @@ stock bool:BVMarker_Editor(playerid) {
 }
 
 stock BVMarker_Draft(playerid,kind,const input[]) {
-    if(!BVMarker_Editor(playerid) || (kind!=1 && kind!=2))return 0;
+    if(!BVMarker_Editor(playerid) || kind<BV_MARKER_HOUSE || kind>BV_MARKER_ARENA)return 0;
     new label[29],hex[57];
     if(!BV4_Clean(input,label,sizeof label) || strlen(label)<3)return 0;
     for(new i=0;label[i];i++)if(label[i]==127 || label[i]==152)return 0;
@@ -118,10 +129,15 @@ stock BVMarker_Draft(playerid,kind,const input[]) {
     if(!BVMarker_ValidPosition(x,y,z) || !BV_Begin())return 0;
     new query[450],detail[180],account=gA[playerid][aID],now=gettime(),seq,changes;
     format(query,sizeof query,"INSERT INTO map_markers(kind,status,name_hex,x,y,z,created_by,created_at,changed_by,changed_at) SELECT %d,1,'%s',%.4f,%.4f,%.4f,%d,%d,%d,%d WHERE (SELECT count(*) FROM map_markers WHERE status=1)<%d",
-        kind,hex,x,y,z,account,now,account,now,BV_MARKER_DRAFT_CAP);
+        kind==BV_MARKER_ARENA ? BV_MARKER_BUSINESS:kind,hex,x,y,z,account,now,account,now,BV_MARKER_DRAFT_CAP);
     if(!BV_SQL(query) || !BV_Int("SELECT changes() AS value",changes) || changes!=1 ||
        !BV_Int("SELECT last_insert_rowid() AS value",seq) || seq<1 || seq>BV_MARKER_LAST-BV_MARKER_OFFSET){
         BV_Rollback();return 0;
+    }
+    if(kind==BV_MARKER_ARENA){
+        // Compatibility base row and explicit arena role are committed or rolled back together.
+        format(query,sizeof query,"INSERT INTO map_marker_arenas(marker_seq) VALUES(%d)",seq);
+        if(!BV_SQL(query)){BV_Rollback();return 0;}
     }
     new id=seq+BV_MARKER_OFFSET;
     format(detail,sizeof detail,"id:%d kind:%d xyz:%.3f,%.3f,%.3f name:%s",id,kind,x,y,z,label);
@@ -132,7 +148,7 @@ stock BVMarker_Draft(playerid,kind,const input[]) {
 stock bool:BVMarker_FindRow(id,data[BV_MARKER_ROW]) {
     if(id<BV_MARKER_FIRST || id>BV_MARKER_LAST)return false;
     new query[190];
-    format(query,sizeof query,"SELECT seq,kind,status,name_hex,x,y,z FROM map_markers WHERE seq=%d",id-BV_MARKER_OFFSET);
+    format(query,sizeof query,"SELECT seq,kind,status,name_hex,x,y,z FROM map_marker_rows WHERE seq=%d",id-BV_MARKER_OFFSET);
     new DBResult:result=BVDB_Query(gDatabase,query);
     if(!result)return false;
     new bool:read=BVDB_Rows(result)==1 && BVMarker_ReadRow(result,data);
@@ -201,7 +217,7 @@ stock bool:BVMarker_Change(playerid,id,bool:publish,const input[]) {
 }
 
 stock BVMarker_AdminList(playerid) {
-    new DBResult:result=BVDB_Query(gDatabase,"SELECT seq,kind,status,name_hex,x,y,z FROM map_markers ORDER BY status,seq DESC LIMIT 20");
+    new DBResult:result=BVDB_Query(gDatabase,"SELECT seq,kind,status,name_hex,x,y,z FROM map_marker_rows ORDER BY status,seq DESC LIMIT 20");
     if(!result){SendClientMessage(playerid,COLOR_INFO,"Хранилище меток временно недоступно.");return;}
     new count=BVDB_Rows(result),data[BV_MARKER_ROW],body[1700],line[78],label[40];
     for(new i=0;i<count;i++){
@@ -222,11 +238,14 @@ stock BVMarker_Command(playerid,const cmd[]) {
     new cursor,head[18],action[16],one[18],id,line[145];
     if(!BV2_Word(cmd,cursor,head,sizeof head) || strcmp(head,"/gpsmarker",true))return 0;
     if(!BVStaff_Level(playerid,6)){SendClientMessage(playerid,COLOR_INFO,"Метки редактирует Основатель после /alogin.");return 1;}
-    if(!cmd[cursor])SendClientMessage(playerid,COLOR_INFO,"/gpsmarker list | draft house|business Название | review ID | publish/deactivate ID причина");
+    if(!cmd[cursor])SendClientMessage(playerid,COLOR_INFO,"/gpsmarker list | draft house|business|arena Название | review ID | publish/deactivate ID причина");
     else if(BV2_Word(cmd,cursor,action,sizeof action)){
         if(!strcmp(action,"list",true) && !cmd[cursor])BVMarker_AdminList(playerid);
         else if(!strcmp(action,"draft",true) && BV2_Word(cmd,cursor,one,sizeof one)){
-            new kind=!strcmp(one,"house",true) ? 1:!strcmp(one,"business",true) ? 2:0;
+            new kind;
+            if(!strcmp(one,"house",true))kind=BV_MARKER_HOUSE;
+            else if(!strcmp(one,"business",true))kind=BV_MARKER_BUSINESS;
+            else if(!strcmp(one,"arena",true))kind=BV_MARKER_ARENA;
             id=BVMarker_Draft(playerid,kind,cmd[cursor]);
             if(id>0){format(line,sizeof line,"Черновик %d сохранён. /gpsmarker review %d",id,id);SendClientMessage(playerid,COLOR_INFO,line);}
             else SendClientMessage(playerid,COLOR_INFO,"Черновик не создан. Нужна свежая позиция пешком на улице, 3–28 символов в названии и место в списке.");

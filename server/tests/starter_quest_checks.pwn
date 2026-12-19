@@ -22,6 +22,14 @@ stock QQuest_Arrival() {
     Check(BVQuest_Stage(account)==1,"stale movement cannot complete the station objective");
     QJobPlace(1,5);BVQuest_Command(1,"/quests");BVQuest_Reply(1,gQuestDialog[1],1);BV2_CheckGPS(1);
     Check(BVQuest_Stage(account)==2 && gGPSNext[1]==0,"fresh arrival at the existing station advances a single stage");
+    BVQuest_Command(1,"/quests");dialog=gQuestDialog[1];
+    Check(strfind(qDialogTitle[1],"1/3")>=0 && strfind(qDialogBody[1],"Остановка")>=0,"starter journal shows completed count and verified next location");
+    BVQuest_Reply(1,dialog,1,99);Check(gGPSNext[1]==0,"hidden journal row cannot route");
+    BVQuest_Command(1,"/quests");dialog=gQuestDialog[1];BVQuest_Reply(1,dialog,0,1);
+    Check(gGPSNext[1]==0,"closing starter journal keeps GPS untouched");
+    BVQuest_Command(1,"/quests");BVQuest_Reply(1,gQuestDialog[1],1,1);
+    Check(gGPSNext[1]==4 && BVQuest_Stage(account)==2,"journey shortcut sets normal work meetup waypoint without credit");
+
     BVQuest_Command(1,"/quests");BVQuest_Reply(1,gQuestDialog[1],1);
     Check(gJobsDialog[1]==qDialog[1] && BVQuest_Stage(account)==2,"quest opens actual jobs menu without giving credit");
     Check(!BVQuest_Claim(1) && BVQuest_Stage(account)==2,"forged early claim grants no reward");

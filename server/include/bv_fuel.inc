@@ -205,14 +205,21 @@ stock BVFuel_Command(playerid,const cmd[]) {
         return 1;
     }
     if(strcmp(head,"/fuel",true))return 0;
+    if(gBizIntent[playerid][biAction]==bizFuelStations)BVBusiness_Reset(playerid);
     BVFuel_Cancel(playerid);
     if(!cmd[cursor]){
-        new line[135];
-        if(BVFuel_Player(playerid) && BVFuel_OwnCar(playerid))format(line,sizeof line,"Топливо личной машины: %d / %d. /fuel ID [количество] у АЗС.",gFuelLevel[playerid],BV_FUEL_CAPACITY);
+        new line[195];
+        if(BVFuel_Player(playerid) && BVFuel_OwnCar(playerid))format(line,sizeof line,"Топливо личной машины: %d / %d. /fuel ID [количество] у АЗС. /fuel stations — список.",gFuelLevel[playerid],BV_FUEL_CAPACITY);
         else format(line,sizeof line,"Сначала вызовите свою машину через /mycars.");
         SendClientMessage(playerid,COLOR_INFO,line);return 1;
     }
-    new bool:ok=BV2_Word(cmd,cursor,value,sizeof value) && BV2_Number(value,marker);
+    new bool:parsed=BV2_Word(cmd,cursor,value,sizeof value);
+    if(parsed && !strcmp(value,"stations",true)){
+        if(!cmd[cursor])BVBusiness_FuelStations(playerid);
+        else SendClientMessage(playerid,COLOR_INFO,"/fuel stations — действующие АЗС.");
+        return 1;
+    }
+    new bool:ok=parsed && BV2_Number(value,marker);
     if(ok && cmd[cursor])ok=BV2_Word(cmd,cursor,value,sizeof value) && BV2_Number(value,units) && units>0 && units<=BV_FUEL_CAPACITY && !cmd[cursor];
     if(!ok || !BVFuel_Quote(playerid,marker,units))SendClientMessage(playerid,COLOR_INFO,"/fuel ID [ед.] · припаркуйте свою машину у действующей АЗС. Проверьте место в баке.");
     return 1;

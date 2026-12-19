@@ -99,8 +99,9 @@ def patch(app:Path):
         if mapClient != nil {
             map.onGPS={[weak self,weak mapClient] id in
                 guard let self,self.isCurrentBarvikhaMapSession(mapClient,mapGeneration),
-                      id==0 || self.barvikhaClientState.places.contains(where:{$0.id==id}) else{return}
+                      id==0 || self.barvikhaClientState.places.contains(where:{$0.id==id}) else{return false}
                 self.network.sendChat("/gps \\(id)")
+                return true
             }
             map.onToggleFavorite={[weak self,weak mapClient] id in
                 guard let self,self.isCurrentBarvikhaMapSession(mapClient,mapGeneration)else{return nil}

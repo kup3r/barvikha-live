@@ -9,6 +9,76 @@ stock QPhoneShopDevice(playerid) {
     BVPhone_Dialog(playerid,qDialog[playerid],1,0,"");
     return qDialog[playerid];
 }
+stock QPhoneOpenReply(playerid) {
+    BVPhone_Command(playerid,"/phone inbox");
+    BVPhone_Dialog(playerid,qDialog[playerid],1,0,"");
+    BVPhone_Dialog(playerid,qDialog[playerid],1,0,"");
+    return qDialog[playerid];
+}
+stock QPhoneReply(first,second) {
+    new query[300],number[7],balance,compose,unused[82],epoch;
+    format(query,sizeof query,"UPDATE phone_sims SET balance=15 WHERE account_id=%d",second);
+    Check(BV_SQL(query),"seed a real SMS fee on the reply SIM");
+    compose=QPhoneOpenReply(1);
+    Check(gPhoneIntent[1][piAction]==pInboxReply && qDialogStyle[1]==_:DIALOG_STYLE_INPUT &&
+          strfind(qDialogBody[1],"Кому: 00123")>=0 && BVPhone_Active(1,number,sizeof number,balance) && balance==15,
+          "Reply uses the exact number with leading zeros and opening it does not debit");
+    BVPhone_Dialog(1,compose,0,0,"cancel is not a send");
+    Check(gPhoneIntent[1][piAction]==pInboxRead && strfind(qDialogBody[1],"Секретная_Проверка")>=0,
+          "Cancel returns to the exact source SMS without sending");
+    BVPhone_Dialog(1,qDialog[1],0,0,"");
+    Check(gPhoneIntent[1][piAction]==pInboxList,"secondary button in message detail returns to the list");
+
+    compose=QPhoneOpenReply(1);
+    for(new i=0;i<81;i++)unused[i]='a';
+    BVPhone_Dialog(1,compose,1,0,unused);
+    compose=QPhoneOpenReply(1);BVPhone_Dialog(1,compose,1,0,"   ");
+    Check(BVPhone_Active(1,number,sizeof number,balance) && balance==15 &&
+          Scalar("SELECT count(*) AS value FROM phone_sms")==1,"empty and overlong SMS replies debit nothing");
+    compose=QPhoneOpenReply(1);epoch=gAuthEpoch[1];gAuthEpoch[1]++;
+    BVPhone_Dialog(1,compose,1,0,"wrong session");gAuthEpoch[1]=epoch;
+    Check(!gPhoneIntent[1][piDialog] && Scalar("SELECT count(*) AS value FROM phone_sms")==1,"wrong auth epoch consumes intent without sending");
+    compose=QPhoneOpenReply(1);gPhoneIntent[1][piUntil]=gettime();
+    BVPhone_Dialog(1,compose,1,0,"expired draft");
+    Check(!gPhoneIntent[1][piDialog] && Scalar("SELECT count(*) AS value FROM phone_sms")==1,"expired draft does not send");
+    compose=QPhoneOpenReply(1);BVPhone_Command(1,"/phone eject");
+    BVPhone_Dialog(1,compose,1,0,"SIM absent");BVPhone_Command(1,"/phone insert");
+    Check(BVPhone_Active(1,number,sizeof number,balance) && balance==15 && Scalar("SELECT count(*) AS value FROM phone_sms")==1,
+          "removing SIM before pressing Send does not charge or send");
+
+    format(query,sizeof query,"INSERT INTO phone_sms(sender,recipient,body_hex,created_at) VALUES(%d,%d,'726574656e74696f6e',1704067200)",first,second);
+    Check(BV_SQL(query),"seed one source row that can expire during a draft");
+    compose=QPhoneOpenReply(1);
+    Check(gPhoneIntent[1][piAction]==pInboxReply && BV_SQL("DELETE FROM phone_sms WHERE created_at=1704067200"),
+          "drop exact retained source while its valid reply draft is open");
+    BVPhone_Dialog(1,compose,1,0,"source expired");
+    Check(BVPhone_Active(1,number,sizeof number,balance) && balance==15 && Scalar("SELECT count(*) AS value FROM phone_sms")==1,
+          "removed source cannot be replaced by another incoming SMS from the same number");
+    format(query,sizeof query,"INSERT INTO account_moderation(account_id,kind,issuer,reason_hex,created_at,expires_at) VALUES(%d,1,%d,'666978747572652d7265706c79',%d,%d)",
+        second,first,gettime(),gettime()+60);
+    gPhoneNextText[1]=0;
+    Check(BV_SQL(query) && BVMod_Muted(1),"seed the existing real SMS moderation gate");
+    compose=QPhoneOpenReply(1);BVPhone_Dialog(1,compose,1,0,"muted");
+    Check(BVPhone_Active(1,number,sizeof number,balance) && balance==15 && Scalar("SELECT count(*) AS value FROM phone_sms")==1,
+          "Reply uses the existing mute gate and makes no debit");
+    Check(BV_SQL("DELETE FROM account_moderation WHERE reason_hex='666978747572652d7265706c79'"),"restore synthetic moderation state");
+
+    compose=QPhoneOpenReply(1);qConnected[0]=false;
+    BVPhone_Dialog(1,compose,1,0,"Ответ без номера");BVPhone_Dialog(1,compose,1,0,"replay");qConnected[0]=true;
+    Check(BVPhone_Active(1,number,sizeof number,balance) && balance==10 && Scalar("SELECT count(*) AS value FROM phone_sms")==2,
+          "explicit Send for an offline recipient stores exactly one reply and charges one fee despite replay");
+    compose=QPhoneOpenReply(1);BVPhone_Dialog(1,compose,1,0,"rapid second reply");
+    Check(BVPhone_Active(1,number,sizeof number,balance) && balance==10 && Scalar("SELECT count(*) AS value FROM phone_sms")==2,
+          "Reply uses the existing SMS cooldown even if a fresh dialog is opened");
+    BVPhone_Command(0,"/phone inbox");BVPhone_Dialog(0,qDialog[0],1,0,"");
+    Check(strfind(qDialogBody[0],"От 000456")>=0 && strfind(qDialogBody[0],"Ответ без номера")>=0 &&
+          Scalar("SELECT count(*) AS value FROM audit WHERE kind LIKE 'phone_sms%'")==0,
+          "intended recipient alone receives the real reply with the sender's unchanged six digits");
+    format(query,sizeof query,"DELETE FROM phone_sms WHERE sender=%d AND recipient=%d",second,first);
+    Check(BV_SQL(query),"clear only synthetic reply traffic before restart");
+    format(query,sizeof query,"UPDATE phone_sims SET balance=0 WHERE account_id=%d",second);
+    Check(BV_SQL(query),"restore original SIM funds for shared restart fixture");
+}
 stock QPhoneInbox(first,second) {
     new query[300],line[24],hex[48],list,detail,anchor,id,session,number[7],previous,after;
     Check(BVPhone_Active(0,number,sizeof number,previous) && previous==95,"inbox fixture starts after one real offline SMS");
@@ -39,7 +109,7 @@ stock QPhoneInbox(first,second) {
     BVPhone_Dialog(1,list,1,0,"");
     Check(strfind(qDialogBody[1],"fixture-sms-18")>=0 && strfind(qDialogBody[1],"new-arrival")<0,
           "new arrival does not replace selected SMS in the current list");
-    BVPhone_Dialog(1,qDialog[1],1,0,"");
+    BVPhone_Dialog(1,qDialog[1],0,0,"");
     Check(gPhoneInboxAnchor[1]==anchor && gPhoneInboxRows[1][0]==id && strfind(qDialogTitle[1],"1/4")>=0,"detail Back returns to the same snapshot");
     BVPhone_Dialog(1,qDialog[1],1,5,""); // older
     Check(strfind(qDialogTitle[1],"2/4")>=0 && gPhoneInboxRows[1][5]==BV_PHONE_INBOX_NEWER &&
@@ -86,6 +156,7 @@ stock QPhoneInbox(first,second) {
           "expired row refreshes safely instead of substituting another message");
     // Keep the original live-send SMS and the other Stage fixture restart expectations.
     Check(BV_SQL("DELETE FROM phone_sms WHERE created_at=1704067200"),"clean only synthetic pagination rows");
+    QPhoneReply(first,second);
 }
 stock QPhone() {
     new first=gA[0][aID],second=gA[1][aID],query[330],number[7],balance,inserted,dialog;

@@ -24,6 +24,11 @@ stock QStage3Jobs() {
     QJobPlace(1,4);Check(!BVJobs_Start(1,3),"unknown route job kind is rejected");
     Check(BVJobs_Start(1,1),"courier starts at the real configured transport point");
     new run=BVJobs_Active(account);Check(run>0 && BVStage_Qty(account,BV_ITEM_COURIER)==1,"route reserves exactly one bound parcel");
+    BV2_GPS(1,0);BVQuest_Command(1,"/quests");
+    Check(strfind(qDialogBody[1],"Этап 1/3")>=0 && strfind(qDialogBody[1],"0/20 с")>=0,"journal reads actual active job step and time");
+    BVQuest_Reply(1,gQuestDialog[1],1,1);
+    Check(gGPSNext[1]==BVJobs_Site(1,0) && BVQuest_Stage(account)==2,"active job shortcut routes to exact required current work site");
+
     Check(!BVJobs_Start(1,2) && !BVStage_Start(1),"route and packing orders are mutually exclusive");
     Check(!BVJobs_Complete(0,run,0),"another account cannot claim a route reward");
     QJobPlace(1,7);BVJobs_Tick(1);BVJobs_Read(account,run,data);

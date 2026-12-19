@@ -4,7 +4,7 @@
 #define BV_STAGE_TEST
 #define BV_ACCOUNT_DATABASE "qa_stage_NONCE.sqlite3"
 #define BV_PACK_SECONDS (2)
-new qDialogBody[3][240],qDialogTitle[3][65],qDialogStyle[3],qDialogCancel[3][24];
+new qDialogBody[3][720],qDialogTitle[3][65],qDialogStyle[3],qDialogCancel[3][24];
 new bool:qConnected[3],qCash[3],qScore[3],qSkin[3],qDialog[3],qReady[3],qPhase,qChecks,qFailures,qSince;
 new Float:qPos[3][3],Float:qAngle[3],Float:qHealth[3],Float:qArmour[3],qInterior[3],qWorld[3];
 new PLAYER_STATE:qTestVehicleState[3];
@@ -56,7 +56,7 @@ stock QDialog(id,dialog,style,const title[],const body[],const button1[],const b
     #pragma unused button1
     qDialog[id]=dialog;qDialogStyle[id]=style;
     format(qDialogTitle[id],65,"%s",title);format(qDialogCancel[id],24,"%s",button2);
-    format(qDialogBody[id],240,"%s",body);
+    format(qDialogBody[id],sizeof qDialogBody[],"%s",body);
     if(strfind(body,qPassword)>=0){qFailures++;print("STAGE_TEST_FAIL secret in dialog");}
     return 1;
 }
