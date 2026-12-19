@@ -56,6 +56,9 @@
 #define BV_MAINTENANCE_PAY (220)
 
 forward bool:BVStaff_Level(playerid,minimum);
+forward bool:BVBP_RewardsInit();
+forward bool:BVBP_HasSkinOverlay(playerid);
+forward bool:BVBP_StowSkinInTx(account);
 forward bool:BVDealer_Model(model);
 forward bool:BVDealer_MigrateShowrooms();
 forward bool:BVDealer_ResolveShowroom(tier,&marker,&revision,name[],size,&Float:x,&Float:y,&Float:z);
@@ -262,7 +265,7 @@ stock bool:BV_StoreOpen() {
     for(new i=0;i<sizeof schema;i++)if(!BV_SQL(schema[i])){BV_Rollback();return false;}
     if(!BV2_Migrate(version)){BV_Rollback();return false;}
     if(!BV_Commit())return false;
-    BVCal_Init();
+    BVCal_Init();BVBP_Init();
     BVAds_Init();BVLand_Init();BVContacts_Init();BVMissed_Init();BVCF_Init();
     BVStaff_LoadOwnerCode();BV5_LoadGPS();
     if(!BVMarker_LoadPublished())print("[Barviha] Public GPS markers unavailable. Built-in GPS retained.");
@@ -715,7 +718,7 @@ stock BVAuth_Form(playerid,const error[]="") {
 }
 stock BVAuth_Begin(playerid) {
     BV4_Cleanup(playerid);BV5_Reset(playerid);BVFamily_Reset(playerid);BVMarker_Reset(playerid);BVHousing_Reset(playerid);BVQuest_Reset(playerid);BVBusiness_Reset(playerid);BVPhone_Reset(playerid);BVClothes_Reset(playerid);
-    BVStaff_Close(playerid);gNativeUI[playerid]=false;gOrgDuty[playerid]=false;gStaffFailures[playerid]=0;gStaffLock[playerid]=0;gWorldSelection[playerid]=0;gGPSNext[playerid]=0;gGPSJobRun[playerid]=0;gGPSManual[playerid]=false;
+    BVBP_ResetLooks(playerid);BVStaff_Close(playerid);gNativeUI[playerid]=false;gOrgDuty[playerid]=false;gStaffFailures[playerid]=0;gStaffLock[playerid]=0;gWorldSelection[playerid]=0;gGPSNext[playerid]=0;gGPSJobRun[playerid]=0;gGPSManual[playerid]=false;
     gAuthEpoch[playerid]++;BVAuth_Wipe(playerid);gAuthHash[playerid][0]=0;
     for(new i=0;i<_:BV_ACCOUNT_DATA;i++)gA[playerid][BV_ACCOUNT_DATA:i]=0;
     gAuth[playerid]=AUTH_NONE;gEntered[playerid]=false;gSpawned[playerid]=false;gSpawnAllowed[playerid]=false;gOwnerPrompt[playerid]=false;gJobsDialog[playerid]=0;
@@ -743,7 +746,7 @@ stock bool:BVWallet_InTxCredit(accountid,amount,const key[],const cause[]) {
     if(!gInTransaction || amount<=0 || amount>BV_MONEY_LIMIT)return false;
     // Keys and causes are fixed server identifiers, not client strings.
     for(new i=0;key[i]!=0;i++)if(!(key[i]>='0' && key[i]<='9' || key[i]>='a' && key[i]<='z' || key[i]==':' || key[i]=='_'))return false;
-    if(strcmp(cause,"starter") && strcmp(cause,"packing_pay") && strcmp(cause,"route_pay") && strcmp(cause,"promo_pay") && strcmp(cause,"vip_bonus") && strcmp(cause,"starter_quest") && strcmp(cause,"business_withdraw"))return false;
+    if(strcmp(cause,"starter") && strcmp(cause,"packing_pay") && strcmp(cause,"route_pay") && strcmp(cause,"promo_pay") && strcmp(cause,"vip_bonus") && strcmp(cause,"starter_quest") && strcmp(cause,"business_withdraw") && strcmp(cause,"battle_pass"))return false;
     new query[400],changes;
     format(query,sizeof query,"INSERT INTO wallet_ledger(account_id,operation_key,amount,cause,at) VALUES(%d,'%s',%d,'%s',%d)",accountid,key,amount,cause,gettime());
     if(!BV_SQL(query))return false;
@@ -873,7 +876,7 @@ stock bool:BVAuth_Capture(playerid,bool:strict=false) {
     }
     if(health>=0.0 && health<=100.0)gA[playerid][aHealth]=health;
     if(armour>=0.0 && armour<=100.0)gA[playerid][aArmour]=armour;
-    if(!gTempSkin[playerid] && skin>=0 && skin<=311)gA[playerid][aSkin]=skin;
+    if(!gTempSkin[playerid] && !BVBP_HasSkinOverlay(playerid) && skin>=0 && skin<=311)gA[playerid][aSkin]=skin;
     // Only background capture reconciles the native wallet. /save changes no money or HUD balance.
     if(!strict && GetPlayerMoney(playerid)!=gA[playerid][aCash]){ResetPlayerMoney(playerid);GivePlayerMoney(playerid,gA[playerid][aCash]);}
     return true;
@@ -1112,8 +1115,8 @@ stock bool:BVStage_Pay(playerid,run) {
     if(BVDB_Rows(r)!=1){BVDB_Free(r);BV_Rollback();return false;}
     new cash=BVDB_Int(r,"cash"),bank=BVDB_Int(r,"bank"),level=BVDB_Int(r,"level"),experience=BVDB_Int(r,"xp");BVDB_Free(r);
     if(level<1 || level>1000 || experience<0 || experience>2147482647){BV_Rollback();return false;}
-    new changed;
-    format(query,sizeof query,"UPDATE job_runs SET status=3,active_key=NULL,finished_at=%d WHERE id=%d AND account_id=%d AND status=2 AND active_key=1",gettime(),run,account);
+    new changed,bpAt=gettime();
+    format(query,sizeof query,"UPDATE job_runs SET status=3,active_key=NULL,finished_at=%d WHERE id=%d AND account_id=%d AND status=2 AND active_key=1",bpAt,run,account);
     if(!BV_SQL(query) || !BV_Int("SELECT changes() AS value",changed) || changed!=1){BV_Rollback();return false;}
     format(query,sizeof query,"DELETE FROM inventory WHERE account_id=%d AND item_id=%d AND qty=1",account,BV_ITEM_PARCEL);
     if(!BV_SQL(query) || !BV_Int("SELECT changes() AS value",changed) || changed!=1){BV_Rollback();return false;}
@@ -1122,7 +1125,7 @@ stock bool:BVStage_Pay(playerid,run) {
     experience+=xp;
     while(experience>=BV_XP_PER_LEVEL && level<1000){experience-=BV_XP_PER_LEVEL;level++;}
     format(query,sizeof query,"UPDATE accounts SET level=%d,xp=%d,updated_at=%d WHERE id=%d",level,experience,gettime(),account);
-    if(!BV_SQL(query) || !BV_Audit(account,"job_paid",operation) || !BV_Commit()){BV_Rollback();return false;}
+    if(!BV_SQL(query) || !BV_Audit(account,"job_paid",operation) || !BVBPQ_PackInTx(account,run,bpAt) || !BV_Commit()){BV_Rollback();return false;}
     gA[playerid][aCash]=cash+pay;gA[playerid][aBank]=bank;gA[playerid][aLevel]=level;gA[playerid][aXP]=experience;
     ResetPlayerMoney(playerid);GivePlayerMoney(playerid,gA[playerid][aCash]);SetPlayerScore(playerid,level);
     new line[130];format(line,sizeof line,"Заказ #%d сдан. Получено %d руб. и %d опыта. Выплата сохранена.",run,pay,xp);SendClientMessage(playerid,COLOR_INFO,line);return true;
@@ -1284,7 +1287,7 @@ public BV_Pulse() {
         if(!BVAuth_Logged(id))continue;
         if(gPassPhase[id]!=0 && now-gPassStarted[id]>120)BV4_ClearSecurity(id);
         if((gStaffPhase[id]!=0 && now-gStaffStarted[id]>120) || (gStaffUnlocked[id] && now>=gStaffExpires[id])){BVStaff_Close(id);SendClientMessage(id,COLOR_INFO,"Административная сессия завершена. /alogin");}
-        BV2_CheckGPS(id);BVVIP_Refresh(id);BVFuel_Pulse(id,now);BVTaxi_Pulse(id,now);BVShuttle_Pulse(id,now);
+        BVBP_ApplyLooks(id,now);BV2_CheckGPS(id);BVVIP_Refresh(id);BVFuel_Pulse(id,now);BVTaxi_Pulse(id,now);BVShuttle_Pulse(id,now);
         if(now>gLastPulse[id]) {
             new elapsed=now-gLastPulse[id];gLastPulse[id]=now;
             if(gSpawned[id]){gA[id][aPlaySeconds]+=min(elapsed,2);BVAuth_Capture(id);if(!gStaffFrozen[id]){BVStage_TickJob(id);BVJobs_Tick(id);}}
@@ -2228,6 +2231,7 @@ stock BV2_Command(playerid,const cmd[]) {
     if(!strcmp(head,"/bvui2",true)){
         gNativeUI[playerid]=true;
         SendClientMessage(playerid,0xFFFFFFFF,"~BVU2~P|1");
+        BVBP_ApplyLooks(playerid,gettime(),true);
         BV2_SendPlaces(playerid);
         ResetPlayerMoney(playerid);
         GivePlayerMoney(playerid,gA[playerid][aCash]);
@@ -2474,8 +2478,8 @@ stock bool:BVJobs_Complete(playerid,run,step) {
     if(BVDB_Rows(r)!=1){BVDB_Free(r);BV_Rollback();return false;}
     new cash=BVDB_Int(r,"cash"),bank=BVDB_Int(r,"bank"),level=BVDB_Int(r,"level"),xp=BVDB_Int(r,"xp");BVDB_Free(r);
     if(level<1 || level>1000 || xp<0 || xp>2147482647){BV_Rollback();return false;}
-    new done=step==2,changed;
-    if(done)format(query,sizeof query,"UPDATE route_runs SET status=2,active_key=NULL,step=3,finished_at=%d WHERE id=%d AND account_id=%d AND status=1 AND active_key=1 AND step=%d",gettime(),run,account,step);
+    new done=step==2,changed,bpAt=gettime();
+    if(done)format(query,sizeof query,"UPDATE route_runs SET status=2,active_key=NULL,step=3,finished_at=%d WHERE id=%d AND account_id=%d AND status=1 AND active_key=1 AND step=%d",bpAt,run,account,step);
     else format(query,sizeof query,"UPDATE route_runs SET step=step+1,seconds=0 WHERE id=%d AND account_id=%d AND status=1 AND active_key=1 AND step=%d",run,account,step);
     if(!BV_SQL(query) || !BV_Int("SELECT changes() AS value",changed) || changed!=1){BV_Rollback();return false;}
     if(done){
@@ -2491,7 +2495,8 @@ stock bool:BVJobs_Complete(playerid,run,step) {
     if(!BV_SQL(query)){BV_Rollback();return false;}
     format(query,sizeof query,"UPDATE job_skills SET completed=completed+1,xp=xp+%d WHERE account_id=%d AND kind=%d",data[jrXP],account,data[jrKind]);
     new questAdvanced;
-    if(!BV_SQL(query) || (done && !BVQuest_InTxAdvance(account,2,questAdvanced)) || !BV_Audit(account,done ? "route_completed":"route_step_paid",operation) || !BV_Commit()){BV_Rollback();return false;}
+    if(!BV_SQL(query) || (done && !BVQuest_InTxAdvance(account,2,questAdvanced)) || !BV_Audit(account,done ? "route_completed":"route_step_paid",operation) ||
+        (done && !BVBPQ_RouteInTx(account,run,data[jrKind],bpAt)) || !BV_Commit()){BV_Rollback();return false;}
     gA[playerid][aCash]=cash+data[jrPay];gA[playerid][aBank]=bank;gA[playerid][aLevel]=level;gA[playerid][aXP]=xp;
     ResetPlayerMoney(playerid);GivePlayerMoney(playerid,gA[playerid][aCash]);SetPlayerScore(playerid,level);
     new bool:nextMarked=false;
@@ -2638,7 +2643,7 @@ stock BVAuth_FinishSpawn(playerid) {
         TogglePlayerSpectating(playerid,true);return 0;
     }
     gSpawnAllowed[playerid]=false;gSpawned[playerid]=true;
-    BVAuth_Apply(playerid);TogglePlayerControllable(playerid,true);return 2;
+    BVAuth_Apply(playerid);BVBP_ReloadLooks(playerid);TogglePlayerControllable(playerid,true);return 2;
 }
 
 // === 07D. PLAYER MENU, STAFF TOOLS AND FIRST DEALERSHIP ===
@@ -2783,7 +2788,7 @@ stock BV4_DialogID(playerid,action,target=0) {
 stock BV4_Menu(playerid) {
     BVJournal_Reset(playerid);
     BV4_ClearSecurity(playerid);
-    ShowPlayerDialog(playerid,BV4_DialogID(playerid,1),DIALOG_STYLE_LIST,"Меню игрока","Статистика\nБезопасность\nВвод промокода\nИнвентарь\nРаботы\nОрганизация\nНавигатор GPS\nЛичный транспорт\nАвтосалон\nРусский ник\nПомощь и репорт\nДонат-магазин\nVIP и резерв\nБанк\nДокументы\nВодительские права\nМои наказания\nСемья\nЖильё\nПервые шаги\nТелефон\nКуда дальше?\nЖурнал дел\nГородская жизнь","Выбрать","Закрыть");
+    ShowPlayerDialog(playerid,BV4_DialogID(playerid,1),DIALOG_STYLE_LIST,"Меню игрока","Статистика\nБезопасность\nВвод промокода\nИнвентарь\nРаботы\nОрганизация\nНавигатор GPS\nЛичный транспорт\nАвтосалон\nРусский ник\nПомощь и репорт\nДонат-магазин\nVIP и резерв\nБанк\nДокументы\nВодительские права\nМои наказания\nСемья\nЖильё\nПервые шаги\nТелефон\nКуда дальше?\nЖурнал дел\nГородская жизнь\nСезонный пропуск","Выбрать","Закрыть");
 }
 stock BV4_City(playerid) {
     if(!BVAuth_Logged(playerid) || !gEntered[playerid] || !gSpawned[playerid])return;
@@ -3073,6 +3078,7 @@ stock BV4_Dialog(playerid,dialogid,response,listitem,const input[]) {
             case 21:BV4_Help(playerid);
             case 22:BVJournal_Show(playerid);
             case 23:BV4_City(playerid);
+            case 24:BVBP_Menu(playerid);
         }
     }
     else if(action==BV4_CITY_ACTION){
@@ -4031,6 +4037,9 @@ stock BVMod_Command(playerid,const cmd[]) {
 #include <bv_taxi>
 #include <bv_shuttle>
 #include <bv_landmarks>
+#include <bv_bp_rewards>
+#include <bv_battle_pass>
+#include <bv_bp_quests>
 
 // === 08. STANDARD SA-MP CALLBACKS AND EXISTING DEVELOPMENT COMMANDS ===
 #if !defined BV_STAGE_TEST
@@ -4058,6 +4067,7 @@ public BV_OnAccountReady(playerid) {
 #endif // BV_STAGE_TEST
 
 public OnDialogResponse(playerid,dialogid,response,listitem,inputtext[]) {
+    if(BVBP_Reply(playerid,dialogid,response,listitem))return 1;
     if(BVWar_MenuReply(playerid,dialogid,response,listitem))return 1;
     if(BVAuth_Dialog(playerid,dialogid,response,inputtext))return 1;
     if(BVJobCancel_Reply(playerid,dialogid,response))return 1;
@@ -4128,7 +4138,7 @@ public OnPlayerDeath(playerid,killerid,WEAPON:reason) {
     BVMP_Depart(playerid,0);BVTaxi_Depart(playerid);BVShuttle_Reset(playerid);BVLand_Reset(playerid);
     gOrgDuty[playerid]=false;BVChat_SetWork(playerid,0);gLicenseUntil[playerid]=0;BVBank_Cancel(playerid);BVFuel_Cancel(playerid);gFuelSample[playerid]=0;
     BVMissed_Reset(playerid);
-    gA[playerid][aHealth]=0.0;gA[playerid][aArmour]=0.0;gSpawned[playerid]=false;gManualSavePacketSession[playerid]=0;BVPhone_End(playerid,true);BVContacts_Reset(playerid);BVJobCancel_Reset(playerid);BVScene_Reset(playerid);BVAds_Reset(playerid);BVCal_Reset(playerid);BVCommunity_Reset(playerid);
+    BVBP_Reset(playerid);gA[playerid][aHealth]=0.0;gA[playerid][aArmour]=0.0;gSpawned[playerid]=false;gManualSavePacketSession[playerid]=0;BVPhone_End(playerid,true);BVContacts_Reset(playerid);BVJobCancel_Reset(playerid);BVScene_Reset(playerid);BVAds_Reset(playerid);BVCal_Reset(playerid);BVCommunity_Reset(playerid);
     new run=BVStage_ActiveRun(gA[playerid][aID]);if(run>0)BVStage_Cancel(playerid,run);
     BVJobs_Stop(playerid);
     BVAuth_Save(playerid);SetTimerEx("BV_Respawn",3000,false,"dd",playerid,gAuthEpoch[playerid]);return 1;
@@ -4138,9 +4148,11 @@ public OnPlayerCommandText(playerid,cmdtext[]) {
     BVJournal_Reset(playerid);BVJobCancel_Reset(playerid);
     BVCal_Reset(playerid);BVCommunity_Reset(playerid);BVAds_Reset(playerid);BVMissed_Reset(playerid);
     BVLand_Reset(playerid);BVContacts_Reset(playerid);BVCF_Reset(playerid);BVUsed_Reset(playerid);
+    BVBP_Reset(playerid);if(BVBP_Command(playerid,cmdtext))return 1;
     if(!strcmp(cmdtext,"/contacts",true)){BVContacts_Menu(playerid);return 1;}
     if(BVCF_Command(playerid,cmdtext))return 1;
     if(BVUsed_Command(playerid,cmdtext))return 1;
+    if(BVBP_LookCommand(playerid,cmdtext))return 1;
     if(BVLand_Command(playerid,cmdtext))return 1;
     if(BVAds_Command(playerid,cmdtext))return 1;
     if(BVScene_Command(playerid,cmdtext))return 1;
@@ -4181,7 +4193,7 @@ public OnPlayerPickUpPickup(playerid,pickupid) {
 public OnPlayerEnterCheckpoint(playerid) {return BV2_CheckGPS(playerid);}
 public OnPlayerDisconnect(playerid,reason) {
     #pragma unused reason
-    BVWar_ResetPlayer(playerid);
+    BVBP_Reset(playerid);BVWar_ResetPlayer(playerid);
     BVAuth_Disconnect(playerid);BVName_Disconnect(playerid);BVChat_Reset(playerid);
     if(gVehicle[playerid]!=INVALID_VEHICLE_ID)DestroyVehicle(gVehicle[playerid]);gVehicle[playerid]=INVALID_VEHICLE_ID;return 1;
 }

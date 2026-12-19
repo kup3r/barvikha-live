@@ -230,10 +230,17 @@ check(!phoneState.phoneSupported && phoneState.consume("~BVU2~P|0")==nil && phon
 if case .phoneSupport?=phoneState.consume("~BVU2~P|1"){
     check(phoneState.phoneSupported && phoneState.consume("~BVU2~P|1")==nil,"authenticated capability opens once per session")
 }else{preconditionFailure("missing capability event")}
+check(!phoneState.compassCharm && phoneState.consume("~BVU2~CH|2")==nil && phoneState.consume("~BVU2~CH|1|extra")==nil,"invalid charm frames are ignored")
+if case .phoneCharm(true)?=phoneState.consume("~BVU2~CH|1"){check(phoneState.compassCharm,"server equips phone accessory")}
+else{preconditionFailure("missing charm update")}
+if case .phoneCharm(false)?=phoneState.consume("~BVU2~CH|0"){check(!phoneState.compassCharm,"server expiry removes charm from the open panel")}
+else{preconditionFailure("missing charm removal")}
+_=phoneState.consume("~BVU2~CH|1")
 let sim=BarvikhaItem(id:6,quantity:1,name:"SIM")
 let device=BarvikhaItem(id:7,quantity:1,name:"Телефон")
 check(sim.usable(phoneSupported:phoneState.phoneSupported) && device.usable(phoneSupported:true),"phone inventory actions require the capability")
 phoneState.reset()
+check(!phoneState.compassCharm && phoneState.consume("~BVU2~CH|1")==nil,"charm cannot leak across connections or before phone capability")
 check(!phoneState.phoneSupported && !sim.usable(phoneSupported:false) && !device.usable(phoneSupported:false),"reconnect clears capability and legacy item actions")
 check(BarvikhaPhonePage.home.apps.contains(.missed) && BarvikhaPhoneApp.missed.compose()=="/phone missed" && !BarvikhaPhoneApp.missed.needsNumber,"missed calls opens private game history, never auto-dials")
 check(BarvikhaPhonePage.home.apps.contains(.contacts) && BarvikhaPhoneApp.contacts.compose()=="/phone contacts" && !BarvikhaPhoneApp.contacts.needsNumber,"in-game contacts open server-owned address book without device contact access")

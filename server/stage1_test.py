@@ -62,6 +62,7 @@ def run(runtime:Path,report:Path,stage2=False):
         Check(Scalar("SELECT seconds AS value FROM route_runs WHERE account_id=2 AND active_key=1")==1 && Scalar("SELECT step AS value FROM route_runs WHERE account_id=2 AND active_key=1")==0,"real restart preserves incomplete route exactly once");
         Check(Scalar("SELECT completed AS value FROM job_skills WHERE account_id=2 AND kind=1")==3 && Scalar("SELECT completed AS value FROM job_skills WHERE account_id=2 AND kind=2")==1,"real restart preserves both job progression records");
         Check(Scalar("SELECT count(*) AS value FROM server_security WHERE name='owner_bootstrap'")==1 && !gOwnerCode[0],"consumed owner bootstrap stays closed after process restart");
+        QBPCoreRestart();
         Check(BV5_Coins(2)==650 && BVVIP_Slots(2)==5,"coins and active Gold persist across real process restart");
         Check(Scalar("SELECT count(*) AS value FROM donate_orders WHERE status=1")==3,"confirmed shop orders survive restart without replay");
         Check(BV5_Coins(1)==0 && BVVIP_Slots(1)==4 && Scalar("SELECT count(*) AS value FROM vip_passes WHERE account_id=1 AND tier=1 AND days=7 AND used=1")==1,
@@ -94,6 +95,10 @@ def run(runtime:Path,report:Path,stage2=False):
             "business purchases do not replay when restarted");
         Check(Scalar("SELECT count(*) AS value FROM phone_sims WHERE (number='00123' AND balance=85 AND inserted=1) OR (number='000456' AND inserted=0)")==2 &&
               Scalar("SELECT count(*) AS value FROM phone_sms")==1,"real restart preserves inserted and uninserted SIM state, balance and private SMS");
+        QBPRewardRestart();
+        Check(Scalar("SELECT count(*) AS value FROM bp_quest_marks WHERE quest=4")==2 &&
+              Scalar("SELECT count(*) AS value FROM bp_quest_marks WHERE account_id=2 AND quest IN (2,3)")==2,
+              "BP quests: both family marks and completed route receipts survive a real process restart");
         QMissedRestart();
         BVPhone_Command(0,"/phone contacts");
         Check(gContactUI[0][ctRowCount]==1 && strfind(qDialogBody[0],"Ёж-2 · 000456")>=0,"after process restart the reconnected player opens the same private address book");
@@ -125,6 +130,7 @@ def run(runtime:Path,report:Path,stage2=False):
         printf("STAGE_RESTART_RESULT_'''+token)
                 text+='\n'+(source/'tests/stage2_checks.pwn').read_text(encoding='utf-8').replace('NONCE',token)
                 text+='\n'+(source/'tests/stage3_jobs.pwn').read_text(encoding='utf-8')
+                text+='\n'+(source/'tests/battle_pass_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/player_journal_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/stage4_checks.pwn').read_text(encoding='utf-8').replace('NONCE',token)
                 text+='\n'+(source/'tests/mp_event_checks.pwn').read_text(encoding='utf-8')
@@ -132,6 +138,7 @@ def run(runtime:Path,report:Path,stage2=False):
                 text+='\n'+(source/'tests/stage5_bank.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/stage5_moderation.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/family_checks.pwn').read_text(encoding='utf-8')
+                text+='\n'+(source/'tests/bp_quest_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/family_contract_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/map_marker_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/home_storage_checks.pwn').read_text(encoding='utf-8')
@@ -153,6 +160,7 @@ def run(runtime:Path,report:Path,stage2=False):
                 text+='\n'+(source/'tests/taxi_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/shuttle_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/landmarks_checks.pwn').read_text(encoding='utf-8')
+                text+='\n'+(source/'tests/bp_rewards_checks.pwn').read_text(encoding='utf-8')
             if stage2:
                 inputs={'BV_QA_STAFF_INPUT':staff_input,'BV_QA_REPLACEMENT_INPUT':replacement_input,
                         'BV_QA_INCORRECT_INPUT':incorrect_input}

@@ -186,8 +186,10 @@ stock QStage2Tick() {
         Check(!strcmp(qDialogTitle[1],"Доска объявлений"),"City hub reaches the actual classifieds menu");
         QRoleplayScene();
         QStage3Jobs();
+        QBPQuestChecks();
         QClassifieds();
         QLandmarks();
+        QBPRewardChecks();
         QCommunityChecks();
         QCalendarChecks();
         QStage4Start();

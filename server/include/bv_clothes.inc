@@ -132,7 +132,9 @@ stock bool:BVClothes_Equip(playerid,skin) {
        (skin!=BV_START_SKIN && skin!=BV_OUTFIT_SALE_SKIN) || !BV_Begin())return false;
     new account=gA[playerid][aID],query[175],detail[45];
     if(skin==BV_OUTFIT_SALE_SKIN && !BVClothes_Owns(account)){BV_Rollback();return false;}
-    if(skin==gA[playerid][aSkin]){BV_Rollback();return true;}
+    if(skin==gA[playerid][aSkin] && !BVBP_HasSkinOverlay(playerid)){BV_Rollback();return true;}
+    // Manually choosing a permanent outfit stows the rental without destroying its lease.
+    if(BVBP_HasSkinOverlay(playerid) && !BVBP_StowSkinInTx(account)){BV_Rollback();return false;}
     format(query,sizeof query,"UPDATE accounts SET skin=%d,updated_at=%d WHERE id=%d",skin,gettime(),account);
     format(detail,sizeof detail,"skin:%d",skin);
     // If applying the known model fails, the DB transaction rolls back.
@@ -140,8 +142,8 @@ stock bool:BVClothes_Equip(playerid,skin) {
     if(!BVBusiness_Changed(query) || !BV_Audit(account,"clothes_equipped",detail) || !SetPlayerSkin(playerid,skin)){
         BV_Rollback();return false;
     }
-    if(!BV_Commit()){SetPlayerSkin(playerid,gA[playerid][aSkin]);return false;}
-    gA[playerid][aSkin]=skin;return true;
+    if(!BV_Commit()){SetPlayerSkin(playerid,gA[playerid][aSkin]);BVBP_ReloadLooks(playerid);return false;}
+    gA[playerid][aSkin]=skin;BVBP_ReloadLooks(playerid);return true;
 }
 stock BVClothes_Dialog(playerid,dialogid,response,listitem) {
     if(dialogid<BV_CLOTHES_DIALOG_BASE || dialogid>=BV_CLOTHES_DIALOG_BASE+BV_CLOTHES_DIALOG_COUNT)return 0;

@@ -8,7 +8,9 @@ final class NativeBarvikhaPhoneController:UIViewController {
     private let clock=BarvikhaArt.label("",size:39,bold:true),date=BarvikhaArt.label("",size:11),badge=BarvikhaArt.label("",size:10,bold:true)
     private let close=UIButton(type:.system),footer=BarvikhaArt.label("",size:10),grid=UIScrollView()
     private var buttons=[UIButton](),page=BarvikhaPhonePage.home
-    private var supported:Bool,closing=false
+    private var supported:Bool,closing=false,charmShown=false
+    // Original 2-D accessory for the in-game phone, not an unverified GTA attachment.
+    private let charm=UIView(),chain=CAShapeLayer(),medallion=CAShapeLayer(),needle=CAShapeLayer()
     init(supported:Bool){self.supported=supported;super.init(nibName:nil,bundle:nil);modalPresentationStyle = .overFullScreen}
     required init?(coder:NSCoder){fatalError("Programmatic phone")}
     override var prefersStatusBarHidden:Bool{true}
@@ -21,6 +23,20 @@ final class NativeBarvikhaPhoneController:UIViewController {
         shell.layer.borderColor=UIColor(red:0.49,green:0.94,blue:0.89,alpha:0.9).cgColor
         shell.layer.shadowColor=UIColor.black.cgColor;shell.layer.shadowOpacity=0.5;shell.layer.shadowRadius=20
         view.addSubview(shell);shell.addSubview(wallpaper)
+        charm.isUserInteractionEnabled=false;charm.isHidden = !charmShown
+        charm.isAccessibilityElement=true;charm.accessibilityLabel="Сезонный брелок Компас"
+        charm.accessibilityIdentifier="barvikha.phone.compass"
+        shell.addSubview(charm)
+        let gold=UIColor(red:1,green:0.79,blue:0.35,alpha:1)
+        chain.strokeColor=gold.cgColor;chain.lineWidth=2;chain.fillColor=UIColor.clear.cgColor
+        let cord=UIBezierPath();cord.move(to:CGPoint(x:3,y:1));cord.addQuadCurve(to:CGPoint(x:19,y:24),controlPoint:CGPoint(x:23,y:4))
+        chain.path=cord.cgPath;charm.layer.addSublayer(chain)
+        medallion.path=UIBezierPath(ovalIn:CGRect(x:7,y:23,width:22,height:22)).cgPath
+        medallion.fillColor=UIColor(red:0.06,green:0.19,blue:0.20,alpha:1).cgColor
+        medallion.strokeColor=gold.cgColor;medallion.lineWidth=2;charm.layer.addSublayer(medallion)
+        let pointer=UIBezierPath();pointer.move(to:CGPoint(x:23,y:27));pointer.addLine(to:CGPoint(x:19,y:36))
+        pointer.addLine(to:CGPoint(x:13,y:41));pointer.addLine(to:CGPoint(x:16,y:32));pointer.close()
+        needle.path=pointer.cgPath;needle.fillColor=gold.cgColor;charm.layer.addSublayer(needle)
         wallpaper.clipsToBounds=true;wallpaper.layer.cornerRadius=24
         gradient.colors=[UIColor(red:0.24,green:0.07,blue:0.23,alpha:1).cgColor,UIColor(red:0.83,green:0.20,blue:0.46,alpha:1).cgColor,UIColor(red:0.43,green:0.11,blue:0.39,alpha:1).cgColor]
         gradient.startPoint=CGPoint(x:0,y:0);gradient.endPoint=CGPoint(x:1,y:1)
@@ -68,6 +84,7 @@ final class NativeBarvikhaPhoneController:UIViewController {
         let s=view.bounds.inset(by:view.safeAreaInsets)
         let h=max(0,min(380,s.height-12)),w=max(0,min(258,min(s.width-24,max(210,h*0.77))))
         shell.frame=CGRect(x:s.midX-w/2,y:s.midY-h/2,width:w,height:h)
+        charm.frame=CGRect(x:shell.bounds.width-6,y:18,width:32,height:48)
         wallpaper.frame=shell.bounds.insetBy(dx:5,dy:5);gradient.frame=wallpaper.bounds
         let width=wallpaper.bounds.width,height=wallpaper.bounds.height
         orb.frame=CGRect(x:-30,y:height*0.32,width:width*0.88,height:width*0.88);orb.layer.cornerRadius=orb.bounds.width/2
@@ -85,6 +102,7 @@ final class NativeBarvikhaPhoneController:UIViewController {
             button.frame=CGRect(x:CGFloat(i%layout.columns)*(tileW+gap),y:CGFloat(i/layout.columns)*(tileH+gap),width:tileW,height:tileH)
         }
     }
+    func updateCharm(_ value:Bool){charmShown=value;if isViewLoaded{charm.isHidden = !value}}
     func updateSupport(_ value:Bool){supported=value;if isViewLoaded{render()}}
     func invalidate(){onApp=nil;supported=false;leave()}
     private func render(){

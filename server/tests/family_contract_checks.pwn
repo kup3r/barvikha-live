@@ -61,7 +61,16 @@ stock QCFCheck(family) {
     BV_SQL("CREATE TEMP TRIGGER qa_cf_fail BEFORE UPDATE ON family_civic_runs BEGIN SELECT RAISE(ABORT,'fixture'); END");
     QJobSendDialog(0,QCFOpen(0),1,0);BV_SQL("DROP TRIGGER qa_cf_fail");
     Check(BVCF_State(family,r,ph,one) && ph==2,"failed DB write never marks a delivery complete");
+    // Fail the second participant's BP write; neither delivery, first participant's mark nor XP may commit.
+    new x1,x2,xp,pr,season=BVBP_SeasonAt(gettime());
+    BVBP_State(gA[1][aID],season,x1,pr);BVBP_State(gA[0][aID],season,x2,pr);
+    format(q,sizeof q,"CREATE TEMP TRIGGER qa_bp_post_fail BEFORE INSERT ON bp_quest_marks WHEN NEW.quest=4 AND NEW.account_id=%d BEGIN SELECT RAISE(ABORT,'fixture'); END",gA[0][aID]);
+    BV_SQL(q);QJobPlace(0,3);QJobSendDialog(0,QCFOpen(0),1,0);BV_SQL("DROP TRIGGER qa_bp_post_fail");
+    Check(BVCF_State(family,r,ph,one) && ph==2 && Scalar("SELECT count(*) AS value FROM bp_quest_marks WHERE quest=4")==0 &&
+        BVBP_State(gA[1][aID],season,xp,pr) && xp==x1,"BP quests: failed second award rolls back first actor's XP and the family delivery");
     QJobPlace(0,3);stale=QCFOpen(0);QJobSendDialog(0,stale,1,0);QJobSendDialog(0,stale,1,0);
+    Check(BVBP_State(gA[1][aID],season,xp,pr) && xp==x1+100 && BVBP_State(gA[0][aID],season,xp,pr) && xp==x2+100 &&
+        Scalar("SELECT count(*) AS value FROM bp_quest_marks WHERE quest=4")==2,"BP quests: real cooperative delivery + replay pays both actors once");
     Check(BVCF_State(family,r,ph,one) && r==run && !ph && Scalar("SELECT count(*) AS value FROM family_civic_runs WHERE active IS NULL")==1,
         "second distinct member completes at the medical centre, exactly once");
     QJobSendDialog(0,QCFOpen(0),1,1);Check(strfind(qDialogTitle[0],"Журнал")>=0 && strfind(qDialogBody[0],"медцентр: #")>=0,

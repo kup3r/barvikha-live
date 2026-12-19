@@ -145,13 +145,13 @@ final class BarvikhaClientState {
     private(set) var quickGPS=BarvikhaGPSQuickAccess()
     func recordConfirmedGPSChoice(_ place:BarvikhaPlace){quickGPS.recordConfirmedChoice(place,in:places)}
     private var latestPlacesToken=0
-    private(set) var phoneSupported=false
+    private(set) var phoneSupported=false,compassCharm=false
     func toggleFavorite(_ id:Int)->BarvikhaGPSFavorites.Change{favorites.toggle(id,in:places)}
     private var pending:(token:Int,capacity:Int,count:Int,open:Bool,items:[Int:BarvikhaItem])?
     private var nav:(token:Int,count:Int,places:[Int:BarvikhaPlace])?
     private(set) var latestInventoryToken=0
-    enum Event {case inventory(BarvikhaInventory,open:Bool),places([BarvikhaPlace],open:Bool),waypoint(BarvikhaPlace?),phoneSupport,closed}
-    func reset(){routeDistance.acknowledge(nil);inventory=nil;places=[];activeWaypointID=nil;favorites=BarvikhaGPSFavorites();quickGPS=BarvikhaGPSQuickAccess();pending=nil;nav=nil;latestInventoryToken=0;latestPlacesToken=0;phoneSupported=false}
+    enum Event {case inventory(BarvikhaInventory,open:Bool),places([BarvikhaPlace],open:Bool),waypoint(BarvikhaPlace?),phoneSupport,phoneCharm(Bool),closed}
+    func reset(){routeDistance.acknowledge(nil);inventory=nil;places=[];activeWaypointID=nil;favorites=BarvikhaGPSFavorites();quickGPS=BarvikhaGPSQuickAccess();pending=nil;nav=nil;latestInventoryToken=0;latestPlacesToken=0;phoneSupported=false;compassCharm=false}
     private func hex(_ value:Substring)->String? {
         guard value.count<=160,value.count%2==0 else{return nil}
         let a=Array(value.utf8);var data=Data()
@@ -167,6 +167,11 @@ final class BarvikhaClientState {
         case "P":
             guard p.count==2,p[1]=="1",!phoneSupported else{return nil}
             phoneSupported=true;return .phoneSupport
+        case "CH":
+            guard phoneSupported,p.count==2,p[1]=="0" || p[1]=="1" else{return nil}
+            let shown=p[1]=="1"
+            guard shown != compassCharm else{return nil}
+            compassCharm=shown;return .phoneCharm(shown)
         case "B":
             guard p.count==5,let t=integer(1),t>latestInventoryToken,let cap=integer(2),(1...48).contains(cap),let count=integer(3),count<=cap,let open=integer(4),open<=1 else{return nil}
             pending=(t,cap,count,open==1,[:])

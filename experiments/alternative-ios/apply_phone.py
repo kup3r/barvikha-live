@@ -25,7 +25,8 @@ def patch(app:Path):
         NSLayoutConstraint.activate([phone.leadingAnchor.constraint(equalTo:inventory.trailingAnchor,constant:10),phone.topAnchor.constraint(equalTo:inventory.topAnchor),phone.widthAnchor.constraint(equalToConstant:35),phone.heightAnchor.constraint(equalToConstant:35)])''')
     edit(game,'            let panel=NativeBarvikhaInventoryController(snapshot:value,name:name)','''            let panel=NativeBarvikhaInventoryController(snapshot:value,name:name)
             panel.updatePhoneSupport(barvikhaClientState.phoneSupported)''')
-    edit(game,'        case .closed:break','''        case .phoneSupport:
+    edit(game,'        case .closed:break','''        case .phoneCharm(let shown):barvikhaPhonePanel?.updateCharm(shown)
+        case .phoneSupport:
             barvikhaPhonePanel?.updateSupport(true);barvikhaInventoryPanel?.updatePhoneSupport(true)
         case .closed:break''')
     edit(game,'            barvikhaObservedClient=client;barvikhaGeneration=generation;barvikhaClientState.reset()','''            barvikhaObservedClient=client;barvikhaGeneration=generation;barvikhaClientState.reset()
@@ -35,6 +36,7 @@ def patch(app:Path):
         synchronizeBarvikhaGeneration();resetControls()
         let client=barvikhaObservedClient,generation=barvikhaGeneration
         let panel=NativeBarvikhaPhoneController(supported:barvikhaClientState.phoneSupported)
+        panel.updateCharm(barvikhaClientState.compassCharm)
         panel.onApp={[weak self,weak client] app in
             guard let self,self.isCurrentBarvikhaMapSession(client,generation),self.barvikhaClientState.phoneSupported,
                   self.presentedViewController==nil,self.legacyDialog==nil else{return}

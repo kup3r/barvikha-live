@@ -82,7 +82,7 @@ stock bool:BVCF_At(p,site) {
         !GetPlayerInterior(p) && BVPublicSitePosition(site,x,y,z) && IsPlayerInRangeOfPoint(p,10.0,x,y,z);
 }
 stock BVCF_Act(p,family,run,phase,leader,first) {
-    new account=gA[p][aID],q[640];
+    new account=gA[p][aID],q[640],at=gettime();
     if(!phase){
         if(leader!=account){SendClientMessage(p,COLOR_INFO,"Только действующий лидер может взять доставку.");return;}
         format(q,sizeof q,"INSERT INTO family_civic_runs(family_id,issuer,active,opened) SELECT id,%d,1,%d FROM families WHERE id=%d AND leader_account_id=%d AND (SELECT COUNT(*) FROM family_members WHERE family_id=%d)>=2 AND (SELECT COALESCE(MAX(id),0) FROM family_civic_runs WHERE family_id=%d)=%d AND NOT EXISTS(SELECT 1 FROM family_civic_runs WHERE family_id=%d AND active=1)",account,gettime(),family,account,family,family,run,family);
@@ -90,9 +90,14 @@ stock BVCF_Act(p,family,run,phase,leader,first) {
         if(phase==2 && first==account){SendClientMessage(p,COLOR_INFO,"Отправление приняли вы. Доставку у медцентра подтверждает другой участник семьи.");return;}
         if(!BVCF_At(p,phase==1?5:3)){SendClientMessage(p,COLOR_INFO,"Подойдите пешком к указанной точке на улице (не дальше 10 м).");return;}
         if(phase==1)format(q,sizeof q,"UPDATE family_civic_runs SET first_actor=%d WHERE id=%d AND active=1 AND NOT EXISTS(SELECT 1 FROM family_members m WHERE m.family_id=family_civic_runs.family_id AND m.account_id=family_civic_runs.first_actor) AND family_id=%d AND EXISTS(SELECT 1 FROM family_members WHERE family_id=%d AND account_id=%d)",account,run,family,family,account);
-        else format(q,sizeof q,"UPDATE family_civic_runs SET second_actor=%d,finished=%d,active=NULL WHERE id=%d AND active=1 AND first_actor<>%d AND EXISTS(SELECT 1 FROM family_members m WHERE m.family_id=family_civic_runs.family_id AND m.account_id=family_civic_runs.first_actor) AND family_id=%d AND EXISTS(SELECT 1 FROM family_members WHERE family_id=%d AND account_id=%d)",account,gettime(),run,account,family,family,account);
+        else format(q,sizeof q,"UPDATE family_civic_runs SET second_actor=%d,finished=%d,active=NULL WHERE id=%d AND active=1 AND first_actor<>%d AND first_actor=%d AND EXISTS(SELECT 1 FROM family_members m WHERE m.family_id=family_civic_runs.family_id AND m.account_id=family_civic_runs.first_actor) AND family_id=%d AND EXISTS(SELECT 1 FROM family_members WHERE family_id=%d AND account_id=%d)",account,at,run,account,first,family,family,account);
     }
-    if(!BVFamily_Changed(q)){SendClientMessage(p,COLOR_INFO,"Действие не записано. Проверьте состав семьи (минимум двое для старта) и состояние заказа.");return;}
+    if(phase==2){
+        if(!BV_Begin()){SendClientMessage(p,COLOR_INFO,"Доставка не записана. Попробуйте ещё раз.");return;}
+        if(!BVFamily_Changed(q) || !BVBPQ_PostInTx(first,account,run,at) || !BV_Commit()){
+            BV_Rollback();SendClientMessage(p,COLOR_INFO,"Доставка не записана. Проверьте заказ и попробуйте ещё раз.");return;
+        }
+    }else if(!BVFamily_Changed(q)){SendClientMessage(p,COLOR_INFO,"Действие не записано. Проверьте состав семьи (минимум двое для старта) и состояние заказа.");return;}
     switch(phase){
         case 0:SendClientMessage(p,COLOR_INFO,"Контракт открыт! Один участник принимает медпочту на вокзале, второй доставляет в медцентр.");
         case 1:SendClientMessage(p,COLOR_INFO,"Отправление принято! Теперь другой участник подтверждает доставку у медцентра.");
