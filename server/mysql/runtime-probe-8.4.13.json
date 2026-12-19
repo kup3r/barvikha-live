@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "checks": 18,
+  "failures": 0,
+  "results": {
+    "verified_tls_connection": "PASS",
+    "tls_negotiated": "PASS",
+    "prepared_account_query": "PASS",
+    "bound_fixture_login_key": "PASS",
+    "scheduled_account_query": "PASS",
+    "prepared_account_readback": "PASS",
+    "imported_family_membership": "PASS",
+    "primary_connection_identity": "PASS",
+    "temporary_balance": "PASS",
+    "temporary_journal": "PASS",
+    "temporary_fixture": "PASS",
+    "same_session_transaction": "PASS",
+    "read_own_uncommitted_update": "PASS",
+    "rollback_restores_balance": "PASS",
+    "commit_applies_debit": "PASS",
+    "replayed_order_not_debited_twice": "PASS",
+    "conflicting_replay_rejected": "PASS",
+    "same_session_after_commit_and_replay": "PASS"
+  },
+  "login_tested": false,
+  "production_writes": false,
+  "scope": "Synthetic imported schema-6 account/family read and temporary InnoDB transaction probe",
+  "component_sha256": "3e9d14e506f6c485600f325cecf8d3b59bf5bcbe9587970c837905aadce29ced",
+  "include_sha256": "440c75fb98f49e78d23a613d6930cbddd792f4adfddd18eb8708ada7bf1339cf"
+}
