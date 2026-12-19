@@ -19,8 +19,27 @@ def patch(app:Path):
         client.onChatColored = { [weak self] line,color in self?.onEvent?(["t":"chat","text":BarvikhaChatStyle.serverLine(line,rgba:color)]) }
         if let spec=BarvikhaBundledExpansion.bundled,NativeResourceStore.shared.snapshot.hasPlayableInstallation,NativeResourceStore.shared.snapshot.installedContentID==spec.contentID {client.barvikhaModelProfile=4}''')
     control='NativeGameViewController.swift'
+    edit(control,'    private let chatFeed = NativeHUDTextLabel()','''    private let chatFeed = BarvikhaHUDChatFeed(frame:.zero,textContainer:nil)
+    private let barvikhaChatRecents=BarvikhaChatRecents()''')
+    edit(control,'        chatFeed.lineBreakMode = .byTruncatingTail\n','')
+    edit(control,'        panel.onSend = { [weak self] line in self?.network.sendChat(line) }','''        panel.recents=barvikhaChatRecents
+        let legacy=(network.legacy as? NativeSAMPWorldConnection)?.client
+        let generation=legacy?.gameplayGeneration
+        panel.onSend = { [weak self,weak legacy] line in
+            guard let self,self.sessionPlayable else{return false}
+            if let generation {
+                guard let legacy,(self.network.legacy as? NativeSAMPWorldConnection)?.client === legacy,
+                      legacy.gameplayGeneration==generation,legacy.state == .spawned,!legacy.spectating else{return false}
+            }
+            self.network.sendChat(line)
+            return true
+        }''')
+    network=app/'NativeMultiplayerClient.swift'
+    source=network.read_text(encoding='utf-8')
+    assert source.count('chatMessages.suffix(50)')==3
+    network.write_text(source.replace('chatMessages.suffix(50)','chatMessages.suffix(BarvikhaChatScrollback.limit)'),encoding='utf-8')
     edit(control,r'self?.chatFeed.text = lines.suffix(max(8,min(16,UserDefaults.standard.integer(forKey:"chatLines")))).joined(separator: "\n")',
-         'self?.updateBarvikhaChatFeed(lines)')
+         'if lines.isEmpty {self?.barvikhaChatRecents.clear()}\n            self?.updateBarvikhaChatFeed(lines)')
     edit(control,'            self?.chatFeed.isHidden = false\n            if lines.isEmpty {self?.chatFeed.text = "Нажмите здесь, чтобы написать в чат"}\n','')
     edit(control,'        chatFeed.heavy = UserDefaults.standard.bool(forKey:"boldGameFont");chatFeed.font = .systemFont(ofSize:11,weight:chatFeed.heavy ? .bold:.medium)',
          '        updateBarvikhaChatFeed(network.chatMessages)')
@@ -32,9 +51,9 @@ def patch(app:Path):
     edit(control,'    @objc private func openChat() {','''    private func updateBarvikhaChatFeed(_ lines:[String]) {
         let count=max(8,min(16,UserDefaults.standard.integer(forKey:"chatLines")))
         chatFeed.heavy=UserDefaults.standard.bool(forKey:"boldGameFont")
-        chatFeed.font = .systemFont(ofSize:BarvikhaChatFontSize.saved().hudPoints,weight:chatFeed.heavy ? .bold:.medium)
-        if lines.isEmpty {chatFeed.attributedText=nil;chatFeed.text="Нажмите здесь, чтобы написать в чат"}
-        else {chatFeed.attributedText=BarvikhaChatStyle.attributed(Array(lines.suffix(count)),font:chatFeed.font)}
+        let font=UIFont.systemFont(ofSize:BarvikhaChatFontSize.saved().hudPoints,weight:chatFeed.heavy ? .bold:.medium)
+        chatFeed.font=font;chatFeed.numberOfLines=count
+        chatFeed.show(BarvikhaChatStyle.attributed(lines.isEmpty ? ["Нажмите здесь, чтобы написать в чат"]:Array(lines.suffix(count)),font:font))
         chatFeed.isHidden=false
     }
     @objc private func openChat() {''')

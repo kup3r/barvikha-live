@@ -178,11 +178,72 @@ stock QFamilyOpG(first,second) {
           Scalar("SELECT count(*) AS value FROM families")==0 && !gChatFamily[0] && !gChatFamily[1],
           "normal sole-member disband also cascades the OPG subtype and removes chat access");
 }
+stock QFamilyOpGAdmin(first,second) {
+    new family,leader,name[25],role,query[220],cmd[100],notice[101],hidden[101],page=1,pages,rosterFamily,roster[650];
+    BVFamily_Command(0,"/opg create Маяк Севера");
+    Check(BVFamily_Get(first,family,leader,name,sizeof name) && family>0 && leader==first &&
+          BVOPG_Role(family,first,role) && role==BV_OPG_LEADER,"only an explicit group founder receives leader authority");
+    BVFamily_Command(1,"/family create Городской Клуб");
+    Check(!BVOPG_SetNotice(1,"Моя семья",false) && !BVOPG_SetCoordinator(1,first,true) &&
+          !BVOPG_GetNotice(1,family,hidden,sizeof hidden) && !hidden[0],"ordinary family leaders cannot mutate or read OPG administration");
+    format(cmd,sizeof cmd,"/opg appoint %d",second);BVFamily_Command(0,cmd);
+    Check(Scalar("SELECT count(*) AS value FROM family_opg_coordinators")==0,"a different group's member is not an eligible coordinator");
+    BVFamily_Command(1,"/family disband confirm");
+    new beforeAudit=Scalar("SELECT count(*) AS value FROM audit WHERE kind='opg_notice_written'");
+    BVFamily_Command(0,"/opg notice Сбор в 18:00 {FF00FF}'");
+    Check(BVOPG_GetNotice(0,family,notice,sizeof notice) && !strcmp(notice,"Сбор в 18:00 (FF00FF)'") &&
+          Scalar("SELECT count(*) AS value FROM audit WHERE kind='opg_notice_written'")==beforeAudit+1,"leader writes plain Cyrillic notice; markup cannot impersonate system text");
+    Check(BVOPG_GetNotice(1,family,hidden,sizeof hidden)==false && !hidden[0],"outsiders cannot retrieve even a known group's notice");
+    BVFamily_Command(1,"/opg");Check(strfind(qDialogBody[1],"Сбор в 18:00")==-1 && strfind(qDialogBody[1],"Маяк Севера")==-1,"outsider menu never publishes the private board");
+    Check(Scalar("SELECT count(*) AS value FROM audit WHERE kind='opg_notice_written' AND length(detail_hex)>40")==0,"audit stores only group metadata, never board text");
+    gFamilyInviteNext[0]=0;BVFamily_Command(0,"/family invite 1");
+    Check(BVFamily_Answer(1,gFamilyInvite[1][fInviteID],true),"existing opted-in family invitation still joins the OPG");
+    BVFamily_Command(1,"/opg");
+    Check(strfind(qDialogBody[1],"Сбор в 18:00")>=0 && strfind(qDialogBody[1],"/opg notice")==-1 &&
+          !BVOPG_SetNotice(1,"Не разрешено",false),"group members read the board but cannot change it");
+    BVFamily_Command(0,cmd);BVFamily_Command(0,cmd);
+    Check(BVOPG_Role(family,second,role) && role==BV_OPG_COORDINATOR &&
+          Scalar("SELECT count(*) AS value FROM audit WHERE kind='opg_coordinator_appointed'")==1,"leader grants the role by stable account ID exactly once");
+    Check(BVFamily_RosterBody(0,0,page,pages,rosterFamily,roster,sizeof roster)==2 && strfind(roster,"координатор")>=0,
+          "authorized roster exposes coordinator role with the stable account row");
+    BVFamily_Command(1,"/opg");
+    Check(strfind(qDialogBody[1],"координатор")>=0 && strfind(qDialogBody[1],"/opg notice")>=0 && strfind(qDialogBody[1],"/opg appoint")==-1,
+          "coordinator menu has only board editing permissions");
+    Check(!BVOPG_SetCoordinator(1,first,true) && !BVFamily_Transfer(1,0) && !BVFamily_Disband(1),
+          "coordinator cannot assign roles, transfer leadership or disband");
+    BVFamily_Command(1,"/opg notice Отметка координатора");
+    new bool:written=BVOPG_GetNotice(0,family,notice,sizeof notice) && !strcmp(notice,"Отметка координатора");
+    Check(written && !BVOPG_SetNotice(1,"Отметка координатора",false) && !BVOPG_SetNotice(1,"   ",false) &&
+          !BVOPG_SetNotice(1,"Плохая\nстрока",false),"coordinator edits successfully; duplicate, blank, and multiline writes leave no changes");
+    Check(BV_SQL("CREATE TEMP TRIGGER qa_opg_notice_fail BEFORE INSERT ON audit WHEN NEW.kind='opg_notice_written' BEGIN SELECT RAISE(ABORT,'fixture'); END"),
+          "inject failure after a valid new notice would be written");
+    Check(!BVOPG_SetNotice(1,"Не сохранено",false) && BVOPG_GetNotice(0,family,notice,sizeof notice) &&
+          !strcmp(notice,"Отметка координатора"),"failed audit rolls back the notice change atomically");
+    BV_SQL("DROP TRIGGER qa_opg_notice_fail");
+    format(cmd,sizeof cmd,"/opg revoke %d",second);BVFamily_Command(0,cmd);
+    Check(!BVOPG_SetNotice(1,"Отозванные права",false) && BVOPG_Role(family,second,role) &&
+          role==BV_OPG_MEMBER,"revocation takes effect immediately without reconnect");
+    format(cmd,sizeof cmd,"/opg appoint %d",second);BVFamily_Command(0,cmd);
+    BVFamily_Command(1,"/opg notice clear");
+    Check(BVOPG_GetNotice(0,family,notice,sizeof notice) && !notice[0] && !BVOPG_SetNotice(1,"",true),"authorized clear is idempotent and local to the group");
+    Check(BVFamily_Transfer(0,1) && Scalar("SELECT count(*) AS value FROM family_opg_coordinators")==0 &&
+          BVOPG_Role(family,second,role) && role==BV_OPG_LEADER,"promotion consumes the coordinator role as part of transfer");
+    Check(BVFamily_Transfer(1,0) && BVOPG_Role(family,second,role) && role==BV_OPG_MEMBER,"a former leader does not inherit a discarded coordinator role");
+    Check(BVOPG_SetCoordinator(0,second,true) && BVFamily_Leave(1) && Scalar("SELECT count(*) AS value FROM family_opg_coordinators")==0,
+          "leaving cascades coordinator permissions from persistent storage");
+    format(query,sizeof query,"INSERT INTO family_opg_coordinators VALUES(%d,%d)",family,second);
+    Check(!BV_SQL(query) && !BVOPG_GetNotice(1,family,hidden,sizeof hidden),"storage rejects a role for a non-member and old access remains closed");
+    Check(BVOPG_SetNotice(0,"Доска перед роспуском",false) && BVFamily_Disband(0) &&
+          Scalar("SELECT count(*) AS value FROM family_opg_notices")==0 && Scalar("SELECT count(*) AS value FROM family_members")==0,
+          "confirmed sole-member disband deletes the private board and releases membership");
+    gFamilyInviteNext[0]=0;
+}
 stock QFamily() {
     new first=gA[0][aID],second=gA[1][aID],family,leader,name[25],ticket,cmd[72],query[240],cash0=qCash[0],cash1=qCash[1];
     BV4_Command(0,"/mm");new dialog=gMenuDialog[0];BV4_Dialog(0,dialog,1,17,"");
     Check(gMenuDialog[0]>0 && gMenuDialog[0]!=dialog,"player menu opens the family information dialog");
     QFamilyOpG(first,second);
+    QFamilyOpGAdmin(first,second);
     BVFamily_Command(0,"/family create Bad'Name");
     Check(Scalar("SELECT count(*) AS value FROM families")==0,"invalid names cannot create a family");
     BV_SQL("CREATE TEMP TRIGGER qa_family_create_fail BEFORE INSERT ON audit WHEN NEW.kind='family_created' BEGIN SELECT RAISE(ABORT,'fixture'); END");

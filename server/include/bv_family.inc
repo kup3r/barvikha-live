@@ -16,14 +16,6 @@ new gFamilyInvite[MAX_PLAYERS][BV_FAMILY_INVITE],gFamilyInviteSerial,gFamilyInvi
 enum BV_FAMILY_SEND {fsUntil,fsAccount,fsSession,fsEpoch}
 new gFamilySend[MAX_PLAYERS][BV_FAMILY_SEND];
 
-public bool:BVFamily_Migrate() {
-    // Deferred composite FK makes it impossible to commit a family whose leader
-    // isn't one of its members, while allowing create/disband to update both tables.
-    return BV_SQL("CREATE TABLE IF NOT EXISTS families(id INTEGER PRIMARY KEY AUTOINCREMENT,name_key TEXT NOT NULL UNIQUE,name_hex TEXT NOT NULL,leader_account_id INTEGER NOT NULL REFERENCES accounts(id),created_at INTEGER NOT NULL,FOREIGN KEY(id,leader_account_id) REFERENCES family_members(family_id,account_id) DEFERRABLE INITIALLY DEFERRED)") &&
-           BV_SQL("CREATE TABLE IF NOT EXISTS family_members(account_id INTEGER PRIMARY KEY REFERENCES accounts(id),family_id INTEGER NOT NULL REFERENCES families(id) ON DELETE CASCADE,joined_at INTEGER NOT NULL,UNIQUE(family_id,account_id))") &&
-           BV_SQL("CREATE TABLE IF NOT EXISTS family_opg(family_id INTEGER PRIMARY KEY REFERENCES families(id) ON DELETE CASCADE)");
-}
-
 stock BVFamily_Reset(playerid) {
     gFamilyInvite[playerid][fInviteID]=0;
     gFamilyInviteNext[playerid]=0;gFamilySend[playerid][fsUntil]=0;
@@ -67,6 +59,16 @@ stock BVFamily_RestoreChat(playerid) {
 
 stock bool:BVFamily_Changed(const query[]) {
     new rows;return BV_SQL(query) && BV_Int("SELECT changes() AS value",rows) && rows==1;
+}
+
+#include <bv_opg_admin>
+
+public bool:BVFamily_Migrate() {
+    // Deferred composite FK makes it impossible to commit a family whose leader
+    // isn't one of its members, while allowing create/disband to update both tables.
+    return BV_SQL("CREATE TABLE IF NOT EXISTS families(id INTEGER PRIMARY KEY AUTOINCREMENT,name_key TEXT NOT NULL UNIQUE,name_hex TEXT NOT NULL,leader_account_id INTEGER NOT NULL REFERENCES accounts(id),created_at INTEGER NOT NULL,FOREIGN KEY(id,leader_account_id) REFERENCES family_members(family_id,account_id) DEFERRABLE INITIALLY DEFERRED)") &&
+           BV_SQL("CREATE TABLE IF NOT EXISTS family_members(account_id INTEGER PRIMARY KEY REFERENCES accounts(id),family_id INTEGER NOT NULL REFERENCES families(id) ON DELETE CASCADE,joined_at INTEGER NOT NULL,UNIQUE(family_id,account_id))") &&
+           BV_SQL("CREATE TABLE IF NOT EXISTS family_opg(family_id INTEGER PRIMARY KEY REFERENCES families(id) ON DELETE CASCADE)") && BVOPG_Migrate();
 }
 
 stock bool:BVFamily_Create(playerid,const name[],bool:opg=false) {
@@ -171,7 +173,7 @@ stock bool:BVFamily_Disband(playerid) {
 stock BVFamily_RosterBody(playerid,expected,&page,&pages,&id,body[],size) {
     id=0;pages=0;body[0]=0;
     if(!BVAuth_Logged(playerid) || !gEntered[playerid])return 0;
-    new account=gA[playerid][aID],leader,familyName[25],query[430],count;
+    new account=gA[playerid][aID],leader,familyName[25],query[580],count;
     if(!BVFamily_Get(account,id,leader,familyName,sizeof familyName))return -1;
     if(id<1 || (expected>0 && id!=expected))return 0;
     format(query,sizeof query,"SELECT count(*) AS value FROM family_members WHERE family_id=%d",id);
@@ -179,7 +181,7 @@ stock BVFamily_RosterBody(playerid,expected,&page,&pages,&id,body[],size) {
     pages=1+(count-1)/BV_FAMILY_ROSTER_ROWS;
     if(page<1)page=1;
     if(page>pages)page=pages;
-    format(query,sizeof query,"SELECT m.account_id,CASE WHEN a.rus_enabled=1 THEN a.rus_hex ELSE '' END AS public_name_hex FROM family_members m JOIN accounts a ON a.id=m.account_id JOIN family_members v ON v.account_id=%d AND v.family_id=m.family_id WHERE m.family_id=%d ORDER BY m.account_id LIMIT %d OFFSET %d",account,id,BV_FAMILY_ROSTER_ROWS,(page-1)*BV_FAMILY_ROSTER_ROWS);
+    format(query,sizeof query,"SELECT m.account_id,c.account_id AS coordinator,CASE WHEN a.rus_enabled=1 THEN a.rus_hex ELSE '' END AS public_name_hex FROM family_members m JOIN accounts a ON a.id=m.account_id JOIN family_members v ON v.account_id=%d AND v.family_id=m.family_id LEFT JOIN family_opg_coordinators c ON c.family_id=m.family_id AND c.account_id=m.account_id WHERE m.family_id=%d ORDER BY m.account_id LIMIT %d OFFSET %d",account,id,BV_FAMILY_ROSTER_ROWS,(page-1)*BV_FAMILY_ROSTER_ROWS);
     new DBResult:r=BVDB_Query(gDatabase,query);
     if(!r)return -1;
     new rows=BVDB_Rows(r);
@@ -196,7 +198,7 @@ stock BVFamily_RosterBody(playerid,expected,&page,&pages,&id,body[],size) {
             if(!BV_Unhex(hex,name,sizeof name))name[0]=0;
         }
         if(!BVName_Valid(name))format(name,sizeof name,"Игрок");
-        format(line,sizeof line,"#%d · %s · %s%s\n",member,name,online ? "Онлайн":"Офлайн",member==leader ? " · лидер":"");
+        format(line,sizeof line,"#%d · %s · %s%s\n",member,name,online ? "Онлайн":"Офлайн",member==leader ? " · лидер":BVDB_Int(r,"coordinator") ? " · координатор":"");
         strcat(body,line,size);
         BVDB_Next(r);
     }
@@ -329,7 +331,7 @@ stock BVFamily_Menu(playerid) {
 }
 
 stock BVFamily_OpGMenu(playerid) {
-    new id,leader,name[25],body[420],opg;
+    new id,leader,name[25],body[600],opg;
     if(!BVFamily_Get(gA[playerid][aID],id,leader,name,sizeof name)){
         SendClientMessage(playerid,COLOR_INFO,"Данные группы временно недоступны.");return;
     }
@@ -342,8 +344,14 @@ stock BVFamily_OpGMenu(playerid) {
         ShowPlayerDialog(playerid,BV4_DialogID(playerid,0),DIALOG_STYLE_MSGBOX,"ОПГ · ролевая группа",body,"Закрыть","");
         return;
     }
-    format(body,sizeof body,"%s\nВаша роль: %s\n\n/family — управление группой и приглашениями.\n/fam Текст — приватный чат участников.",
-        name,leader==gA[playerid][aID] ? "лидер":"участник");
+    new role,notice[101];
+    if(!BVOPG_Role(id,gA[playerid][aID],role) || role==BV_OPG_NONE || !BVOPG_GetNotice(playerid,id,notice,sizeof notice)){
+        SendClientMessage(playerid,COLOR_INFO,"Данные группы временно недоступны.");return;
+    }
+    format(body,sizeof body,"%s\nВаша роль: %s\n\nДоска группы\n%s\n\n/family — приглашения и членство\n/fam Текст — приватный чат",
+        name,role==BV_OPG_LEADER ? "лидер" : role==BV_OPG_COORDINATOR ? "координатор" : "участник",notice[0] ? notice : "Нет объявления.");
+    if(role>=BV_OPG_COORDINATOR)strcat(body,"\n/opg notice Текст — обновить доску\n/opg notice clear — очистить",sizeof body);
+    if(role==BV_OPG_LEADER)strcat(body,"\n/opg appoint ID — назначить координатора\n/opg revoke ID — снять роль",sizeof body);
     ShowPlayerDialog(playerid,BV4_DialogID(playerid,BV_FAMILY_ROSTER_OPEN,id),DIALOG_STYLE_MSGBOX,
         "ОПГ · ролевая группа",body,"Участники","Закрыть");
 }
@@ -355,10 +363,12 @@ stock BVFamily_Command(playerid,const cmd[]) {
     if(!BVAuth_Logged(playerid) || !gEntered[playerid])return 1;
     if(opg){
         if(!cmd[pos])BVFamily_OpGMenu(playerid);
-        else if(BV2_Word(cmd,pos,action,sizeof action) && !strcmp(action,"create",true)){
-            if(BVFamily_Create(playerid,cmd[pos],true))BVFamily_OpGMenu(playerid);
-            else SendClientMessage(playerid,COLOR_INFO,"Группа не создана. Проверьте название и своё членство. /opg");
-        }else SendClientMessage(playerid,COLOR_INFO,"/opg — ваша группа; /opg create Название — создать группу; /family — управление.");
+        else if(BV2_Word(cmd,pos,action,sizeof action)){
+            if(!strcmp(action,"create",true)){
+                if(BVFamily_Create(playerid,cmd[pos],true))BVFamily_OpGMenu(playerid);
+                else SendClientMessage(playerid,COLOR_INFO,"Группа не создана. Проверьте название и своё членство. /opg");
+            }else if(!BVOPG_AdminCommand(playerid,action,cmd,pos))BVFamily_OpGMenu(playerid);
+        }
         return 1;
     }
     if(!cmd[pos]){BVFamily_Menu(playerid);return 1;}

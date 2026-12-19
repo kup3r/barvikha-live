@@ -7,8 +7,8 @@ from pathlib import Path
 import argparse,hashlib,json,os,plistlib,shutil,subprocess
 
 PIN='033fd7e8a4ea8bf475858100cb67d63718fa9406'
-LAUNCHER_VERSION='0.23.2'
-LAUNCHER_BUILD=34
+LAUNCHER_VERSION='0.24.0'
+LAUNCHER_BUILD=35
 def replace(path,before,after):
     text=path.read_text(encoding='utf-8')
     if text.count(before)!=1:raise ValueError('Pinned patch anchor mismatch: '+str(path)+' / '+before[:70])
@@ -123,6 +123,8 @@ def apply(candidate):
     patch_model_namespace(app)
     from apply_phone import patch as patch_phone
     patch_phone(app)
+    from apply_graphics_options import patch as patch_graphics_options
+    patch_graphics_options(app)
     project=candidate/'ios/project.yml'
     replace(project,'\ntargets:\n','''
 packages:

@@ -15,7 +15,7 @@ from bcrypt_dependency import install, VERSION, COMMIT, ASSETS
 SOURCE_FILES = (
     'README.txt', 'STAGE1.md', 'STAGE2.md', 'STAGE3.md', 'STAGE4.md', 'STAGE5.md',
     'NATIVE-UI-PROTOCOL.md', 'config.openmp.example.json', 'server.cfg.example',
-    'gamemodes/barviha.pwn', 'include/bv_family.inc', 'include/bv_map_markers.inc',
+    'gamemodes/barviha.pwn', 'include/bv_family.inc', 'include/bv_opg_admin.inc', 'include/bv_map_markers.inc',
     'GPS_MARKERS.md', 'tests/map_marker_checks.pwn', 'FAMILIES.md', 'OPG.md', 'tests/family_checks.pwn',
     'HOUSING.md', 'include/bv_housing.inc', 'tests/housing_checks.pwn',
     'GAMEPLAY-EXPANSION.md', 'MODEL-CATALOGUE.md', 'BUSINESSES.md', 'include/bv_business.inc', 'include/bv_business_finance.inc', 'include/bv_dealer_showrooms.inc', 'tests/business_finance_checks.pwn', 'tests/business_checks.pwn',
@@ -23,6 +23,8 @@ SOURCE_FILES = (
     'FUEL.md', 'include/bv_fuel.inc', 'tests/fuel_checks.pwn',
     'include/bv_clothes.inc', 'tests/clothes_checks.pwn',
     'PHONE.md', 'include/bv_phone.inc', 'tests/phone_checks.pwn',
+    'ADMIN_WORLD.md', 'include/bv_admin_world.inc',
+    'ADMIN_EVENTS.md', 'include/bv_mp_events.inc', 'tests/mp_event_checks.pwn',
     'STARTER_QUESTS.md', 'include/bv_starter_quests.inc', 'tests/starter_quest_checks.pwn',
     'filterscripts/bv_console.pwn', 'prepare.py', 'bcrypt_dependency.py', 'make_package.py',
     'stage1_test.py', 'migration_test.py', 'smoke_test.py', 'tests/stage1_test.pwn',

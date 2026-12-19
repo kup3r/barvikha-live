@@ -43,6 +43,7 @@ final class NativeBarvikhaPauseController:UIViewController {
     let profile:BarvikhaPauseProfile
     var onMap:(()->Void)?,onOptions:(()->Void)?,onLeave:(()->Void)?
     var onShortcut:((BarvikhaPauseShortcut)->Void)?
+    var worldEvidence:(()->String?)?
     private var transition=BarvikhaPauseTransition()
     private let titleLabel=BarvikhaArt.label("Пауза  Ⅱ",size:22,bold:true)
     private let card=UIView(),portrait=UIImageView(image:BarvikhaArt.image("pause_portrait"))
@@ -141,6 +142,24 @@ final class NativeBarvikhaPauseController:UIViewController {
         case 4:
             clearInfo();line("Справка",21,true)
             if let onShortcut {info.addArrangedSubview(shortcutButton(.help,symbol:"questionmark.circle",dispatch:onShortcut))}
+            if worldEvidence != nil {
+                let report=BarvikhaArt.button("Отчёт о текстурах",symbol:"square.and.arrow.up")
+                report.accessibilityIdentifier="barvikha.pause.worldEvidence"
+                report.heightAnchor.constraint(greaterThanOrEqualToConstant:44).isActive=true
+                report.addAction(UIAction{[weak self,weak report] _ in
+                    guard let self,let report,self.presentedViewController==nil,!self.transition.finishing else{return}
+                    guard let evidence=self.worldEvidence?() else {
+                        let alert=UIAlertController(title:"Участок карты ещё не загружен",message:"Вернись в игру и встань рядом с проблемным зданием.",preferredStyle:.alert)
+                        alert.addAction(UIAlertAction(title:"ОК",style:.cancel))
+                        self.present(alert,animated:true);return
+                    }
+                    let share=UIActivityViewController(activityItems:[evidence],applicationActivities:nil)
+                    share.popoverPresentationController?.sourceView=report
+                    share.popoverPresentationController?.sourceRect=report.bounds
+                    self.present(share,animated:true)
+                },for:.touchUpInside)
+                info.addArrangedSubview(report)
+            }
             line("Управление",16,true)
             line("Стик слева — движение.\nСвайп справа — камера.\nУдерживай бег для спринта.\nВ машине: стрелки — руль, справа — педали.");addProfileBack()
         default:

@@ -87,6 +87,13 @@ jobs:
           BARVIKHA_TEST_ENDPOINT: ${{ secrets.BARVIKHA_TEST_ENDPOINT }}
           BARVIKHA_EXPANSION_PATH: model-expansion
         run: python3 launcher/experiments/alternative-ios/apply_native_launcher.py candidate
+      - name: Check graphics presets and private texture-report formatting
+        run: |
+          src=launcher/experiments/alternative-ios
+          swiftc candidate/ios/App/NativeAppSettings.swift "$src/check_graphics_options.swift" -o "$RUNNER_TEMP/check-relive-graphics"
+          "$RUNNER_TEMP/check-relive-graphics"
+          swiftc "$src/NativeBarvikhaWorldEvidence.swift" "$src/check_world_evidence.swift" -o "$RUNNER_TEMP/check-relive-world-evidence"
+          "$RUNNER_TEMP/check-relive-world-evidence"
       - name: Test the independent SA-MP transport and Apple C ABI
         working-directory: candidate
         run: python3 build_samp_transport.py --test

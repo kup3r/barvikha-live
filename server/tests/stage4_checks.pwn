@@ -33,6 +33,92 @@ stock QStage4PromoAdmin() {
     Check(!BV4_CreatePromo(1,"QA_CODE",500,2),"revoked name cannot be reissued");
 }
 
+stock QAdminWorld() {
+    new Float:x0,Float:y0,Float:z0,Float:x1,Float:y1,Float:z1,xWorld=qWorld[0],yWorld=qWorld[1],
+        xInterior=qInterior[0],yInterior=qInterior[1],vehicles=qVehiclesCreated,dialog,session,
+        bool:expanded=gExpandedProfile[1];
+    // Preserve player 0's legacy unfinished packing fixture: these unrelated travel checks
+    // require a free actor; the previous route test still proves real work cancellation.
+    new packing=BVStage_ActiveRun(gA[0][aID]),packingQuery[180];
+    if(packing>0){
+        format(packingQuery,sizeof packingQuery,"UPDATE job_runs SET active_key=NULL WHERE id=%d AND active_key=1",packing);
+        Check(BV_SQL(packingQuery) && BVStage_ActiveRun(gA[0][aID])==0,"isolate control fixture without cancelling pre-existing packing");
+    }
+    QGetPos(0,x0,y0,z0);QGetPos(1,x1,y1,z1);QPos(0,118.0,140.0,11.0);QPos(1,123.0,140.0,11.0);
+    qWorld[0]=0;qWorld[1]=0;qInterior[0]=0;qInterior[1]=0;gLastPacket[0]=gettime();gLastPacket[1]=gettime();
+
+    gExpandedProfile[1]=false;gAdminCarLast[1]=0;
+    BV4_Command(1,"/car");dialog=qDialog[1];
+    Check(gAdminWorldCar[1][awRows]==2 && gAdminWorldModelRows[1][0]==411 && gAdminWorldModelRows[1][1]==420 &&
+          strfind(qDialogBody[1],"405")<0 && qVehiclesCreated==vehicles,"bare /car displays only legacy-admitted vehicles without spawning");
+    BVAdminWorld_Dialog(1,dialog,1,2);
+    Check(qVehiclesCreated==vehicles,"out-of-range car selection has no world effect");
+    BV4_Command(1,"/car 405");
+    Check(qVehiclesCreated==vehicles,"typed route shares the same client-model filter");
+    gExpandedProfile[1]=true;BV4_Command(1,"/car");dialog=qDialog[1];
+    Check(gAdminWorldCar[1][awRows]==7,"expanded profile exposes exactly the verified temporary list");
+    gExpandedProfile[1]=false;BVAdminWorld_Dialog(1,dialog,1,2);
+    Check(qVehiclesCreated==vehicles,"changing client admission before accepting revalidates the selected model");
+    BV4_Command(1,"/car");dialog=qDialog[1];session=gStaffSession[1];gStaffSession[1]++;
+    BVAdminWorld_Dialog(1,dialog,1,0);gStaffSession[1]=session;
+    Check(qVehiclesCreated==vehicles,"a different administrative session cannot reuse an old car dialog");
+    BV4_Command(1,"/car");dialog=qDialog[1];qWorld[1]=10;
+    BVAdminWorld_Dialog(1,dialog,1,0);qWorld[1]=0;
+    Check(qVehiclesCreated==vehicles,"confirmation rechecks ordinary exterior world");
+    BV4_Command(1,"/car");dialog=qDialog[1];BVAdminWorld_Dialog(1,dialog,1,0);BVAdminWorld_Dialog(1,dialog,1,0);
+    Check(qVehiclesCreated==vehicles+1 && qVehicleModel==411,"a supported selected temporary model is created once despite replay");
+    gAdminCarLast[1]=0;BV4_Command(1,"/car 420");
+    Check(qVehiclesCreated==vehicles+2 && qVehicleModel==420,"existing typed legacy model continues to work");
+    BV4_ResetTemporary(1);gExpandedProfile[1]=expanded;gAdminCarLast[1]=0;
+
+    BV5_Command(0,"/goto 1 Проверка ранга");
+    qWorld[0]=11;BV5_Command(1,"/goto 0 Проверка мира");qWorld[0]=0;
+    qInterior[0]=1;BV5_Command(1,"/gethere 0 Проверка интерьера");qInterior[0]=0;
+    Check(QRange(0,0.01,118.0,140.0,11.0) && QRange(1,0.01,123.0,140.0,11.0),
+          "typed teleports refuse higher staff or different virtual worlds and interiors");
+    BV5_Command(1,"/goto 0 Проверка перехода");
+    Check(QRange(1,0.01,118.0,140.0,11.0),"typed goto reaches the live same-world target");
+    QPos(1,123.0,140.0,11.0);BV5_Command(1,"/gethere 0 Проверка вызова");
+    Check(QRange(0,0.01,123.0,140.0,11.0),"typed gethere moves only the lower-rank player to the administrator");
+
+    BVAdminWorld_Command(0,"/givegun 1 22 30");BVAdminWorld_Command(1,"/givegun 0 35 30");
+    BVAdminWorld_Command(1,"/givegun 0 22 251");BVAdminWorld_Command(1,"/givegun 0 22 30 trailing");
+    qWorld[0]=11;BVAdminWorld_Command(1,"/givegun 0 22 30");qWorld[0]=0;
+    QPos(0,180.0,140.0,11.0);BVAdminWorld_Command(1,"/givegun 0 22 30");QPos(0,123.0,140.0,11.0);
+    Check(!qGameWeaponGrants,"temporary game item rejects bad role, unsupported ID, excessive quantity, extra tokens, wrong world and distance");
+    BV_SQL("CREATE TEMP TRIGGER qa_game_grant_fail BEFORE INSERT ON audit WHEN NEW.kind='staff_game_weapon_grant' BEGIN SELECT RAISE(ABORT,'fixture'); END");
+    BVAdminWorld_Command(1,"/givegun 0 22 30");
+    Check(!qGameWeaponGrants,"failed audit prevents giving anything");
+    BV_SQL("DROP TRIGGER qa_game_grant_fail");
+    BVAdminWorld_Command(1,"/givegun 0 22 30");BVAdminWorld_Command(1,"/givegun 0 22 30");
+    Check(qGameWeaponGrants==1 && qGameWeaponTarget==0 && qGameWeaponID==22 && qGameWeaponAmmo==30 &&
+          Scalar("SELECT count(*) AS value FROM audit WHERE kind='staff_game_weapon_grant'")==1,
+          "temporary item command reaches exactly the lower-rank actor with a single audited, rate-limited grant");
+
+    BVAdminWorld_Command(0,"/adminzone");BVAdminWorld_Command(0,"/adminzone set Проверка ранга");
+    qWorld[1]=11;BVAdminWorld_Command(1,"/adminzone set Проверка мира");qWorld[1]=0;
+    Check(Scalar("SELECT count(*) AS value FROM server_security WHERE name LIKE 'admin_zone_%'")==0,
+          "there is no invented zone and configuration is founder-only in the normal exterior world");
+    QPos(1,140.0,143.0,12.0);BVAdminWorld_Command(1,"/adminzone set Проверенная точка");
+    Check(Scalar("SELECT count(*) AS value FROM server_security WHERE name LIKE 'admin_zone_%'")==3,"founder records one complete current-position configuration");
+    qWorld[0]=11;BVAdminWorld_Command(0,"/adminzone");qWorld[0]=0;
+    Check(QRange(0,0.01,123.0,140.0,11.0),"zone never moves someone out of another world");
+    BVAdminWorld_Command(0,"/adminzone");
+    Check(QRange(0,0.01,140.0,143.0,12.0),"role-checked visit reaches the verified configured exterior");
+    BV_SQL("CREATE TEMP TRIGGER qa_admin_zone_fail BEFORE INSERT ON audit WHEN NEW.kind='staff_admin_zone_config' BEGIN SELECT RAISE(ABORT,'fixture'); END");
+    QPos(1,141.0,144.0,13.0);BVAdminWorld_Command(1,"/adminzone set Ошибка записи");
+    BV_SQL("DROP TRIGGER qa_admin_zone_fail");
+    Check(Scalar("SELECT value FROM server_security WHERE name='admin_zone_x'")==140000,"failed configuration audit preserves old point");
+    BVAdminWorld_Command(1,"/adminzone reset Проверка сброса");
+    Check(Scalar("SELECT count(*) AS value FROM server_security WHERE name LIKE 'admin_zone_%'")==0,"founder can reset the zone and disable future visits");
+
+    if(packing>0){
+        format(packingQuery,sizeof packingQuery,"UPDATE job_runs SET active_key=1 WHERE id=%d AND active_key IS NULL",packing);
+        Check(BV_SQL(packingQuery) && BVStage_ActiveRun(gA[0][aID])==packing,"restore exactly the unfinished packing row for the real restart fixture");
+    }
+    QPos(0,x0,y0,z0);QPos(1,x1,y1,z1);qWorld[0]=xWorld;qWorld[1]=yWorld;qInterior[0]=xInterior;qInterior[1]=yInterior;
+    BVAuth_Capture(0);BVAuth_Save(0);BVAuth_Capture(1);BVAuth_Save(1);
+}
 stock QStage4Start() {
     new rank[40],query[400],org,orgRank;
     for(new role=1;role<=6;role++){
@@ -138,7 +224,7 @@ stock QStage4Start() {
           "legacy garage fixture leaves real owned rows and economics unchanged");
     BV4_Menu(1);dialog=gMenuDialog[1];BV4_Dialog(1,dialog,1,0,"");Check(gMenuAction[1]==2,"player menu opens statistics through existing server dialogs");
     Check(!BV4_Dialog(1,dialog,1,0,""),"expired menu response cannot run another action");
-    gAuthLastAttempt[1]=0;BV4_PasswordStart(1);gAuthLastAttempt[1]=0;BV4_Dialog(1,BV_D_PASS_OLD,1,0,"Неверный_123!");qSPhase=6;
+    gAuthLastAttempt[1]=0;BV4_PasswordStart(1);gAuthLastAttempt[1]=0;BV4_Dialog(1,BV_D_PASS_OLD,1,0,BV_QA_INCORRECT_INPUT);qSPhase=6;
     return 1;
 }
 new qPassVerified;
@@ -170,18 +256,18 @@ stock QStage4Tick() {
         gAuthLastAttempt[1]=0;BV4_PasswordStart(1);gAuthLastAttempt[1]=0;BV4_Dialog(1,BV_D_PASS_OLD,1,0,qPassword);qSPhase=7;
     }
     if(qSPhase==7 && gPassPhase[1]==3){
-        BV4_Dialog(1,BV_D_PASS_NEW,1,0,"Новый_789!");BV4_Dialog(1,BV_D_PASS_CONFIRM,1,0,"Новый_789!");qSPhase=8;
+        BV4_Dialog(1,BV_D_PASS_NEW,1,0,BV_QA_REPLACEMENT_INPUT);BV4_Dialog(1,BV_D_PASS_CONFIRM,1,0,BV_QA_REPLACEMENT_INPUT);qSPhase=8;
     }
     if(qSPhase==8 && gPassPhase[1]==0){
         Check(!gPassPending[1][0] && !gPassOldHash[1][0] && !gStaffUnlocked[1],"password change wipes buffers and ends administrative session");
-        new hex[65],hash[61],DBResult:r=BVDB_Query(gDatabase,"SELECT password_hash FROM accounts WHERE id=2");BVDB_String(r,"password_hash",hash,sizeof hash);BVDB_Free(r);BVAuth_Password("Новый_789!",hex,sizeof hex);
+        new hex[65],hash[61],DBResult:r=BVDB_Query(gDatabase,"SELECT password_hash FROM accounts WHERE id=2");BVDB_String(r,"password_hash",hash,sizeof hash);BVDB_Free(r);BVAuth_Password(BV_QA_REPLACEMENT_INPUT,hex,sizeof hex);
         bcrypt_verify(1,"QNewPassword",hex,hash);qSPhase=9;
     }
     if(qSPhase==9 && qPassVerified!=0){
         Check(qPassVerified==1,"new account password is verified by real bcrypt against persisted hash");
         new epoch=gPassEpoch[1];BV4_PasswordVerified(1,true,epoch-1,gAuthEpoch[1],gA[1][aID]);
         Check(gPassPhase[1]==0,"stale password callback cannot reopen credentials flow");
-        BV4_Cleanup(1);QStage5();QStage5Bank();QStage5Moderation();QFamily();QMapMarkers();QHousing();QFamilyWar();QQuest_Reward();QBusiness();QClothes();QFuelTest();QStage5WeeklyShop();QPhone();QQuickHelp();QBusinessFinance();QDealerShowrooms();printf("STAGE_TEST_RESULT_NONCE checks=%d failures=%d",qChecks,qFailures);qPhase=99;qSPhase=99;
+        BV4_Cleanup(1);QStage5();QStage5Bank();QStage5Moderation();QFamily();QMapMarkers();QHousing();QFamilyWar();QQuest_Reward();QBusiness();QClothes();QFuelTest();QStage5WeeklyShop();QPhone();QQuickHelp();QBusinessFinance();QDealerShowrooms();QMPEvents();printf("STAGE_TEST_RESULT_NONCE checks=%d failures=%d",qChecks,qFailures);qPhase=99;qSPhase=99;
     }
     return 1;
 }

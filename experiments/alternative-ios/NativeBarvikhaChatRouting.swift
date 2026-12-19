@@ -63,3 +63,53 @@ enum BarvikhaChatRouting {
         return channel.prefix + text
     }
 }
+
+enum BarvikhaChatScrollback {
+    static let limit=240
+    static let followDistance=24.0
+
+    static func window(_ lines:[String])->[String] {Array(lines.suffix(limit))}
+    static func followsNewest(distance:Double)->Bool {distance<=followDistance}
+
+    /// UTF-16 units removed from the front of overlapping server snapshots.
+    /// Reconnection or a complete history replacement has no retained anchor.
+    static func removedPrefix(_ old:[String],_ new:[String],displayLength:(String)->Int)->Int? {
+        guard !old.isEmpty,!new.isEmpty else{return nil}
+        for size in stride(from:min(old.count,new.count),through:1,by:-1) {
+            if old.suffix(size).elementsEqual(new.prefix(size)) {
+                return old.dropLast(size).reduce(0){$0+displayLength($1)+1}
+            }
+        }
+        return nil
+    }
+}
+
+/// Never serialized. Only known argument-free commands and low-risk public drafts
+/// are kept; authentication, private channels, links and token-like values are not.
+final class BarvikhaChatRecents {
+    struct Entry:Equatable {let draft:String,channel:BarvikhaChatChannel}
+    private(set) var entries=[Entry]()
+    private static let safeCommands:Set<String>=["/help","/mm","/stats","/inv","/jobs","/gps","/mycars","/quests","/family","/fwar","/housing","/wallet"]
+    private static let publicChannels:Set<BarvikhaChatChannel>=[.ordinary,.nrp,.shout,.action,.description]
+    private static let credentialWords=["парол","пин","секрет","токен","логин","код","ключ","кошел","карта","password","passphrase","token","secret","login","code","credential","apikey","api key","seed","wallet","otp","pin","key","recovery"]
+    private static let letters=CharacterSet.letters.union(CharacterSet(charactersIn:" .,!?:;—"))
+
+    func record(_ draft:String,channel:BarvikhaChatChannel) {
+        let line=draft.trimmingCharacters(in:.whitespacesAndNewlines),lower=line.lowercased()
+        let entry:Entry
+        if lower.hasPrefix("/") {
+            guard Self.safeCommands.contains(lower) else{return}
+            entry=Entry(draft:lower,channel:.ordinary)
+        } else {
+            guard Self.publicChannels.contains(channel),line.count<=100,
+                  line.split(separator:" ").count>=2,
+                  line.unicodeScalars.allSatisfy(Self.letters.contains),
+                  !Self.credentialWords.contains(where:lower.contains) else{return}
+            entry=Entry(draft:line,channel:channel)
+        }
+        entries.removeAll{$0==entry};entries.insert(entry,at:0)
+        if entries.count>12 {entries.removeLast(entries.count-12)}
+    }
+
+    func clear() {entries.removeAll(keepingCapacity:false)}
+}

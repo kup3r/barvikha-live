@@ -19,6 +19,10 @@ def run(runtime:Path,report:Path,stage2=False):
     root=next(runtime.rglob('omp-server.exe' if os.name=='nt' else 'omp-server')).parent.resolve()
     compiler=next(root.rglob('pawncc.exe' if os.name=='nt' else 'pawncc'))
     source=Path(__file__).resolve().parent;token=secrets.token_hex(4)
+    # Generate disposable auth fixtures in this run only; never bake them into source.
+    staff_input='Админ_'+secrets.token_hex(8)+'!'
+    replacement_input='Новый_'+secrets.token_hex(8)+'!'
+    incorrect_input='Неверный_'+secrets.token_hex(8)+'!'
     fixture=root/'gamemodes/stage1_test.pwn';database=root/'scriptfiles'/('qa_stage_'+token+'.sqlite3')
     assert not database.exists()
     mode=root/'gamemodes/barviha.pwn'
@@ -93,6 +97,7 @@ def run(runtime:Path,report:Path,stage2=False):
                 text+='\n'+(source/'tests/stage2_checks.pwn').read_text(encoding='utf-8').replace('NONCE',token)
                 text+='\n'+(source/'tests/stage3_jobs.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/stage4_checks.pwn').read_text(encoding='utf-8').replace('NONCE',token)
+                text+='\n'+(source/'tests/mp_event_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/stage5_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/stage5_bank.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/stage5_moderation.pwn').read_text(encoding='utf-8')
@@ -106,6 +111,10 @@ def run(runtime:Path,report:Path,stage2=False):
                 text+='\n'+(source/'tests/phone_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/clothes_checks.pwn').read_text(encoding='utf-8')
                 text+='\n'+(source/'tests/fuel_checks.pwn').read_text(encoding='utf-8')
+            if stage2:
+                inputs={'BV_QA_STAFF_INPUT':staff_input,'BV_QA_REPLACEMENT_INPUT':replacement_input,
+                        'BV_QA_INCORRECT_INPUT':incorrect_input}
+                text=''.join(f'#define {name} "{value}"\n' for name,value in inputs.items())+text
             if restart:text='#define BV_TEST_RESTART\n'+text
             fixture.write_bytes(text.encode('cp1251'))
             subprocess.run([str(compiler),str(fixture),'-i'+str(compiler.parent/'include'),'-i'+str(root/'barvikha-includes'),'-o'+str(fixture.with_suffix('.amx')),'-d0'],cwd=compiler.parent,check=True)
@@ -136,13 +145,17 @@ def run(runtime:Path,report:Path,stage2=False):
             assert connection.execute("SELECT count(*) FROM wallet_ledger WHERE cause='packing_pay'").fetchone()[0]==1
             assert connection.execute("SELECT count(*) FROM sessions WHERE reason='server_restart'").fetchone()[0]>=1
             assert connection.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
-        raw=database.read_bytes();password='Пароль_123!'.encode('cp1251')
+        basic=(source/'tests/stage1_test.pwn').read_text(encoding='utf-8')
+        match=re.search(r'^new const qPassword\[\]="([^"]+)";$',basic,re.MULTILINE)
+        assert match is not None
+        raw=database.read_bytes();password=match[1].encode('cp1251')
         assert password not in raw and password.hex().encode('ascii') not in raw
         if stage2:
-            admin_password='Админ_456!'.encode('cp1251')
+            admin_password=staff_input.encode('cp1251')
             assert admin_password not in raw and admin_password.hex().encode('ascii') not in raw
             assert b'0123456789abcdef0123456789abcdef0123456789abcdef' not in raw
-            assert 'Новый_789!'.encode('cp1251') not in raw and 'Новый_789!'.encode('cp1251').hex().encode('ascii') not in raw
+            replacement_bytes=replacement_input.encode('cp1251')
+            assert replacement_bytes not in raw and replacement_bytes.hex().encode('ascii') not in raw
             with closing(sqlite3.connect(database)) as db:
                 assert db.execute('SELECT count(*) FROM owned_vehicles WHERE account_id=2').fetchone()[0]==1
                 assert db.execute('SELECT count(*) FROM promo_claims WHERE account_id=2').fetchone()[0]==1

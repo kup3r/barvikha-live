@@ -1,5 +1,5 @@
 new qSPhase,qSMessages,qSStaffEpoch;
-new const qSAdminPassword[]="Админ_456!";
+new const qSAdminPassword[]=BV_QA_STAFF_INPUT;
 stock QCheckpoint(id,Float:x,Float:y,Float:z,Float:size){
     #pragma unused id,x,y,z,size
     return 1;
@@ -17,10 +17,10 @@ stock QControllable(id,bool:enabled){qControllable[id]=enabled;qControlChanges++
 #define TogglePlayerControllable QControllable
 #define BV_OWNER_KEY_PATH "qa_owner_NONCE.key"
 
-new qSLast[3][145],qSColor[3],qSCount[3],bool:qVehicleAlive[16],qVehiclesCreated;
+new qSLast[3][145],qSColor[3],qSCount[3],bool:qVehicleAlive[16],qVehiclesCreated,qVehicleModel;
 stock QCreateVehicle(model,Float:x,Float:y,Float:z,Float:angle,c1,c2,respawn) {
- #pragma unused model,x,y,z,angle,c1,c2,respawn
- qVehiclesCreated++;if(qVehiclesCreated>=16)return 65535;qVehicleAlive[qVehiclesCreated]=true;return qVehiclesCreated;
+ #pragma unused x,y,z,angle,c1,c2,respawn
+ qVehicleModel=model;qVehiclesCreated++;if(qVehiclesCreated>=16)return 65535;qVehicleAlive[qVehiclesCreated]=true;return qVehiclesCreated;
 }
 stock QDestroyVehicle(vehicle){if(vehicle>0 && vehicle<16)qVehicleAlive[vehicle]=false;return 1;}
 stock bool:QIsVehicle(vehicle){return vehicle>0 && vehicle<16 && qVehicleAlive[vehicle];}
@@ -32,6 +32,12 @@ stock QPutVehicle(id,vehicle,seat){
 #define DestroyVehicle QDestroyVehicle
 #define IsValidVehicle QIsVehicle
 #define PutPlayerInVehicle QPutVehicle
+new qGameWeaponGrants,qGameWeaponTarget,qGameWeaponID,qGameWeaponAmmo,qMPAmmo[3];
+stock bool:QGiveGameWeapon(id,WEAPON:weapon,ammo) {
+    qGameWeaponGrants++;qGameWeaponTarget=id;qGameWeaponID=_:weapon;qGameWeaponAmmo=ammo;
+    if(id>=0 && id<3 && weapon==WEAPON:22 && ammo>0)qMPAmmo[id]+=ammo;return true;
+}
+#define GivePlayerWeapon QGiveGameWeapon
 
 new qFuelDriver[3],qFuelEject[3],qFuelVirtualWorld[16],qFuelInterior[16];
 new Float:qFuelPos[16][3],Float:qFuelVelocity[16][3];
@@ -56,3 +62,14 @@ stock bool:QFuelRemove(id,bool:force=false) {
 #define GetVehiclePos QFuelVehiclePos
 #define GetVehicleVelocity QFuelVehicleVelocity
 #define RemovePlayerFromVehicle QFuelRemove
+
+stock bool:QMPWeaponData(id,WEAPON_SLOT:slot,&WEAPON:item,&ammo){
+    if(id<0 || id>=3 || slot!=WEAPON_SLOT:2)return false;
+    item=WEAPON:(qMPAmmo[id]>0 ? 22:0);ammo=qMPAmmo[id];return true;
+}
+stock bool:QMPRemoveWeapon(id,WEAPON:item) {
+    if(id<0 || id>=3 || item!=WEAPON:22)return false;
+    qMPAmmo[id]=0;return true;
+}
+#define GetPlayerWeaponData QMPWeaponData
+#define RemovePlayerWeapon QMPRemoveWeapon

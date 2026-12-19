@@ -18,6 +18,7 @@ def patch(app:Path):
     shutil.copy2(here/'NativeBarvikhaInterface.swift',target/'NativeBarvikhaInterface.swift')
     shutil.copy2(here/'NativeBarvikhaPauseActions.swift',target/'NativeBarvikhaPauseActions.swift')
     shutil.copy2(here/'NativeBarvikhaLatency.swift',target/'NativeBarvikhaLatency.swift')
+    shutil.copy2(here/'NativeBarvikhaWorldEvidence.swift',target/'NativeBarvikhaWorldEvidence.swift')
     art=here.parent/'embedded-launcher/Resources'
     dest=app/'BarvikhaResources/BarvikhaArt';shutil.copytree(art/'HUD',dest,dirs_exist_ok=True)
     shutil.copy2(art/'engine_loading.png',dest/'engine_loading.png')
@@ -67,6 +68,13 @@ def patch(app:Path):
         let panel=NativeBarvikhaPauseController(profile:profile)
         panel.onMap={[weak self] in self?.openMap()};panel.onOptions={[weak self] in self?.openOptions()}
         panel.onLeave={[weak self] in self?.close()}
+        panel.worldEvidence={[weak self] in
+            guard let self,!self.gameStopped,self.sessionPlayable else{return nil}
+            return BarvikhaWorldEvidence.make(report:self.barvikhaGameplayReport(),
+                version:Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String,
+                build:Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") as? String,
+                cache:NativeResourceStore.shared.snapshot.installedContentID)
+        }
         if sessionPlayable,let samp,samp.state == .spawned,!samp.spectating {
             let pausedGeneration=samp.gameplayGeneration
             panel.onShortcut={[weak self,weak samp] shortcut in

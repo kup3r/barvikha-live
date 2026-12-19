@@ -57,6 +57,14 @@ print("Chat wire checks passed:",checks)
     exe=output/'check-chat'
     subprocess.run(['xcrun','swiftc','-swift-version','5',*sources,str(output/'main.swift'),'-o',str(exe)],check=True)
     subprocess.run([str(exe),str(output/'chat-wire-validation.json')],check=True)
+    scrollback=output/'check-chat-scrollback'
+    local_main=output/'scrollback'
+    local_main.mkdir(exist_ok=True)
+    local_source=local_main/'main.swift'
+    local_source.write_text((here/'check_chat_scrollback.swift').read_text(encoding='utf-8'),encoding='utf-8')
+    subprocess.run(['xcrun','swiftc','-swift-version','5',str(here/'NativeBarvikhaChatRouting.swift'),
+                    str(local_source),'-o',str(scrollback)],check=True)
+    subprocess.run([str(scrollback)],check=True)
     font_test=output/'check-chat-font-size'
     subprocess.run(['xcrun','swiftc','-swift-version','5',str(here/'NativeBarvikhaChatFontSize.swift'),
                     str(here/'check_chat_font_size.swift'),'-o',str(font_test)],check=True)

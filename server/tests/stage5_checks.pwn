@@ -176,6 +176,8 @@ stock QStage5() {
     BV_SQL("CREATE TEMP TRIGGER qa_teleport_job_fail BEFORE UPDATE ON route_runs WHEN NEW.status=3 BEGIN SELECT RAISE(ABORT,'fixture'); END");
     Check(!BV5_Control(1,0,5,0,"Проверка перехода") && !QRange(1,0.1,380.0,1515.0,4.079) && BVJobs_Active(account)>0,"failed work cancellation prevents administrator teleport without losing active order");BV_SQL("DROP TRIGGER qa_teleport_job_fail");
     Check(BV5_Control(1,0,5,0,"Проверка перехода") && QRange(1,0.1,380.0,1515.0,4.079),"goto follows live target position and world");
+    // The preceding fault-injection uses the original active job; admin-world fixture moves only after it.
+    QAdminWorld();
     Check(!BV5_SaveGPS(0,1,false,"Новая точка GPS"),"GPS configuration is restricted to owner");
     QPos(1,605.0,2001.0,14.2);qInterior[1]=1;Check(!BV5_SaveGPS(1,1,false,"Новая точка GPS"),"GPS override refuses interior positions");qInterior[1]=0;
     BV_SQL("CREATE TEMP TRIGGER qa_gps_fail BEFORE INSERT ON audit WHEN NEW.kind='gps_config' BEGIN SELECT RAISE(ABORT,'fixture'); END");

@@ -12,10 +12,21 @@ from audit_barvikha_cache import world,archive_index
 
 def original_materials(reader,data,chunk):
     if chunk is None:return []
-    result=[]
-    for item in reader.children(data,chunk):
-        if item[0]!=7:continue
-        parts=reader.children(data,item);info=reader.first(parts,1)
+    parts=reader.children(data,chunk)
+    layout=reader.first(parts,1)
+    if layout is None or layout[2]-layout[1]<4:raise ValueError("Missing RenderWare material-list struct")
+    at,end=layout[1:];count=struct.unpack_from("<I",data,at)[0]
+    if count>4096 or end-at!=4+4*count:raise ValueError("Invalid RenderWare material-list size")
+    references=struct.unpack_from(f"<{count}i",data,at+4)
+    chunks=[item for item in parts if item[0]==7]
+    if len(chunks)!=references.count(-1):raise ValueError("RenderWare material chunk count mismatch")
+    result=[];next_chunk=iter(chunks)
+    for slot,reference in enumerate(references):
+        # Face material indices address logical slots, not physical chunks.
+        if 0<=reference<slot:
+            result.append(result[reference]);continue
+        if reference!=-1:raise ValueError("Invalid RenderWare material reference")
+        parts=reader.children(data,next(next_chunk));info=reader.first(parts,1)
         rgba=data[info[1]+4:info[1]+8] if info else bytes([255]*4);name=""
         texture=reader.first(parts,6)
         if texture:
