@@ -85,6 +85,10 @@ def run(runtime:Path,report:Path,stage2=False):
               Scalar("SELECT count(*) AS value FROM business_income_receipts WHERE kind=3 AND gross=17 AND credit=1")==1 &&
               Scalar("SELECT count(*) AS value FROM business_income_receipts WHERE kind IN(4,5)")==2,
               "fuel, clothes, phone and SIM owner shares survive reboot without duplicates");
+        Check(Scalar("SELECT site_id AS value FROM account_spawn WHERE account_id=1")==5,"the chosen death respawn preference survives restart");
+        Check(Scalar("SELECT count(*) AS value FROM family_opg o JOIN families f ON f.id=o.family_id WHERE f.leader_account_id=2")==1,
+              "consenting OPG membership and transferred leader survive restart");
+        Check(Scalar("SELECT count(*) AS value FROM dealer_showrooms")==3,"three class showroom assignments persist through restart");
         printf("STAGE_RESTART_RESULT_'''+token)
                 text+='\n'+(source/'tests/stage2_checks.pwn').read_text(encoding='utf-8').replace('NONCE',token)
                 text+='\n'+(source/'tests/stage3_jobs.pwn').read_text(encoding='utf-8')

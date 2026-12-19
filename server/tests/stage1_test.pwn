@@ -6,6 +6,7 @@
 #define BV_PACK_SECONDS (2)
 new qDialogBody[3][720],qDialogTitle[3][65],qDialogStyle[3],qDialogCancel[3][24];
 new bool:qConnected[3],qCash[3],qScore[3],qSkin[3],qDialog[3],qReady[3],qPhase,qChecks,qFailures,qSince;
+new qManualSaveReply[145];
 new Float:qPos[3][3],Float:qAngle[3],Float:qHealth[3],Float:qArmour[3],qInterior[3],qWorld[3];
 new PLAYER_STATE:qTestVehicleState[3];
 new qLogin[3][25]={"StageQA_NONCE","StageQB_NONCE","StageQC_NONCE"};
@@ -21,13 +22,13 @@ stock QGetScore(id) {return qScore[id];}
 stock QSkin(id,value) {qSkin[id]=value;return 1;}
 stock QGetSkin(id) {return qSkin[id];}
 stock QPos(id,Float:x,Float:y,Float:z) {qPos[id][0]=x;qPos[id][1]=y;qPos[id][2]=z;return 1;}
-stock QGetPos(id,&Float:x,&Float:y,&Float:z) {x=qPos[id][0];y=qPos[id][1];z=qPos[id][2];return 1;}
+stock bool:QGetPos(id,&Float:x,&Float:y,&Float:z) {x=qPos[id][0];y=qPos[id][1];z=qPos[id][2];return true;}
 stock QAngle(id,Float:v) {qAngle[id]=v;return 1;}
-stock QGetAngle(id,&Float:v) {v=qAngle[id];return 1;}
+stock bool:QGetAngle(id,&Float:v) {v=qAngle[id];return true;}
 stock QHealth(id,Float:v) {qHealth[id]=v;return 1;}
-stock QGetHealth(id,&Float:v) {v=qHealth[id];return 1;}
+stock bool:QGetHealth(id,&Float:v) {v=qHealth[id];return true;}
 stock QArmour(id,Float:v) {qArmour[id]=v;return 1;}
-stock QGetArmour(id,&Float:v) {v=qArmour[id];return 1;}
+stock bool:QGetArmour(id,&Float:v) {v=qArmour[id];return true;}
 stock QInterior(id,value) {qInterior[id]=value;return 1;}
 stock QGetInterior(id) {return qInterior[id];}
 stock QWorld(id,value) {qWorld[id]=value;return 1;}
@@ -48,7 +49,8 @@ stock bool:QRange(id,Float:range,Float:x,Float:y,Float:z) {
     return dx*dx+dy*dy+dz*dz<=range*range;
 }
 stock QMessage(id,color,const text[]) {
-    #pragma unused id,color
+    #pragma unused color
+    if(id==0)format(qManualSaveReply,sizeof qManualSaveReply,"%s",text);
     if(strfind(text,qPassword)>=0){qFailures++;print("STAGE_TEST_FAIL secret in message");}
     return 1;
 }
@@ -97,6 +99,61 @@ stock Check(bool:value,const label[]) {
     qChecks++;if(!value){qFailures++;printf("STAGE_TEST_FAIL %s",label);}
 }
 stock Scalar(const query[]) {new value=-999;if(!BV_Int(query,value))return -999;return value;}
+stock QManualSave() {
+    new dbX=Scalar("SELECT CAST(x*10 AS INTEGER) AS value FROM accounts"),baseCash=qCash[0],
+        ledger=Scalar("SELECT count(*) AS value FROM wallet_ledger"),query[200],
+        oldAutosave=gLastSave[0],Float:priorX=gA[0][aX];
+    Check(BVStage_Command(0,"/save") && strfind(qManualSaveReply,"Нет свежих данных")==0 && !gManualSaveLast[0],
+        "manual save does not pretend a login timestamp is a fresh character packet");
+    BVAuth_RecordPacket(0);gLastPacket[0]=gettime()-4;
+    BVStage_Command(0,"/save");
+    Check(strfind(qManualSaveReply,"Нет свежих данных")==0 && !gManualSaveLast[0],"manual save rejects stale packets");
+    BVAuth_RecordPacket(0);gLastPacket[0]=gettime()+1;
+    BVStage_Command(0,"/save");
+    Check(strfind(qManualSaveReply,"Нет свежих данных")==0,"manual save rejects packet timestamps in the future");
+
+    BVAuth_RecordPacket(0);gStaffFrozen[0]=true;BVStage_Command(0,"/save");gStaffFrozen[0]=false;
+    Check(strfind(qManualSaveReply,"Сохранение доступно")==0 && !gManualSaveLast[0],"manual save refuses frozen character");
+    gSpawned[0]=false;BVStage_Command(0,"/save");gSpawned[0]=true;
+    Check(strfind(qManualSaveReply,"Сохранение доступно")==0 && !gManualSaveLast[0],"manual save refuses unspawned character");
+    BVAuth_RecordPacket(0);qTestVehicleState[0]=PLAYER_STATE_SPECTATING;BVStage_Command(0,"/save");qTestVehicleState[0]=PLAYER_STATE_NONE;
+    Check(strfind(qManualSaveReply,"Текущее состояние")==0 && !gManualSaveLast[0],"manual save refuses native spectator state even if spawned flag is stale");
+    qHealth[0]=0.0;BVStage_Command(0,"/save");qHealth[0]=80.0;
+    Check(strfind(qManualSaveReply,"Текущее состояние")==0 && !gManualSaveLast[0],"manual save rejects live native zero HP even when cached HP is positive");
+
+    qPos[0][0]=1500000.0;BVStage_Command(0,"/save");qPos[0][0]=9.5;
+    Check(strfind(qManualSaveReply,"Текущее состояние")==0 && gA[0][aX]==priorX && !gManualSaveLast[0],
+        "manual save rejects unsafe position without replacing cached position");
+    qAngle[0]=2000.0;BVStage_Command(0,"/save");qAngle[0]=67.0;
+    Check(strfind(qManualSaveReply,"Текущее состояние")==0 && Scalar("SELECT CAST(x*10 AS INTEGER) AS value FROM accounts")==dbX,
+        "unsafe facing angle rejects the whole snapshot without writing position");
+
+    new session=gA[0][aSession];gA[0][aSession]++;BVStage_Command(0,"/save");gA[0][aSession]=session;
+    Check(strfind(qManualSaveReply,"Нет свежих данных")==0 && !gManualSaveLast[0],"old sync sample cannot be used for a different account session");
+    format(query,sizeof query,"UPDATE sessions SET ended_at=1 WHERE id=%d",session);BV_SQL(query);
+    BVStage_Command(0,"/save");
+    format(query,sizeof query,"UPDATE sessions SET ended_at=NULL WHERE id=%d",session);BV_SQL(query);
+    Check(strfind(qManualSaveReply,"Не удалось сохранить")==0 && gA[0][aX]==priorX && gLastSave[0]==oldAutosave &&
+        Scalar("SELECT CAST(x*10 AS INTEGER) AS value FROM accounts")==dbX,"closed session updates no row, rolls back cached state and never claims success");
+
+    gManualSaveLast[0]=0;BVAuth_RecordPacket(0);
+    BV_SQL("CREATE TEMP TRIGGER qa_manual_save_fail BEFORE UPDATE ON accounts BEGIN SELECT RAISE(ABORT,'fixture'); END");
+    BVStage_Command(0,"/save");BV_SQL("DROP TRIGGER qa_manual_save_fail");
+    Check(strfind(qManualSaveReply,"Не удалось сохранить")==0 && gA[0][aX]==priorX && gLastSave[0]==oldAutosave &&
+        Scalar("SELECT CAST(x*10 AS INTEGER) AS value FROM accounts")==dbX,"write failure preserves old database and last captured values");
+
+    gManualSaveLast[0]=0;BVAuth_RecordPacket(0);
+    BVStage_Command(0,"/save");
+    Check(strfind(qManualSaveReply,"Состояние персонажа сохранено")==0 && gManualSaveLast[0]>0 &&
+        Scalar("SELECT CAST(x*10 AS INTEGER) AS value FROM accounts")==95 && gA[0][aX]==9.5 &&
+        qCash[0]==baseCash && Scalar("SELECT count(*) AS value FROM wallet_ledger")==ledger,
+        "successful /save persists validated position, reports success and doesn't affect the wallet ledger");
+    qPos[0][0]=76.0;BVStage_Command(0,"/save");qPos[0][0]=9.5;
+    Check(strfind(qManualSaveReply,"Ручное сохранение доступно")==0 && gA[0][aX]==9.5 &&
+        Scalar("SELECT CAST(x*10 AS INTEGER) AS value FROM accounts")==95,
+        "manual cooldown prevents another immediate capture or write");
+}
+
 public BV_OnAccountReady(playerid) {
     qReady[playerid]++;gEntered[playerid]=true;gSpawned[playerid]=true;gSpawnAllowed[playerid]=false;
     BVAuth_Apply(playerid);return 1;
@@ -200,7 +257,7 @@ public QStep() {
               "repeat report shows the existing own ticket instead of opening a redundant form");
         gReportLast[0]=0;Check(!BVStage_Report(0,"Дубликат обращения"),"the transaction blocks another open report even without a cooldown");
         qPos[0][0]=9.5;qPos[0][1]=33.5;qPos[0][2]=8.5;qAngle[0]=67.0;qHealth[0]=80.0;qArmour[0]=20.0;qSkin[0]=7;
-        BVAuth_Capture(0);Check(BVAuth_Save(0),"progress snapshot saved");
+        QManualSave();
         BV_SQL("UPDATE accounts SET bank=500,level=3,xp=42");BVStage_RefreshWallet(0);
         // Callback has already lost access to real player getters at disconnect.
         qPos[0][0]=0.0;qPos[0][1]=0.0;qPos[0][2]=0.0;qHealth[0]=0.0;qCash[0]=0;qConnected[0]=false;
@@ -215,6 +272,7 @@ public QStep() {
     }
     if(qPhase==4 && gAuth[0]==AUTH_OK) {
         Check(qReady[0]==2,"correct password re-enters");
+        Check(!gManualSaveLast[0] && !gManualSavePacketSession[0],"new login starts with its own manual cooldown and must receive a fresh sample");
         Check(qCash[0]==BV_START_CASH+BV_PACK_PAY && gA[0][aBank]==500 && gA[0][aLevel]==3 && gA[0][aXP]==42,"wallet bank level XP restored, no new starter money");
         Check(floatabs(qPos[0][0]-9.5)<0.01 && floatabs(qPos[0][1]-33.5)<0.01 && qSkin[0]==7 && qHealth[0]==80.0 && qArmour[0]==20.0,"position skin health armour restored");
         Check(!strcmp(gNameRussian[0],"Тестовый_Игрок") && !gNameEnabled[0],"display name preferences restored by account");

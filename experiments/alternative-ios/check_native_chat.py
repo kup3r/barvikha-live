@@ -1,6 +1,6 @@
 """Execute our routing plus the patched engine's real sendChat and wire codec."""
 from pathlib import Path
-import argparse,subprocess,json
+import argparse,subprocess,json,uuid
 from check_mobile_core import method
 
 def run(engine,output):
@@ -57,6 +57,13 @@ print("Chat wire checks passed:",checks)
     exe=output/'check-chat'
     subprocess.run(['xcrun','swiftc','-swift-version','5',*sources,str(output/'main.swift'),'-o',str(exe)],check=True)
     subprocess.run([str(exe),str(output/'chat-wire-validation.json')],check=True)
+    font_test=output/'check-chat-font-size'
+    subprocess.run(['xcrun','swiftc','-swift-version','5',str(here/'NativeBarvikhaChatFontSize.swift'),
+                    str(here/'check_chat_font_size.swift'),'-o',str(font_test)],check=True)
+    suite='org.barvikha.relivenative.chat-font-test.'+uuid.uuid4().hex
+    for phase in ('write','read'):
+        subprocess.run([str(font_test),phase,suite],check=True)
+
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('engine',type=Path);p.add_argument('output',type=Path);a=p.parse_args();run(a.engine,a.output)

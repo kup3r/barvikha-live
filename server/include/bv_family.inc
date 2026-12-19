@@ -20,7 +20,8 @@ public bool:BVFamily_Migrate() {
     // Deferred composite FK makes it impossible to commit a family whose leader
     // isn't one of its members, while allowing create/disband to update both tables.
     return BV_SQL("CREATE TABLE IF NOT EXISTS families(id INTEGER PRIMARY KEY AUTOINCREMENT,name_key TEXT NOT NULL UNIQUE,name_hex TEXT NOT NULL,leader_account_id INTEGER NOT NULL REFERENCES accounts(id),created_at INTEGER NOT NULL,FOREIGN KEY(id,leader_account_id) REFERENCES family_members(family_id,account_id) DEFERRABLE INITIALLY DEFERRED)") &&
-           BV_SQL("CREATE TABLE IF NOT EXISTS family_members(account_id INTEGER PRIMARY KEY REFERENCES accounts(id),family_id INTEGER NOT NULL REFERENCES families(id) ON DELETE CASCADE,joined_at INTEGER NOT NULL,UNIQUE(family_id,account_id))");
+           BV_SQL("CREATE TABLE IF NOT EXISTS family_members(account_id INTEGER PRIMARY KEY REFERENCES accounts(id),family_id INTEGER NOT NULL REFERENCES families(id) ON DELETE CASCADE,joined_at INTEGER NOT NULL,UNIQUE(family_id,account_id))") &&
+           BV_SQL("CREATE TABLE IF NOT EXISTS family_opg(family_id INTEGER PRIMARY KEY REFERENCES families(id) ON DELETE CASCADE)");
 }
 
 stock BVFamily_Reset(playerid) {
@@ -68,14 +69,19 @@ stock bool:BVFamily_Changed(const query[]) {
     new rows;return BV_SQL(query) && BV_Int("SELECT changes() AS value",rows) && rows==1;
 }
 
-stock bool:BVFamily_Create(playerid,const name[]) {
+stock bool:BVFamily_Create(playerid,const name[],bool:opg=false) {
     new key[49],hex[49];
     if(!BVAuth_Logged(playerid) || !BVFamily_Name(name,key,sizeof key) || !BV_Hex(name,hex,sizeof hex) || !BV_Begin())return false;
     new account=gA[playerid][aID],query[390],family;
     format(query,sizeof query,"INSERT OR IGNORE INTO families(name_key,name_hex,leader_account_id,created_at) SELECT '%s','%s',%d,%d WHERE NOT EXISTS(SELECT 1 FROM family_members WHERE account_id=%d)",key,hex,account,gettime(),account);
     if(!BVFamily_Changed(query) || !BV_Int("SELECT last_insert_rowid() AS value",family)){BV_Rollback();return false;}
     format(query,sizeof query,"INSERT INTO family_members(account_id,family_id,joined_at) VALUES(%d,%d,%d)",account,family,gettime());
-    if(!BVFamily_Changed(query) || !BV_Audit(account,"family_created",name) || !BV_Commit()){BV_Rollback();return false;}
+    if(!BVFamily_Changed(query)){BV_Rollback();return false;}
+    if(opg){
+        format(query,sizeof query,"INSERT INTO family_opg(family_id) VALUES(%d)",family);
+        if(!BVFamily_Changed(query)){BV_Rollback();return false;}
+    }
+    if(!BV_Audit(account,opg ? "family_opg_created":"family_created",name) || !BV_Commit()){BV_Rollback();return false;}
     gFamilyInvite[playerid][fInviteID]=0;BVChat_SetFamily(playerid,family);return true;
 }
 
@@ -88,21 +94,29 @@ stock bool:BVFamily_InviteLive(playerid) {
            gFamilyInvite[playerid][fLeader]==gA[issuer][aID] && gFamilyInvite[playerid][fLeaderEpoch]==gAuthEpoch[issuer];
 }
 
+stock bool:BVFamily_OpGMarked(family,&opg) {
+    new query[145];
+    format(query,sizeof query,"SELECT EXISTS(SELECT 1 FROM family_opg WHERE family_id=%d) AS value",family);
+    return BV_Int(query,opg);
+}
+
 stock bool:BVFamily_Invite(playerid,target) {
     new now=gettime();
     if(!BVAuth_Logged(playerid) || !gEntered[playerid] || now<gFamilyInviteNext[playerid] || gFamilyInviteSerial>=2000000000 ||
        target<0 || target>=MAX_PLAYERS || target==playerid || !IsPlayerConnected(target) || !BVAuth_Logged(target) || !gEntered[target] ||
        BVFamily_InviteLive(target))return false;
-    new family,leader,name[25],otherFamily,otherLeader,otherName[25];
+    new family,leader,name[25],otherFamily,otherLeader,otherName[25],opg;
     if(!BVFamily_Get(gA[playerid][aID],family,leader,name,sizeof name) || family<1 || leader!=gA[playerid][aID] ||
-       !BVFamily_Get(gA[target][aID],otherFamily,otherLeader,otherName,sizeof otherName) || otherFamily)return false;
+       !BVFamily_Get(gA[target][aID],otherFamily,otherLeader,otherName,sizeof otherName) || otherFamily ||
+       !BVFamily_OpGMarked(family,opg))return false;
     gFamilyInviteNext[playerid]=now+BV_FAMILY_INVITE_COOLDOWN;
     new ticket=++gFamilyInviteSerial,line[145];
     gFamilyInvite[target][fInviteID]=ticket;gFamilyInvite[target][fFamily]=family;
     gFamilyInvite[target][fAccount]=gA[target][aID];gFamilyInvite[target][fEpoch]=gAuthEpoch[target];
     gFamilyInvite[target][fLeader]=leader;gFamilyInvite[target][fLeaderSlot]=playerid;
     gFamilyInvite[target][fLeaderEpoch]=gAuthEpoch[playerid];gFamilyInvite[target][fUntil]=now+BV_FAMILY_INVITE_SECONDS;
-    format(line,sizeof line,"Семья «%s» приглашает (90 с). Меню /family. Команды: /family accept %d или /family decline %d.",name,ticket,ticket);
+    format(line,sizeof line,"%s «%s» приглашает (90 с). Меню /family. Команды: /family accept %d или /family decline %d.",
+        opg ? "ОПГ":"Семья",name,ticket,ticket);
     SendClientMessage(target,COLOR_INFO,line);return true;
 }
 
@@ -207,14 +221,14 @@ stock bool:BVFamily_Respond(playerid,ticket,bool:accept) {
 }
 stock bool:BVFamily_InviteMenu(playerid) {
     if(!BVFamily_InviteLive(playerid))return false;
-    new ticket=gFamilyInvite[playerid][fInviteID],query[190],hex[49],name[25],key[49],title[65];
-    format(query,sizeof query,"SELECT name_hex FROM families WHERE id=%d AND leader_account_id=%d",gFamilyInvite[playerid][fFamily],gFamilyInvite[playerid][fLeader]);
+    new ticket=gFamilyInvite[playerid][fInviteID],query[225],hex[49],name[25],key[49],title[65];
+    format(query,sizeof query,"SELECT name_hex,EXISTS(SELECT 1 FROM family_opg WHERE family_id=f.id) AS opg FROM families f WHERE id=%d AND leader_account_id=%d",gFamilyInvite[playerid][fFamily],gFamilyInvite[playerid][fLeader]);
     new DBResult:r=BVDB_Query(gDatabase,query);
     if(!r)return false;
     if(BVDB_Rows(r)!=1){BVDB_Free(r);return false;}
-    BVDB_String(r,"name_hex",hex,sizeof hex);BVDB_Free(r);
+    BVDB_String(r,"name_hex",hex,sizeof hex);new opg=BVDB_Int(r,"opg");BVDB_Free(r);
     if(!BV_Unhex(hex,name,sizeof name) || !BVFamily_Name(name,key,sizeof key))return false;
-    format(title,sizeof title,"Приглашение · %s",name);
+    format(title,sizeof title,opg ? "Приглашение в ОПГ · %s":"Приглашение · %s",name);
     ShowPlayerDialog(playerid,BV4_DialogID(playerid,BV_FAMILY_INVITE_CHOICE,ticket),DIALOG_STYLE_LIST,title,
         "Принять приглашение\nОтклонить приглашение","Выбрать","Закрыть");
     return true;
@@ -314,10 +328,39 @@ stock BVFamily_Menu(playerid) {
     else ShowPlayerDialog(playerid,BV4_DialogID(playerid,0),DIALOG_STYLE_MSGBOX,"Семья",body,"Закрыть","");
 }
 
+stock BVFamily_OpGMenu(playerid) {
+    new id,leader,name[25],body[420],opg;
+    if(!BVFamily_Get(gA[playerid][aID],id,leader,name,sizeof name)){
+        SendClientMessage(playerid,COLOR_INFO,"Данные группы временно недоступны.");return;
+    }
+    if(id>0 && !BVFamily_OpGMarked(id,opg)){
+        SendClientMessage(playerid,COLOR_INFO,"Данные группы временно недоступны.");return;
+    }
+    if(!opg){
+        if(id>0)format(body,sizeof body,"У вас уже есть семья. Одновременно можно состоять только в одной семье или ролевой группе.\n/family — управление своей семьёй.");
+        else format(body,sizeof body,"Вы не состоите в ОПГ.\n/opg create Название — создать вымышленную ролевую группу.\n/family — принять или отклонить приглашение.");
+        ShowPlayerDialog(playerid,BV4_DialogID(playerid,0),DIALOG_STYLE_MSGBOX,"ОПГ · ролевая группа",body,"Закрыть","");
+        return;
+    }
+    format(body,sizeof body,"%s\nВаша роль: %s\n\n/family — управление группой и приглашениями.\n/fam Текст — приватный чат участников.",
+        name,leader==gA[playerid][aID] ? "лидер":"участник");
+    ShowPlayerDialog(playerid,BV4_DialogID(playerid,BV_FAMILY_ROSTER_OPEN,id),DIALOG_STYLE_MSGBOX,
+        "ОПГ · ролевая группа",body,"Участники","Закрыть");
+}
 stock BVFamily_Command(playerid,const cmd[]) {
     new pos,head[12],action[12],argument[15],number;
-    if(!BV2_Word(cmd,pos,head,sizeof head) || strcmp(head,"/family",true))return 0;
+    if(!BV2_Word(cmd,pos,head,sizeof head))return 0;
+    new bool:opg=!strcmp(head,"/opg",true);
+    if(!opg && strcmp(head,"/family",true))return 0;
     if(!BVAuth_Logged(playerid) || !gEntered[playerid])return 1;
+    if(opg){
+        if(!cmd[pos])BVFamily_OpGMenu(playerid);
+        else if(BV2_Word(cmd,pos,action,sizeof action) && !strcmp(action,"create",true)){
+            if(BVFamily_Create(playerid,cmd[pos],true))BVFamily_OpGMenu(playerid);
+            else SendClientMessage(playerid,COLOR_INFO,"Группа не создана. Проверьте название и своё членство. /opg");
+        }else SendClientMessage(playerid,COLOR_INFO,"/opg — ваша группа; /opg create Название — создать группу; /family — управление.");
+        return 1;
+    }
     if(!cmd[pos]){BVFamily_Menu(playerid);return 1;}
     if(!BV2_Word(cmd,pos,action,sizeof action)){BVFamily_Menu(playerid);return 1;}
     if(!strcmp(action,"members",true)){

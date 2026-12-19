@@ -181,7 +181,67 @@ stock QStage4Tick() {
         Check(qPassVerified==1,"new account password is verified by real bcrypt against persisted hash");
         new epoch=gPassEpoch[1];BV4_PasswordVerified(1,true,epoch-1,gAuthEpoch[1],gA[1][aID]);
         Check(gPassPhase[1]==0,"stale password callback cannot reopen credentials flow");
-        BV4_Cleanup(1);QStage5();QStage5Bank();QStage5Moderation();QFamily();QMapMarkers();QHousing();QFamilyWar();QQuest_Reward();QBusiness();QClothes();QFuelTest();QStage5WeeklyShop();QPhone();QQuickHelp();QBusinessFinance();printf("STAGE_TEST_RESULT_NONCE checks=%d failures=%d",qChecks,qFailures);qPhase=99;qSPhase=99;
+        BV4_Cleanup(1);QStage5();QStage5Bank();QStage5Moderation();QFamily();QMapMarkers();QHousing();QFamilyWar();QQuest_Reward();QBusiness();QClothes();QFuelTest();QStage5WeeklyShop();QPhone();QQuickHelp();QBusinessFinance();QDealerShowrooms();printf("STAGE_TEST_RESULT_NONCE checks=%d failures=%d",qChecks,qFailures);qPhase=99;qSPhase=99;
     }
     return 1;
+}
+
+stock QDealerShowroomMark(Float:x,Float:y,const name[]) {
+    QPos(1,x,y,10.0);gLastPacket[1]=gettime();
+    new marker=BVMarker_Draft(1,BV_MARKER_BUSINESS,name);
+    if(marker<=0 || !BVMarker_Review(1,marker) || !BVMarker_Change(1,marker,true,"Проверка автосалона") ||
+       !BVBusiness_SetListing(1,marker,BV_BUSINESS_GENERAL,0,0,"Тестовая точка салона"))return 0;
+    return marker;
+}
+stock bool:QDealerReadVenue(tier,&marker,&revision){
+    new name[29],Float:x,Float:y,Float:z;
+    return BVDealer_ResolveShowroom(tier,marker,revision,name,sizeof name,x,y,z);
+}
+stock QDealerDialog(tier,visible) {
+    BV4_Command(1,"/dealer");BV4_Dialog(1,gMenuDialog[1],1,tier,"");
+    BV4_Dialog(1,gMenuDialog[1],1,visible,"");return gMenuDialog[1];
+}
+stock QDealerShowrooms(){
+    new venue,revision,dialog,rows=Scalar("SELECT count(*) AS value FROM owned_vehicles"),cash=qCash[1],query[245],cmd[100];
+    new Float:oldX,Float:oldY,Float:oldZ;GetPlayerPos(1,oldX,oldY,oldZ);
+    Check(QDealerReadVenue(0,venue,revision) && venue==8 && !revision,"unconfigured class retains legacy GPS8");
+    Check(BVStaff_Unlock(1),"founder has an authenticated showroom configuration session");
+    new budget=QDealerShowroomMark(145.0,360.0,"Бюджетный салон"),
+        middle=QDealerShowroomMark(220.0,365.0,"Средний салон"),
+        premium=QDealerShowroomMark(330.0,390.0,"Премиум салон");
+    Check(budget>0 && middle>budget && premium>middle,"three separate verified general venue fixtures");
+    format(cmd,sizeof cmd,"/dealer set 1 %d Тест автосалона",budget);BV4_Command(0,cmd);
+    Check(!Scalar("SELECT count(*) AS value FROM dealer_showrooms"),"ordinary player cannot configure venue");
+    BV4_Command(1,cmd);
+    Check(QDealerReadVenue(0,venue,revision) && venue==budget && revision==1,"founder command configures first class");
+    new arenaID=BV_MARKER_OFFSET+Scalar("SELECT COALESCE(max(marker_seq),0) AS value FROM map_marker_arenas");
+    Check(!BVDealer_SetShowroom(1,1,budget,"Дублировать точку") && !BVDealer_SetShowroom(1,1,arenaID,"Арена не салон"),
+        "classes cannot share the same marker and arena is not a venue");
+    Check(BVDealer_SetShowroom(1,1,middle,"Настройка среднего") && BVDealer_SetShowroom(1,2,premium,"Настройка премиума"),
+        "each other class has its own point");
+    BV4_Command(1,"/dealer gps 2");Check(gGPSNext[1]==middle,"direct route targets the matching class only");
+    gExpandedProfile[1]=true;gLastPacket[1]=gettime();
+    dialog=QDealerDialog(0,3);BV4_Dialog(1,dialog,1,0,"");
+    Check(qCash[1]==cash && Scalar("SELECT count(*) AS value FROM owned_vehicles")==rows,"another class venue cannot purchase budget row");
+    QPos(1,145.0,360.0,10.0);gLastPacket[1]=gettime();
+    format(query,sizeof query,"UPDATE accounts SET cash=%d WHERE id=%d",cash+50000,gA[1][aID]);
+    Check(BV_SQL(query),"seed exact test purchase amount");BV5_SyncCash(gA[1][aID]);
+    dialog=QDealerDialog(0,3);
+    Check(gMenuAction[1]==11 && gMenuTarget[1]==4 && gDealerQuote[1][dqVenue]==budget,"catalog preserves Oka row and showroom binding");
+    Check(BVDealer_SetShowroom(1,0,budget,"Повторная проверка точки"),"settings advance existing class revision");
+    BV4_Dialog(1,dialog,1,0,"");
+    Check(qCash[1]==cash+50000 && Scalar("SELECT count(*) AS value FROM owned_vehicles")==rows,"old confirmation does not buy after venue revision");
+    dialog=QDealerDialog(0,3);BV4_Dialog(1,dialog,1,0,"");BV4_Dialog(1,dialog,1,0,"");
+    Check(qCash[1]==cash && Scalar("SELECT count(*) AS value FROM owned_vehicles")==rows+1 &&
+        Scalar("SELECT count(*) AS value FROM owned_vehicles WHERE catalog_row=4 AND price=50000")==1,
+        "correct venue buys exact persistent Oka row once");
+    QPos(1,330.0,390.0,10.0);gLastPacket[1]=gettime();
+    Check(BVMarker_Review(1,premium) && BVMarker_Change(1,premium,false,"Закрыли премиум салон"),"archive a real configured venue");
+    QJobPlace(1,8);
+    Check(!QDealerReadVenue(2,venue,revision) && !BVDealer_Buy(1,12) && QDealerReadVenue(1,venue,revision) && venue==middle,
+        "archived class has no silent GPS8 fallback and other classes stay available");
+    // Restore the earlier unique Divo restart fixture without altering the showroom data.
+    format(query,sizeof query,"DELETE FROM owned_vehicles WHERE account_id=%d AND catalog_row=4 AND price=50000",gA[1][aID]);
+    Check(BV_SQL(query) && Scalar("SELECT count(*) AS value FROM owned_vehicles")==rows,"remove only synthetic showroom purchase after its checks");
+    BV2_GPS(1,0);QPos(1,oldX,oldY,oldZ);BVStaff_Close(1);
 }

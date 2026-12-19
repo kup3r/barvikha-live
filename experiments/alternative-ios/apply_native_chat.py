@@ -6,10 +6,13 @@ def patch(app: Path):
     here = Path(__file__).resolve().parent
     shutil.copy2(here/'NativeBarvikhaChatPanel.swift', app/'NativeChatPanel.swift')
     shutil.copy2(here/'NativeBarvikhaChatRouting.swift', app/'BarvikhaLauncher/NativeBarvikhaChatRouting.swift')
+    shutil.copy2(here/'NativeBarvikhaChatFontSize.swift', app/'BarvikhaLauncher/NativeBarvikhaChatFontSize.swift')
     def edit(name, before, after):
         path=app/name; text=path.read_text(encoding='utf-8')
         assert text.count(before)==1, (name, before[:90])
         path.write_text(text.replace(before,after),encoding='utf-8')
+    edit('BarvikhaLauncher/LauncherModel.swift','    func resetGameSettings() { fps = 60; chatLines = 8; boldGameFont = false }',
+         '    func resetGameSettings() { fps = 60; chatLines = 8; boldGameFont = false; BarvikhaChatFontSize.reset() }')
     file='NativeGameViewController.swift'
     edit(file,'self?.chatFeed.isHidden = lines.isEmpty', '''self?.chatFeed.isHidden = false
             if lines.isEmpty {self?.chatFeed.text = "Нажмите здесь, чтобы написать в чат"}''')
@@ -33,7 +36,7 @@ def patch(app: Path):
     # Native HUD's text subclass has a custom draw path; use UIKit's Cyrillic font.
     path=app/file;text=path.read_text(encoding='utf-8')
     text=text.replace('chatFeed.font=BarvikhaArt.font(11,bold:chatFeed.heavy)', 'chatFeed.font = .systemFont(ofSize:11,weight:chatFeed.heavy ? .bold:.medium)')
-    text=text.replace('chatFeed.font=BarvikhaArt.font(11,bold:UserDefaults.standard.bool(forKey:"boldGameFont"))', 'chatFeed.font = .systemFont(ofSize:11,weight:UserDefaults.standard.bool(forKey:"boldGameFont") ? .bold:.medium)')
+    text=text.replace('chatFeed.font=BarvikhaArt.font(11,bold:UserDefaults.standard.bool(forKey:"boldGameFont"))', 'chatFeed.font = .systemFont(ofSize:BarvikhaChatFontSize.saved().hudPoints,weight:UserDefaults.standard.bool(forKey:"boldGameFont") ? .bold:.medium)')
     path.write_text(text,encoding='utf-8')
     # SA-MP sends bytes, not UTF-8. Our Russian server uses Windows-1251 for
     # ordinary messages, command payloads, dialogs and textdraw strings.

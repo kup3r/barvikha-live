@@ -41,9 +41,10 @@ stock QFamilyInviteMenu() {
     new dialog=gMenuDialog[1],ticket,firstTicket,cmd[72];
     gFamilyInviteNext[0]=0;BVFamily_Command(0,"/family invite 1");ticket=gFamilyInvite[1][fInviteID];
     format(cmd,sizeof cmd,"/family accept %d",ticket);
-    Check(ticket>0 && gMenuDialog[1]==dialog && strfind(qSLast[1],cmd)>=0,"invite reports its legacy ticket in chat and never opens an unsolicited dialog");
+    Check(ticket>0 && gMenuDialog[1]==dialog && strfind(qSLast[1],cmd)>=0 && strfind(qSLast[1],"ОПГ")==0,
+          "OPG invite identifies the group type without opening unsolicited UI");
     BVFamily_Command(1,"/family");dialog=gMenuDialog[1];
-    Check(gMenuAction[1]==BV_FAMILY_INVITE_CHOICE && gMenuTarget[1]==ticket &&
+    Check(gMenuAction[1]==BV_FAMILY_INVITE_CHOICE && gMenuTarget[1]==ticket && strfind(qDialogTitle[1],"Приглашение в ОПГ")==0 &&
           strfind(qDialogBody[1],"Принять приглашение")>=0 && strfind(qDialogBody[1],"Отклонить приглашение")>=0,
           "family status opens opt-in choices bound to the displayed ticket");
     BV4_Dialog(1,dialog,0,0,"");
@@ -145,10 +146,43 @@ stock QFamilyLeaderInvite(memberAccount) {
     gFamilyInviteNext[0]=0;
 }
 
+stock QFamilyOpG(first,second) {
+    new id,leader,name[25],dialog;
+    BVFamily_Command(0,"/opg create Неверное_Имя");
+    Check(Scalar("SELECT count(*) AS value FROM families")==0,"OPG uses the existing strict fictional family name rules");
+    Check(BV_SQL("CREATE TEMP TRIGGER qa_family_opg_fail BEFORE INSERT ON family_opg BEGIN SELECT RAISE(ABORT,'fixture'); END"),
+          "seed failure in subtype write after family and membership were inserted");
+    BVFamily_Command(0,"/opg create Тихий Берег");
+    Check(Scalar("SELECT count(*) AS value FROM families")==0 && Scalar("SELECT count(*) AS value FROM family_members")==0 &&
+          Scalar("SELECT count(*) AS value FROM family_opg")==0,"OPG classification failure rolls back the family and sole membership together");
+    BV_SQL("DROP TRIGGER qa_family_opg_fail");
+    BVFamily_Command(0,"/opg create Тихий Берег");
+    Check(BVFamily_Get(first,id,leader,name,sizeof name) && leader==first && !strcmp(name,"Тихий Берег") &&
+          gMenuAction[0]==BV_FAMILY_ROSTER_OPEN && strfind(qDialogBody[0],"лидер")>=0 &&
+          Scalar("SELECT count(*) AS value FROM family_opg")==1,"explicit command creates the group, founder and private roster entry");
+    BVFamily_Command(1,"/opg");
+    Check(gMenuAction[1]==0 && strfind(qDialogBody[1],"Тихий Берег")<0 && strfind(qDialogBody[1],"Вы не состоите")>=0,
+          "non-member does not learn the name or role of another group");
+    dialog=gMenuDialog[1];gEntered[1]=false;BVFamily_Command(1,"/opg");gEntered[1]=true;
+    Check(gMenuDialog[1]==dialog,"an unauthenticated world entry never opens an OPG menu");
+    BVFamily_Command(1,"/family create ТИХИЙ БЕРЕГ");
+    Check(Scalar("SELECT count(*) AS value FROM families")==1,"ordinary families and OPG share the case-insensitive name namespace");
+    BVFamily_Command(1,"/family create Речной Клуб");
+    BVFamily_Command(1,"/opg create Новая Группа");
+    BVFamily_Command(1,"/opg");
+    Check(BVFamily_Get(second,id,leader,name,sizeof name) && !strcmp(name,"Речной Клуб") && gMenuAction[1]==0 &&
+          strfind(qDialogBody[1],"Тихий Берег")<0 && Scalar("SELECT count(*) AS value FROM family_members")==2 &&
+          Scalar("SELECT count(*) AS value FROM family_opg")==1,"ordinary membership prevents creating a second group and cannot show somebody else's roster");
+    BVFamily_Command(0,"/family disband confirm");BVFamily_Command(1,"/family disband confirm");
+    Check(Scalar("SELECT count(*) AS value FROM family_opg")==0 && Scalar("SELECT count(*) AS value FROM family_members")==0 &&
+          Scalar("SELECT count(*) AS value FROM families")==0 && !gChatFamily[0] && !gChatFamily[1],
+          "normal sole-member disband also cascades the OPG subtype and removes chat access");
+}
 stock QFamily() {
     new first=gA[0][aID],second=gA[1][aID],family,leader,name[25],ticket,cmd[72],query[240],cash0=qCash[0],cash1=qCash[1];
     BV4_Command(0,"/mm");new dialog=gMenuDialog[0];BV4_Dialog(0,dialog,1,17,"");
     Check(gMenuDialog[0]>0 && gMenuDialog[0]!=dialog,"player menu opens the family information dialog");
+    QFamilyOpG(first,second);
     BVFamily_Command(0,"/family create Bad'Name");
     Check(Scalar("SELECT count(*) AS value FROM families")==0,"invalid names cannot create a family");
     BV_SQL("CREATE TEMP TRIGGER qa_family_create_fail BEFORE INSERT ON audit WHEN NEW.kind='family_created' BEGIN SELECT RAISE(ABORT,'fixture'); END");
@@ -162,8 +196,9 @@ stock QFamily() {
     BVFamily_Command(0,"/family leave");Check(Scalar("SELECT count(*) AS value FROM families")==1,"sole leader does not disband accidentally by leaving");
     BVFamily_Command(0,"/family disband");Check(Scalar("SELECT count(*) AS value FROM families")==1,"disband requires explicit confirmation");
     BVFamily_Command(0,"/family disband confirm");Check(Scalar("SELECT count(*) AS value FROM families")==0 && Scalar("SELECT count(*) AS value FROM family_members")==0,"confirmed sole leader disband removes family and membership");
-    BVFamily_Command(0,"/family create Северная Звезда");
-    Check(BVFamily_Get(first,family,leader,name,sizeof name) && family>0 && leader==first,"founder starts final persistent family");
+    BVFamily_Command(0,"/opg create Северная Звезда");
+    Check(BVFamily_Get(first,family,leader,name,sizeof name) && family>0 && leader==first &&
+          Scalar("SELECT count(*) AS value FROM family_opg")==1,"founder starts a persistent OPG with the real family lifecycle");
     new seen=qSCount[1];gChatLast[0]=0;BVChat_Command(0,"/fam Проверка семьи");
     Check(gChatFamily[0]==family && qSCount[1]==seen,"founder chat enabled, non-member receives nothing");
     seen=qSCount[0];BVChat_Command(1,"/fam Чужое сообщение");
@@ -193,6 +228,9 @@ stock QFamily() {
     Check(BVFamily_Get(second,family,leader,name,sizeof name) && leader==first && Scalar("SELECT count(*) AS value FROM family_members")==2 &&
           gMenuAction[1]==BV_FAMILY_ROSTER_OPEN && !BV4_Dialog(1,dialog,1,0,"") && !BVFamily_Answer(1,ticket,true),
           "matching invite menu confirms once and shows the joined family menu");
+    BVFamily_Command(1,"/opg");
+    Check(gMenuAction[1]==BV_FAMILY_ROSTER_OPEN && strfind(qDialogBody[1],"Северная Звезда")>=0 &&
+          strfind(qDialogBody[1],"участник")>=0,"user consent via existing invite enables own OPG menu and roster");
     BV4_Command(1,"/mm");dialog=gMenuDialog[1];BV4_Dialog(1,dialog,1,17,"");
     Check(gMenuAction[1]==BV_FAMILY_ROSTER_OPEN && strfind(qDialogBody[1],"Пригласить игрока")<0,"ordinary member keeps roster-only family status without an invite action");
     dialog=gMenuDialog[1];BV4_Dialog(1,dialog,1,0,"");
@@ -236,6 +274,8 @@ stock QFamily() {
     BVFamily_Command(0,"/family disband confirm");Check(!gChatFamily[0],"disband immediately removes access");
     BVFamily_Command(1,"/family invite 0");ticket=gFamilyInvite[0][fInviteID];format(cmd,sizeof cmd,"/family accept %d",ticket);BVFamily_Command(0,cmd);
     Check(BVFamily_Get(first,family,leader,name,sizeof name) && leader==second && Scalar("SELECT count(*) AS value FROM family_members")==2,"old leader may rejoin as an ordinary member through a fresh invitation");
+    format(query,sizeof query,"SELECT count(*) AS value FROM family_opg o JOIN families f ON f.id=o.family_id WHERE f.id=%d AND f.leader_account_id=%d",family,second);
+    Check(Scalar(query)==1,"OPG type remains on the same family after transfer and consensual rejoin");
     format(query,sizeof query,"SELECT count(*) AS value FROM wallet_ledger WHERE cause LIKE 'family_%%'");
     Check(qCash[0]==cash0 && qCash[1]==cash1 && Scalar(query)==0,"family actions do not affect money or ledger");
     return 1;

@@ -18,8 +18,23 @@ def patch(app:Path):
     edit('NativeSAMPWorldConnection.swift','        client.onChat = { [weak self]in self?.onEvent?(["t":"chat","text":$0]) }','''        client.onChat = { [weak self]in self?.onEvent?(["t":"chat","text":$0]) }
         client.onChatColored = { [weak self] line,color in self?.onEvent?(["t":"chat","text":BarvikhaChatStyle.serverLine(line,rgba:color)]) }
         if let spec=BarvikhaBundledExpansion.bundled,NativeResourceStore.shared.snapshot.hasPlayableInstallation,NativeResourceStore.shared.snapshot.installedContentID==spec.contentID {client.barvikhaModelProfile=4}''')
-    edit('NativeGameViewController.swift','self?.chatFeed.text = lines.suffix(max(8,min(16,UserDefaults.standard.integer(forKey:"chatLines")))).joined(separator: "\\n")',
-         '''if let self {
-                let count=max(8,min(16,UserDefaults.standard.integer(forKey:"chatLines")))
-                self.chatFeed.attributedText=BarvikhaChatStyle.attributed(Array(lines.suffix(count)),font:self.chatFeed.font)
-            }''')
+    control='NativeGameViewController.swift'
+    edit(control,r'self?.chatFeed.text = lines.suffix(max(8,min(16,UserDefaults.standard.integer(forKey:"chatLines")))).joined(separator: "\n")',
+         'self?.updateBarvikhaChatFeed(lines)')
+    edit(control,'            self?.chatFeed.isHidden = false\n            if lines.isEmpty {self?.chatFeed.text = "Нажмите здесь, чтобы написать в чат"}\n','')
+    edit(control,'        chatFeed.heavy = UserDefaults.standard.bool(forKey:"boldGameFont");chatFeed.font = .systemFont(ofSize:11,weight:chatFeed.heavy ? .bold:.medium)',
+         '        updateBarvikhaChatFeed(network.chatMessages)')
+    edit(control,'        let panel = NativeChatPanel()','''        let panel = NativeChatPanel()
+        panel.onFontSizeChanged = {[weak self] in
+            guard let self else{return}
+            self.updateBarvikhaChatFeed(self.network.chatMessages)
+        }''')
+    edit(control,'    @objc private func openChat() {','''    private func updateBarvikhaChatFeed(_ lines:[String]) {
+        let count=max(8,min(16,UserDefaults.standard.integer(forKey:"chatLines")))
+        chatFeed.heavy=UserDefaults.standard.bool(forKey:"boldGameFont")
+        chatFeed.font = .systemFont(ofSize:BarvikhaChatFontSize.saved().hudPoints,weight:chatFeed.heavy ? .bold:.medium)
+        if lines.isEmpty {chatFeed.attributedText=nil;chatFeed.text="Нажмите здесь, чтобы написать в чат"}
+        else {chatFeed.attributedText=BarvikhaChatStyle.attributed(Array(lines.suffix(count)),font:chatFeed.font)}
+        chatFeed.isHidden=false
+    }
+    @objc private func openChat() {''')

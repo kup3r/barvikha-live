@@ -1,3 +1,38 @@
+stock QSpawnPreference() {
+    new account=gA[0][aID],site,dialog,prior;
+    new Float:x=gA[0][aX],Float:y=gA[0][aY],Float:z=gA[0][aZ];
+    new Float:liveX=qPos[0][0],Float:liveY=qPos[0][1],Float:liveZ=qPos[0][2];
+    BV2_Command(0,"/spawn");dialog=qDialog[0];
+    Check(BV2_SpawnPreference(account,site) && !site && strfind(qDialogBody[0],"По умолчанию")>=0,"spawn menu shows real default without committing it");
+    BV2_Dialog(0,dialog,0,1,"");BV2_Dialog(0,dialog,1,1,"");
+    Check(BV2_SpawnPreference(account,site) && !site,"closing and replay cannot change spawn");
+    BV2_Command(0,"/spawn");dialog=qDialog[0];BV2_Dialog(0,dialog,1,2,"");
+    Check(strfind(qDialogBody[0],"последнее сохранённое место")>=0 && BV2_SpawnPreference(account,site) && !site,"help distinguishes relog and respawn and changes no preference");
+    BV2_Dialog(0,qDialog[0],1,-1,"");dialog=qDialog[0];gA[0][aSession]++;
+    BV2_Dialog(0,dialog,1,1,"");gA[0][aSession]--;
+    Check(BV2_SpawnPreference(account,site) && !site,"old auth session cannot update the saved spawn");
+    BV2_Command(0,"/spawn");gSpawnPref[0][spIssued]=gettime()-61;BV2_Dialog(0,qDialog[0],1,1,"");
+    BV2_Command(0,"/spawn");BV2_Dialog(0,qDialog[0],1,99,"");
+    Check(BV2_SpawnPreference(account,site) && !site,"expired or not shown row cannot set a spawn");
+    Check(BV_SQL("CREATE TEMP TRIGGER qa_spawn_audit BEFORE INSERT ON audit WHEN NEW.kind='spawn_selected' BEGIN SELECT RAISE(ABORT,'fixture'); END"),"spawn preference audit failure fixture installed");
+    BV2_Command(0,"/spawn");BV2_Dialog(0,qDialog[0],1,1,"");BV_SQL("DROP TRIGGER qa_spawn_audit");
+    Check(BV2_SpawnPreference(account,site) && !site,"audit failure rolls back the newly selected spawn");
+    BV2_Command(0,"/spawn");BV2_Dialog(0,qDialog[0],1,0,"");
+    Check(BV2_SpawnPreference(account,site) && site==4,"GPS4 preference selected");
+    prior=qDialog[0];BV2_Dialog(0,prior,1,1,"");BV2_Dialog(0,prior,1,0,"");
+    Check(BV2_SpawnPreference(account,site) && site==5 && strfind(qDialogBody[0],"Железнодорожный вокзал\tВыбрано")>=0 &&
+        floatabs(qPos[0][0]-liveX)<0.001 && floatabs(qPos[0][1]-liveY)<0.001 && floatabs(qPos[0][2]-liveZ)<0.001,
+        "GPS5 is highlighted and stale tap cannot change it or teleport");
+    Check(BVAuth_Load(0) && floatabs(gA[0][aX]-x)<0.001 && floatabs(gA[0][aY]-y)<0.001 && floatabs(gA[0][aZ]-z)<0.001,
+        "ordinary login still loads last saved coordinates");
+    BV2_RespawnPoint(0);
+    QJobPlace(0,5);
+    Check(floatabs(gA[0][aX]-qPos[0][0])<0.001 && floatabs(gA[0][aY]-qPos[0][1])<0.001 && floatabs(gA[0][aZ]-qPos[0][2])<0.02,
+        "death respawn resolver uses the saved station");
+    QPos(0,liveX,liveY,liveZ);
+    Check(BVAuth_Load(0),"restore ordinary fixture snapshot after resolver test");
+}
+
 stock QStage2Record(id,const text[]) {
     if(strfind(text,qSAdminPassword)>=0){qFailures++;print("STAGE_TEST_FAIL admin secret in message");}
     if(id==0 && strfind(text,"~BVU2~")==0){
@@ -18,6 +53,7 @@ stock QStage2Start() {
     Check(BVAuth_FinishSpawn(0)==0 && qSpectating[0],"dead or non-authorised spawn cannot bypass spawn permission");
     qSpectating[0]=false;gSpawnAllowed[0]=true;
     Check(BVAuth_FinishSpawn(0)==2 && !qSpectating[0] && qControllable[0],"next permitted respawn restores a playable player");
+    QSpawnPreference();
     Check(!BVStaff_Allowed(0,BV_STAFF_INFO),"ordinary player has no staff rights");
     Check(!BVStaff_Grant(999999,4) && !BVStaff_Grant(gA[0][aID],7),"invalid console grants cannot create roles");
     Check(BVStaff_Grant(gA[0][aID],4) && !gStaffUnlocked[0],"console grant persists role without unlocking session");
