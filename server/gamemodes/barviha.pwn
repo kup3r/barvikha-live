@@ -942,8 +942,36 @@ new gStageItems[MAX_PLAYERS][BV_INVENTORY_SLOTS],gStageItem[MAX_PLAYERS];
 #define BV_STAGE_REPORT_LIST (5)
 #define BV_STAGE_REPORT_DETAIL (6)
 #define BV_STAGE_REPORT_COMPOSE (7)
+#define BV_JOB_CANCEL_MIN (16000)
+#define BV_JOB_CANCEL_MAX (32767)
+#define BV_JOB_CANCEL_PACK (1)
+#define BV_JOB_CANCEL_ROUTE (2)
+#define BV_JOB_CANCEL_SECONDS (45)
+enum BV_JOB_CANCEL {
+    jcDialog,jcAccount,jcSession,jcEpoch,jcRun,jcPhase,jcIssued,jcKind
+};
+new gJobCancel[MAX_PLAYERS][BV_JOB_CANCEL],gJobCancelSerial[MAX_PLAYERS];
+
+stock BVJobCancel_Reset(playerid) {gJobCancel[playerid][jcDialog]=0;}
+stock BVJobCancel_Bind(playerid,kind,run,phase) {
+    BVJobCancel_Reset(playerid);
+    if(!BVAuth_Logged(playerid) || !gEntered[playerid] || !gSpawned[playerid] ||
+       gA[playerid][aID]<=0 || gA[playerid][aSession]<=0 || run<=0)return 0;
+    // Do not wrap confirmation IDs into new orders, even on a reused player slot.
+    new dialogid=BV_JOB_CANCEL_MIN+gJobCancelSerial[playerid];
+    if(dialogid>BV_JOB_CANCEL_MAX){
+        SendClientMessage(playerid,COLOR_INFO,"Подтверждение отмены временно недоступно.");return 0;
+    }
+    gJobCancelSerial[playerid]++;
+    gJobCancel[playerid][jcDialog]=dialogid;gJobCancel[playerid][jcAccount]=gA[playerid][aID];
+    gJobCancel[playerid][jcSession]=gA[playerid][aSession];gJobCancel[playerid][jcEpoch]=gAuthEpoch[playerid];
+    gJobCancel[playerid][jcRun]=run;gJobCancel[playerid][jcPhase]=phase;gJobCancel[playerid][jcIssued]=gettime();
+    gJobCancel[playerid][jcKind]=kind;
+    return dialogid;
+}
 new gReportHistoryRows[MAX_PLAYERS][BV_REPORT_HISTORY_LIMIT];
 stock BVStage_NewDialog(playerid,action,run=0) {
+    BVJobCancel_Reset(playerid);
     gStageSerial[playerid]=(gStageSerial[playerid]+1)%(BV_D_STAGE_MAX-BV_D_STAGE_MIN+1);
     gStageDialog[playerid]=BV_D_STAGE_MIN+gStageSerial[playerid];gStageAction[playerid]=action;gStageRun[playerid]=run;
     return gStageDialog[playerid];
@@ -1096,6 +1124,22 @@ stock bool:BVStage_Cancel(playerid,run) {
     if(!BV_SQL(query) || !BV_Audit(gA[playerid][aID],"job_cancelled") || !BV_Commit()){BV_Rollback();return false;}
     SendClientMessage(playerid,COLOR_INFO,"Заказ отменён, привязанный материал возвращён работодателю. Выплаты нет.");return true;
 }
+stock BVStage_CancelPhase(playerid,run) {
+    if(run<=0)return 0;
+    new query[155],phase;
+    format(query,sizeof query,"SELECT status AS value FROM job_runs WHERE id=%d AND account_id=%d AND active_key=1",run,gA[playerid][aID]);
+    if(!BV_Int(query,phase) || (phase!=1 && phase!=2))return 0;
+    return phase;
+}
+stock BVStage_ConfirmCancel(playerid,run) {
+    new phase=BVStage_CancelPhase(playerid,run);
+    if(!phase){SendClientMessage(playerid,COLOR_INFO,"Заказ уже изменился. Откройте /jobs.");return;}
+    new dialogid=BVJobCancel_Bind(playerid,BV_JOB_CANCEL_PACK,run,phase),body[280];
+    if(!dialogid)return;
+    format(body,sizeof body,"Заказ #%d · %s\n\n%s вернётся работодателю. Выплаты за этот заказ не будет.",run,
+        phase==2 ? "готов к сдаче":"в работе",phase==2 ? "Готовая посылка":"Материал");
+    ShowPlayerDialog(playerid,dialogid,DIALOG_STYLE_MSGBOX,"Отменить заказ?",body,"Отменить","Оставить");
+}
 stock BVStage_JobMenu(playerid) {
     new run=BVStage_ActiveRun(gA[playerid][aID]);
     if(run<0){SendClientMessage(playerid,COLOR_INFO,"Заказы недоступны. Повторите позже.");return;}
@@ -1203,7 +1247,7 @@ stock BVStage_Dialog(playerid,dialogid,response,listitem,const input[]) {
         }
     } else if(action==4) {
         if(listitem==0 && !BVStage_Pay(playerid,run))SendClientMessage(playerid,COLOR_INFO,"Заказ не готов, уже закрыт или выплата недоступна. Предмет и деньги не изменены.");
-        else if(listitem==1)BVStage_Cancel(playerid,run);
+        else if(listitem==1)BVStage_ConfirmCancel(playerid,run);
     } else if(action==BV_STAGE_REPORT_LIST && run==gA[playerid][aID]) {
         if(listitem>=0 && listitem<BV_REPORT_HISTORY_LIMIT && gReportHistoryRows[playerid][listitem]>0){
             if(!BV2_OpenMyReport(playerid,gReportHistoryRows[playerid][listitem]))SendClientMessage(playerid,COLOR_INFO,"Не удалось открыть обращение. /myreports");
@@ -2462,6 +2506,7 @@ public bool:BVJobs_Stop(playerid) {
     return run>0 && BVJobs_Cancel(playerid,run);
 }
 stock BVJobs_NewDialog(playerid,action,run=0,step=0) {
+    BVJobCancel_Reset(playerid);
     gJobsSerial[playerid]=(gJobsSerial[playerid]+1)%400;gJobsDialog[playerid]=2400+gJobsSerial[playerid];
     gJobsAction[playerid]=action;gJobsRun[playerid]=run;gJobsStep[playerid]=step;return gJobsDialog[playerid];
 }
@@ -2499,6 +2544,17 @@ stock BVJobs_Menu(playerid) {
     if(BVStage_ActiveRun(gA[playerid][aID])>0){BVStage_JobMenu(playerid);return;}
     ShowPlayerDialog(playerid,BVJobs_NewDialog(playerid,1),DIALOG_STYLE_LIST,"Работы","Упаковщик\nКурьер · доставка документов\nПодсобный рабочий · обслуживание зданий\nУсловия и профессиональный опыт\nСтатистика работ","Выбрать","Закрыть");
 }
+stock BVJobs_ConfirmCancel(playerid,run,step) {
+    new data[BV_ROUTE_DATA];
+    if(run<=0 || !BVJobs_Read(gA[playerid][aID],run,data) || data[jrStep]!=step){
+        SendClientMessage(playerid,COLOR_INFO,"Заказ уже изменился. Откройте /jobs.");return;
+    }
+    new dialogid=BVJobCancel_Bind(playerid,BV_JOB_CANCEL_ROUTE,run,step),body[300];
+    if(!dialogid)return;
+    format(body,sizeof body,"Заказ #%d · %s · этап %d/3\n\nВыданный предмет вернётся работодателю. Этот этап не оплатится, уже полученные деньги и опыт останутся.",run,
+        data[jrKind]==1 ? "курьер":"подсобный рабочий",step+1);
+    ShowPlayerDialog(playerid,dialogid,DIALOG_STYLE_MSGBOX,"Отменить заказ?",body,"Отменить","Оставить");
+}
 stock BVJobs_Dialog(playerid,dialogid,response,listitem) {
     if(dialogid<2400 || dialogid>2799)return 0;
     if(!BVAuth_Logged(playerid) || dialogid!=gJobsDialog[playerid])return 1;
@@ -2516,9 +2572,30 @@ stock BVJobs_Dialog(playerid,dialogid,response,listitem) {
     }else if(action==2){
         if(listitem==1 && !BVJobs_Complete(playerid,run,step))SendClientMessage(playerid,COLOR_INFO,"Этап ещё не готов, точка не достигнута или заказ уже изменился.");
         else if(listitem==2)BVJobs_Mark(playerid);
-        else if(listitem==3 && !BVJobs_Cancel(playerid,run))SendClientMessage(playerid,COLOR_INFO,"Заказ не изменён. Повторите позже.");
+        else if(listitem==3)BVJobs_ConfirmCancel(playerid,run,step);
         else if(listitem==4)BVJobs_Stats(playerid);
     }
+    return 1;
+}
+stock BVJobCancel_Reply(playerid,dialogid,response) {
+    if(dialogid<BV_JOB_CANCEL_MIN || dialogid>BV_JOB_CANCEL_MAX)return 0;
+    if(dialogid!=gJobCancel[playerid][jcDialog])return 1;
+    new run=gJobCancel[playerid][jcRun],phase=gJobCancel[playerid][jcPhase],kind=gJobCancel[playerid][jcKind];
+    new age=gettime()-gJobCancel[playerid][jcIssued];
+    BVJobCancel_Reset(playerid);
+    if(response!=1)return 1;
+    if(!BVAuth_Logged(playerid) || !gEntered[playerid] || !gSpawned[playerid] ||
+       age<0 || age>=BV_JOB_CANCEL_SECONDS || gA[playerid][aID]!=gJobCancel[playerid][jcAccount] ||
+       gA[playerid][aSession]!=gJobCancel[playerid][jcSession] || gAuthEpoch[playerid]!=gJobCancel[playerid][jcEpoch]){
+        SendClientMessage(playerid,COLOR_INFO,"Подтверждение уже недействительно. Откройте /jobs.");return 1;
+    }
+    if(kind==BV_JOB_CANCEL_PACK){
+        if(BVStage_CancelPhase(playerid,run)==phase && BVStage_Cancel(playerid,run))return 1;
+    }else if(kind==BV_JOB_CANCEL_ROUTE){
+        new data[BV_ROUTE_DATA];
+        if(BVJobs_Read(gA[playerid][aID],run,data) && data[jrStep]==phase && BVJobs_Cancel(playerid,run))return 1;
+    }
+    SendClientMessage(playerid,COLOR_INFO,"Заказ не изменён. Проверьте текущий этап через /jobs.");
     return 1;
 }
 stock BVJobs_Command(playerid,const cmd[]) {
@@ -2900,7 +2977,7 @@ stock bool:BVDealer_Call(playerid,owned) {
     gOwnedWorld[playerid]=world;gGarageLast[playerid]=gettime();BVFuel_Bind(playerid,owned,world,units);return true;
 }
 stock BV4_Cleanup(playerid) {
-    BVJournal_Reset(playerid);gGaragePark[playerid][gpOwned]=0;
+    BVJournal_Reset(playerid);BVJobCancel_Reset(playerid);gGaragePark[playerid][gpOwned]=0;
     gDealerQuote[playerid][dqDialog]=0;
     gExpandedProfile[playerid]=false;
     BV4_ClearSecurity(playerid);gMenuDialog[playerid]=0;gMenuAction[playerid]=0;
@@ -3923,9 +4000,12 @@ public BV_OnAccountReady(playerid) {
     SetSpawnInfo(playerid,NO_TEAM,gA[playerid][aSkin],gA[playerid][aX],gA[playerid][aY],gA[playerid][aZ],gA[playerid][aAngle],WEAPON_FIST,0,WEAPON_FIST,0,WEAPON_FIST,0);
     TogglePlayerSpectating(playerid,false);return 1;
 }
+#endif // BV_STAGE_TEST
+
 public OnDialogResponse(playerid,dialogid,response,listitem,inputtext[]) {
     if(BVWar_MenuReply(playerid,dialogid,response,listitem))return 1;
     if(BVAuth_Dialog(playerid,dialogid,response,inputtext))return 1;
+    if(BVJobCancel_Reply(playerid,dialogid,response))return 1;
     if(BVAdminWorld_Dialog(playerid,dialogid,response,listitem))return 1;
     if(BV5_Dialog(playerid,dialogid,response,listitem,inputtext))return 1;
     if(BV4_Dialog(playerid,dialogid,response,listitem,inputtext))return 1;
@@ -3943,6 +4023,7 @@ public OnDialogResponse(playerid,dialogid,response,listitem,inputtext[]) {
     if(BVStage_Dialog(playerid,dialogid,response,listitem,inputtext))return 1;
     return dialogid==DIALOG_STATS;
 }
+#if !defined BV_STAGE_TEST
 public OnPlayerRequestClass(playerid,classid) {
     #pragma unused classid
     return BVAuth_Logged(playerid) && !gSpawned[playerid] && gSpawnAllowed[playerid];
@@ -3980,14 +4061,14 @@ public OnPlayerDeath(playerid,killerid,WEAPON:reason) {
     if(!BVAuth_Logged(playerid))return 1;
     BVMP_Depart(playerid,0);
     gOrgDuty[playerid]=false;BVChat_SetWork(playerid,0);gLicenseUntil[playerid]=0;BVBank_Cancel(playerid);BVFuel_Cancel(playerid);gFuelSample[playerid]=0;
-    gA[playerid][aHealth]=0.0;gA[playerid][aArmour]=0.0;gSpawned[playerid]=false;gManualSavePacketSession[playerid]=0;BVPhone_End(playerid,true);
+    gA[playerid][aHealth]=0.0;gA[playerid][aArmour]=0.0;gSpawned[playerid]=false;gManualSavePacketSession[playerid]=0;BVPhone_End(playerid,true);BVJobCancel_Reset(playerid);
     new run=BVStage_ActiveRun(gA[playerid][aID]);if(run>0)BVStage_Cancel(playerid,run);
     BVJobs_Stop(playerid);
     BVAuth_Save(playerid);SetTimerEx("BV_Respawn",3000,false,"dd",playerid,gAuthEpoch[playerid]);return 1;
 }
 public OnPlayerCommandText(playerid,cmdtext[]) {
     if(!BVAuth_Logged(playerid) || !gEntered[playerid])return 1;
-    BVJournal_Reset(playerid);
+    BVJournal_Reset(playerid);BVJobCancel_Reset(playerid);
     if(BVMarker_Command(playerid,cmdtext))return 1;
     if(BVHousing_Command(playerid,cmdtext))return 1;
     if(BVWar_Command(playerid,cmdtext))return 1;
