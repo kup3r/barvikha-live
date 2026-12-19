@@ -1,0 +1,52 @@
+{
+  "status": "PASS",
+  "mysql": "8.4.13",
+  "tls": "TLSv1.3",
+  "checks": 25,
+  "assertions": [
+    "real MySQL 8.4 and required, verified TLS 1.3",
+    "fixture uses InnoDB",
+    "two unrelated durable intents committed before either fault",
+    "pending intents grant and debit nothing",
+    "connection_closed_before_commit",
+    "precommit recovery uses a different MySQL session",
+    "connection loss rolled back debit, vehicle, ledger and receipt",
+    "reopening the same token returns the original durable intent",
+    "retry of a pending purchase rechecks eligibility",
+    "ineligible pending retry has no effects",
+    "eligible retry commits original intent once",
+    "precommit recovery: 5000 -> 4000, one vehicle and one debit",
+    "application_reply_suppressed_after_commit",
+    "postcommit recovery uses a different MySQL session",
+    "lost application acknowledgement left one complete committed purchase",
+    "same token still names the committed intent",
+    "committed replay returns the identical receipt without rechecking current eligibility/price",
+    "changed owner cannot create or reopen this token",
+    "changed owner cannot confirm or read this receipt",
+    "changed canonical row cannot create or reopen this token",
+    "changed canonical row cannot confirm or read this receipt",
+    "changed price cannot create or reopen this token",
+    "changed price cannot confirm or read this receipt",
+    "replays and rejected payloads do not grant or debit again",
+    "exactly two intended purchases, vehicle grants and debit ledger entries"
+  ],
+  "before_commit_retry_receipt": {
+    "purchase_id": 1,
+    "vehicle_id": 2,
+    "ledger_id": 2,
+    "account": 1,
+    "catalog": 10,
+    "quoted_price": 1000,
+    "cash_after": 4000
+  },
+  "after_commit_replay_receipt": {
+    "purchase_id": 2,
+    "vehicle_id": 3,
+    "ledger_id": 3,
+    "account": 2,
+    "catalog": 10,
+    "quoted_price": 1000,
+    "cash_after": 4000
+  },
+  "scope": "disposable MySQL only; no dealer/UI/server integration or live deployment"
+}

@@ -17,7 +17,17 @@ import tempfile
 import time
 
 
-PAWN = Path(__file__).resolve().parent / "mysql" / "runtime_probe.pwn"
+SERVER = Path(__file__).resolve().parent
+PAWN = SERVER / "mysql" / "runtime_probe.pwn"
+AUTH_PAWN = SERVER / "mysql" / "auth_probe.pwn"
+BCRYPT_COMPONENT_SHA256 = "b25a8c4f19a983d37f9c3dde1c645d67cb5dfdedcce02e498c78020a0deb55a2"
+BCRYPT_INCLUDE_SHA256 = "7fdf26c09049378a4c7a6002c8cb8bc33e0ffde49dc7b138b272dd399819aeba"
+AUTH_CHECKS = frozenset("""
+verified_tls_connection private_fixture_password_loaded login_key_matches_production_contract
+wrong_password_denied missing_login_denied stale_sql_after_disconnect stale_sql_after_supersession
+newer_attempt_owns_slot stale_bcrypt_after_slot_reuse wrong_account_callback_rejected
+correct_cyrillic_password_verified duplicate_bcrypt_completion_ignored duplicate_sql_completion_ignored
+""".split())
 ENV_SECRET = "RELIVE_PROBE_MYSQL_PASSWORD"
 EXPECTED_CHECKS = frozenset("""
 verified_tls_connection tls_negotiated prepared_account_query bound_fixture_login_key
@@ -87,6 +97,54 @@ def fixture(path, account_id):
     )
 
 
+def auth_contract(source):
+    """Compile only the pure, existing SQLite-side format helpers, not its login path."""
+    pieces = []
+    for macro in ("BV_PASSWORD_MIN", "BV_PASSWORD_MAX"):
+        matches = re.findall(rf"(?m)^#define {macro} \(\d+\)$", source)
+        if len(matches) != 1:
+            raise ProbeError("The production password bounds are unavailable.")
+        pieces.append(matches[0])
+    for method in ("BV_Hex", "BVAuth_ValidHash", "BVAuth_Password"):
+        matches = re.findall(rf"(?ms)^stock bool:{method}\([^\n]*\) \{{\n.*?^\}}$", source)
+        if len(matches) != 1:
+            raise ProbeError("The pure production auth contract could not be extracted.")
+        pieces.append(matches[0])
+    return "\n\n".join(pieces) + "\n"
+
+
+def auth_fixture(path, account_id, password):
+    path = path.resolve(strict=True)
+    try:
+        encoded = password.encode("cp1251")
+    except UnicodeEncodeError:
+        raise ProbeError("Use the Cyrillic fixture's Windows-1251 password from the Stage QA test.") from None
+    if (not 8 <= len(encoded) <= 32 or not any(b >= 192 or b in (168, 184) for b in encoded)
+            or any(b < 32 or b in (127, 152) for b in encoded)):
+        raise ProbeError("The opt-in verifier requires the known Cyrillic Stage QA fixture password.")
+    # Called only after fixture() validated a standalone schema-6 synthetic account.
+    with closing(sqlite3.connect(path.as_uri() + "?mode=ro&immutable=1", uri=True)) as db:
+        row = db.execute("SELECT login_hex,password_scheme,password_hash FROM accounts WHERE id=?", (account_id,)).fetchone()
+        missing = b"stageqz_absent".hex()
+        already_present = db.execute("SELECT 1 FROM accounts WHERE login_key=?", (missing,)).fetchone()
+    if row is None or already_present:
+        raise ProbeError("Auth fixture is missing or its reserved missing-account case has been used.")
+    login_hex, scheme, stored = row
+    if (scheme != "bcrypt-cp1251hex-v1" or type(stored) is not str or
+            not re.fullmatch(r"\$2b\$12\$[A-Za-z0-9./]{53}", stored)):
+        raise ProbeError("Use a snapshot from the full Stage QA bcrypt fixture, not the lookup-only fixture generator.")
+    if type(login_hex) is not str or not re.fullmatch(r"(?:[0-9a-f]{2}){1,24}", login_hex):
+        raise ProbeError("The fixture display login has an invalid encoding.")
+    original = bytes.fromhex(login_hex)
+    if not re.fullmatch(rb"StageQ[AB]_[a-f0-9]{8}", original, re.I):
+        raise ProbeError("Only synthetic Stage QA logins are accepted.")
+    macros = f'#define PROBE_RAW_LOGIN "{original.decode("ascii")}"\n#define PROBE_ABSENT_KEY "{missing}"\n'
+    # Match logs silently in both plausible encodings, plus the exact stored hash.
+    forbidden = (encoded, password.encode("utf-8"), encoded.hex().encode("ascii"), stored.encode("ascii"),
+                 b"wrong_only_for_synthetic_auth_9", b"wrong_only_for_synthetic_auth_9".hex().encode("ascii"))
+    return macros, encoded, forbidden
+
+
 def validated_args(args):
     if not re.fullmatch("relive_probe_[a-z0-9_]{1,51}", args.mysql_database):
         raise ProbeError("Only isolated schemas named relive_probe_* are accepted.")
@@ -98,6 +156,10 @@ def validated_args(args):
         raise ProbeError("Set the password in the requested environment variable.")
     if bool(args.qemu) != bool(args.qemu_root):
         raise ProbeError("Supply both --qemu and --qemu-root, or neither.")
+    if args.auth_probe and not os.environ.get(args.auth_password_env):
+        raise ProbeError("Set the protected environment variable for the synthetic auth fixture password.")
+    if args.auth_probe and args.password_env == args.auth_password_env:
+        raise ProbeError("Use separate environment variables for database and synthetic game passwords.")
     if args.report and args.report.exists():
         raise ProbeError("Refusing to overwrite the existing report.")
 
@@ -122,6 +184,14 @@ def install_fixture(root, args):
     artifacts = verify_artifact(args.component, args.component_sha256, elf=True)
     header = verify_artifact(args.include, args.include_sha256)
     expected = fixture(args.fixture_sqlite, args.account_id)
+    mode_name = "mysql_auth_probe" if args.auth_probe else "mysql_runtime_probe"
+    fixture_password = b""
+    forbidden = ()
+    if args.auth_probe:
+        extra, fixture_password, forbidden = auth_fixture(
+            args.fixture_sqlite, args.account_id, os.environ[args.auth_password_env])
+        expected += extra
+
     with open(root / "probe-ca.pem", "xb") as ca:
         ca.write(args.mysql_ca.read_bytes())
     shutil.copy2(runtime / "omp-server", root / "omp-server")
@@ -134,7 +204,21 @@ def install_fixture(root, args):
     (root / "gamemodes").mkdir()
     (root / "scriptfiles").mkdir()
     (root / "gamemodes" / "runtime_probe_fixture.inc").write_text(expected, encoding="ascii")
-    shutil.copy2(PAWN, root / "gamemodes" / "mysql_runtime_probe.pwn")
+    mode = root / "gamemodes" / (mode_name + ".pwn")
+    shutil.copy2(AUTH_PAWN if args.auth_probe else PAWN, mode)
+    if args.auth_probe:
+        (root / "plugins").mkdir()
+        (root / "plugins" / "samp_bcrypt.so").write_bytes(
+            verify_artifact(runtime / "plugins" / "samp_bcrypt.so", BCRYPT_COMPONENT_SHA256, elf=True))
+        (root / "qawno" / "include" / "samp_bcrypt.inc").write_bytes(
+            verify_artifact(runtime / "barvikha-includes" / "samp_bcrypt.inc", BCRYPT_INCLUDE_SHA256))
+        contract = auth_contract((SERVER / "gamemodes" / "barviha.pwn").read_text(encoding="utf-8"))
+        (root / "gamemodes" / "auth_probe_contract.inc").write_text(contract, encoding="cp1251")
+        password_file = root / "scriptfiles" / "synthetic-auth-password.bin"
+        fd = os.open(password_file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "wb") as out:
+            out.write(fixture_password)
+
     (root / "config.json").write_text(json.dumps({
         "name": "Private ReLive MySQL probe", "announce": False, "enable_query": False,
         "max_players": 0, "artwork": {"enable": False},
@@ -142,7 +226,8 @@ def install_fixture(root, args):
         "rcon": {"enable": False},
         "logging": {"log_queries": False, "log_chat": False, "log_sqlite": False,
                     "log_sqlite_queries": False},
-        "pawn": {"main_scripts": ["mysql_runtime_probe 1"], "side_scripts": [], "legacy_plugins": []},
+        "pawn": {"main_scripts": [mode_name + " 1"], "side_scripts": [],
+                 "legacy_plugins": ["samp_bcrypt"] if args.auth_probe else []},
     }), encoding="utf-8")
     (root / "mysql-runtime-probe.ini").write_text(
         "host=127.0.0.1\n"
@@ -153,26 +238,32 @@ def install_fixture(root, args):
         encoding="utf-8",
     )
 
+    return mode, forbidden
 
-def report_from_log(log):
+
+def report_from_log(log, auth_probe=False):
     match = RESULT.search(log)
     if match is None:
         return None
-    checks = {label: status for status, label in CHECK.findall(log) if label in EXPECTED_CHECKS}
+    expected = AUTH_CHECKS if auth_probe else EXPECTED_CHECKS
+    checks = {label: status for status, label in CHECK.findall(log) if label in expected}
     total, failures = map(int, match.groups())
-    is_pass = (total == len(EXPECTED_CHECKS) and failures == 0 and
-               checks.keys() == EXPECTED_CHECKS and all(status == "PASS" for status in checks.values()))
-    return {"status": "PASS" if is_pass else "FAIL", "checks": total, "failures": failures,
-            "results": checks, "login_tested": False, "production_writes": False,
-            "scope": "Synthetic imported schema-6 account/family read and temporary InnoDB transaction probe"}
+    is_pass = (total == len(expected) and failures == 0 and
+               checks.keys() == expected and all(status == "PASS" for status in checks.values()))
+    report = {"status": "PASS" if is_pass else "FAIL", "checks": total, "failures": failures,
+              "results": checks, "login_tested": False, "production_writes": False,
+              "scope": "Synthetic imported schema-6 account/family read and temporary InnoDB transaction probe"}
+    if auth_probe:
+        report.update(scope="Synthetic imported schema-6 prepared lookup and bcrypt auth callback verification only",
+                      synthetic_password_verified=is_pass)
+    return report
 
 
 def run(args):
     validated_args(args)
     with tempfile.TemporaryDirectory(prefix="relive_mysql_probe_") as private:
         root = Path(private).resolve()
-        install_fixture(root, args)
-        mode = root / "gamemodes" / "mysql_runtime_probe.pwn"
+        mode, forbidden = install_fixture(root, args)
         compiler = root / "qawno" / "pawncc"
         cmd, libs = command(args, compiler, mode, "-i" + str(compiler.parent / "include"),
                             "-o" + str(mode.with_suffix(".amx")), "-d0", libraries=(compiler.parent,))
@@ -193,10 +284,19 @@ def run(args):
             try:
                 limit = time.monotonic() + args.timeout
                 while time.monotonic() < limit:
-                    result = report_from_log(console.read_text(encoding="utf-8", errors="replace"))
+                    log = console.read_bytes()
+                    if any(secret in log for secret in forbidden):
+                        raise ProbeError("Synthetic authentication material appeared in private probe output; output suppressed.")
+                    result = report_from_log(log.decode("utf-8", errors="replace"), args.auth_probe)
                     if result is not None:
                         result.update(component_sha256=args.component_sha256.lower(),
                                       include_sha256=args.include_sha256.lower())
+                        if args.auth_probe:
+                            runtime_log = root / "log.txt"
+                            if runtime_log.exists() and any(secret in runtime_log.read_bytes() for secret in forbidden):
+                                raise ProbeError("Synthetic authentication material appeared in the private runtime log; output suppressed.")
+                            result.update(password_log_scan="PASS", auth_scheme="bcrypt-cp1251hex-v1",
+                                          bcrypt_component_sha256=BCRYPT_COMPONENT_SHA256)
                         return result
                     if process.poll() is not None:
                         raise ProbeError("open.mp stopped before the probe result. Check the driver and runtime prerequisites.")
@@ -222,6 +322,8 @@ def main(argv=None):
     parser.add_argument("--account-id", default=1, type=int)
     parser.add_argument("--udp-port", default=25271, type=int)
     parser.add_argument("--password-env", default=ENV_SECRET)
+    parser.add_argument("--auth-probe", action="store_true", help="Verify a disposable Stage QA password via prepared lookup and existing bcrypt.")
+    parser.add_argument("--auth-password-env", default="RELIVE_PROBE_AUTH_PASSWORD", metavar="ENV_VAR")
     parser.add_argument("--qemu", type=Path)
     parser.add_argument("--qemu-root", type=Path)
     parser.add_argument("--library-dir", type=Path, action="append", default=[])

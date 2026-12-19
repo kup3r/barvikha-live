@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "checks": 13,
+  "failures": 0,
+  "results": {
+    "verified_tls_connection": "PASS",
+    "private_fixture_password_loaded": "PASS",
+    "login_key_matches_production_contract": "PASS",
+    "wrong_password_denied": "PASS",
+    "missing_login_denied": "PASS",
+    "stale_sql_after_disconnect": "PASS",
+    "stale_sql_after_supersession": "PASS",
+    "newer_attempt_owns_slot": "PASS",
+    "stale_bcrypt_after_slot_reuse": "PASS",
+    "wrong_account_callback_rejected": "PASS",
+    "correct_cyrillic_password_verified": "PASS",
+    "duplicate_bcrypt_completion_ignored": "PASS",
+    "duplicate_sql_completion_ignored": "PASS"
+  },
+  "login_tested": false,
+  "production_writes": false,
+  "scope": "Synthetic imported schema-6 prepared lookup and bcrypt auth callback verification only",
+  "synthetic_password_verified": true,
+  "component_sha256": "3e9d14e506f6c485600f325cecf8d3b59bf5bcbe9587970c837905aadce29ced",
+  "include_sha256": "440c75fb98f49e78d23a613d6930cbddd792f4adfddd18eb8708ada7bf1339cf",
+  "password_log_scan": "PASS",
+  "auth_scheme": "bcrypt-cp1251hex-v1",
+  "bcrypt_component_sha256": "b25a8c4f19a983d37f9c3dde1c645d67cb5dfdedcce02e498c78020a0deb55a2"
+}

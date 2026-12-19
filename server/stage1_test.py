@@ -15,7 +15,21 @@ def native_imports(path):
         result.append(data[name:data.index(0,name)].decode('ascii'))
     return result
 
-def run(runtime:Path,report:Path,stage2=False):
+def export_synthetic_fixture(database:Path,destination:Path):
+    fd=os.open(destination,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+    os.close(fd)
+    try:
+        with closing(sqlite3.connect(database.resolve().as_uri()+"?mode=ro",uri=True)) as source, \
+             closing(sqlite3.connect(destination)) as target:
+            source.backup(target)
+    except BaseException:
+        destination.unlink(missing_ok=True)
+        raise
+
+
+def run(runtime:Path,report:Path,stage2=False,export_synthetic:Path|None=None):
+    if export_synthetic is not None and (not stage2 or export_synthetic.exists()):
+        raise ValueError("Synthetic export requires --stage2 and a new file.")
     root=next(runtime.rglob('omp-server.exe' if os.name=='nt' else 'omp-server')).parent.resolve()
     compiler=next(root.rglob('pawncc.exe' if os.name=='nt' else 'pawncc'))
     source=Path(__file__).resolve().parent;token=secrets.token_hex(4)
@@ -104,6 +118,7 @@ def run(runtime:Path,report:Path,stage2=False):
         assert all(value['checks']>0 for value in results)
         result=dict(status='PASS',stage=2 if stage2 else 1,scope='Exact barviha.pwn logic in real open.mp VM, real bcrypt cost12 and SQLite, two actual loopback-server processes. Player/world/UI natives are deterministic fixtures; no real iPhone, Maze Host or live player test.',results=results,checks=sum(row['checks'] for row in results),restartTested=True,sqliteIntegrity='ok',plainPasswordAbsent=True,passwordScheme='bcrypt-cp1251hex-v1',legacySQLiteNativeImports=True,sourceSHA256=hashlib.sha256((source/'gamemodes/barviha.pwn').read_bytes()).hexdigest())
         if stage2:result['nativeUIFrames']=lines
+        if export_synthetic is not None:export_synthetic_fixture(database,export_synthetic)
         report.parent.mkdir(parents=True,exist_ok=True);report.write_text(json.dumps(result,indent=2),encoding='utf-8')
         print(json.dumps(result,indent=2));return result
     finally:
@@ -124,4 +139,5 @@ def run(runtime:Path,report:Path,stage2=False):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--runtime',type=Path,required=True);p.add_argument('--report',type=Path,required=True)
     p.add_argument('--stage2',action='store_true')
-    a=p.parse_args();run(a.runtime,a.report,a.stage2)
+    p.add_argument('--export-synthetic-sqlite',type=Path,help='Create a new backup of the synthetic Stage QA database after PASS.')
+    a=p.parse_args();run(a.runtime,a.report,a.stage2,a.export_synthetic_sqlite)
