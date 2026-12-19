@@ -3,6 +3,8 @@ stock QFuelTest() {
     new marker=BV_MARKER_OFFSET+Scalar("SELECT marker_seq AS value FROM business_listings WHERE category=2"),cmd[130];
     new store=BV_MARKER_OFFSET+Scalar("SELECT marker_seq AS value FROM business_listings WHERE category=1");
     gA[1][aHealth]=100.0;gSpawned[1]=true;QJobPlace(1,4);gGarageLast[1]=0;
+    BV4_Command(1,"/mycars");
+    Check(strfind(qDialogBody[1],"Топливо")>=0 && strfind(qDialogBody[1],"100 / 100")>=0,"garage shows default fuel before first summons without creating a fuel row");
     Check(BVDealer_Call(1,owned) && gFuelOwned[1]==owned && gFuelLevel[1]==100,"actual owned garage summon binds a default full tank to the stored ID");
     new vehicle=gFuelWorld[1],now=gettime(),units,dialog;
     qFuelDriver[0]=vehicle;BVFuel_DriverEnter(0);
@@ -30,6 +32,13 @@ stock QFuelTest() {
     Check(Scalar("SELECT count(*) AS value FROM fuel_prices")==0 && !BVFuel_SetPrice(1,store,2,"Не АЗС"),"ordinary player and nonstation cannot set fuel price");
     BVFuel_Command(1,cmd);
     Check(Scalar("SELECT unit_price AS value FROM fuel_prices")==2,"founder command configures explicit station price");
+    BVBusiness_Command(1,"/business services fuel");BVBusiness_Dialog(1,qDialog[1],1,0);
+    Check(strfind(qDialogBody[1],"2 руб./ед.")>=0,"station card shows current founder-set per-unit price");
+    BVBusiness_Dialog(1,qDialog[1],1,1);
+    Check(gFuelQuote[1][fqDialog]==qDialog[1] && gFuelQuote[1][fqUnits]==100 && qCash[1]==base,
+        "station card opens existing full-refill quote without automatic debit");
+    BVFuel_Dialog(1,qDialog[1],0);
+
     format(cmd,sizeof cmd,"/fuel %d 25",marker);BVFuel_Command(1,cmd);dialog=qDialog[1];
     Check(gFuelQuote[1][fqUnits]==25 && gFuelQuote[1][fqDialog]==dialog && qCash[1]==base,"quote on foot beside stalled vehicle never charges before confirmation");
     Check(BVFuel_SetPrice(1,marker,3,"Изменили цену"),"founder updates the published price");
@@ -52,6 +61,10 @@ stock QFuelTest() {
     qFuelDriver[0]=vehicle;BVFuel_Command(1,"/parkcar");Check(IsValidVehicle(vehicle),"park command cannot remove vehicle with a passenger");
     qFuelDriver[0]=0;BVFuel_Command(1,"/parkcar");
     Check(!IsValidVehicle(vehicle) && !gFuelOwned[1] && BVFuel_Read(account,owned,units) && units==25,"parking removes the world vehicle but retains stored fuel");
+    BV4_Command(1,"/mycars");
+    Check(strfind(qDialogBody[1],"25 / 100")>=0 && gGarageRows[1][0]==owned && !gFuelOwned[1],"garage reads the saved fuel after parking without summoning");
+    BV4_Command(0,"/mycars");
+    Check(strfind(qDialogBody[0],"25 / 100")==-1 && gGarageRows[0][0]==0,"garage cannot reveal another account's fuel");
     gGarageLast[1]=0;Check(BVDealer_Call(1,owned) && gFuelLevel[1]==25,"resummoning vehicle cannot refill it for free");
     vehicle=gFuelWorld[1];BVFuel_Destroyed(vehicle);
     Check(!gFuelOwned[1] && gOwnedWorld[1]==INVALID_VEHICLE_ID && BVFuel_Read(account,owned,units) && units==25,"destroyed owned instance clears tracking but keeps fuel");

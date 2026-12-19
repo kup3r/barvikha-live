@@ -3,6 +3,7 @@
 #define BV_WAR_ROUND_SECONDS (300)
 #define BV_WAR_HOLD_SECONDS (15)
 #define BV_WAR_DIALOG (7000)
+#define BV_WAR_DIALOG_COUNT (200)
 
 enum BV_WAR_STATE {
     wFirst,wSecond,wFirstLeader,wSecondLeader,wMarker,wOfferUntil,wTicket,wEnd,
@@ -10,8 +11,11 @@ enum BV_WAR_STATE {
 }
 new gWar[BV_WAR_STATE],gWarSide[MAX_PLAYERS],gWarAccount[MAX_PLAYERS],gWarEpoch[MAX_PLAYERS];
 new gWarArena,gWarStatus[220],gWarTicket,gWarNextOffer[MAX_PLAYERS];
+enum BV_WAR_MENU {wmDialog,wmTicket,wmAccount,wmSession,wmEpoch,wmEnd,wmJoined,wmDeadline}
+new gWarMenu[MAX_PLAYERS][BV_WAR_MENU],gWarMenuSerial[MAX_PLAYERS];
 
 stock BVWar_ResetPlayer(playerid) {
+    gWarMenu[playerid][wmDialog]=0;
     gWarSide[playerid]=0;gWarAccount[playerid]=0;gWarEpoch[playerid]=0;
     if(gWar[wHolder]==playerid+1){gWar[wHolder]=0;gWar[wHoldUntil]=0;}
 }
@@ -91,7 +95,7 @@ stock bool:BVWar_Challenge(playerid,target,now) {
     gWar[wFirst]=id;gWar[wSecond]=other;gWar[wFirstLeader]=leader;gWar[wSecondLeader]=otherLeader;
     gWar[wMarker]=gWarArena;gWar[wOfferUntil]=now+BV_WAR_OFFER_SECONDS;
     gWar[wTicket]=++gWarTicket;gWarNextOffer[playerid]=now+20;
-    new line[140];format(line,sizeof line,"Семья #%d зовёт на захват точки. /fwar accept %d (60 сек.)",id,gWar[wTicket]);
+    new line[140];format(line,sizeof line,"Семья #%d зовёт на захват точки. /fwar — открыть вызов. /fwar accept %d (60 сек.)",id,gWar[wTicket]);
     SendClientMessage(target,COLOR_INFO,line);return true;
 }
 stock bool:BVWar_Answer(playerid,expected,bool:accept,now) {
@@ -109,13 +113,31 @@ stock bool:BVWar_Answer(playerid,expected,bool:accept,now) {
     return true;
 }
 stock BVWar_Menu(playerid) {
-    new body[600],leader,family=BVWar_Family(playerid,leader);
-    if(gWar[wEnd] && (family==gWar[wFirst] || family==gWar[wSecond]))
-        format(body,sizeof body,"Семья #%d %d:%d #%d · осталось %d с.\n/fwar join — участвовать\n/fwar gps — маршрут\n/fwar capture — удержать точку 15 секунд\n/fwar leave — выйти",gWar[wFirst],gWar[wFirstScore],gWar[wSecondScore],gWar[wSecond],gWar[wEnd]-gettime());
-    else if(gWar[wFirst] && !gWar[wEnd] && family==gWar[wSecond] && leader==gA[playerid][aID])
-        format(body,sizeof body,"Вызов от семьи #%d.\n/fwar accept %d — принять\n/fwar decline %d — отклонить",gWar[wFirst],gWar[wTicket],gWar[wTicket]);
-    else format(body,sizeof body,"Захват точки: лидеры обеих семей дают согласие.\n/fwar invite ID — бросить вызов лидеру онлайн.\n%s",gWarStatus);
-    ShowPlayerDialog(playerid,BV_WAR_DIALOG,DIALOG_STYLE_MSGBOX,"Семейные войны",body,"Закрыть","");
+    gWarMenu[playerid][wmDialog]=0;
+    if(!BVWar_Player(playerid))return;
+    new now=gettime(),body[440],title[65],leader,family=BVWar_Family(playerid,leader),side,
+        bool:live=gWar[wEnd]>now && (family==gWar[wFirst] || family==gWar[wSecond]),
+        bool:offer=!gWar[wEnd] && gWar[wFirst]>0 && gWar[wOfferUntil]>now && family==gWar[wSecond] &&
+            leader==gA[playerid][aID] && leader==gWar[wSecondLeader];
+    gWarMenuSerial[playerid]=(gWarMenuSerial[playerid]+1)%BV_WAR_DIALOG_COUNT;
+    new dialog=BV_WAR_DIALOG+gWarMenuSerial[playerid];
+    if(!live && !offer){
+        format(body,sizeof body,"Захват точки: лидеры обеих семей дают согласие.\n/fwar invite ID — бросить вызов лидеру онлайн.\n%s",gWarStatus);
+        ShowPlayerDialog(playerid,dialog,DIALOG_STYLE_MSGBOX,"Семейные войны",body,"Закрыть","");return;
+    }
+    if(live){
+        side=BVWar_Side(playerid);
+        format(title,sizeof title,"Семейные войны · %d:%d · %d с",gWar[wFirstScore],gWar[wSecondScore],gWar[wEnd]-now);
+        format(body,sizeof body,"%s",side ? "Маршрут к точке\nУдерживать точку 15 секунд\nВыйти из раунда":"Участвовать в раунде");
+    }else{
+        format(title,sizeof title,"Семейные войны · вызов от #%d",gWar[wFirst]);
+        format(body,sizeof body,"Принять вызов\nОтклонить вызов");
+    }
+    gWarMenu[playerid][wmDialog]=dialog;gWarMenu[playerid][wmTicket]=gWar[wTicket];
+    gWarMenu[playerid][wmAccount]=gA[playerid][aID];gWarMenu[playerid][wmSession]=gA[playerid][aSession];
+    gWarMenu[playerid][wmEpoch]=gAuthEpoch[playerid];gWarMenu[playerid][wmEnd]=gWar[wEnd];
+    gWarMenu[playerid][wmJoined]=side;gWarMenu[playerid][wmDeadline]=live ? gWar[wEnd]:gWar[wOfferUntil];
+    ShowPlayerDialog(playerid,dialog,DIALOG_STYLE_LIST,title,body,"Выбрать","Закрыть");
 }
 stock BVWar_Command(playerid,const cmd[]) {
     new cursor,head[8],action[12],word[16],value,leader,id,now=gettime(),row[BV_MARKER_ROW],bool:ok;
@@ -147,4 +169,32 @@ stock BVWar_Command(playerid,const cmd[]) {
         if(ok)SendClientMessage(playerid,COLOR_INFO,"Удерживайте точку 15 секунд.");
     }else{BVWar_Menu(playerid);return 1;}
     SendClientMessage(playerid,COLOR_INFO,ok ? "Готово. /fwar":"Действие недоступно. Проверьте права, приглашение и точку. /fwar");return 1;
+}
+
+stock BVWar_MenuReply(playerid,dialogid,response,listitem) {
+    if(dialogid<BV_WAR_DIALOG || dialogid>=BV_WAR_DIALOG+BV_WAR_DIALOG_COUNT)return 0;
+    if(dialogid!=gWarMenu[playerid][wmDialog])return 1;
+    gWarMenu[playerid][wmDialog]=0;
+    if(!response || !BVWar_Player(playerid))return 1;
+    new now=gettime(),ticket=gWarMenu[playerid][wmTicket],side=gWarMenu[playerid][wmJoined],cmd[64];
+    if(ticket<1 || ticket!=gWar[wTicket] || gWarMenu[playerid][wmEnd]!=gWar[wEnd] ||
+        now>=gWarMenu[playerid][wmDeadline] || gWarMenu[playerid][wmAccount]!=gA[playerid][aID] ||
+        gWarMenu[playerid][wmSession]!=gA[playerid][aSession] || gWarMenu[playerid][wmEpoch]!=gAuthEpoch[playerid])return 1;
+    if(!gWar[wEnd]){
+        if(listitem==0 || listitem==1){
+            format(cmd,sizeof cmd,"/fwar %s %d",listitem==0 ? "accept":"decline",ticket);
+            BVWar_Command(playerid,cmd);BVWar_Menu(playerid);
+        }
+    }else if(BVWar_Side(playerid)==side){
+        if(!side){
+            if(listitem==0){BVWar_Command(playerid,"/fwar join");BVWar_Menu(playerid);}
+        }else{
+            switch(listitem){
+                case 0:BVWar_Command(playerid,"/fwar gps");
+                case 1:BVWar_Command(playerid,"/fwar capture");
+                case 2:{BVWar_Command(playerid,"/fwar leave");BVWar_Menu(playerid);}
+            }
+        }
+    }
+    return 1;
 }

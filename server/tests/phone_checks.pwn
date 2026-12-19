@@ -9,6 +9,84 @@ stock QPhoneShopDevice(playerid) {
     BVPhone_Dialog(playerid,qDialog[playerid],1,0,"");
     return qDialog[playerid];
 }
+stock QPhoneInbox(first,second) {
+    new query[300],line[24],hex[48],list,detail,anchor,id,session,number[7],previous,after;
+    Check(BVPhone_Active(0,number,sizeof number,previous) && previous==95,"inbox fixture starts after one real offline SMS");
+    BVPhone_Command(0,"/phone inbox");
+    Check(strfind(qDialogBody[0],"Входящих нет.")>=0,"only the recipient sees the inbox row");
+    BVPhone_Command(1,"/phone inbox");list=qDialog[1];
+    Check(qDialogStyle[1]==_:DIALOG_STYLE_LIST && strfind(qDialogBody[1],"От 00123")>=0 &&
+          strfind(qDialogBody[1],"Секретная_Проверка")<0 && strfind(qDialogTitle[1],"1/1")>=0,
+          "inbox is a dated list and hides text until the row is opened");
+    BVPhone_Dialog(0,list,1,0,"");BVPhone_Dialog(1,list,1,0,"");detail=qDialog[1];
+    Check(qDialogStyle[1]==_:DIALOG_STYLE_MSGBOX && strfind(qDialogBody[1],"Секретная_Проверка")>=0,
+          "only the recipient can select their persisted SMS by its displayed row");
+    BVPhone_Dialog(1,list,1,0,"");
+    Check(qDialog[1]==detail && gPhoneIntent[1][piAction]==pInboxRead,"consumed inbox list cannot be replayed");
+
+    for(new i=1;i<=18;i++){
+        format(line,sizeof line,"fixture-sms-%02d",i);BV_Hex(line,hex,sizeof hex);
+        format(query,sizeof query,"INSERT INTO phone_sms(sender,recipient,body_hex,created_at) VALUES(%d,%d,'%s',1704067200)",first,second,hex);
+        if(!BV_SQL(query)){Check(false,"seed paginated private inbox");return;}
+    }
+    // A new delivery during browsing must not move selection or shift the traversed page boundary.
+    BVPhone_Command(1,"/phone inbox");list=qDialog[1];anchor=gPhoneInboxAnchor[1];id=gPhoneInboxRows[1][0];
+    Check(strfind(qDialogTitle[1],"1/4")>=0 && strfind(qDialogBody[1],"01.01.2024 00:00")>=0 &&
+          gPhoneInboxRows[1][5]==BV_PHONE_INBOX_OLDER && gPhoneInboxRows[1][6]==0,
+          "newest page shows UTC time, five messages and only older navigation");
+    format(query,sizeof query,"INSERT INTO phone_sms(sender,recipient,body_hex,created_at) VALUES(%d,%d,'6e65772d6172726976616c',1704067200)",first,second);
+    Check(BV_SQL(query) && Scalar("SELECT count(*) AS value FROM phone_sms")==20,"new delivery reaches existing retention cap");
+    BVPhone_Dialog(1,list,1,0,"");
+    Check(strfind(qDialogBody[1],"fixture-sms-18")>=0 && strfind(qDialogBody[1],"new-arrival")<0,
+          "new arrival does not replace selected SMS in the current list");
+    BVPhone_Dialog(1,qDialog[1],1,0,"");
+    Check(gPhoneInboxAnchor[1]==anchor && gPhoneInboxRows[1][0]==id && strfind(qDialogTitle[1],"1/4")>=0,"detail Back returns to the same snapshot");
+    BVPhone_Dialog(1,qDialog[1],1,5,""); // older
+    Check(strfind(qDialogTitle[1],"2/4")>=0 && gPhoneInboxRows[1][5]==BV_PHONE_INBOX_NEWER &&
+          gPhoneInboxRows[1][6]==BV_PHONE_INBOX_OLDER,"middle page exposes both directions");
+    BVPhone_Dialog(1,qDialog[1],1,5,""); // newer
+    Check(strfind(qDialogTitle[1],"1/4")>=0 && gPhoneInboxRows[1][0]==id,"newer returns to first anchored page without shifting");
+    BVPhone_Dialog(1,qDialog[1],1,5,"");
+    BVPhone_Dialog(1,qDialog[1],1,6,"");
+    BVPhone_Dialog(1,qDialog[1],1,6,"");
+    Check(strfind(qDialogTitle[1],"4/4")>=0 && gPhoneInboxRows[1][4]==BV_PHONE_INBOX_NEWER &&
+          gPhoneInboxRows[1][5]==0,"last page exposes the oldest four retained messages and only newer navigation");
+    BVPhone_Dialog(1,qDialog[1],1,3,"");
+    Check(strfind(qDialogBody[1],"Секретная_Проверка")>=0,"the oldest retained SMS is now readable");
+    BVPhone_Command(1,"/phone inbox");list=qDialog[1];
+    Check(gPhoneInboxAnchor[1]>anchor,"reopening the inbox sees the newly delivered twentieth message");
+    BVPhone_Dialog(1,list,1,0,"");
+    Check(strfind(qDialogBody[1],"new-arrival")>=0,"new delivery appears at the top only after refresh");
+    BVPhone_Command(1,"/phone inbox");list=qDialog[1];session=gA[1][aSession];gA[1][aSession]++;
+    BVPhone_Dialog(1,list,1,0,"");gA[1][aSession]=session;
+    Check(!gPhoneIntent[1][piDialog] && strfind(qDialogBody[1],"new-arrival")<0,"different session cannot open a previously displayed item");
+    BVPhone_Command(1,"/phone inbox");list=qDialog[1];gA[1][aID]=first;
+    BVPhone_Dialog(1,list,1,0,"");gA[1][aID]=second;
+    Check(!gPhoneIntent[1][piDialog] && strfind(qDialogBody[1],"new-arrival")<0,"different account cannot use an inbox intent");
+    BVPhone_Command(1,"/phone inbox");list=qDialog[1];gPhoneIntent[1][piUntil]=gettime();
+    BVPhone_Dialog(1,list,1,0,"");
+    Check(!gPhoneIntent[1][piDialog] && strfind(qDialogBody[1],"new-arrival")<0,"expired intent exposes no message");
+    BVPhone_Command(1,"/phone inbox");list=qDialog[1];
+    BVPhone_Dialog(1,list,1,99,"");
+    Check(!gPhoneIntent[1][piDialog] && strfind(qDialogBody[1],"new-arrival")<0,"out-of-range list selection opens nothing");
+    BVPhone_Command(1,"/phone inbox");list=qDialog[1];
+    BVPhone_Command(1,"/phone eject");BVPhone_Dialog(1,list,1,0,"");
+    Check(!gPhoneIntent[1][piDialog] && strfind(qDialogBody[1],"new-arrival")<0,"SIM removal blocks reading an already displayed row");
+    BVPhone_Command(1,"/phone insert");
+    Check(BVPhone_Active(0,number,sizeof number,after) && after==previous &&
+          BVPhone_Active(1,number,sizeof number,after) && after==0 &&
+          Scalar("SELECT count(*) AS value FROM phone_sms")==20 &&
+          Scalar("SELECT count(*) AS value FROM audit WHERE kind LIKE 'phone_sms%'")==0,
+          "browsing does not charge, delete or log message content");
+    BVPhone_Command(1,"/phone inbox");list=qDialog[1];id=gPhoneInboxRows[1][0];
+    format(query,sizeof query,"DELETE FROM phone_sms WHERE id=%d AND created_at=1704067200",id);
+    Check(BV_SQL(query),"simulate older row dropping out of retention after a list is open");
+    BVPhone_Dialog(1,list,1,0,"");
+    Check(gPhoneIntent[1][piAction]==pInboxList && strfind(qDialogBody[1],"fixture-sms-18")<0,
+          "expired row refreshes safely instead of substituting another message");
+    // Keep the original live-send SMS and the other Stage fixture restart expectations.
+    Check(BV_SQL("DELETE FROM phone_sms WHERE created_at=1704067200"),"clean only synthetic pagination rows");
+}
 stock QPhone() {
     new first=gA[0][aID],second=gA[1][aID],query[330],number[7],balance,inserted,dialog;
     format(query,sizeof query,"SELECT cash AS value FROM accounts WHERE id=%d",first);new priorFirst=Scalar(query);
@@ -69,11 +147,7 @@ stock QPhone() {
 
     qConnected[1]=false;BVPhone_Command(0,"/sms 000456 Секретная_Проверка");qConnected[1]=true;
     Check(BVPhone_Active(0,number,sizeof number,balance) && balance==95 && Scalar("SELECT count(*) AS value FROM phone_sms")==1,"offline SMS persisted once with the declared in-game fee");
-    BVPhone_Command(0,"/phone inbox");
-    Check(strfind(qDialogBody[0],"Секретная_Проверка")==-1,"sender cannot see another inbox");
-    BVPhone_Command(1,"/phone inbox");
-    Check(strfind(qDialogBody[1],"От 00123: Секретная_Проверка")>=0,"only recipient reads its stored SMS");
-    Check(Scalar("SELECT count(*) AS value FROM audit WHERE kind LIKE 'phone_sms%'")==0,"SMS payload is not copied to the admin audit");
+    QPhoneInbox(first,second);
 
     BVPhone_Command(0,"/phone call 000456");
     Check(gPhoneCall[0][pcPhase]==BV_PHONE_DIALING && gPhoneCall[1][pcPhase]==BV_PHONE_RINGING,"call rings independently of SMS");

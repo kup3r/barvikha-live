@@ -147,6 +147,23 @@ public QNewPassword(playerid,bool:success){
     #pragma unused playerid
     qPassVerified=success ? 1:-1;return 1;
 }
+stock QQuickHelp() {
+    new base=qCash[0],original=BVQuest_Stage(gA[0][aID]),menu;
+    BV4_Command(0,"/help");menu=gMenuDialog[0];
+    Check(menu>0 && gMenuAction[0]==BV4_HELP_ACTION && !strcmp(qDialogTitle[0],"Куда дальше?") &&
+          strfind(qDialogBody[0],"/quests")>=0,"help command opens actual quick navigation list");
+    BV4_Dialog(0,menu,0,0,"");
+    Check(!BV4_Dialog(0,menu,1,0,"") && BVQuest_Stage(gA[0][aID])==original,"closing help does not start a quest and stale responses do nothing");
+    BV4_Command(0,"/mm");BV4_Dialog(0,gMenuDialog[0],1,21,"");
+    Check(gMenuAction[0]==BV4_HELP_ACTION,"main menu opens the same quick help list");
+    BV4_Dialog(0,gMenuDialog[0],1,999,"");
+    Check(!gMenuDialog[0] && qCash[0]==base,"out-of-range help selection cannot dispatch an action");
+    BV4_Command(0,"/help");BV4_Dialog(0,gMenuDialog[0],1,0,"");
+    Check(!strcmp(qDialogTitle[0],"Первые шаги") && BVQuest_Stage(gA[0][aID])==original,"quick help opens the genuine starter quest dialog without starting it");
+    BV4_Command(0,"/help");menu=gMenuDialog[0];gEntered[0]=false;
+    BV4_Dialog(0,menu,1,0,"");gEntered[0]=true;
+    Check(qDialog[0]==menu && qCash[0]==base,"quick help does not route any menu after the player leaves play");
+}
 stock QStage4Tick() {
     if(qSPhase==6 && gPassPhase[1]==0){
         Check(!gPassPending[1][0],"wrong current password ends change flow without retaining password input");
@@ -164,7 +181,7 @@ stock QStage4Tick() {
         Check(qPassVerified==1,"new account password is verified by real bcrypt against persisted hash");
         new epoch=gPassEpoch[1];BV4_PasswordVerified(1,true,epoch-1,gAuthEpoch[1],gA[1][aID]);
         Check(gPassPhase[1]==0,"stale password callback cannot reopen credentials flow");
-        BV4_Cleanup(1);QStage5();QStage5Bank();QStage5Moderation();QFamily();QMapMarkers();QHousing();QFamilyWar();QQuest_Reward();QBusiness();QClothes();QFuelTest();QStage5WeeklyShop();QPhone();printf("STAGE_TEST_RESULT_NONCE checks=%d failures=%d",qChecks,qFailures);qPhase=99;qSPhase=99;
+        BV4_Cleanup(1);QStage5();QStage5Bank();QStage5Moderation();QFamily();QMapMarkers();QHousing();QFamilyWar();QQuest_Reward();QBusiness();QClothes();QFuelTest();QStage5WeeklyShop();QPhone();QQuickHelp();printf("STAGE_TEST_RESULT_NONCE checks=%d failures=%d",qChecks,qFailures);qPhase=99;qSPhase=99;
     }
     return 1;
 }

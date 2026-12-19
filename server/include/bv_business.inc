@@ -8,7 +8,7 @@
 #define BV_BUSINESS_FUEL (2)
 #define BV_BUSINESS_CLOTHES (3)
 
-enum BV_BIZ_ACTION {bizNone,bizOffers,bizOwned,bizBuy,bizShop,bizBread}
+enum BV_BIZ_ACTION {bizNone,bizOffers,bizOwned,bizBuy,bizShop,bizBread,bizCategories,bizDirectory,bizPlace}
 enum BV_BIZ_INTENT {
     biDialog,BV_BIZ_ACTION:biAction,biAccount,biSession,biEpoch,biUntil,biMarker,biPrice,biRevision
 }
@@ -248,12 +248,110 @@ stock bool:BVBusiness_Service(playerid,markerID) {
     return true;
 }
 
+// Public services include owned and unlisted businesses; title is not disclosed.
+stock BVBusiness_Category(const value[]) {
+    if(!strcmp(value,"247",true))return BV_BUSINESS_247;
+    if(!strcmp(value,"fuel",true))return BV_BUSINESS_FUEL;
+    if(!strcmp(value,"clothes",true))return BV_BUSINESS_CLOTHES;
+    if(!strcmp(value,"general",true))return BV_BUSINESS_GENERAL;
+    return -1;
+}
+stock BVBusiness_Categories(playerid) {
+    BVBusiness_Reset(playerid);
+    ShowPlayerDialog(playerid,BVBusiness_NewDialog(playerid,bizCategories),DIALOG_STYLE_LIST,
+        "Городские услуги","24/7\nАЗС\nМагазины одежды\nПрочие бизнесы","Выбрать","Закрыть");
+}
+stock BVBusiness_SaleText(playerid,price,buyer,dest[],size) {
+    if(buyer && buyer==gA[playerid][aID])format(dest,size,"Ваш бизнес");
+    else if(buyer)format(dest,size,"Продан");
+    else if(price>0)format(dest,size,"%d руб.",price);
+    else format(dest,size,"Не продаётся");
+}
+stock BVBusiness_Directory(playerid,category) {
+    BVBusiness_Reset(playerid);
+    new query[405],body[2048],line[87],title[40],sale[32],shown;
+    format(query,sizeof query,"SELECT m.seq,m.kind,m.status,m.name_hex,m.x,m.y,m.z,l.sale_price,COALESCE(o.buyer,0) AS buyer FROM business_listings l JOIN map_markers m ON m.seq=l.marker_seq LEFT JOIN business_ownership o ON o.marker_seq=l.marker_seq WHERE m.kind=2 AND m.status=2 AND l.category=%d ORDER BY m.seq LIMIT %d",category,BV_MARKER_PUBLISHED_CAP);
+    new DBResult:r=BVDB_Query(gDatabase,query);
+    if(!r){SendClientMessage(playerid,COLOR_INFO,"Справочник временно недоступен.");return;}
+    format(body,sizeof body,"Место\tБизнес\n");
+    new count=BVDB_Rows(r),data[BV_MARKER_ROW];
+    for(new row=0;row<count && shown<BV_MARKER_PUBLISHED_CAP;row++){
+        if(BVMarker_ReadRow(r,data)){
+            BVBusiness_SaleText(playerid,BVDB_Int(r,"sale_price"),BVDB_Int(r,"buyer"),sale,sizeof sale);
+            format(line,sizeof line,"#%d · %s\t%s\n",data[mkID],data[mkName],sale);
+            if(strlen(body)+strlen(line)>=sizeof body)break;
+            gBizRows[playerid][shown++]=data[mkID];strcat(body,line,sizeof body);
+        }
+        BVDB_Next(r);
+    }
+    BVDB_Free(r);BVBusiness_Title(category,title,sizeof title);
+    if(!shown){
+        ShowPlayerDialog(playerid,BVBusiness_NewDialog(playerid,bizOwned),DIALOG_STYLE_MSGBOX,title,
+            "В этой категории пока нет настроенных точек. /business services — все категории.","Закрыть","");
+        return;
+    }
+    gBizRowCount[playerid]=shown;
+    ShowPlayerDialog(playerid,BVBusiness_NewDialog(playerid,bizDirectory,0,0,category),DIALOG_STYLE_TABLIST_HEADERS,
+        title,body,"Открыть","Закрыть");
+}
+stock bool:BVBusiness_Place(playerid,markerID,expectedCategory) {
+    BVBusiness_Reset(playerid);
+    new data[BV_MARKER_ROW],category,price,bread,revision,buyer,body[270],title[90],sale[32];
+    if(!BVBusiness_Listing(markerID,data,category,price,bread,revision,buyer) || category!=expectedCategory)return false;
+    BVBusiness_SaleText(playerid,price,buyer,sale,sizeof sale);
+    format(title,sizeof title,"#%d · %s (%s)",markerID,data[mkName],sale);
+    if(category==BV_BUSINESS_FUEL){
+        new rate=BVFuel_DirectoryRate(markerID);
+        if(rate>0)
+            format(body,sizeof body,"Поставить GPS-метку\nЗаправить личное авто · %d руб./ед.",rate);
+        else format(body,sizeof body,"Поставить GPS-метку\nЗаправка пока недоступна");
+    }else format(body,sizeof body,"Поставить GPS-метку\nОткрыть услуги на месте");
+    if(!buyer && price>0)strcat(body,"\nКупить бизнес",sizeof body);
+    strcat(body,"\nНазад к списку",sizeof body);
+    ShowPlayerDialog(playerid,BVBusiness_NewDialog(playerid,bizPlace,markerID,!buyer && price>0,category),DIALOG_STYLE_LIST,
+        title,body,"Выбрать","Закрыть");
+    return true;
+}
+stock BVBusiness_PlaceReply(playerid,listitem) {
+    new markerID=gBizIntent[playerid][biMarker],expectedCategory=gBizIntent[playerid][biRevision],shownBuy=gBizIntent[playerid][biPrice];
+    BVBusiness_Reset(playerid);
+    if(listitem==(shownBuy ? 3:2)){BVBusiness_Directory(playerid,expectedCategory);return;}
+    new data[BV_MARKER_ROW],category,price,bread,revision,buyer;
+    if(!BVBusiness_Listing(markerID,data,category,price,bread,revision,buyer) || category!=expectedCategory){
+        SendClientMessage(playerid,COLOR_INFO,"Точка изменилась или снята с карты. Откройте справочник заново.");return;
+    }
+    switch(listitem){
+        case 0:BV2_GPS(playerid,markerID);
+        case 1:{
+            if(category==BV_BUSINESS_FUEL){new command[40];format(command,sizeof command,"/fuel %d",markerID);BVFuel_Command(playerid,command);}
+            else BVBusiness_Service(playerid,markerID);
+        }
+        case 2:if(shownBuy && !BVBusiness_Quote(playerid,markerID))SendClientMessage(playerid,COLOR_INFO,"Бизнес больше не выставлен на продажу.");
+    }
+}
+
 stock BVBusiness_Dialog(playerid,dialogid,response,listitem) {
     if(dialogid<BV_BUSINESS_DIALOG_BASE || dialogid>=BV_BUSINESS_DIALOG_BASE+BV_BUSINESS_DIALOG_COUNT)return 0;
     if(dialogid!=gBizIntent[playerid][biDialog] || !BVBusiness_Bound(playerid))return 1;
     if(!response){BVBusiness_Reset(playerid);return 1;}
     gBizIntent[playerid][biDialog]=0;
     switch(gBizIntent[playerid][biAction]){
+        case bizCategories:{
+            switch(listitem){
+                case 0:BVBusiness_Directory(playerid,BV_BUSINESS_247);
+                case 1:BVBusiness_Directory(playerid,BV_BUSINESS_FUEL);
+                case 2:BVBusiness_Directory(playerid,BV_BUSINESS_CLOTHES);
+                case 3:BVBusiness_Directory(playerid,BV_BUSINESS_GENERAL);
+                default:BVBusiness_Reset(playerid);
+            }
+        }
+        case bizDirectory:{
+            if(listitem<0 || listitem>=gBizRowCount[playerid])BVBusiness_Reset(playerid);
+            else if(!BVBusiness_Place(playerid,gBizRows[playerid][listitem],gBizIntent[playerid][biRevision]))
+                SendClientMessage(playerid,COLOR_INFO,"Точка изменилась или снята с карты.");
+        }
+        case bizPlace:BVBusiness_PlaceReply(playerid,listitem);
+
         case bizOffers:{
             if(listitem<0 || listitem>=gBizRowCount[playerid] || !BVBusiness_Quote(playerid,gBizRows[playerid][listitem]))
                 SendClientMessage(playerid,COLOR_INFO,"Предложение недоступно. /business обновляет список.");
@@ -284,6 +382,14 @@ stock BVBusiness_Command(playerid,const cmd[]) {
     BVBusiness_Reset(playerid);
     if(!cmd[cursor]){BVBusiness_Browse(playerid);return 1;}
     if(!BV2_Word(cmd,cursor,action,sizeof action))return 1;
+    if(!strcmp(action,"services",true)){
+        if(!cmd[cursor])BVBusiness_Categories(playerid);
+        else if(BV2_Word(cmd,cursor,kindText,sizeof kindText) && !cmd[cursor] && (category=BVBusiness_Category(kindText))>=0)
+            BVBusiness_Directory(playerid,category);
+        else SendClientMessage(playerid,COLOR_INFO,"/business services [247|fuel|clothes|general]");
+        return 1;
+    }
+
     if(!strcmp(action,"mine",true) && !cmd[cursor]){BVBusiness_Browse(playerid,true);return 1;}
     if(BV2_Word(cmd,cursor,idText,sizeof idText) && BV2_Number(idText,id) && id>=BV_MARKER_FIRST && id<=BV_MARKER_LAST){
         if(!strcmp(action,"buy",true) && !cmd[cursor]){
@@ -311,7 +417,7 @@ stock BVBusiness_Command(playerid,const cmd[]) {
             return 1;
         }
     }
-    SendClientMessage(playerid,COLOR_INFO,"/business | /business buy ID | /business at ID | /business mine [ID]");
+    SendClientMessage(playerid,COLOR_INFO,"/business | /business services | /business buy ID | /business at ID | /business mine [ID]");
     if(BVStaff_Level(playerid,6))SendClientMessage(playerid,COLOR_INFO,
         "/business set ID general|247|fuel|clothes ЦЕНА ЦЕНА_ХЛЕБА причина (0 отключает продажу; хлеб только для 247)");
     return 1;

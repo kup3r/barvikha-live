@@ -1,5 +1,4 @@
 // Garage-owned cars only. Published, explicitly priced fuel businesses only.
-#define BV_FUEL_CAPACITY (100)
 #define BV_FUEL_UNIT_METERS (250.0)
 #define BV_FUEL_MAX_RATE (100000)
 #define BV_FUEL_DIALOG_BASE (6600)
@@ -33,7 +32,7 @@ stock BVFuel_Bind(playerid,owned,vehicle,units) {
     gFuelCarEpoch[playerid]++;gFuelWorldOwner[vehicle]=playerid+1;
 }
 stock bool:BVFuel_Read(account,owned,&units) {
-    new query[285];format(query,sizeof query,"SELECT COALESCE(f.units,100) AS value FROM owned_vehicles o LEFT JOIN vehicle_fuel f ON f.owned_id=o.id WHERE o.id=%d AND o.account_id=%d",owned,account);
+    new query[285];format(query,sizeof query,"SELECT COALESCE(f.units,%d) AS value FROM owned_vehicles o LEFT JOIN vehicle_fuel f ON f.owned_id=o.id WHERE o.id=%d AND o.account_id=%d",BV_FUEL_CAPACITY,owned,account);
     return BV_Int(query,units) && units>=0 && units<=BV_FUEL_CAPACITY;
 }
 stock bool:BVFuel_Player(playerid) {
@@ -112,6 +111,10 @@ stock bool:BVFuel_Offer(marker,data[BV_MARKER_ROW],&rate,&priceRev,&listingRev) 
     new bool:found=BVDB_Rows(r)==1;
     if(found){rate=BVDB_Int(r,"unit_price");priceRev=BVDB_Int(r,"revision");}
     BVDB_Free(r);return found && rate<=BV_FUEL_MAX_RATE;
+}
+stock BVFuel_DirectoryRate(marker) {
+    new data[BV_MARKER_ROW],rate,priceRev,listingRev;
+    return BVFuel_Offer(marker,data,rate,priceRev,listingRev) ? rate:0;
 }
 stock bool:BVFuel_At(playerid,const data[BV_MARKER_ROW]) {
     if(!BVFuel_Player(playerid) || !BVFuel_OwnCar(playerid) ||

@@ -49,16 +49,20 @@ def patch(app:Path):
         barvikhaPhonePanel=panel;present(panel,animated:false)
     }
     private func showBarvikhaPhoneComposer(_ app:BarvikhaPhoneApp,send:@escaping(String)->Void){
-        let form=UIAlertController(title:app.title,message:app.needsText ? "Одна строка, до 80 символов.":"Введите игровой номер: 5 или 6 цифр.",preferredStyle:.alert)
+        let prompt=app.needsAmount ? "Сумма: от 1 до 10 000 игровых рублей. Подтверждение будет в меню сервера." :
+            app.needsText ? "Одна строка, до 80 символов.":"Введите игровой номер: 5 или 6 цифр."
+        let form=UIAlertController(title:app.title,message:prompt,preferredStyle:.alert)
         if app.needsNumber {form.addTextField{field in field.placeholder="Игровой номер";field.keyboardType = .numberPad;field.accessibilityIdentifier="barvikha.phone.number"}}
         if app.needsText {form.addTextField{field in field.placeholder="Текст";field.accessibilityIdentifier="barvikha.phone.message"}}
+        if app.needsAmount {form.addTextField{field in field.placeholder="Игровые рубли";field.keyboardType = .numberPad;field.accessibilityIdentifier="barvikha.phone.amount"}}
         func command(from form:UIAlertController)->String?{
             let fields=form.textFields ?? []
             let number=app.needsNumber ? fields.first?.text ?? "":""
             let text=app.needsText ? fields.last?.text ?? "":""
-            return app.compose(number:number,text:text)
+            let amount=app.needsAmount ? fields.first?.text ?? "":""
+            return app.compose(number:number,text:text,amount:amount)
         }
-        let submit=UIAlertAction(title:app == .call ? "Позвонить":"Отправить",style:.default){[weak form] _ in
+        let submit=UIAlertAction(title:app.needsAmount ? "Дальше" : app == .call ? "Позвонить":"Отправить",style:.default){[weak form] _ in
             guard let form,let command=command(from:form)else{return}
             form.textFields?.forEach{$0.text=nil}
             send(command)

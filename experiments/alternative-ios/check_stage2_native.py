@@ -167,6 +167,17 @@ check(BarvikhaPhoneApp.write.compose(number:"12345",text:" Привет! ")=="/s
 check(BarvikhaPhoneApp.conversation.compose(text:"Алло")=="/pchat Алло","conversation is a text command, not audio")
 check(BarvikhaPhoneApp.write.compose(number:"12345",text:"abc\\nxyz")==nil && BarvikhaPhoneApp.conversation.compose(text:"🙂")==nil,"no control-line injection or unmappable input")
 check(BarvikhaPhoneApp.conversation.compose(text:String(repeating:"Ж",count:80)) != nil && BarvikhaPhoneApp.conversation.compose(text:String(repeating:"Ж",count:81))==nil,"CP1251 text length uses bytes and server limit")
+check(BarvikhaPhonePage.home.apps.contains(.sim) && !BarvikhaPhonePage.home.apps.contains(.topUp),"home exposes one SIM shortcut without duplicating actions")
+check(BarvikhaPhoneApp.sim.localPage == .sim && BarvikhaPhoneApp.sim.command==nil && BarvikhaPhoneApp.backToPhone.localPage == .home && BarvikhaPhoneApp.backToPhone.command==nil,"switching pages never dispatches a command")
+check(BarvikhaPhonePage.sim.apps==[.account,.shop,.insertSIM,.ejectSIM,.topUp,.backToPhone],"SIM management page contains every intended action in order")
+check(BarvikhaPhoneApp.insertSIM.command=="/phone insert" && BarvikhaPhoneApp.ejectSIM.command=="/phone eject","SIM actions use established server commands")
+check(BarvikhaPhoneApp.topUp.command==nil && BarvikhaPhoneApp.topUp.needsAmount,"top-up first asks for an amount")
+check(BarvikhaPhoneApp.topUp.compose(amount:" 001 ")=="/phone topup 1" && BarvikhaPhoneApp.topUp.compose(amount:"10000")=="/phone topup 10000","valid bounds request server confirmation")
+check(["","0","10001","-1","1.5","+100","1 0","١٠","10000\\n1"].allSatisfy{BarvikhaPhoneApp.topUp.compose(amount:$0)==nil},"reject invalid amounts and command injection")
+let normalPhone=BarvikhaPhoneGrid(width:224,height:220,count:9)
+let compactPhone=BarvikhaPhoneGrid(width:130,height:96,count:6)
+check(normalPhone.columns==3 && normalPhone.rows==3 && normalPhone.tileHeight>=44 && normalPhone.contentHeight<=220,"wide layout keeps all normal apps visible")
+check(compactPhone.columns==2 && compactPhone.rows==3 && compactPhone.tileWidth>=44 && compactPhone.tileHeight==44 && compactPhone.contentHeight>96,"compact layout scrolls instead of shrinking taps")
 // END PHONE ACTION CHECKS
 // BEGIN PAUSE ACTION CHECKS
 check(BarvikhaPauseShortcut.bank.command(openedGeneration:7,currentGeneration:7,playable:true,uncovered:true)=="/bank","pause Bank goes through the existing server command")

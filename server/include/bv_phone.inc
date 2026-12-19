@@ -10,10 +10,14 @@
 #define BV_PHONE_DIALOG_COUNT (200)
 #define BV_PHONE_RING_SECONDS (30)
 #define BV_PHONE_INBOX_LIMIT (20)
+#define BV_PHONE_INBOX_PAGE (5)
+#define BV_PHONE_INBOX_NEWER (-1)
+#define BV_PHONE_INBOX_OLDER (-2)
 
-enum BV_PHONE_ACTION {pClosed,pMenu,pShop,pChooseNumber,pBuyPhone,pBuySim,pTopupInput,pTopupConfirm,pSmsNumber,pSmsBody,pDialNumber}
+enum BV_PHONE_ACTION {pClosed,pMenu,pShop,pChooseNumber,pBuyPhone,pBuySim,pTopupInput,pTopupConfirm,pSmsNumber,pSmsBody,pDialNumber,pInboxList,pInboxRead}
 enum BV_PHONE_INTENT {piDialog,BV_PHONE_ACTION:piAction,piAccount,piSession,piEpoch,piUntil,piAmount,piNumber[7]}
 new gPhoneIntent[MAX_PLAYERS][BV_PHONE_INTENT],gPhoneSerial[MAX_PLAYERS];
+new gPhoneInboxAnchor[MAX_PLAYERS],gPhoneInboxRows[MAX_PLAYERS][BV_PHONE_INBOX_PAGE+2];
 
 #define BV_PHONE_DIALING (1)
 #define BV_PHONE_RINGING (2)
@@ -140,7 +144,7 @@ stock BVPhone_End(playerid,bool:notify) {
 }
 stock BVPhone_Reset(playerid) {
     BVPhone_End(playerid,true);
-    gPhoneIntent[playerid][piDialog]=0;
+    gPhoneIntent[playerid][piDialog]=0;gPhoneInboxAnchor[playerid]=0;
     gPhoneNextRing[playerid]=0;gPhoneNextText[playerid]=0;
 }
 stock BVPhone_Pulse(playerid,now) {
@@ -264,23 +268,59 @@ stock BVPhone_TopupPrompt(playerid,amount) {
     ShowPlayerDialog(playerid,BVPhone_NewDialog(playerid,pTopupConfirm,amount),DIALOG_STYLE_MSGBOX,"Пополнение SIM",body,"Пополнить","Отмена");
     return 1;
 }
-stock BVPhone_Inbox(playerid) {
-    new number[7],balance,query[280],body[1250],text[BV_PHONE_TEXT_SIZE],hex[BV_PHONE_TEXT_SIZE*2],line[125];
+stock BVPhone_Inbox(playerid,page=0,anchor=0) {
+    new number[7],balance,query[380],body[440],line[60],date[24],title[68],count;
     if(!BVPhone_Active(playerid,number,sizeof number,balance)){SendClientMessage(playerid,COLOR_INFO,"Вставьте свою SIM, чтобы открыть её входящие.");return;}
-    format(query,sizeof query,"SELECT s.number,m.body_hex FROM phone_sms m JOIN phone_sims s ON s.account_id=m.sender WHERE m.recipient=%d ORDER BY m.id DESC LIMIT 10",gA[playerid][aID]);
+    new account=gA[playerid][aID];
+    if(!anchor){
+        format(query,sizeof query,"SELECT COALESCE(MAX(id),0) AS value FROM phone_sms WHERE recipient=%d",account);
+        if(!BV_Int(query,anchor)){SendClientMessage(playerid,COLOR_INFO,"Входящие недоступны.");return;}
+    }
+    format(query,sizeof query,"SELECT count(*) AS value FROM phone_sms WHERE recipient=%d AND id<=%d",account,anchor);
+    if(!BV_Int(query,count)){SendClientMessage(playerid,COLOR_INFO,"Входящие недоступны.");return;}
+    if(!count){
+        ShowPlayerDialog(playerid,BVPhone_NewDialog(playerid,pClosed),DIALOG_STYLE_MSGBOX,"Входящие SMS","Входящих нет.","Закрыть","");return;
+    }
+    new last=(count-1)/BV_PHONE_INBOX_PAGE;
+    if(page<0)page=0;
+    if(page>last)page=last;
+    format(query,sizeof query,"SELECT m.id,s.number,strftime('%%d.%%m.%%Y %%H:%%M',m.created_at,'unixepoch') AS sms_date FROM phone_sms m JOIN phone_sims s ON s.account_id=m.sender WHERE m.recipient=%d AND m.id<=%d ORDER BY m.id DESC LIMIT %d OFFSET %d",
+        account,anchor,BV_PHONE_INBOX_PAGE,page*BV_PHONE_INBOX_PAGE);
     new DBResult:r=BVDB_Query(gDatabase,query);
     if(!r){SendClientMessage(playerid,COLOR_INFO,"Входящие недоступны.");return;}
-    new count=BVDB_Rows(r);strcat(body,"Последние 10 входящих SMS.\n\n",sizeof body);
-    for(new k=0;k<count;k++){
-        BVDB_String(r,"number",number,sizeof number);BVDB_String(r,"body_hex",hex,sizeof hex);
-        if(BVPhone_Number(number) && BV_Unhex(hex,text,sizeof text)){
-            format(line,sizeof line,"От %s: %s\n",number,text);strcat(body,line,sizeof body);
-        }
-        BVDB_Next(r);
+    for(new i=0;i<sizeof gPhoneInboxRows[];i++)gPhoneInboxRows[playerid][i]=0;
+    new rows=min(BVDB_Rows(r),BV_PHONE_INBOX_PAGE);
+    for(new i=0;i<rows;i++){
+        BVDB_String(r,"number",number,sizeof number);BVDB_String(r,"sms_date",date,sizeof date);
+        gPhoneInboxRows[playerid][i]=BVDB_Int(r,"id");
+        format(line,sizeof line,"От %s · %s\n",BVPhone_Number(number) ? number : "—",date[0] ? date : "—");
+        strcat(body,line,sizeof body);BVDB_Next(r);
     }
     BVDB_Free(r);
-    if(!count)strcat(body,"Входящих нет.",sizeof body);
-    ShowPlayerDialog(playerid,BVPhone_NewDialog(playerid,pClosed),DIALOG_STYLE_MSGBOX,"Входящие SMS",body,"Закрыть","");
+    if(page>0){gPhoneInboxRows[playerid][rows++]=BV_PHONE_INBOX_NEWER;strcat(body,"< Новее\n",sizeof body);}
+    if(page<last){gPhoneInboxRows[playerid][rows]=BV_PHONE_INBOX_OLDER;strcat(body,"Старее >\n",sizeof body);}
+    new length=strlen(body);if(length)body[length-1]=0;
+    gPhoneInboxAnchor[playerid]=anchor;
+    format(title,sizeof title,"Входящие SMS · %d/%d · UTC",page+1,last+1);
+    ShowPlayerDialog(playerid,BVPhone_NewDialog(playerid,pInboxList,page),DIALOG_STYLE_LIST,title,body,"Открыть","Закрыть");
+}
+stock BVPhone_InboxRead(playerid,page,id) {
+    new number[7],balance,query[350],body[220],text[BV_PHONE_TEXT_SIZE],clean[BV_PHONE_TEXT_SIZE],hex[BV_PHONE_TEXT_SIZE*2],date[24];
+    if(id<1 || !BVPhone_Active(playerid,number,sizeof number,balance))return;
+    format(query,sizeof query,"SELECT s.number,m.body_hex,strftime('%%d.%%m.%%Y %%H:%%M',m.created_at,'unixepoch') AS sms_date FROM phone_sms m JOIN phone_sims s ON s.account_id=m.sender WHERE m.id=%d AND m.recipient=%d",
+        id,gA[playerid][aID]);
+    new DBResult:r=BVDB_Query(gDatabase,query);
+    if(!r){SendClientMessage(playerid,COLOR_INFO,"Сообщение недоступно.");return;}
+    new bool:found=BVDB_Rows(r)==1;
+    if(found){
+        BVDB_String(r,"number",number,sizeof number);BVDB_String(r,"body_hex",hex,sizeof hex);BVDB_String(r,"sms_date",date,sizeof date);
+    }
+    BVDB_Free(r);
+    if(!found || !BVPhone_Number(number) || !BV_Unhex(hex,text,sizeof text) || !BVPhone_Text(text,clean,sizeof clean)){
+        SendClientMessage(playerid,COLOR_INFO,"Сообщение недоступно.");BVPhone_Inbox(playerid,page,gPhoneInboxAnchor[playerid]);return;
+    }
+    format(body,sizeof body,"От %s · %s UTC\n\n%s",number,date[0] ? date : "—",clean);
+    ShowPlayerDialog(playerid,BVPhone_NewDialog(playerid,pInboxRead,page),DIALOG_STYLE_MSGBOX,"Входящее SMS",body,"К списку","Закрыть");
 }
 stock BVPhone_ReportInsert(playerid,bool:insert) {
     new bool:ok=BVPhone_Insert(playerid,insert);
@@ -361,6 +401,14 @@ stock BVPhone_Dialog(playerid,dialog,response,listitem,const input[]) {
         }
         case pSmsBody:BVPhone_RunSMS(playerid,number,input);
         case pDialNumber:BVPhone_RunCall(playerid,input);
+        case pInboxList:{
+            if(listitem<0 || listitem>=sizeof gPhoneInboxRows[])return 1;
+            new id=gPhoneInboxRows[playerid][listitem],anchor=gPhoneInboxAnchor[playerid];
+            if(id==BV_PHONE_INBOX_NEWER)BVPhone_Inbox(playerid,amount-1,anchor);
+            else if(id==BV_PHONE_INBOX_OLDER)BVPhone_Inbox(playerid,amount+1,anchor);
+            else if(id>0)BVPhone_InboxRead(playerid,amount,id);
+        }
+        case pInboxRead:BVPhone_Inbox(playerid,amount,gPhoneInboxAnchor[playerid]);
         default:{}
     }
     return 1;

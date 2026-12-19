@@ -47,6 +47,8 @@
 #define BV_ITEM_STAFF_CAP (8)
 #define BV_ITEM_SIM (6)
 #define BV_ITEM_PHONE (7)
+#define BV_FUEL_CAPACITY (100)
+#define BV4_HELP_ACTION (17)
 #define BV_COURIER_SECONDS (20)
 #define BV_MAINTENANCE_SECONDS (25)
 #define BV_COURIER_PAY (180)
@@ -2528,7 +2530,28 @@ stock BV4_DialogID(playerid,action,target=0) {
 }
 stock BV4_Menu(playerid) {
     BV4_ClearSecurity(playerid);
-    ShowPlayerDialog(playerid,BV4_DialogID(playerid,1),DIALOG_STYLE_LIST,"Меню игрока","Статистика\nБезопасность\nВвод промокода\nИнвентарь\nРаботы\nОрганизация\nНавигатор GPS\nЛичный транспорт\nАвтосалон\nРусский ник\nПомощь и репорт\nДонат-магазин\nVIP и резерв\nБанк\nДокументы\nВодительские права\nМои наказания\nСемья\nЖильё\nПервые шаги\nТелефон","Выбрать","Закрыть");
+    ShowPlayerDialog(playerid,BV4_DialogID(playerid,1),DIALOG_STYLE_LIST,"Меню игрока","Статистика\nБезопасность\nВвод промокода\nИнвентарь\nРаботы\nОрганизация\nНавигатор GPS\nЛичный транспорт\nАвтосалон\nРусский ник\nПомощь и репорт\nДонат-магазин\nVIP и резерв\nБанк\nДокументы\nВодительские права\nМои наказания\nСемья\nЖильё\nПервые шаги\nТелефон\nКуда дальше?","Выбрать","Закрыть");
+}
+stock BV4_Help(playerid) {
+    if(!BVAuth_Logged(playerid) || !gEntered[playerid])return;
+    BV4_ClearSecurity(playerid);
+    ShowPlayerDialog(playerid,BV4_DialogID(playerid,BV4_HELP_ACTION),DIALOG_STYLE_LIST,"Куда дальше?",
+        "Первые шаги (/quests)\nЗаработать (/jobs)\nНайти место (/gps)\nОткрыть банк (/bank)\nСемья (/family)\nИгровой телефон (/phone)\nГородские услуги (/business services)\nЛичный транспорт и топливо (/mycars)\nПомощь администратора (/report)",
+        "Открыть","Закрыть");
+}
+stock BV4_HelpOpen(playerid,item) {
+    if(!gEntered[playerid])return;
+    switch(item){
+        case 0:BVQuest_Show(playerid);
+        case 1:BVJobs_Menu(playerid);
+        case 2:BV2_Command(playerid,"/gps");
+        case 3:BVBank_Menu(playerid);
+        case 4:BVFamily_Menu(playerid);
+        case 5:BVPhone_Info(playerid);
+        case 6:BVBusiness_Command(playerid,"/business services");
+        case 7:BVDealer_Garage(playerid);
+        case 8:BVStage_Command(playerid,"/report");
+    }
 }
 stock BV4_Stats(playerid) {
     new name[25],body[500];BVName_GetDisplay(playerid,name,sizeof name);
@@ -2617,8 +2640,8 @@ stock bool:BVDealer_ClientModel(playerid,model) {
 }
 stock BVDealer_Garage(playerid) {
     if(!BVAuth_Logged(playerid))return;
-    new query[240],body[850]="Машина\tМодели\n",line[130],name[36];
-    format(query,sizeof query,"SELECT id,catalog_row,runtime_model FROM owned_vehicles WHERE account_id=%d AND id>0 ORDER BY id LIMIT 6",gA[playerid][aID]);
+    new query[320],body[950]="Машина\tМодели\tТопливо\n",line[145],name[36],tank[23];
+    format(query,sizeof query,"SELECT o.id,o.catalog_row,o.runtime_model,COALESCE(f.units,%d) AS fuel FROM owned_vehicles o LEFT JOIN vehicle_fuel f ON f.owned_id=o.id WHERE o.account_id=%d AND o.id>0 ORDER BY o.id LIMIT 6",BV_FUEL_CAPACITY,gA[playerid][aID]);
     new DBResult:r=BVDB_Query(gDatabase,query);if(!r)return;
     for(new k=0;k<6;k++)gGarageRows[playerid][k]=0;
     new n=BVDB_Rows(r);if(n==0){BVDB_Free(r);ShowPlayerDialog(playerid,BV4_DialogID(playerid,2),DIALOG_STYLE_MSGBOX,"Личный транспорт","Пока нет личного транспорта. /dealer — каталог автосалона, покупка у автосалона (GPS 8).","Назад","");return;}
@@ -2627,8 +2650,11 @@ stock BVDealer_Garage(playerid) {
         if(row>=0 && row<sizeof gDealer && gDealer[row][dRuntime]==model)format(name,sizeof name,"%s",gDealer[row][dName]);
         else format(name,sizeof name,"Модель #%d",model);
         // Render one line for every stored ID, including an imported catalog mismatch.
-        format(line,sizeof line,"#%d · %s\t%s\n",gGarageRows[playerid][k],name,
-            BVDealer_ClientModel(playerid,model) ? "Поддерживается":BVDealer_Model(model) ? "Нужен пакет":"Не поддерживается");
+        new units=BVDB_Int(r,"fuel");
+        if(units>=0 && units<=BV_FUEL_CAPACITY)format(tank,sizeof tank,"%d / %d",units,BV_FUEL_CAPACITY);
+        else format(tank,sizeof tank,"Нет данных");
+        format(line,sizeof line,"#%d · %s\t%s\t%s\n",gGarageRows[playerid][k],name,
+            BVDealer_ClientModel(playerid,model) ? "Поддерживается":BVDealer_Model(model) ? "Нужен пакет":"Не поддерживается",tank);
         strcat(body,line,sizeof body);BVDB_Next(r);
     }
     BVDB_Free(r);ShowPlayerDialog(playerid,BV4_DialogID(playerid,12),DIALOG_STYLE_TABLIST_HEADERS,"Личный транспорт · вызвать рядом",body,"Вызвать","Закрыть");
@@ -2713,8 +2739,10 @@ stock BV4_Dialog(playerid,dialogid,response,listitem,const input[]) {
             case 18:BVHousing_Browse(playerid);
             case 19:BVQuest_Show(playerid);
             case 20:BVPhone_Info(playerid);
+            case 21:BV4_Help(playerid);
         }
     }
+    else if(action==BV4_HELP_ACTION)BV4_HelpOpen(playerid,listitem);
     else if(action==2)BV4_Menu(playerid);
     else if(action==3){if(listitem==0)BV4_PasswordStart(playerid);else if(listitem==1){BVStaff_Close(playerid);BV4_Menu(playerid);}}
     else if(action==4)SendClientMessage(playerid,COLOR_INFO,BV4_Redeem(playerid,input) ? "Промокод активирован. Деньги зачислены и сохранены.":"Код не найден, уже использован, исчерпан или выплата недоступна.");
@@ -2745,6 +2773,7 @@ stock BV4_Command(playerid,const cmd[]) {
     if(!strcmp(head,"/bvprofile",true)){gExpandedProfile[playerid]=!strcmp(cmd[cursor],"4");return 1;}
     if(!strcmp(head,"/mm",true)){if(!cmd[cursor])BV4_Menu(playerid);return 1;}
     if(!strcmp(head,"/stats",true)){BV4_Stats(playerid);return 1;}
+    if(!strcmp(head,"/help",true)){if(!cmd[cursor])BV4_Help(playerid);return 1;}
     if(!strcmp(head,"/dealer",true) || !strcmp(head,"/autoshop",true)){BVDealer_Menu(playerid);return 1;}
     if(!strcmp(head,"/mycars",true)){BVDealer_Garage(playerid);return 1;}
     if(!strcmp(head,"/ao",true)){if(!BVStaff_Announce(playerid,cmd[cursor]))SendClientMessage(playerid,COLOR_INFO,"/ao сообщение. Нужны /alogin, уровень 3+, до 80 символов и пауза между сообщениями.");return 1;}
@@ -3650,7 +3679,7 @@ public BV_OnAccountReady(playerid) {
     TogglePlayerSpectating(playerid,false);return 1;
 }
 public OnDialogResponse(playerid,dialogid,response,listitem,inputtext[]) {
-    if(dialogid==BV_WAR_DIALOG)return 1;
+    if(BVWar_MenuReply(playerid,dialogid,response,listitem))return 1;
     if(BVAuth_Dialog(playerid,dialogid,response,inputtext))return 1;
     if(BV5_Dialog(playerid,dialogid,response,listitem,inputtext))return 1;
     if(BV4_Dialog(playerid,dialogid,response,listitem,inputtext))return 1;
@@ -3727,9 +3756,6 @@ public OnPlayerCommandText(playerid,cmdtext[]) {
     if(BVJobs_Command(playerid,cmdtext))return 1;
     if(BV2_Command(playerid,cmdtext))return 1;
     if(BVName_Command(playerid,cmdtext) || BVStage_Command(playerid,cmdtext) || BVChat_Command(playerid,cmdtext))return 1;
-    if(!strcmp(cmdtext,"/help",true)) {
-        SendClientMessage(playerid,COLOR_INFO,"/mm — меню: статистика, безопасность, промокод, транспорт, инвентарь, работы, GPS. /help /report");return 1;
-    }
     if(!strcmp(cmdtext,"/pos",true)) {
         new Float:x,Float:y,Float:z,line[100];GetPlayerPos(playerid,x,y,z);format(line,sizeof line,"Position: %.2f %.2f %.2f",x,y,z);SendClientMessage(playerid,COLOR_INFO,line);return 1;
     }

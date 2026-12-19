@@ -59,6 +59,22 @@ stock QBusiness() {
     BVBusiness_Command(0,"/business mine");
     Check(gBizIntent[0][biAction]==bizNone,"other account cannot browse this account's ownership");
 
+    BVBusiness_Command(1,"/business services");
+    Check(gBizIntent[1][biAction]==bizCategories,"public directory opens categories");
+    BVBusiness_Dialog(1,qDialog[1],1,0);
+    Check(gBizIntent[1][biAction]==bizDirectory && gBizRowCount[1]==1 && gBizRows[1][0]==store &&
+        strfind(qDialogBody[1],"Ваш бизнес")>=0,"own bought store remains visible in 24/7");
+    BVBusiness_Command(0,"/business services 247");
+    Check(gBizRowCount[0]==1 && strfind(qDialogBody[0],"Продан")>=0,"visitors see sold store without owner details");
+    BVBusiness_Dialog(0,qDialog[0],1,0);
+    new directoryRoute=qDialog[0],oldDirectoryGPS=gGPSNext[0];
+    Check(gBizIntent[0][biAction]==bizPlace && gBizIntent[0][biMarker]==store &&
+        strfind(qDialogBody[0],"Купить бизнес")<0,"sold store has a stable place card but no purchase row");
+    BVBusiness_Dialog(0,directoryRoute,1,0);
+    Check(gGPSNext[0]==store && qCash[0]==initial0,"place card sets only the selected existing marker");
+    BV2_GPS(0,oldDirectoryGPS);
+    BVBusiness_Command(0,"/business services 247");BVBusiness_Dialog(0,qDialog[0],1,0);directoryRoute=qDialog[0];
+
     // Retail remains available to players after property purchase; no unimplemented profit minting.
     new bread=BVStage_Qty(buyer,BV_ITEM_BREAD);
     format(cmd,sizeof cmd,"/business at %d",store);BVBusiness_Command(1,cmd);
@@ -91,6 +107,11 @@ stock QBusiness() {
     Check(qCash[1]==initial1-75 && !BVBusiness_IsServiceNear(1,BV_BUSINESS_247) &&
         Scalar("SELECT count(*) AS value FROM business_ownership")==1,"archiving blocks stale retail but retains title");
 
+    BVBusiness_Dialog(0,directoryRoute,1,0);
+    Check(gGPSNext[0]==oldDirectoryGPS && qCash[0]==initial0,"archived store invalidates previously displayed GPS action");
+    BVBusiness_Command(0,"/business services 247");
+    Check(gBizRowCount[0]==0 && strfind(qDialogBody[0],"нет настроенных точек")>=0,"archive and unconfigured commerce are excluded from public directory");
+
     new fuel=BVMarker_Draft(1,2,"Тестовая АЗС");
     Check(BVMarker_Review(1,fuel) && BVMarker_Change(1,fuel,true,"Проверили станцию") &&
         BVBusiness_SetListing(1,fuel,2,90,0,"Продажа АЗС"),"station also becomes purchasable");
@@ -106,6 +127,15 @@ stock QBusiness() {
         "clothes shop is not presented as working retail before assets and stock are configured");
     BVBusiness_Command(1,"/business");
     Check(gBizRowCount[1]==2 && gBizRows[1][0]==fuel && gBizRows[1][1]==clothes,"offers exclude archived owned shop and show different categories");
+    Check(BVBusiness_SetListing(1,fuel,BV_BUSINESS_FUEL,0,0,"Не продаём станцию"),"station property sale temporarily disabled");
+    BVBusiness_Command(0,"/business services fuel");
+    Check(gBizRowCount[0]==1 && gBizRows[0][0]==fuel && strfind(qDialogBody[0],"Не продаётся")>=0,
+        "configured station remains public after property sale switches off");
+    BVBusiness_Dialog(0,qDialog[0],1,0);
+    Check(strfind(qDialogBody[0],"Заправка пока недоступна")>=0,"unpriced station card does not promise fuel sale");
+    Check(BVBusiness_SetListing(1,fuel,BV_BUSINESS_FUEL,90,0,"Вернули цену"),"restore station fixture for fuel checks");
+    BVBusiness_Command(0,"/business services clothes");
+    Check(gBizRowCount[0]==1 && gBizRows[0][0]==clothes,"clothes category does not include station or archived shop");
     BVBusiness_Reset(0);BVBusiness_Reset(1);BVStaff_Close(1);
     QPos(0,old0[0],old0[1],old0[2]);QPos(1,old1[0],old1[1],old1[2]);
     gLastPacket[0]=oldPacket0;gLastPacket[1]=oldPacket1;

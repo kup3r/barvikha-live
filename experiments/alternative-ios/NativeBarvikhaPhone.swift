@@ -6,8 +6,8 @@ final class NativeBarvikhaPhoneController:UIViewController {
     var onApp:((BarvikhaPhoneApp)->Void)?
     private let shell=UIView(),wallpaper=UIView(),gradient=CAGradientLayer(),orb=UIView()
     private let clock=BarvikhaArt.label("",size:39,bold:true),date=BarvikhaArt.label("",size:11),badge=BarvikhaArt.label("",size:10,bold:true)
-    private let close=UIButton(type:.system),footer=BarvikhaArt.label("",size:10)
-    private var buttons=[UIButton]()
+    private let close=UIButton(type:.system),footer=BarvikhaArt.label("",size:10),grid=UIScrollView()
+    private var buttons=[UIButton](),page=BarvikhaPhonePage.home
     private var supported:Bool,closing=false
     init(supported:Bool){self.supported=supported;super.init(nibName:nil,bundle:nil);modalPresentationStyle = .overFullScreen}
     required init?(coder:NSCoder){fatalError("Programmatic phone")}
@@ -32,7 +32,13 @@ final class NativeBarvikhaPhoneController:UIViewController {
         close.setImage(UIImage(systemName:"xmark.circle.fill"),for:.normal);close.tintColor = .white
         close.accessibilityLabel="Закрыть телефон";close.accessibilityIdentifier="barvikha.phone.close"
         close.addAction(UIAction{[weak self] _ in self?.leave()},for:.touchUpInside);wallpaper.addSubview(close)
-        for (i,app) in BarvikhaPhoneApp.allCases.enumerated(){
+        grid.contentInsetAdjustmentBehavior = .never;grid.indicatorStyle = .white
+        wallpaper.addSubview(grid);showPage(.home)
+    }
+    private func showPage(_ destination:BarvikhaPhonePage){
+        page=destination;buttons.forEach{$0.removeFromSuperview()};buttons.removeAll()
+        grid.setContentOffset(.zero,animated:false)
+        for (i,app) in destination.apps.enumerated(){
             let button=UIButton(type:.system)
             var config=UIButton.Configuration.plain()
             config.title=app.title;config.image=UIImage(systemName:app.symbol,withConfiguration:UIImage.SymbolConfiguration(pointSize:21,weight:.semibold))
@@ -48,12 +54,14 @@ final class NativeBarvikhaPhoneController:UIViewController {
             button.layer.borderColor=UIColor.white.withAlphaComponent(0.28).cgColor
             button.accessibilityIdentifier="barvikha.phone."+app.rawValue
             button.addAction(UIAction{[weak self] _ in self?.select(app)},for:.touchUpInside)
-            wallpaper.addSubview(button);buttons.append(button)
+            grid.addSubview(button);buttons.append(button)
         }
-        let now=Date()
-        clock.text=DateFormatter.localizedString(from:now,dateStyle:.none,timeStyle:.short)
-        date.text=DateFormatter.localizedString(from:now,dateStyle:.medium,timeStyle:.none)
-        render()
+        if destination == .home {
+            let now=Date()
+            clock.text=DateFormatter.localizedString(from:now,dateStyle:.none,timeStyle:.short)
+            date.text=DateFormatter.localizedString(from:now,dateStyle:.medium,timeStyle:.none)
+        } else {clock.text="SIM";date.text="Номер, SIM и баланс"}
+        render();view.setNeedsLayout()
     }
     override func viewDidLayoutSubviews(){
         super.viewDidLayoutSubviews()
@@ -64,23 +72,32 @@ final class NativeBarvikhaPhoneController:UIViewController {
         let width=wallpaper.bounds.width,height=wallpaper.bounds.height
         orb.frame=CGRect(x:-30,y:height*0.32,width:width*0.88,height:width*0.88);orb.layer.cornerRadius=orb.bounds.width/2
         badge.frame=CGRect(x:12,y:7,width:width-58,height:21);close.frame=CGRect(x:width-45,y:0,width:44,height:44)
-        let tight=height<300, rowTop:CGFloat=tight ? 96:116,rowGap:CGFloat=7, colGap:CGFloat=7
+        let tight=height<300,rowTop:CGFloat=tight ? 88:110
         clock.frame=CGRect(x:12,y:tight ? 23:31,width:width-24,height:tight ? 42:47)
         date.frame=CGRect(x:12,y:tight ? 67:81,width:width-24,height:20)
         footer.frame=CGRect(x:10,y:height-35,width:width-20,height:30)
-        let cellW=max(0,(width-24-2*colGap)/3),cellH=max(0,min(57,(height-rowTop-42-2*rowGap)/3))
+        grid.frame=CGRect(x:12,y:rowTop,width:max(0,width-24),height:max(0,height-rowTop-42))
+        let layout=BarvikhaPhoneGrid(width:Double(grid.bounds.width),height:Double(grid.bounds.height),count:buttons.count)
+        let tileW=CGFloat(layout.tileWidth),tileH=CGFloat(layout.tileHeight),gap=CGFloat(BarvikhaPhoneGrid.gap)
+        grid.contentSize=CGSize(width:grid.bounds.width,height:CGFloat(layout.contentHeight))
+        grid.isScrollEnabled=CGFloat(layout.contentHeight)>grid.bounds.height
         for (i,button) in buttons.enumerated(){
-            button.frame=CGRect(x:12+CGFloat(i%3)*(cellW+colGap),y:rowTop+CGFloat(i/3)*(cellH+rowGap),width:cellW,height:cellH)
+            button.frame=CGRect(x:CGFloat(i%layout.columns)*(tileW+gap),y:CGFloat(i/layout.columns)*(tileH+gap),width:tileW,height:tileH)
         }
     }
     func updateSupport(_ value:Bool){supported=value;if isViewLoaded{render()}}
     func invalidate(){onApp=nil;supported=false;leave()}
     private func render(){
         badge.text=supported ? "RELIVE · ТЕЛЕФОН" : "RELIVE · НЕДОСТУПНО"
-        footer.text=supported ? "Операции подтверждает игровой сервер" : "Этот сервер не поддерживает телефон."
+        footer.text = !supported ? "Этот сервер не поддерживает телефон." :
+            page == .sim ? "Баланс и подтверждение показывает сервер" : "Операции подтверждает игровой сервер"
         for button in buttons{button.isEnabled=supported;button.alpha=supported ? 1:0.42}
     }
-    private func select(_ app:BarvikhaPhoneApp){guard supported else{return};let callback=onApp;leave{callback?(app)}}
+    private func select(_ app:BarvikhaPhoneApp){
+        guard supported else{return}
+        if let destination=app.localPage{showPage(destination);return}
+        let callback=onApp;leave{callback?(app)}
+    }
     private func leave(_ completion:(()->Void)?=nil){
         guard !closing else{return};closing=true;view.isUserInteractionEnabled=false
         dismiss(animated:false,completion:completion)
