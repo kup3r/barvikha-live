@@ -2278,6 +2278,7 @@ stock BVAuth_FinishSpawn(playerid) {
 // === 07D. PLAYER MENU, STAFF TOOLS AND FIRST DEALERSHIP ===
 // Historical price sample R01, 2025-05-15. Only a verified runtime mapping is sold.
 enum BV_DEALER_ROW {dName[32],dPrice,dSource,dRuntime}
+new const gDealerTierTitle[][]={"Автосалон · бюджетный класс","Автосалон · средний класс","Автосалон · премиум-класс"};
 new const gDealer[][BV_DEALER_ROW]={
     {"Вятка (мопед)",15000,0,0},{"Восход",100000,0,0},
     {"Kawasaki KX450F",280000,0,0},{"Yamaha R1",2000000,0,0},
@@ -2457,12 +2458,33 @@ stock bool:BVDealer_Ready(playerid,row) {return gDealer[row][dRuntime]>0 && (gDe
 stock bool:BVDealer_Near(playerid) {
     return BVAuth_Logged(playerid) && gSpawned[playerid] && gA[playerid][aHealth]>0.0 && GetPlayerState(playerid)==PLAYER_STATE_ONFOOT && GetPlayerInterior(playerid)==0 && GetPlayerVirtualWorld(playerid)==0 && gettime()-gLastPacket[playerid]<=3 && IsPlayerInRangeOfPoint(playerid,15.0,gSites[7][sX],gSites[7][sY],gSites[7][sZ]);
 }
-stock BVDealer_Menu(playerid) {
-    new body[1800],line[150];strcat(body,"Модель\tЦена, руб.\tДоступность\n",sizeof body);
-    for(new k=0;k<sizeof gDealer;k++){
-        format(line,sizeof line,"%s\t%d\t%s\n",gDealer[k][dName],gDealer[k][dPrice],BVDealer_Ready(playerid,k) ? "Купить":gDealer[k][dRuntime]>0 ? "Нужен новый пакет моделей":"Модель адаптируется");strcat(body,line,sizeof body);
+// Local price bands, not historical dealership locations. The original row index
+// remains the database identity and the only target used by the purchase action.
+stock BVDealer_Tier(row) {
+    if(gDealer[row][dPrice]<500000)return 0;
+    if(gDealer[row][dPrice]<5000000)return 1;
+    return 2;
+}
+stock BVDealer_Row(tier,visible) {
+    if(tier<0 || tier>=sizeof gDealerTierTitle || visible<0)return -1;
+    for(new row=0;row<sizeof gDealer;row++){
+        if(BVDealer_Tier(row)!=tier)continue;
+        if(visible==0)return row;
+        visible--;
     }
-    ShowPlayerDialog(playerid,BV4_DialogID(playerid,10),DIALOG_STYLE_TABLIST_HEADERS,"Автосалон · базовые цены R01, 15.05.2025",body,"Выбрать","Закрыть");
+    return -1;
+}
+stock BVDealer_Menu(playerid) {
+    ShowPlayerDialog(playerid,BV4_DialogID(playerid,13),DIALOG_STYLE_LIST,"Автосалон · GPS 8",
+        "Бюджетный класс · меньше 500 000 руб.\nСредний класс · 500 000 – 4 999 999 руб.\nПремиум-класс · от 5 000 000 руб.","Открыть","Закрыть");
+}
+stock BVDealer_Catalog(playerid,tier) {
+    if(tier<0 || tier>=sizeof gDealerTierTitle)return;
+    new body[1800],line[150];strcat(body,"Модель\tЦена, руб.\tДоступность\n",sizeof body);
+    for(new visible=0,row;(row=BVDealer_Row(tier,visible))!=-1;visible++){
+        format(line,sizeof line,"%s\t%d\t%s\n",gDealer[row][dName],gDealer[row][dPrice],BVDealer_Ready(playerid,row) ? "Купить":gDealer[row][dRuntime]>0 ? "Нужен новый пакет моделей":"Модель адаптируется");strcat(body,line,sizeof body);
+    }
+    ShowPlayerDialog(playerid,BV4_DialogID(playerid,10,tier),DIALOG_STYLE_TABLIST_HEADERS,gDealerTierTitle[tier],body,"Выбрать","Назад");
 }
 stock bool:BVDealer_Buy(playerid,row) {
     if(row<0 || row>=sizeof gDealer || !BVDealer_Ready(playerid,row) || !BVDealer_Near(playerid) || !BV_Begin())return false;
@@ -2540,7 +2562,11 @@ stock BV4_Dialog(playerid,dialogid,response,listitem,const input[]) {
     }
     if(dialogid!=gMenuDialog[playerid] || dialogid<4200 || dialogid>=4600)return 0;
     new action=gMenuAction[playerid],target=gMenuTarget[playerid];gMenuDialog[playerid]=0;gMenuAction[playerid]=0;
-    if(!response)return 1;
+    if(!response){
+        if(action==10)BVDealer_Menu(playerid);
+        else if(action==11 && target>=0 && target<sizeof gDealer)BVDealer_Catalog(playerid,BVDealer_Tier(target));
+        return 1;
+    }
     if(action==1){
         switch(listitem){
             case 0:BV4_Stats(playerid);
@@ -2565,12 +2591,21 @@ stock BV4_Dialog(playerid,dialogid,response,listitem,const input[]) {
     else if(action==2)BV4_Menu(playerid);
     else if(action==3){if(listitem==0)BV4_PasswordStart(playerid);else if(listitem==1){BVStaff_Close(playerid);BV4_Menu(playerid);}}
     else if(action==4)SendClientMessage(playerid,COLOR_INFO,BV4_Redeem(playerid,input) ? "Промокод активирован. Деньги зачислены и сохранены.":"Код не найден, уже использован, исчерпан или выплата недоступна.");
-    else if(action==10 && listitem>=0 && listitem<sizeof gDealer){
-        if(!gDealer[listitem][dRuntime])SendClientMessage(playerid,COLOR_INFO,"Цена перенесена в каталог. Продажа этой модели откроется после адаптации её геометрии и физики.");
-        else if(!BVDealer_Ready(playerid,listitem))SendClientMessage(playerid,COLOR_INFO,"Установите IPA0.21 с пакетом моделей. Текущий клиент не поддерживает эту машину.");
+    else if(action==13)BVDealer_Catalog(playerid,listitem);
+    else if(action==10){
+        new row=BVDealer_Row(target,listitem);
+        if(row<0){BVDealer_Catalog(playerid,target);return 1;}
+        if(!gDealer[row][dRuntime]){
+            SendClientMessage(playerid,COLOR_INFO,"Цена перенесена в каталог. Продажа этой модели откроется после адаптации её геометрии и физики.");
+            BVDealer_Catalog(playerid,target);
+        }
+        else if(!BVDealer_Ready(playerid,row)){
+            SendClientMessage(playerid,COLOR_INFO,"Установите IPA0.21 с пакетом моделей. Текущий клиент не поддерживает эту машину.");
+            BVDealer_Catalog(playerid,target);
+        }
         else {
-            new body[420];format(body,sizeof body,"%s\nЦена: %d руб.\nБазовая цена из исторической выборки R01 от 15.05.2025; скидки не применяются.\nЛимит: 3 машины, с VIP 4/5/6. Покупка у автосалона (/gps 8).\nСредства и право собственности сохраняются одной операцией.",gDealer[listitem][dName],gDealer[listitem][dPrice]);
-            ShowPlayerDialog(playerid,BV4_DialogID(playerid,11,listitem),DIALOG_STYLE_MSGBOX,"Подтверждение покупки",body,"Купить","Отмена");
+            new body[420];format(body,sizeof body,"%s\nЦена: %d руб.\nБазовая цена из исторической выборки R01 от 15.05.2025; скидки не применяются.\nЛимит: 3 машины, с VIP 4/5/6. Покупка у автосалона (/gps 8).\nСредства и право собственности сохраняются одной операцией.",gDealer[row][dName],gDealer[row][dPrice]);
+            ShowPlayerDialog(playerid,BV4_DialogID(playerid,11,row),DIALOG_STYLE_MSGBOX,"Подтверждение покупки",body,"Купить","Назад");
         }
     }
     else if(action==11)SendClientMessage(playerid,COLOR_INFO,BVDealer_Buy(playerid,target) ? "Транспорт куплен. /mycars — вызвать личную машину.":"Покупка отклонена: проверьте деньги, лимит транспорта и близость к автосалону (GPS 8).");
